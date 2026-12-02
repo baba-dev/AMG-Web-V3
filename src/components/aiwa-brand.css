@@ -1,0 +1,22 @@
+/* The official purple/ink mark has dark type: do not invert/recolor it.
+   A white identity surface preserves legibility in both site themes. */
+.aiwa-brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: clamp(130px, 11vw, 160px);
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 7px;
+  background: #fff;
+  border-radius: 3px;
+  text-decoration: none;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.aiwa-brand__image { display: block; width: 100%; height: auto; object-fit: contain; }
+.aiwa-brand:focus-visible { outline: 2px solid #8a32ce !important; outline-offset: 3px; }
+.aiwa-brand--footer { width: clamp(185px, 19vw, 224px); padding: 7px 10px; }
+@media(max-width:390px) { .aiwa-brand--header { width: 132px; padding: 4px 6px; } }

@@ -9,6 +9,7 @@ import { AiwaWorkShowcase } from "@/components/aiwa-work";
 import { AiwaSaas } from "@/components/aiwa-saas";
 import { ModeToggle } from "@/components/mode-toggle";
 import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
+import { AiwaBrand } from "@/components/aiwa-brand";
 import { AiwaFilmPlayer, type FilmOrigin } from "@/components/aiwa-film-player";
 import "./aiwa-hero.css";
 // Editorial typography, spacing and touch-target harmonization.
@@ -239,9 +240,7 @@ export function AiwaHero() {
     <main className="aiwa-site">
       <div className="aiwa-sequence" data-hero-intro="playing" ref={sequenceRef}>
           <header ref={headerRef} className="aiwa-header">
-            <Link className="aiwa-header__identity" href="/" aria-label="Aiwa home">
-              AIWA
-            </Link>
+            <AiwaBrand />
 
             <AiwaMegaMenu variant="hero" mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
 

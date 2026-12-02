@@ -95,6 +95,25 @@ async function inspect(browser, config, theme, viewport, capture) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction((selectedTheme) => document.documentElement.classList.contains(selectedTheme), theme);
   assert.equal(await page.locator(".aiwa-theme-toggle").count(), 1, `${config.id}: theme toggle missing`);
+  // Ensure every route shares the same official local identity.
+  const header = config.id === "home" ? ".aiwa-header" : ".aiwa-inner-header";
+  const marks = [
+    page.locator(`${header} a.aiwa-brand img.aiwa-brand__image`),
+    page.locator(".aiwa-footer a.aiwa-brand--footer img.aiwa-brand__image"),
+  ];
+  for (const mark of marks) {
+    assert.equal(await mark.count(), 1, `${config.id}: official logo missing`);
+    const asset = await mark.evaluate(img => ({
+      path: new URL(img.currentSrc || img.src, location.href).pathname,
+      ready: img.complete && img.naturalWidth > 0,
+    }));
+    assert.equal(asset.path, "/branding/aiwa-logo.webp", `${config.id}: wrong logo source`);
+    assert(asset.ready, `${config.id}: logo failed to decode`);
+  }
+  const iconPaths = await page.locator('link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]')
+    .evaluateAll(links => links.map(link => new URL(link.href).pathname));
+  assert(iconPaths.includes("/branding/aiwa-icon.png"), `${config.id}: official favicon missing`);
+  assert(!iconPaths.includes("/favicon.ico"), `${config.id}: default favicon still linked`);
 
   const values = {};
   for (const selector of config.surfaces) {

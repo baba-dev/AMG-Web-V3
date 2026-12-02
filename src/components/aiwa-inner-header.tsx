@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { AiwaBrand } from "@/components/aiwa-brand";
 import { Menu, X } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
@@ -27,7 +27,7 @@ export function AiwaInnerHeader() {
   return (
     <header className="aiwa-inner-header" data-inner-header>
       <a className="aiwa-inner-header__skip" href="#main-content">SKIP TO CONTENT</a>
-      <Link className="aiwa-inner-header__brand" href="/" aria-label="Aiwa Media Group home">AIWA<span>.</span></Link>
+      <AiwaBrand />
       <AiwaMegaMenu variant="inner" mobileOpen={expanded} onMobileClose={() => setExpanded(false)} />
       <div className="aiwa-inner-header__tools">
         <span className="aiwa-inner-header__place">MUSCAT, OMAN</span>

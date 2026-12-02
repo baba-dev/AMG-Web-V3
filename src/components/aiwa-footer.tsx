@@ -1,5 +1,7 @@
 "use client";
 
+import { AiwaBrand } from "@/components/aiwa-brand";
+
 import { ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -107,7 +109,7 @@ export function AiwaGlobalFooter() {
       </div>
 
       <div className="aiwa-footer__bottom" data-footer-beat>
-        <div className="aiwa-footer__signature"><strong aria-label="Aiwa Media Group">AIWA<span>.</span></strong><span>© 2026 AIWA MEDIA GROUP · BY AHMED AL AJMI TRADING</span></div>
+        <div className="aiwa-footer__signature"><AiwaBrand placement="footer" /><span>© 2026 AIWA MEDIA GROUP · BY AHMED AL AJMI TRADING</span></div>
         <div>
           {footerLegal.map(link => <FooterAnchor key={link.label} link={link}>{link.label}</FooterAnchor>)}
         </div>
