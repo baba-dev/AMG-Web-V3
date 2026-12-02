@@ -201,9 +201,6 @@ export function AiwaWorkShowcase() {
           <Link className="aiwa-work__cta" href="/work" aria-label="Explore all selected Aiwa Media Group work">
             <span>VIEW ALL WORK</span><MoveRight size={23} strokeWidth={2} aria-hidden="true"/>
           </Link>
-          <p className="aiwa-work__art-disclosure">
-            ORIGINAL EDITORIAL ART + PUBLISHED AIWA ARCHIVE / EXPLORE DOCUMENTED PROJECTS
-          </p>
         </div>
       </div>
     </section>

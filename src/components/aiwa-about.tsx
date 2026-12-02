@@ -15,7 +15,7 @@ const headline = [
 // makes no client-result claims.
 const cards = [
   {
-    tag: "01 / BRANDING",
+    tag: "BRANDING",
     hook: "Look unmistakable.",
     title: "Brand & campaign design",
     copy: "Identity and campaign artwork designed to be recognised at a glance.",
@@ -24,7 +24,7 @@ const cards = [
     position: "center 42%",
   },
   {
-    tag: "02 / DIGITAL MARKETING",
+    tag: "DIGITAL MARKETING",
     hook: "Speak both languages.",
     title: "Bilingual campaigns",
     copy: "Arabic and English campaign work for retail and digital channels, built to move people to act.",
@@ -33,7 +33,7 @@ const cards = [
     position: "center",
   },
   {
-    tag: "03 / PRODUCTION",
+    tag: "PRODUCTION",
     hook: "Make the product the hero.",
     title: "Product & content production",
     copy: "Product-led visuals and content, taken from the first idea to finished artwork.",
@@ -42,7 +42,7 @@ const cards = [
     position: "center",
   },
   {
-    tag: "04 / ONE TEAM",
+    tag: "ONE TEAM",
     hook: "One team. Every channel.",
     title: "Strategy, events & technology",
     copy: "Strategy, events and technology work alongside creative, under one roof in Muscat.",
@@ -185,7 +185,7 @@ export function AiwaAbout() {
       <div className="aiwa-about__head">
         <div className="aiwa-about__title">
           <span ref={eyebrowRef} className="aiwa-about__eyebrow">
-            04 / ABOUT US
+            ABOUT US
           </span>
           <h2 className="aiwa-about__heading" id="aiwa-about-heading">
             {headline.map(({ text, italic }, index) => (

@@ -423,3 +423,28 @@
 @media(prefers-reduced-motion:reduce) {
   .aiwa-footer .aiwa-footer__social-icons a svg {transition:none;}
 }
+
+/* A human copyright signature that still keeps the registered-business
+   attribution. No all-caps legal wall or microscopic print. */
+.aiwa-footer__bottom .aiwa-footer__signature { min-width: 0; gap: clamp(12px, 1.3vw, 20px); }
+.aiwa-footer__copyright {
+  display: grid;
+  gap: 3px;
+  max-width: 44ch;
+  margin: 0;
+  font: 500 clamp(13px, .99vw, 15px)/1.42 var(--type-body);
+  letter-spacing: var(--tracking-body);
+  text-transform: none;
+}
+.aiwa-footer__copyright-owner { color: var(--footer-ink); font-weight: 700; }
+.aiwa-footer__copyright-message { color: var(--footer-ink); }
+.aiwa-footer__copyright-attribution {
+  margin-top: 4px;
+  color: var(--footer-muted);
+  font: 500 var(--type-meta-size)/1.4 var(--type-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media(max-width:767px) {
+  .aiwa-footer__copyright { max-width: 34ch; font-size: 14px; }
+}

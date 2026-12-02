@@ -22,3 +22,9 @@ For every changed route inspect light/dark at 320, 390, 768, 1024 and 1440px; ve
 ## Automated scope
 
 `node scripts/technology-design-contract.mjs` checks technology CSS palette aliases, literal chrome colors and typography declarations, plus the Work technology callout. Device presentation rules have a deliberately narrow exception. This is a targeted source guard, not a general CSS parser or a site-wide style linter. Existing technology media CI invokes it. The existing Playwright suite compares homepage tokens and display family in both themes, captures paired homepage/portfolio references and checks all detail pages for overflow. A human must review screenshot artifacts; no pixel-perfect comparison is implied. Future routes must adopt the contract before expanding the guard.
+
+## Homepage type and editorial labels
+
+The homepage keeps the hero as the largest type event, while `src/components/aiwa-home-typography.css` provides one shared, fit-aware chapter heading role for About, Selected Work, SaaS, and the closing invitation. Specialisms rows are the intermediate display tier; campaign hooks, product names, supporting copy and metadata step down consistently. This is homepage-only; it does not redefine page-specific typography contracts elsewhere.
+
+Homepage section labels are **unnumbered and descriptive** (About Us, Work, Software & Services). Do not reintroduce index prefixes, decorative archive-disclosure copy or mismatched pill-style headings. Card categories communicate subjects rather than card order. Keep Aiwa's Anton, Barlow italic, Space Grotesk and Geist Mono roles, responsive fit, kinetic behavior and both theme palettes. The footer copyright is written conversationally, while the Ahmed Al Ajmi Trading attribution stays present. The nine-breakpoint `homepage-design-audit.cjs` now checks chapter sizes, font roles, removed copy and copyright.

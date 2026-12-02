@@ -1,0 +1,98 @@
+/* Homepage-only type rhythm. Keep the cinematic hero as the single largest
+   headline, then step down to ONE consistent chapter size for About, Work,
+   SaaS and the closing invitation. All lettering follows the canonical
+   Aiwa Anton / Barlow italic / Space Grotesk roles; no new typefaces. */
+.aiwa-site.aiwa-site {
+  --home-chapter-size: clamp(44px, 6.25vw, 100px);
+  --home-chapter-leading: .96;
+  --home-list-size: clamp(34px, 7.2vw, 106px);
+  --home-feature-size: clamp(24px, 2.65vw, 38px);
+  --home-copy-size: clamp(16px, 1.16vw, 19px);
+  --home-label-size: clamp(12px, .98vw, 14px);
+}
+.aiwa-site .aiwa-about__heading,
+.aiwa-site .aiwa-work__headline,
+.aiwa-site .aiwa-saas h2,
+.aiwa-site .aiwa-footer__intro p {
+  font-family: var(--type-display);
+  font-size: var(--home-chapter-size);
+  font-weight: 400;
+  font-style: normal;
+  line-height: var(--home-chapter-leading);
+  letter-spacing: var(--tracking-display);
+}
+.aiwa-site .aiwa-specialisms__row {
+  font-family: var(--type-display);
+  font-size: var(--home-list-size);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: var(--tracking-display);
+}
+.aiwa-site .aiwa-about-card__hook,
+.aiwa-site .aiwa-saas__meta strong {
+  font-family: var(--type-display);
+  font-size: var(--home-feature-size);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: var(--tracking-display);
+}
+.aiwa-site .aiwa-about__description,
+.aiwa-site .aiwa-specialisms__footer p,
+.aiwa-site .aiwa-saas__copy p,
+.aiwa-site .aiwa-about-card__copy,
+.aiwa-site .aiwa-saas__lead {
+  font-family: var(--type-body);
+  font-size: var(--home-copy-size);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+.aiwa-site .aiwa-about__eyebrow,
+.aiwa-site .aiwa-specialisms__top h2,
+.aiwa-site .aiwa-work__eyebrow,
+.aiwa-site .aiwa-saas__top,
+.aiwa-site .aiwa-footer__eyebrow {
+  font-family: var(--type-body);
+  font-size: var(--home-label-size);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+/* Editorial labels read as a continuous thread, not miscellaneous badges. */
+.aiwa-site .aiwa-about__eyebrow,
+.aiwa-site .aiwa-work__eyebrow,
+.aiwa-site .aiwa-specialisms__top h2 {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.aiwa-site .aiwa-work__header { gap: clamp(14px, 1.6vw, 24px); }
+.aiwa-site .aiwa-about__heading { margin-top: clamp(15px, 1.7vw, 26px); }
+.aiwa-site .aiwa-about-card h3,
+.aiwa-site .aiwa-work__caption strong {
+  font-family: var(--type-body);
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: var(--tracking-body);
+}
+/* Keep distinct Barlow emphasis in About and the SaaS headline. */
+.aiwa-site .aiwa-about__heading em,
+.aiwa-site .aiwa-saas h2 em {
+  font-family: var(--type-emphasis);
+  font-size: .98em;
+  font-style: italic;
+  font-weight: 900;
+  line-height: inherit;
+  letter-spacing: -.045em;
+}
+@media (max-width: 767px) {
+  .aiwa-site.aiwa-site {
+    --home-chapter-size: clamp(34px, 9vw, 62px);
+    --home-list-size: clamp(26px, 8vw, 60px);
+    --home-feature-size: clamp(24px, 6.1vw, 34px);
+    --home-copy-size: 16px;
+  }
+  .aiwa-site .aiwa-work__header { gap: 14px; }
+}

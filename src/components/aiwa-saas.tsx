@@ -12,7 +12,6 @@ export function AiwaSaas() {
     <section className="aiwa-saas" id="saas" aria-labelledby="aiwa-saas-heading" data-aiwa-saas>
       <AiwaSaasMotion />
       <div className="aiwa-saas__top">
-        <span>06 / SAAS</span>
         <span>SOFTWARE &amp; SERVICES</span>
       </div>
       <div className="aiwa-saas__header">
