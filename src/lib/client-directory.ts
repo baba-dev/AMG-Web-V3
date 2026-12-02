@@ -11,7 +11,7 @@ export type Client = Readonly<{
 }>;
 
 // User-supplied legacy client artwork; inclusion is not a claim of an active engagement.
-// Two logo identities need confirmation before being displayed. Only the existing
+// All 29 logo identities were confirmed by the owner on 2 Dec 2026. Only the existing
 // source-backed work registry supplies public project descriptions.
 export const clientRegistry: readonly Client[] = [
   {
@@ -144,7 +144,7 @@ export const clientRegistry: readonly Client[] = [
   {
     "id": "rcs-oman",
     "name": "RCS Oman / Renaissance",
-    "publicationStatus": "pending-identity"
+    "publicationStatus": "approved-for-directory"
   },
   {
     "id": "sohar-ods",
@@ -180,7 +180,7 @@ export const clientRegistry: readonly Client[] = [
     "name": "Vitamin Phones",
     "industry": "Retail",
     "project": "vitamin-phones",
-    "publicationStatus": "pending-identity"
+    "publicationStatus": "approved-for-directory"
   },
   {
     "id": "xspiceo",

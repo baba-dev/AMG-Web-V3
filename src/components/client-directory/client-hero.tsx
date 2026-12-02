@@ -1,11 +1,13 @@
 import { ArrowDown } from "lucide-react";
 import { clients, clientNumber } from "@/lib/client-directory";
+import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { ClientLogo } from "./client-logo";
 
 const picks = ["fundoo-toys", "coy", "razmazaan", "aquapetro-chemicals"];
 
 export function ClientHero() {
-  return <section className="cd-hero cd-gutter" aria-labelledby="cd-title">
+  return <section className="cd-hero cd-gutter" aria-labelledby="cd-title" data-work-hero>
+    <div className="cd-hero-ink" aria-hidden="true"><InkCalligraphy word="oman" variant="background"/></div>
     <div className="cd-hero-stage">
       <div className="cd-hero-copy">
         <p className="cd-label cd-hero-kicker"><span aria-hidden="true"/> GOOD PEOPLE. GREAT THINGS.</p>

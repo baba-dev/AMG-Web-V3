@@ -1,6 +1,6 @@
 /* GOOD COMPANY — scoped editorial system. Client artwork remains on white. */
-.aiwa-site.cd-page{--cd-accent:#c3eb6a;--cd-accent-ink:#10130a;--cd-bg:var(--aiwa-paper);--cd-raised:var(--aiwa-paper-raised);--cd-ink:var(--aiwa-paper-ink);--cd-muted:var(--aiwa-paper-muted);--cd-rule:var(--aiwa-paper-rule);background:var(--cd-bg);color:var(--cd-ink);min-width:0}
-.light .aiwa-site.cd-page{--cd-accent:#496e17;--cd-accent-ink:#fff}
+.aiwa-site.cd-page{--cd-accent:#ff8c69;--cd-accent-ink:#111316;--work-accent:var(--cd-accent);--work-active-ink:var(--cd-accent-ink);--work-surface:var(--cd-bg);--work-ink:var(--cd-ink);--work-muted:var(--cd-muted);--work-line:var(--cd-rule);--work-line-strong:var(--cd-rule);--cd-bg:var(--aiwa-paper);--cd-raised:var(--aiwa-paper-raised);--cd-ink:var(--aiwa-paper-ink);--cd-muted:var(--aiwa-paper-muted);--cd-rule:var(--aiwa-paper-rule);background:var(--cd-bg);color:var(--cd-ink);min-width:0}
+.light .aiwa-site.cd-page{--cd-accent:#af381e;--cd-accent-ink:#f7f5ef}
 .cd-page main{min-width:0}
 .cd-page :is(button,a,input,select):focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .cd-page button{cursor:pointer}
@@ -56,7 +56,7 @@
 .cd-views button[aria-pressed=true],.cd-filters button[aria-pressed=true]{background:var(--cd-ink);color:var(--cd-bg)}
 .cd-views button:hover:not([aria-pressed=true]),.cd-filters button:hover:not([aria-pressed=true]){background:var(--cd-raised)}
 .cd-filters{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;padding:10px 4px 4px;margin-top:3px}
-.cd-filters button{border:1px solid var(--cd-rule);border-radius:100px;min-height:44px}
+.cd-filters button{border:1px solid var(--cd-rule);border-radius:0;min-height:44px}
 .cd-result{display:flex;justify-content:space-between;gap:12px;color:var(--cd-muted);padding-block:20px;border-bottom:1px solid var(--cd-rule)}
 .cd-result p{margin:0}
 .cd-gallery{list-style:none;margin:0;padding:0}
@@ -370,3 +370,24 @@
 .cd-dossier-website+.cd-dossier-project{border-top:0;margin-top:0;padding-top:20px}
 @media(max-width:767px){.cd-dossier-website{margin-top:18px;gap:10px}}
 @media(prefers-reduced-motion:reduce){.cd-dossier-website-icon,.cd-dossier-website-arrow{transition:none!important}}
+
+/* Renovation: shared motion kit (ticker, statement, reveals), calligraphy and cross-links. */
+.cd-page .work-ticker{margin:0}
+.cd-hero-ink{position:absolute;left:38%;top:clamp(120px,20vh,220px);width:clamp(170px,19vw,300px);pointer-events:none;z-index:0}
+.cd-hero-ink .tech-ink--background{position:static}
+.cd-outro{position:relative;overflow:clip}
+.cd-outro>:not(.work-ink){position:relative;z-index:1}
+.cd-outro-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:clamp(28px,4vw,56px);padding-top:22px;border-top:1px solid var(--cd-rule)}
+.cd-outro-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--cd-ink);text-decoration:none;font:700 var(--type-ui-size)/1.2 var(--type-body)}
+.cd-outro-links a:hover{color:var(--cd-accent)}
+.cd-dossier-related{grid-column:1/-1;border-top:1px solid var(--cd-rule);padding-top:16px}
+.cd-dossier-related ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.cd-dossier-related button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid var(--cd-rule);color:var(--cd-ink);font:600 var(--type-ui-size)/1.2 var(--type-body);transition:background .2s,color .2s}
+.cd-dossier-related button:hover{background:var(--cd-ink);color:var(--cd-bg)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cd-hero{--wx:0;--wy:0}
+  .cd-hero-card{translate:calc(var(--wx)*10px) calc(var(--wy)*8px);transition:translate .6s cubic-bezier(.22,1,.36,1)}
+  .cd-hero-card-1,.cd-hero-card-3{translate:calc(var(--wx)*-14px) calc(var(--wy)*-10px)}
+  .cd-collage-stamp{translate:calc(var(--wx)*18px) calc(var(--wy)*12px);transition:translate .6s cubic-bezier(.22,1,.36,1)}
+}
+@media(max-width:767px){.cd-hero-ink{left:auto;right:var(--aiwa-gutter);top:76px;width:44vw}}

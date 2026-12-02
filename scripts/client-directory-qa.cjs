@@ -20,8 +20,8 @@ execFileSync(process.execPath,["scripts/client-directory-assets.mjs"],{stdio:"in
     const gallery=page.locator(".cd-gallery");
     const cards=page.locator(".cd-gallery [data-client-id]");
     await cards.first().waitFor();
-    assert.equal(await cards.count(),27);
-    assert.equal(await page.locator('[data-client-id="rcs-oman"],[data-client-id="vitamin-phones"]').count(),0);
+    assert.equal(await cards.count(),29);
+    assert.equal(await page.locator('[data-client-id="rcs-oman"],[data-client-id="vitamin-phones"]').count(),2,"owner-confirmed identities display");
     assert.equal(await page.locator(".cd-card-art").first().evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(255, 255, 255)");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),width+": overflow");
     assert.equal(await page.locator(".cd-hero-top").count(),0,"archive header strip removed");
@@ -79,7 +79,7 @@ execFileSync(process.execPath,["scripts/client-directory-assets.mjs"],{stdio:"in
       const expected=[["global-wealth-investments","https://gwi-me.com/"],["fundoo-toys","https://fundootoys.com/"],["aquapetro-chemicals","https://aquapetrochemicals.com/"],["bababuilds","https://bababuilds.com/"],["best-appliances","https://bestappliances.net/"],["flydestini","https://flydestini.com/"],["the-gulf-post","https://thegulfpost.com/"]];
       for(const [id,url] of expected){
         await search.fill("");
-        await page.waitForFunction(()=>document.querySelectorAll(".cd-gallery [data-client-id]").length===27);
+        await page.waitForFunction(()=>document.querySelectorAll(".cd-gallery [data-client-id]").length===29);
         const button=page.locator('[data-client-id="'+id+'"] .cd-card');
         await button.click();await dialog.waitFor({state:"visible"});
         const link=dialog.locator("[data-client-website]");
@@ -95,9 +95,9 @@ execFileSync(process.execPath,["scripts/client-directory-assets.mjs"],{stdio:"in
       await search.fill("fundoo");
     }
     await page.getByRole("button",{name:"Clear search",exact:true}).click();
-    await page.waitForFunction(()=>document.querySelectorAll(".cd-gallery [data-client-id]").length===27);
+    await page.waitForFunction(()=>document.querySelectorAll(".cd-gallery [data-client-id]").length===29);
     await page.getByRole("button",{name:"Food & beverage"}).click();
-    await page.waitForFunction(()=>document.querySelectorAll(".cd-gallery [data-client-id]").length<27);
+    await page.waitForFunction(()=>document.querySelectorAll(".cd-gallery [data-client-id]").length<29);
     assert.ok(await cards.count()>0);
     await page.getByRole("button",{name:"Index",exact:true}).click();
     await page.locator(".cd-gallery-index").waitFor();
@@ -105,7 +105,7 @@ execFileSync(process.execPath,["scripts/client-directory-assets.mjs"],{stdio:"in
     await page.getByRole("button",{name:"All brands"}).click();
     await page.getByRole("button",{name:"Play",exact:true}).click();
     await page.locator(".cd-play-grid").waitFor();
-    assert.equal(await page.locator(".cd-play-tile").count(),27);
+    assert.equal(await page.locator(".cd-play-tile").count(),29);
     if(width>767){const handle=page.getByRole("button",{name:"Move AquaPetro Chemicals card"});await handle.focus();await page.keyboard.press("ArrowRight");assert.match(await page.locator(".cd-play-tile").first().getAttribute("style"),/5px/);await page.getByRole("button",{name:"Reset layout"}).click();}
     await page.getByRole("button",{name:"Gallery",exact:true}).click();await gallery.waitFor();
     await page.locator(".cd-card").first().scrollIntoViewIfNeeded();
