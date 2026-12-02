@@ -11,10 +11,10 @@ const phases=[
 export function WorkProcess(){
  return <section className="work-process work-page__gutter" aria-labelledby="work-process-heading">
   <div className="work-process__top"><span>02 / THE APPROACH</span><span>THE THINKING BEHIND THE WORK</span></div>
-  <h2 id="work-process-heading">NOT JUST<br/>PRETTY <em>PICTURES.</em></h2>
+  <h2 id="work-process-heading" data-work-reveal>NOT JUST<br/>PRETTY <em>PICTURES.</em></h2>
   <div className="work-process__bottom">
    <p>Every project starts with a question. The interesting part is what happens when we refuse the obvious answer.</p>
-   <ol>{phases.map(phase=><li key={phase.number}>
+   <ol>{phases.map(phase=><li key={phase.number} data-work-reveal style={{"--reveal-i":Number(phase.number)-1} as React.CSSProperties}>
     <span>{phase.number}</span><strong>{phase.title}</strong><p>{phase.copy}</p><ArrowDownRight size={24} aria-hidden="true"/>
    </li>)}</ol>
   </div>

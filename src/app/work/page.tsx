@@ -4,6 +4,8 @@ import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { WorkGallery } from "@/components/work-gallery";
 import { WorkProcess } from "@/components/work-process";
 import { WorkHero } from "@/components/work-hero";
+import { WorkTicker } from "@/components/work-ticker";
+import { WorkMotion } from "@/components/work-motion";
 import "@/components/aiwa-polish.css";
 import "./work-directory.css";
 
@@ -22,10 +24,12 @@ export default function WorkDirectory() {
   return (
     <div className="aiwa-site work-page">
       <AiwaInnerHeader />
+      <WorkMotion />
       <main id="main-content">
         <WorkHero />
+        <WorkTicker />
         <section className="work-page__paper" aria-labelledby="work-index-title" id="work-index">
-          <div className="work-page__index-header work-page__gutter">
+          <div className="work-page__index-header work-page__gutter" data-work-reveal>
             <div>
               <span className="work-page__eyebrow">01 / PORTFOLIO</span>
               <h2 id="work-index-title">Selected work<span>.</span></h2>
@@ -35,12 +39,12 @@ export default function WorkDirectory() {
           <WorkGallery />
           <p className="work-page__disclosure work-page__gutter">Illustrations shown are original conceptual editorial artwork, not documentary campaign photography.</p>
         </section>
-        <section className="work-page__tech-callout work-page__gutter" aria-labelledby="work-tech-title">
+        <section className="work-page__tech-callout work-page__gutter" aria-labelledby="work-tech-title" data-work-reveal>
           <div><span className="work-page__eyebrow">DEVELOPMENT / PRODUCTS / SYSTEMS</span><h2 id="work-tech-title">Beautifully<br/><em>engineered.</em></h2></div>
           <div><p>Explore responsive websites, AI products, business software and the technology behind them.</p><a className="work-page__contact-link" href="/work/technology">TECHNOLOGY PORTFOLIO <ArrowUpRight size={23} aria-hidden="true"/></a></div>
         </section>
         <WorkProcess />
-        <section className="work-page__outro work-page__gutter" aria-labelledby="work-outro-title">
+        <section className="work-page__outro work-page__gutter" aria-labelledby="work-outro-title" data-work-reveal>
           <span className="work-page__eyebrow">HAVE SOMETHING IN MIND?</span>
           <h2 id="work-outro-title">LET’S MAKE<br/><em>SOME NOISE.</em></h2>
           <a href="/contact" className="work-page__contact-link">START A CONVERSATION <ArrowUpRight size={25} aria-hidden="true"/></a>
