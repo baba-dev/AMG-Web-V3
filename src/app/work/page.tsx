@@ -5,6 +5,7 @@ import { WorkGallery } from "@/components/work-gallery";
 import { WorkProcess } from "@/components/work-process";
 import { WorkHero } from "@/components/work-hero";
 import { WorkTicker } from "@/components/work-ticker";
+import { WorkManifesto } from "@/components/work-manifesto";
 import { WorkMotion } from "@/components/work-motion";
 import "@/components/aiwa-polish.css";
 import "./work-directory.css";
@@ -25,9 +26,11 @@ export default function WorkDirectory() {
     <div className="aiwa-site work-page">
       <AiwaInnerHeader />
       <WorkMotion />
+      <div className="work-progress" aria-hidden="true" data-work-progress />
       <main id="main-content">
         <WorkHero />
         <WorkTicker />
+        <WorkManifesto />
         <section className="work-page__paper" aria-labelledby="work-index-title" id="work-index">
           <div className="work-page__index-header work-page__gutter" data-work-reveal>
             <div>

@@ -9,7 +9,7 @@ const phases=[
 
 /** An agency approach, not invented client-specific outcomes. */
 export function WorkProcess(){
- return <section className="work-process work-page__gutter" aria-labelledby="work-process-heading">
+ return <section className="work-process work-page__gutter" data-work-scrub aria-labelledby="work-process-heading">
   <div className="work-process__top"><span>02 / THE APPROACH</span><span>THE THINKING BEHIND THE WORK</span></div>
   <h2 id="work-process-heading" data-work-reveal>NOT JUST<br/>PRETTY <em>PICTURES.</em></h2>
   <div className="work-process__bottom">

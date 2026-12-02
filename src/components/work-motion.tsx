@@ -28,6 +28,58 @@ export function WorkMotion() {
       cleanups.push(() => { io.disconnect(); delete root.dataset.motion; });
     }
 
+    // Scroll-scrubbed progress (0 to 1) for statements and the approach rule.
+    const scrubs = Array.from(root.querySelectorAll<HTMLElement>("[data-work-scrub]"));
+    const bar = root.querySelector<HTMLElement>("[data-work-progress]");
+    if (scrubs.length || bar) {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const vh = window.innerHeight;
+        for (const node of scrubs) {
+          const rect = node.getBoundingClientRect();
+          const raw = (vh * 0.85 - rect.top) / (vh * 0.45 + rect.height * 0.5);
+          node.style.setProperty("--p", Math.min(1, Math.max(0, raw)).toFixed(3));
+        }
+        if (bar) {
+          const max = document.documentElement.scrollHeight - vh;
+          bar.style.setProperty("--progress", (max > 0 ? window.scrollY / max : 0).toFixed(4));
+        }
+      };
+      const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      root.dataset.scrub = "on";
+      cleanups.push(() => {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+        delete root.dataset.scrub;
+      });
+    }
+
+    // Count-up numbers; the final value is already in the markup.
+    const counters = Array.from(root.querySelectorAll<HTMLElement>("[data-count-to]"));
+    if ("IntersectionObserver" in window && counters.length) {
+      const io = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          io.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          const to = Number(el.dataset.countTo);
+          const start = performance.now();
+          const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / 1100);
+            el.textContent = String(Math.round(to * (1 - Math.pow(1 - t, 3)))).padStart(2, "0");
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      }, { threshold: 0.6 });
+      counters.forEach((node) => io.observe(node));
+      cleanups.push(() => io.disconnect());
+    }
+
     // Ticker sleeps when offscreen.
     const ticker = root.querySelector<HTMLElement>("[data-work-ticker]");
     if (ticker && "IntersectionObserver" in window) {
