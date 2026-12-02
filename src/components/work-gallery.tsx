@@ -149,6 +149,7 @@ export function WorkGallery() {
                 <div className="work-gallery__caption">
                   <strong className="work-gallery__client">{project.client}</strong>
                   <span className="work-gallery__title">{project.title}</span>
+                  <span className="work-gallery__desc">{project.shortDescription}</span>
                   <span className="work-gallery__discipline">{project.discipline}</span>
                 </div>
                 <ArrowUpRight className="work-gallery__row-arrow" size={28} strokeWidth={1.5} aria-hidden="true" />
