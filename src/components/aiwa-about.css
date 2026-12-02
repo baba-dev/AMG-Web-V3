@@ -1,19 +1,25 @@
+/* Homepage About: "04 / ABOUT US". Same editorial pattern as the Development
+   page's IoT strip (kicker + headline + short copy, then a row of cards over
+   outlined backdrop words) but built on the homepage paper tokens, so it
+   follows light/dark and never introduces a route palette. Nothing is pinned:
+   the row is a native swipeable strip below 1100px and a four-up row above. */
 .aiwa-about {
-  --about-ink: var(--aiwa-about-ink);
-  --about-muted: var(--aiwa-muted);
-  --about-hairline: var(--aiwa-rule);
+  --about-ink: var(--aiwa-paper-ink);
+  --about-muted: var(--aiwa-paper-muted);
+  --about-rule: var(--aiwa-paper-rule);
   --aiwa-about-progress: 1;
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.6vw, 36px);
   width: 100%;
   min-height: 100svh;
-  padding: clamp(30px, 3.6vw, 56px) var(--aiwa-gutter) clamp(40px, 5vw, 78px);
+  padding: clamp(30px, 3.6vw, 56px) var(--aiwa-gutter) clamp(32px, 4.4vw, 64px);
   overflow: clip;
-  background: var(--aiwa-surface-raised);
-  transition: background-color .55s ease, color .55s ease;
+  background: var(--aiwa-paper);
   color: var(--about-ink);
 }
-
 .aiwa-about::before,
 .aiwa-about::after {
   content: "";
@@ -24,583 +30,255 @@
   height: 1px;
   pointer-events: none;
 }
-.aiwa-about::before { background: var(--aiwa-rule-subtle); }
+.aiwa-about::before { background: var(--about-rule); }
 .aiwa-about::after {
   background: var(--about-ink);
   transform-origin: left;
   transform: scaleX(var(--aiwa-about-progress));
 }
 
-.aiwa-about__topline {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  text-transform: uppercase;
-}
-.aiwa-about__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 13px;
-  white-space: nowrap;
-}
-.aiwa-about__indicator {
-  display: inline-block;
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--about-ink);
-  animation: aiwa-about-pulse 3.4s ease-in-out infinite;
-}
-.aiwa-about__index {
-  text-align: right;
-  color: var(--about-muted);
-  white-space: nowrap;
-}
-
-.aiwa-about__content {
+.aiwa-about__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr);
+  gap: clamp(18px, 5vw, 78px);
+  align-items: end;
   width: 100%;
-  max-width: 1680px;
-  margin: clamp(66px, 7.1vw, 112px) auto 0;
+  max-width: 1720px;
+  margin: 0 auto;
+}
+.aiwa-about__title { min-width: 0; }
+.aiwa-about__eyebrow {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--about-rule);
+  font: 500 var(--type-eyebrow-size)/1.2 var(--type-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .aiwa-about__heading {
-  transition: color .55s ease;
-  display: block;
-  width: 100%;
-  margin: 0;
+  margin: clamp(14px, 1.6vw, 24px) 0 0;
   color: var(--about-ink);
+  font: 400 var(--type-about)/var(--leading-display) var(--type-display);
+  letter-spacing: var(--tracking-display);
   text-transform: uppercase;
 }
 .aiwa-about__line {
   display: block;
-  max-width: 100%;
   width: max-content;
+  max-width: 100%;
   margin: -.025em 0;
   padding: .05em 0 .065em;
   overflow: hidden;
+  white-space: nowrap;
 }
 .aiwa-about__line-text {
   display: block;
-  max-width: 100%;
   width: max-content;
-  will-change: auto;
+  max-width: 100%;
   backface-visibility: hidden;
 }
-.aiwa-about[data-motion="scrub"] .aiwa-about__line-text {
-  will-change: transform, opacity;
-}
-.aiwa-about__line-text em {;
-}
-
-/* The lower rule, paragraph, location stamp and CTA appear in a second beat.
-   Copy now aligns with the headline's left gutter, not as a floating aside. */
-.aiwa-about__lower {
-  display: grid;
-  grid-template-areas:
-    "rule rule"
-    "copy location";
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, .55fr);
-  column-gap: clamp(32px, 6vw, 108px);
-  row-gap: clamp(27px, 3vw, 47px);
-  margin-top: clamp(41px, 5.1vw, 80px);
-}
-.aiwa-about__rule {
-  grid-area: rule;
-  width: 100%;
-  height: 1px;
-  background: var(--about-hairline);
-  transform-origin: left center;
-}
+.aiwa-about[data-motion="scrub"] .aiwa-about__line-text,
+.aiwa-about[data-motion="scrub"] .aiwa-about-card { will-change: transform, opacity; }
 .aiwa-about__aside {
-  grid-area: copy;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
 }
 .aiwa-about__description {
-  transition: color .55s ease;
-  max-width: 670px;
+  max-width: 44ch;
   margin: 0;
-  color: var(--aiwa-about-copy);
-}
-.aiwa-about__location {
-  grid-area: location;
-  display: flex;
-  justify-self: end;
-  align-self: start;
-  align-items: center;
-  gap: clamp(13px, 1.85vw, 30px);
   color: var(--about-muted);
-  white-space: nowrap;
-  text-transform: uppercase;
+  font: 400 var(--type-body-size)/var(--leading-body) var(--type-body);
 }
-.aiwa-about__plus {
-  display: inline-block;
-  flex: none;
-  color: var(--about-ink);
-  font-size: clamp(43px, 5vw, 80px);
-  font-weight: 300;
-  line-height: .7;
-  transform-origin: 50% 50%;
-}
-
 .aiwa-about__cta {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(26px, 4vw, 70px);
-  min-height: 48px;
-  margin-top: clamp(20px, 2.7vw, 43px);
-  padding: 0 0 12px;
-  color: var(--about-ink);
+  gap: clamp(31px, 4vw, 65px);
+  min-height: 52px;
+  margin-top: clamp(18px, 2vw, 28px);
+  padding: 8px 10px 8px 19px;
+  background: var(--about-ink);
+  color: var(--aiwa-paper);
+  font: 600 var(--type-ui-size)/1 var(--type-body);
+  letter-spacing: var(--tracking-label);
   text-decoration: none;
   white-space: nowrap;
-}
-.aiwa-about__cta::before,
-.aiwa-about__cta::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  pointer-events: none;
-}
-.aiwa-about__cta::before { background: var(--aiwa-rule-strong); }
-.aiwa-about__cta::after {
-  background: var(--about-ink);
-  transform-origin: right center;
-  transform: scaleX(0);
-  transition: transform .45s cubic-bezier(.22,1,.36,1);
 }
 .aiwa-about__cta-icon {
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--aiwa-rule-strong);
+  width: 34px;
+  height: 34px;
+  border: 1px solid currentColor;
   border-radius: 50%;
-  transition: color .35s ease, background-color .35s ease,
-              border-color .35s ease, transform .35s cubic-bezier(.22,1,.36,1);
-}
-.aiwa-about__cta:hover::after,
-.aiwa-about__cta:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+  transition: color .35s ease, background-color .35s ease, transform .35s cubic-bezier(.22,1,.36,1);
 }
 .aiwa-about__cta:hover .aiwa-about__cta-icon,
 .aiwa-about__cta:focus-visible .aiwa-about__cta-icon {
-  color: var(--aiwa-surface-raised);
-  background: var(--about-ink);
-  border-color: var(--about-ink);
-  transform: translate(4px,-4px) rotate(5deg);
+  background: var(--aiwa-paper);
+  color: var(--about-ink);
+  transform: translate(3px,-3px);
+}
+.aiwa-about__cta:focus-visible,
+.aiwa-about__track:focus-visible { outline: 3px solid var(--about-ink); outline-offset: 3px; }
+
+.aiwa-about__rule {
+  width: 100%;
+  max-width: 1720px;
+  height: 1px;
+  margin: 0 auto;
+  background: var(--about-rule);
+  transform-origin: left center;
 }
 
-.aiwa-about__footer {
+/* ---- Card row ---- */
+.aiwa-about__stage {
+  position: relative;
+  flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  width: 100%;
-  max-width: 1680px;
-  margin: clamp(46px, 6.5vw, 93px) auto 0;
-  padding-top: 13px;
-  border-top: 1px solid var(--aiwa-rule-subtle);
+  flex-direction: column;
+  justify-content: center;
+  margin-inline: calc(-1 * var(--aiwa-gutter));
+  min-width: 0;
+  overflow-x: clip;
+}
+.aiwa-about__ghost {
+  position: absolute;
+  left: 0;
+  bottom: -4%;
+  z-index: 0;
+  white-space: nowrap;
+  color: transparent;
+  font: 400 clamp(110px, 15vw, 240px)/1 var(--type-display);
+  letter-spacing: var(--tracking-display);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--about-ink) 16%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+.aiwa-about__track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: clamp(14px, 2vw, 28px);
+  padding: 10px var(--aiwa-gutter) 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--aiwa-gutter);
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.aiwa-about-card {
+  position: relative;
+  flex: 0 0 min(80vw, 380px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(12px, 1.5vw, 18px);
+  scroll-snap-align: start;
+  background: color-mix(in srgb, var(--aiwa-paper) 93%, var(--about-ink));
+  border: 1px solid var(--about-rule);
+  border-radius: 16px;
+  transition: border-color .3s ease, box-shadow .5s cubic-bezier(.22,1,.36,1);
+}
+@media (hover: hover) {
+  .aiwa-about-card:hover {
+    border-color: var(--about-ink);
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--about-ink) 14%, transparent);
+  }
+  .aiwa-about-card:hover .aiwa-about-card__image { transform: scale(1.05); }
+}
+.aiwa-about-card__art {
+  position: relative;
+  margin: 0 0 4px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #171717;
+}
+.aiwa-about-card__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgb(0 0 0 / 62%));
+  pointer-events: none;
+}
+.aiwa-about-card__image {
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(.22,1,.36,1);
+}
+.aiwa-about-card__tag {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+  color: #fff;
+  font: 500 var(--type-meta-size)/1.3 var(--type-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.aiwa-about-card__hook {
+  margin: 6px 0 0;
+  color: var(--about-ink);
+  font: 400 clamp(24px, 2.4vw, 38px)/1 var(--type-display);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+.aiwa-about-card h3 {
+  margin: 0;
+  font: 600 var(--type-body-large)/1.2 var(--type-body);
+  letter-spacing: var(--tracking-body);
+}
+.aiwa-about-card__copy {
+  margin: 0;
   color: var(--about-muted);
+  font: 400 var(--type-body-size)/var(--leading-body) var(--type-body);
 }
-@keyframes aiwa-about-pulse {
-  0%, 100% { opacity: .48; transform: scale(.82); }
-  52% { opacity: 1; transform: scale(1.08); }
+.aiwa-about__rail {
+  display: none;
+  height: 2px;
+  margin: 6px var(--aiwa-gutter) 0;
+  background: var(--about-rule);
 }
-@media (max-width: 1080px) {
-  .aiwa-about__heading {; }
-  .aiwa-about__lower { grid-template-columns: minmax(0,1.2fr) minmax(210px,.7fr); }
+.aiwa-about__rail span {
+  display: block;
+  height: 100%;
+  background: var(--about-ink);
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+/* Wide: all four cards sit side by side (nothing hidden off-screen). */
+@media (min-width: 1100px) {
+  .aiwa-about__track { overflow: visible; scroll-snap-type: none; }
+  .aiwa-about-card { flex: 1 1 0; min-width: 0; }
+  .aiwa-about__rail { display: block; }
+}
+@media (max-width: 760px) {
+  .aiwa-about__head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
-  .aiwa-about {
-    padding-top: 29px;
-    padding-bottom: 48px;
-  }
-  .aiwa-about__topline { gap: 10px; }
-  .aiwa-about__eyebrow { gap: 9px; }
-  .aiwa-about__indicator { width: 6px; height: 6px; }
-  .aiwa-about__index {; }
-  .aiwa-about__content { margin-top: clamp(61px, 13vw, 88px); }
-  .aiwa-about__heading {;
-  }
-  .aiwa-about__line { padding: .045em 0 .058em; margin: -.02em 0; }
-  .aiwa-about__lower {
-    grid-template-areas:
-      "rule"
-      "location"
-      "copy";
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 27px;
-    margin-top: clamp(45px, 10vw, 62px);
-  }
-  .aiwa-about__location { justify-self: start; }
-  .aiwa-about__plus { font-size: 53px; }
-  .aiwa-about__description { max-width: 39ch; }
-  .aiwa-about__cta { margin-top: 31px; min-height: 49px; gap: 36px; }
-  .aiwa-about__footer { margin-top: 60px; padding-top: 12px; }
-}
-@media (max-width: 390px) {
-  .aiwa-about__heading {; }
-  .aiwa-about__description {; }
-  .aiwa-about__footer { margin-top: 45px; }
+  .aiwa-about { min-height: 0; padding-top: 25px; padding-bottom: 40px; }
+  .aiwa-about__line { white-space: normal; }
+  .aiwa-about__cta { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .aiwa-about::after { transform: scaleX(1) !important; }
-  .aiwa-about__indicator { animation: none !important; opacity: 1; transform: none; }
-  .aiwa-about__line-text,
   .aiwa-about__eyebrow,
-  .aiwa-about__index,
-  .aiwa-about__location,
+  .aiwa-about__line-text,
   .aiwa-about__description,
   .aiwa-about__cta,
   .aiwa-about__rule,
-  .aiwa-about__plus {
+  .aiwa-about__ghost,
+  .aiwa-about__rail span,
+  .aiwa-about-card {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
     will-change: auto !important;
   }
+  .aiwa-about-card__image { transition: none; }
 }
-
-
-/* The reference About section uses a large media portrait with a much
-   smaller statement and editorial copy on a LIGHT canvas. This is Aiwa's
-   published film still, falling back to the first-party portfolio artwork. */
-.aiwa-about,.light .aiwa-about {
-  --about-ink:#090909;
-  --about-muted:#494a46;
-  --about-hairline:rgba(12,12,12,.19);
-  min-height:100svh;
-  padding:clamp(27px,3.5vw,52px) clamp(18px,3.3vw,56px) clamp(32px,5vw,70px);
-  background:#f5f5f3;
-  color:var(--about-ink);
-  transition:none;
-}
-.aiwa-about::before {background:var(--about-hairline);}
-.aiwa-about::after {background:#171717;}
-.aiwa-about__topline {
-  max-width:1720px;
-  margin:0 auto;
-  color:#0a0a0a;
-}
-.aiwa-about__eyebrow {gap:9px;}
-.aiwa-about__index {color:#686861;}
-.aiwa-about__content {
-  display:grid;
-  grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
-  grid-template-areas:"media heading" "media lower";
-  align-items:center;
-  column-gap:clamp(34px,5vw,98px);
-  row-gap:0;
-  max-width:1720px;
-  min-height:clamp(620px,82svh,880px);
-  margin:clamp(27px,4vw,52px) auto 0;
-}
-.aiwa-about__media {
-  position:relative;grid-area:media;min-width:0;
-  width:100%;height:100%;max-height:680px;
-  overflow:hidden;
-  margin:0;
-  background:#a72c31 url('/media/work/casabella-oman.svg') center/cover no-repeat;
-  isolation:isolate;
-}
-.aiwa-about__media img {
-  display:block;width:100%;height:100%;min-height:510px;
-  object-fit:cover;object-position:48% center;
-  filter:saturate(1.02) contrast(1.08);
-  transform:scale(1.04);
-}
-.aiwa-about__media figcaption {
-  position:absolute;bottom:21px;left:21px;z-index:2;
-  color:#fff;
-  text-shadow:0 2px 16px #000b;
-}
-.aiwa-about__heading {
-  grid-area:heading;
-  align-self:end;
-  color:#090909;
-  padding-top:clamp(16px,2vw,32px);
-}
-.aiwa-about__line {width:max-content;padding:.035em 0 .065em;margin:-.025em 0;}
-.aiwa-about__line-text {font-weight:400;}
-.aiwa-about__line-text em {;}
-.aiwa-about__lower {
-  grid-area:lower;
-  align-self:start;
-  display:grid;
-  grid-template-areas:"rule" "copy" "location";
-  grid-template-columns:minmax(0,1fr);
-  row-gap:clamp(18px,2vw,28px);
-  margin:clamp(23px,3vw,47px) 0 0;
-}
-.aiwa-about__rule {background:#bdbdb7;}
-.aiwa-about__aside {align-items:flex-start;}
-.aiwa-about__description {
-  max-width:48ch;
-  color:#373731;
-}
-.aiwa-about__location {
-  justify-self:start;
-  color:#5b5b55;
-}
-.aiwa-about__plus {font-size:34px;color:#111;}
-.aiwa-about__cta {
-  gap:clamp(31px,4vw,65px);
-  margin-top:25px;
-  padding:8px 10px 8px 19px;
-  min-height:52px;
-  color:#fff;
-  background:#080808;
-}
-.aiwa-about__cta::before,.aiwa-about__cta::after {display:none;}
-.aiwa-about__cta-icon {border-color:#fff;color:#fff;width:34px;height:34px;}
-.aiwa-about__cta:hover .aiwa-about__cta-icon,
-.aiwa-about__cta:focus-visible .aiwa-about__cta-icon {background:#fff;color:#080808;border-color:#fff;}
-.aiwa-about__footer {max-width:1720px;border-color:#bdbdb7;color:#696962;margin:clamp(27px,3.5vw,60px) auto 0;}
-@media(max-width:1000px){
- .aiwa-about__content {column-gap:26px;min-height:600px;}
- .aiwa-about__heading {;}
- .aiwa-about__media {max-height:570px;}
- .aiwa-about__media img {min-height:500px;}
-}
-@media(max-width:700px) {
- .aiwa-about {padding:25px 16px 45px;min-height:0;}
- .aiwa-about__content {
-  display:flex;flex-direction:column;align-items:stretch;
-  min-height:0;margin:25px auto 0;gap:0;
- }
- .aiwa-about__topline {;}
- .aiwa-about__media {width:100%;height:auto;max-height:none;aspect-ratio:1.19/1;margin-bottom:25px;}
- .aiwa-about__media img {height:100%;min-height:0;object-position:50% center;}
- .aiwa-about__media figcaption {left:13px;bottom:14px;}
- .aiwa-about__heading {
-  padding-top:0;
- }
- .aiwa-about__lower {display:flex;flex-direction:column;gap:18px;margin-top:26px;}
- .aiwa-about__description {;}
- .aiwa-about__cta {margin-top:23px;min-height:48px;}
- .aiwa-about__location {;}
- .aiwa-about__footer {margin-top:38px;}
-}
-@media(max-width:390px){
- .aiwa-about__heading {;}
-}
-
-/* YouTube's supplied showreel thumb contains black letterbox bars.
-   Crop them optically rather than showing two horizontal black bands in
-   the otherwise full-bleed reference-style About image. */
-.aiwa-about__media img {transform:scale(1.33);}
-@media(max-width:700px){.aiwa-about__media img {transform:scale(1.28);}}
-
-
-/* 2026 final reference comparison: the original observed About panel has
-   headline/copy on the LEFT and full-height image on the RIGHT. The previous
-   Aiwa split reversed that hierarchy and made the text four lines tall. */
-@media(min-width:701px) {
-  .aiwa-about__content {
-    grid-template-areas:"heading media" "lower media";
-    grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);
-    grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr);
-    column-gap:clamp(23px,2.6vw,42px);
-    min-height:clamp(665px,84svh,790px);
-    margin-top:clamp(20px,3vw,44px);
-  }
-  .aiwa-about__media {
-    max-height:775px;
-    height:100%;
-    margin:0;
-  }
-  .aiwa-about__media img {min-height:100%;}
-  .aiwa-about__heading {
-    align-self:end;
-    padding-top:clamp(18px,3vw,42px);
-    margin-bottom:12px;
-  }
-  .aiwa-about__line {white-space:nowrap;}
-  .aiwa-about__lower {
-    align-self:stretch;
-    margin:0;
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-    justify-content:flex-start;
-    gap:clamp(20px,2.5vw,34px);
-  }
-  .aiwa-about__aside {display:flex;flex-direction:column;align-items:flex-start;}
-  .aiwa-about__description {;
-    max-width:51ch;
-  }
-  .aiwa-about__cta {margin-top:clamp(32px,7vh,80px);}
-  .aiwa-about__location {display:none;}
-  .aiwa-about__footer {display:none;}
-}
-@media(max-width:700px){
-  /* Mobile remains image-first, avoiding long blank scroll gaps. */
-  .aiwa-about__heading {;}
-  .aiwa-about__line {white-space:normal;}
-}
-.aiwa-about__eyebrow {
-  gap:0;
-  padding:8px 14px;
-  border:1px solid rgba(0,0,0,.17);
-}
-.aiwa-about__indicator {display:none;}
-
-/* Authentic Aiwa archive wall. The four frames are recovered from Aiwa's
-   former public website and are presented as an editorial contact sheet,
-   rather than being misrepresented as a single campaign photograph. */
-.aiwa-about__archive {
-  --archive-gap: clamp(3px, .34vw, 6px);
-  background: #111;
-}
-.aiwa-about__archive-grid {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: var(--archive-gap);
-  background: #f5f5f3;
-}
-.aiwa-about__archive-frame {
-  position: relative;
-  display: block;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  background: #171717;
-}
-.aiwa-about__archive-frame--lead { grid-area: 1 / 1 / 3 / 3; }
-.aiwa-about__archive-frame--casabella { grid-area: 1 / 3 / 2 / 5; }
-.aiwa-about__archive-frame--mymo { grid-area: 2 / 3 / 3 / 4; }
-.aiwa-about__archive-frame--production { grid-area: 2 / 4 / 3 / 5; }
-.aiwa-about__archive .aiwa-about__archive-image {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: center;
-  filter: saturate(.78) contrast(1.08);
-  transform: scale(1.015);
-  transition: filter .7s cubic-bezier(.22,1,.36,1),
-              transform 1.2s cubic-bezier(.22,1,.36,1);
-}
-.aiwa-about__archive-frame--lead .aiwa-about__archive-image { object-position: center 42%; }
-.aiwa-about__archive-frame--production .aiwa-about__archive-image { object-position: center 38%; }
-.aiwa-about__archive:hover .aiwa-about__archive-image {
-  filter: saturate(1.05) contrast(1.04);
-  transform: scale(1.055);
-}
-.aiwa-about__archive-frame:nth-child(2) .aiwa-about__archive-image { transition-delay: 45ms; }
-.aiwa-about__archive-frame:nth-child(3) .aiwa-about__archive-image { transition-delay: 90ms; }
-.aiwa-about__archive-frame:nth-child(4) .aiwa-about__archive-image { transition-delay: 135ms; }
-.aiwa-about__archive::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, transparent 62%, rgba(0,0,0,.5)),
-    linear-gradient(90deg, rgba(255,72,29,.18), transparent 34%, transparent 72%, rgba(0,161,255,.12));
-  mix-blend-mode: multiply;
-}
-.aiwa-about__archive-signal {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: clamp(82px, 9vw, 142px);
-  aspect-ratio: 1;
-  border: 1px solid rgba(255,255,255,.82);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(7,7,7,.66);
-  box-shadow: 0 0 0 8px rgba(7,7,7,.18), 0 15px 38px rgba(0,0,0,.28);
-  transform: translate(-50%,-50%);
-  backdrop-filter: blur(5px);
-  font: 600 clamp(6px, .48vw, 8px)/1 var(--font-geist-mono), ui-monospace, monospace;
-  letter-spacing: .04em;
-  text-align: center;
-}
-.aiwa-about__archive-signal::before,
-.aiwa-about__archive-signal::after {
-  content: "";
-  position: absolute;
-  inset: 13%;
-  border: 1px solid rgba(255,255,255,.28);
-  border-radius: 50%;
-}
-.aiwa-about__archive-signal::after { inset: 28%; }
-.aiwa-about__archive-signal span:first-child {
-  position: relative;
-  z-index: 1;
-  margin-top: 10%;
-  font: 400 clamp(21px, 2.4vw, 39px)/.8 var(--font-aiwa-poster), Impact, sans-serif;
-  letter-spacing: -.035em;
-}
-.aiwa-about__archive-signal span:not(:first-child) { position: relative; z-index: 1; opacity: .72; }
-.aiwa-about__archive figcaption {
-  left: clamp(12px,1.5vw,24px);
-  right: clamp(12px,1.5vw,24px);
-  bottom: clamp(12px,1.5vw,24px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: clamp(11px, .95vw, 15px);
-}
-.aiwa-about__archive figcaption span:last-child {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: clamp(8px, .62vw, 10px);
-  letter-spacing: .02em;
-  text-align: right;
-}
-@media(max-width:700px) {
-  .aiwa-about__archive { aspect-ratio: 1 / 1.08; }
-  .aiwa-about__archive-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 1.45fr 1fr 1fr;
-  }
-  .aiwa-about__archive-frame--lead { grid-area: 1 / 1 / 2 / 3; }
-  .aiwa-about__archive-frame--casabella { grid-area: 2 / 1 / 3 / 2; }
-  .aiwa-about__archive-frame--mymo { grid-area: 2 / 2 / 3 / 3; }
-  .aiwa-about__archive-frame--production { grid-area: 3 / 1 / 4 / 3; }
-  .aiwa-about__archive-frame--production .aiwa-about__archive-image { object-position: center 32%; }
-  .aiwa-about__archive-signal { width: 88px; top: 46%; }
-  .aiwa-about__archive-signal span:first-child { font-size: 24px; }
-  .aiwa-about__archive figcaption { font-size: 10px; }
-  .aiwa-about__archive figcaption span:last-child { display: none; }
-}
-@media(prefers-reduced-motion: reduce) {
-  .aiwa-about__archive .aiwa-about__archive-image { transition: none; transform: none; }
-}
-
-/* Canonical editorial type roles. */
-.aiwa-about{font-family:var(--type-body);}
-.aiwa-about__topline{font:600 var(--type-eyebrow-size)/1.2 var(--type-body);letter-spacing:var(--tracking-label);}
-.aiwa-about__heading{font:400 var(--type-about)/.95 var(--type-display);letter-spacing:var(--tracking-display);}
-.aiwa-about__line-text em{font-family:var(--type-emphasis);font-style:italic;font-weight:900;letter-spacing:-.045em;}
-.aiwa-about__description{font:400 var(--type-body-size)/var(--leading-body) var(--type-body);letter-spacing:var(--tracking-body);}
-.aiwa-about__location{font:600 var(--type-meta-size)/1.3 var(--type-body);}
-.aiwa-about__cta{font:700 var(--type-ui-size)/1.2 var(--type-body);}
-.aiwa-about__eyebrow{font:600 var(--type-eyebrow-size)/1.2 var(--type-body);}
-.aiwa-about__media figcaption{font:500 var(--type-meta-size)/1.3 var(--type-body);}
-.aiwa-about__index{font:500 var(--type-meta-size)/1.3 var(--type-mono);}
-.aiwa-about__footer{font:500 var(--type-meta-size)/1.3 var(--type-mono);}
