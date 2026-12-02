@@ -6,6 +6,7 @@ import { ArrowDown, Globe2, Menu, Play, VolumeX, X } from "lucide-react";
 import { AiwaSpecialisms } from "@/components/aiwa-specialisms";
 import { AiwaAbout } from "@/components/aiwa-about";
 import { AiwaWorkShowcase } from "@/components/aiwa-work";
+import { AiwaSaas } from "@/components/aiwa-saas";
 import { ModeToggle } from "@/components/mode-toggle";
 import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
 import { AiwaFilmPlayer, type FilmOrigin } from "@/components/aiwa-film-player";
@@ -312,6 +313,7 @@ export function AiwaHero() {
       <AiwaSpecialisms />
       <AiwaAbout />
       <AiwaWorkShowcase />
+      <AiwaSaas />
       <AiwaFilmPlayer
         open={filmOpen}
         origin={filmOrigin}

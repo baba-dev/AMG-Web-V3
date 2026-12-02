@@ -1,0 +1,37 @@
+/* Shared SaaS illustration styles (hero art and offering scenes), used by /saas and the homepage section. */
+.saas-art{display:block;width:100%;height:auto;max-height:78vh;color:var(--saas-ink);overflow:visible}
+.saas-art__ring{transform-box:fill-box;transform-origin:center}
+.saas-art__win,.saas-art__env,.saas-art__at,.saas-art__spark{transform-box:fill-box;transform-origin:center}
+.saas-art__letter{transform-box:fill-box}
+/* Illustration motion; static without it, paused offscreen */
+@keyframes saas-pop{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes saas-slide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes saas-float{50%{transform:translateY(-14px) rotate(1.5deg)}}
+@keyframes saas-spin{to{transform:rotate(360deg)}}
+@keyframes saas-twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes saas-flap{0%,25%{transform:scaleY(1)}40%,70%{transform:scaleY(-1)}85%,100%{transform:scaleY(1)}}
+@keyframes saas-letter{0%,25%{transform:translateY(0)}45%,70%{transform:translateY(-78px)}85%,100%{transform:translateY(0)}}
+@keyframes saas-led{50%{opacity:.25}}
+@keyframes saas-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes saas-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes saas-print{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes saas-flow{to{stroke-dashoffset:-28}}
+@keyframes saas-fly{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(250px) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .saas-art__ring{animation:saas-spin 60s linear infinite}.saas-art__ring--rev{animation-direction:reverse;animation-duration:90s}
+ .saas-art__win--a{animation:saas-float 7s ease-in-out infinite}.saas-art__win--b{animation:saas-float 8s -2s ease-in-out infinite}.saas-art__win--c{animation:saas-float 6.5s -4s ease-in-out infinite}
+ .saas-art__at{animation:saas-float 5.5s -1s ease-in-out infinite}
+ .saas-art__flap{transform-box:fill-box;transform-origin:50% 0;animation:saas-flap 7s ease-in-out infinite}
+ .saas-art__letter{animation:saas-letter 7s ease-in-out infinite}
+ .saas-art__spark{animation:saas-twinkle 3.2s ease-in-out infinite}.saas-art__spark--1{animation-delay:-.8s}.saas-art__spark--2{animation-delay:-1.6s}.saas-art__spark--3{animation-delay:-2.4s}
+ .saas-scene__pop{transform-box:fill-box;transform-origin:center;animation:saas-pop .55s both cubic-bezier(.22,1,.36,1)}
+ .saas-scene__slide{animation:saas-slide .6s both cubic-bezier(.22,1,.36,1)}
+ .saas-scene__led{animation:saas-led 1.6s ease-in-out infinite}
+ .saas-scene__float{animation:saas-float 5s ease-in-out infinite}
+ .saas-scene__flow{animation:saas-flow 1.2s linear infinite}
+ .saas-scene__sign{stroke-dasharray:1;animation:saas-draw 1.6s .4s both ease-out}
+ .saas-scene__bar{transform-box:fill-box;transform-origin:bottom;animation:saas-grow .8s both cubic-bezier(.22,1,.36,1)}
+ .saas-scene__receipt{transform-box:fill-box;transform-origin:top;animation:saas-print 1.2s .5s both cubic-bezier(.22,1,.36,1)}
+ [data-work-pause][data-running="false"] :is(.saas-art__ring,.saas-art__win,.saas-art__at,.saas-art__flap,.saas-art__letter,.saas-art__spark,.saas-scene__led,.saas-scene__float,.saas-scene__flow),
+ .saas-art[data-running="false"] *{animation-play-state:paused}
+}

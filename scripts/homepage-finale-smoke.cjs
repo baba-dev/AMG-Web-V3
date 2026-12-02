@@ -95,12 +95,14 @@ async function checkViewport(browser,w,h) {
   page.on("pageerror",e=>errors.push(e.message));
   await navigate(page,"/");
   const data=await assertGlobalStructure(page,"/");
-  const workToFooter=await page.evaluate(()=>{
+  const gaps=await page.evaluate(()=>{
     const work=document.querySelector("#work").getBoundingClientRect();
+    const saas=document.querySelector("#saas").getBoundingClientRect();
     const footer=document.querySelector("#site-footer").getBoundingClientRect();
-    return footer.top-work.bottom;
+    return {workToSaas:saas.top-work.bottom,saasToFooter:footer.top-saas.bottom};
   });
-  assert.ok(near(workToFooter,0,5),"Homepage Work must flow directly into footer: "+workToFooter);
+  assert.ok(near(gaps.workToSaas,0,5),"Homepage Work must flow directly into SaaS: "+gaps.workToSaas);
+  assert.ok(near(gaps.saasToFooter,0,5),"Homepage SaaS must flow directly into footer: "+gaps.saasToFooter);
   await page.locator("#site-footer").scrollIntoViewIfNeeded();
   await page.screenshot({path:OUT+"/"+w+"x"+h+"-footer.png"});
   if(w<768) {
