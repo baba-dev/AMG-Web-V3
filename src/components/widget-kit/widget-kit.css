@@ -56,8 +56,10 @@
 .kit-panels[data-variant="stage"] { list-style: none; margin: 0; padding: 0; }
 .kit-panels[data-variant="stage"] > li { border-bottom: 1px solid var(--aiwa-paper-rule); opacity: .5; transition: opacity .4s ease; }
 .kit-panels[data-variant="stage"] > li[data-active] { opacity: 1; }
-.kit-panels__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: 52px; padding-block: 10px; }
+.kit-panels__head { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: 52px; padding-block: 10px; }
 .kit-panels__reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--aiwa-motion-ease, ease); }
 .kit-panels__reveal > .kit-panels__body { overflow: hidden; padding-bottom: 0; }
 .kit-panels[data-variant="stage"] > li[data-active] .kit-panels__reveal { grid-template-rows: 1fr; }
 .kit-panels[data-variant="stage"] > li[data-active] .kit-panels__body { padding-bottom: 20px; }
+
+.kit-panels__head:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 2px; }

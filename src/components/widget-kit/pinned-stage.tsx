@@ -1,8 +1,14 @@
 "use client";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { activeIndexAt, phaseAt, type StageWindow } from "@/lib/widget-kit";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import type { ScrollTrigger as ScrollTriggerInstance } from "gsap/ScrollTrigger";
+import { activeIndexAt, phaseAt, progressForIndex, type StageWindow } from "@/lib/widget-kit";
 import { useScrollRuntime, widgetDebug } from "./scroll-runtime";
 import "./widget-kit.css";
+
+type StageValue = { jumpToLayer: (index: number) => void };
+const StageContext = createContext<StageValue>({ jumpToLayer: () => {} });
+/** Lets controls inside a PinnedStage scroll it to a layer (keyboard and pointer alike). */
+export function useStage() { return useContext(StageContext); }
 
 /**
  * Pins its content while the page scrolls `scrollLength`, and writes progress to the DOM:
@@ -14,6 +20,15 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { mode, lenis } = useScrollRuntime();
+  const triggerRef = useRef<ScrollTriggerInstance | null>(null);
+  const jumpToLayer = useCallback((index: number) => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const y = trigger.start + progressForIndex(index, layerCount, stageWindow.dissectEnd, stageWindow.expandEnd) * (trigger.end - trigger.start);
+    if (lenis) lenis.scrollTo(y, { duration: 0.9 });
+    else window.scrollTo({ top: y });
+  }, [lenis, layerCount, stageWindow]);
+  const value = useMemo(() => ({ jumpToLayer }), [jumpToLayer]);
 
   useEffect(() => {
     if (mode !== "fly" || !lenis || !ref.current) return;
@@ -35,16 +50,23 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
         if (index === lastIndex) return;
         lastIndex = index;
         el.dataset.activeLayer = String(index);
-        planes.forEach(node => node.toggleAttribute("data-active", Number(node.dataset.layerIndex) === index));
+        planes.forEach(node => {
+          const active = Number(node.dataset.layerIndex) === index;
+          node.toggleAttribute("data-active", active);
+          const chip = node.querySelector("[data-layer-jump]");
+          if (chip && active) chip.setAttribute("aria-current", "true");
+          else chip?.removeAttribute("aria-current");
+        });
       };
       const trigger = ScrollTrigger.create({
         trigger: el, start: () => "top top+=" + headerH(), end: "+=" + scrollLength, pin: true, invalidateOnRefresh: true,
         onRefresh: self => { el.style.setProperty("--stage-h", window.innerHeight - headerH() + "px"); write(self.progress); },
         onUpdate: self => write(self.progress),
       });
+      triggerRef.current = trigger;
       const debug = widgetDebug();
       if (debug) debug.stage = () => ({ start: trigger.start, end: trigger.end });
-      kill = () => trigger.kill(true);
+      kill = () => { triggerRef.current = null; trigger.kill(true); };
     })();
     return () => { disposed = true; kill(); };
   }, [mode, lenis, scrollLength, stageWindow, layerCount]);
@@ -52,7 +74,7 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
   const vars = { "--w0": stageWindow.wholeEnd, "--w1": stageWindow.dissectEnd, "--w2": stageWindow.expandEnd, "--stage-p": 0 } as CSSProperties;
   return (
     <div ref={ref} id={id} className="kit-stage" role="group" aria-label={label} data-widget-stage="" data-phase="whole" data-active-layer="-1" style={vars}>
-      {children}
+      <StageContext.Provider value={value}>{children}</StageContext.Provider>
     </div>
   );
 }

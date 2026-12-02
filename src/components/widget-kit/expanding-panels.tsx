@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
+import { useStage } from "./pinned-stage";
 import "./widget-kit.css";
 
 export type PanelItem = Readonly<{ id: string; label: string; kicker: string; body: ReactNode }>;
@@ -11,15 +12,16 @@ export type PanelItem = Readonly<{ id: string; label: string; kicker: string; bo
 export function ExpandingPanels({ items, variant, name }: {
   items: readonly PanelItem[]; variant: "accordion" | "stage"; name?: string;
 }) {
+  const stage = useStage();
   if (variant === "stage") {
     return (
       <ol className="kit-panels" data-variant="stage">
         {items.map((item, index) => (
           <li key={item.id} data-layer-index={index}>
-            <div className="kit-panels__head">
+            <button type="button" className="kit-panels__head" data-layer-jump={index} onClick={() => stage.jumpToLayer(index)}>
               <span className="kit-panels__kicker">{item.kicker}</span>
               <span className="kit-panels__label" data-layer-label>{item.label}</span>
-            </div>
+            </button>
             <div className="kit-panels__reveal"><div className="kit-panels__body">{item.body}</div></div>
           </li>
         ))}
