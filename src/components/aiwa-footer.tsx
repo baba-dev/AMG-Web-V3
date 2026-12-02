@@ -2,8 +2,16 @@
 
 import { ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { footerGroups, footerPhone, footerPlaceholder, footerSocials } from "@/lib/footer-navigation";
+import Link from "next/link";
+import { footerGroups, footerLegal, footerPhone, footerPlaceholder, footerSocials, footerStart, type FooterLink } from "@/lib/footer-navigation";
 import "./aiwa-footer.css";
+
+/** Internal destinations use next/link (route transition); placeholders stay plain anchors. */
+function FooterAnchor({ link, className, children }: { link: FooterLink; className?: string; children: React.ReactNode }) {
+  return link.href.startsWith("/")
+    ? <Link href={link.href} className={className}>{children}</Link>
+    : <a href={link.href} className={className}>{children}</a>;
+}
 
 function SocialIcon({ name }: { name: typeof footerSocials[number] }) {
   const paths = {
@@ -53,9 +61,9 @@ export function AiwaGlobalFooter() {
         <div className="aiwa-footer__intro" data-footer-beat>
           <span className="aiwa-footer__eyebrow">READY TO MAKE SOME NOISE?</span>
           <p><span>Good ideas don&apos;t</span><span>need to whisper.</span></p>
-          <a className="aiwa-footer__start" href={footerPlaceholder}>
-            WORK WITH AIWA <ArrowUpRight size={23} strokeWidth={1.6} aria-hidden="true"/>
-          </a>
+          <FooterAnchor link={footerStart} className="aiwa-footer__start">
+            {footerStart.label} <ArrowUpRight size={23} strokeWidth={1.6} aria-hidden="true"/>
+          </FooterAnchor>
         </div>
         <div className="aiwa-footer__legacy-grid">
           {footerGroups.map((group, index) => {
@@ -69,7 +77,7 @@ export function AiwaGlobalFooter() {
                   {group.title}<ChevronDown size={20} aria-hidden="true" />
                 </button>
                 <ul id={panelId} className="aiwa-footer__links" data-expanded={open}>
-                  {group.links.map(label => <li key={label}><a href={footerPlaceholder}>{label}<ArrowUpRight size={15} aria-hidden="true" /></a></li>)}
+                  {group.links.map(link => <li key={link.label}><FooterAnchor link={link}>{link.label}<ArrowUpRight size={15} aria-hidden="true" /></FooterAnchor></li>)}
                 </ul>
               </nav>
             );
@@ -101,8 +109,7 @@ export function AiwaGlobalFooter() {
       <div className="aiwa-footer__bottom" data-footer-beat>
         <div className="aiwa-footer__signature"><strong aria-label="Aiwa Media Group">AIWA<span>.</span></strong><span>© 2026 AIWA MEDIA GROUP · BY AHMED AL AJMI TRADING</span></div>
         <div>
-          <a href={footerPlaceholder}>PRIVACY NOTES</a>
-          <a href={footerPlaceholder}>SITE TERMS</a>
+          {footerLegal.map(link => <FooterAnchor key={link.label} link={link}>{link.label}</FooterAnchor>)}
         </div>
         <button type="button" onClick={backToTop} aria-label="Back to top">
           BACK TO TOP <ArrowUp size={19} strokeWidth={1.8} aria-hidden="true"/>

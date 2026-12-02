@@ -32,7 +32,7 @@ for(const theme of ["light","dark"]) for(const width of [320,360,390,430,768,950
  assert.equal(await page.locator(".aiwa-office").count(),0);
  assert.equal(await page.locator("#site-footer").count(),1);
  assert.equal(await page.locator('.aiwa-footer__links a').filter({hasText:"About Us"}).count(),1);
- assert.equal(await page.locator('.aiwa-footer__links a').filter({hasText:"About Us"}).getAttribute("href"),"#");
+ assert.equal(await page.locator('.aiwa-footer__links a').filter({hasText:"About Us"}).getAttribute("href"),"/about");
  for(const name of ["Passionate","Collaborative","Results-Oriented"]){
   const button=page.getByRole("button",{name:new RegExp(name)});await button.click();
   assert.equal(await button.getAttribute("aria-pressed"),"true");

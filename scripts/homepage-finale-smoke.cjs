@@ -44,7 +44,7 @@ async function assertGlobalStructure(page, pathname) {
 
       phone:document.querySelector('.aiwa-footer__contact a[href="tel:+96896138461"]')!==null,
       footerLinks:document.querySelectorAll(".aiwa-footer__links a").length,
-      footerPlaceholders:[...document.querySelectorAll(".aiwa-footer__links a")].every(a=>a.getAttribute("href")==="#"),
+      footerHrefs:Object.fromEntries([...document.querySelectorAll(".aiwa-footer__links a")].map(a=>[a.textContent.trim(),a.getAttribute("href")])),
       footerSocials:document.querySelectorAll(".aiwa-footer__social-icons a").length,
       contrast:{
 
@@ -71,7 +71,13 @@ async function assertGlobalStructure(page, pathname) {
   });
   assert.equal(typeMatches,true,pathname+": footer links and contact details must match Privacy Notes typography");
 
-  assert.equal(data.footerPlaceholders,true,pathname+": expected placeholder destinations");
+  assert.deepEqual(data.footerHrefs,{
+    "About Us":"/about","Service Brochure":"#","Contact Us":"/contact",
+    "Digital Marketing":"#","Social Media":"/specialisms/social","I.T Development":"/specialisms/tech",
+    "Video Production":"/specialisms/creatives","Digital Branding":"/specialisms/global","Events Orchestration":"#",
+    "Our Team":"#","Our Clients":"/work/clients","Case Studies":"/work/case-studies",
+    "Customer Testimonials":"#","Downloadables":"#",
+  },pathname+": footer links must point to existing pages, with # only for pages that do not exist yet");
   assert.equal(data.footerSocials,5,pathname+": missing legacy social platforms");
   const rhythm=await page.evaluate(()=>{
     const first=[...document.querySelectorAll(".aiwa-footer__links li:first-child a")];
