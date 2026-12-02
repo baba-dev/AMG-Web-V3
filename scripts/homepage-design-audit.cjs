@@ -92,7 +92,7 @@ const testSelectors = [
           cards:[...document.querySelectorAll(".aiwa-about-card__tag")].map(x=>x.textContent.trim()),
           saas:document.querySelector(".aiwa-saas__top")?.textContent.trim(),
           disclosure:!!document.querySelector(".aiwa-work__art-disclosure"),
-          copyright:document.querySelector(".aiwa-footer__copyright")?.textContent.trim()||"",
+          copyright:document.querySelector(".aiwa-footer__bottom")?.textContent.trim()||"",
         }));
         assert.equal(editorialCopy.about,"ABOUT US");
         assert(editorialCopy.cards.length===4 &&

@@ -1,8 +1,6 @@
 "use client";
 
-import { AiwaBrand } from "@/components/aiwa-brand";
-
-import { ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { footerGroups, footerLegal, footerPhone, footerPlaceholder, footerSocials, footerStart, type FooterLink } from "@/lib/footer-navigation";
@@ -46,15 +44,6 @@ export function AiwaGlobalFooter() {
 
   const activateAccordion = (title: string) => {
     setCollapsed(previous => previous.includes(title) ? previous.filter(item => item !== title) : [...previous, title]);
-  };
-
-  const backToTop = () => {
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant" : "smooth",
-    });
   };
 
   return (
@@ -110,19 +99,15 @@ export function AiwaGlobalFooter() {
 
       <div className="aiwa-footer__bottom" data-footer-beat>
         <div className="aiwa-footer__signature">
-          <AiwaBrand placement="footer" />
           <p className="aiwa-footer__copyright">
             <span className="aiwa-footer__copyright-owner">© 2026 Aiwa Media Group.</span>
-            <span className="aiwa-footer__copyright-message">Made in Muscat, for ideas that refuse to whisper.</span>
             <small className="aiwa-footer__copyright-attribution">By Ahmed Al Ajmi Trading.</small>
           </p>
         </div>
-        <div>
+        <p className="aiwa-footer__tagline">Made in Muscat, for ideas that refuse to whisper.</p>
+        <div className="aiwa-footer__legal">
           {footerLegal.map(link => <FooterAnchor key={link.label} link={link}>{link.label}</FooterAnchor>)}
         </div>
-        <button type="button" onClick={backToTop} aria-label="Back to top">
-          BACK TO TOP <ArrowUp size={19} strokeWidth={1.8} aria-hidden="true"/>
-        </button>
       </div>
     </footer>
   );

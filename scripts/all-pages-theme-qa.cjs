@@ -99,8 +99,8 @@ async function inspect(browser, config, theme, viewport, capture) {
   const header = config.id === "home" ? ".aiwa-header" : ".aiwa-inner-header";
   const marks = [
     page.locator(`${header} a.aiwa-brand img.aiwa-brand__image`),
-    page.locator(".aiwa-footer a.aiwa-brand--footer img.aiwa-brand__image"),
   ];
+  assert.equal(await page.locator(".aiwa-footer a.aiwa-brand").count(), 0, `${config.id}: the compact footer carries no logo`);
   for (const mark of marks) {
     assert.equal(await mark.count(), 1, `${config.id}: official logo missing`);
     const asset = await mark.evaluate(img => {

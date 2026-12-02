@@ -120,9 +120,7 @@ async function checkViewport(browser,w,h) {
     assert.equal(await toggle.getAttribute("aria-expanded"),"true");
     assert.equal(await page.locator("#footer-group-0").isVisible(),true);
   }
-  await page.getByRole("button",{name:"Back to top"}).click();
-  await page.waitForFunction(()=>scrollY<8,{timeout:11000});
-  assert.ok(await page.evaluate(()=>scrollY<8),"Back to top must return to homepage hero");
+  assert.equal(await page.getByRole("button",{name:"Back to top"}).count(),0,"The compact footer has no back-to-top button");
 
   // The shared footer is rendered exactly once on secondary static pages.
   for(const pathname of routes.slice(1)) {
@@ -136,8 +134,6 @@ async function checkViewport(browser,w,h) {
   }
   await navigate(page,"/work");
   await page.locator("#site-footer").scrollIntoViewIfNeeded();
-  await page.getByRole("button",{name:"Back to top"}).click();
-  await page.waitForFunction(()=>scrollY<8,{timeout:11000});
   assert.deepEqual(errors,[],"Browser errors: "+errors.join("; "));
   await context.close();
   return {viewport:w+"x"+h,pages:routes.length,office:data.officeCount,footer:data.footerCount};
