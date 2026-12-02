@@ -47,6 +47,7 @@ export default async function SpecialismDetail({params}:Props){
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isDevelopment?undefined:specialismPolish[slug];
  const isEnhanced=Boolean(polish);
+ const isCreatives=slug==="creatives";
  const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
  const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
