@@ -79,7 +79,7 @@ const sample=async page=>page.evaluate(()=>{
       assert.equal((await page.locator("#specialism-heading").textContent()).trim().toUpperCase(),name);
       if(slug==="tech"){
         const menuLinks=await page.locator("#aiwa-mega-panel-development a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
-        assert.deepEqual(menuLinks,["/specialisms/tech","/work/technology"],"Desktop Development menu");
+        assert.deepEqual(menuLinks,["/specialisms/tech","/saas","/work/technology"],"Desktop Development menu");
         assert.deepEqual(await page.locator("#aiwa-mobile-group-development a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),menuLinks,"Mobile Development menu");
         assert.deepEqual(await developmentSurfaces(page),[],width+": canonical dark section surfaces");
         assert.equal(await page.locator("#dev-services .tech-scene").count(),6);

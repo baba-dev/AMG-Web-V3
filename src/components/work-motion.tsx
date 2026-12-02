@@ -9,7 +9,7 @@ import { useEffect } from "react";
  */
 export function WorkMotion() {
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>(".work-page, .cd-page, .spec-detail");
+    const root = document.querySelector<HTMLElement>(".work-page, .cd-page, .spec-detail, .saas-page");
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cleanups: Array<() => void> = [];
 
@@ -81,12 +81,12 @@ export function WorkMotion() {
     }
 
     // Ticker sleeps when offscreen.
-    const ticker = root.querySelector<HTMLElement>("[data-work-ticker]");
-    if (ticker && "IntersectionObserver" in window) {
-      const io = new IntersectionObserver(([entry]) => {
-        ticker.dataset.running = entry.isIntersecting ? "true" : "false";
+    const sleepers = Array.from(root.querySelectorAll<HTMLElement>("[data-work-ticker], [data-work-pause]"));
+    if (sleepers.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const entry of entries) (entry.target as HTMLElement).dataset.running = entry.isIntersecting ? "true" : "false";
       });
-      io.observe(ticker);
+      sleepers.forEach((node) => io.observe(node));
       cleanups.push(() => io.disconnect());
     }
 

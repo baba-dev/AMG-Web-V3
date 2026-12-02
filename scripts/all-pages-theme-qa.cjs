@@ -27,6 +27,7 @@ const pages = [
     surfaces: [".case-hero", ".case-context", ".case-idea", ".case-deliverables", ".case-visual-study", ".case-conclusion", ".case-sources", ".case-next", ".case-cta", ".aiwa-footer"],
     shots: [".case-hero", ".case-context", ".case-deliverables", ".case-conclusion"],
   },
+  {id:"saas",path:"/saas.html",surfaces:[".saas-hero",".work-manifesto",".saas-products",".saas-custom",".saas-outro",".aiwa-footer"],shots:[".saas-hero",".saas-products",".saas-custom"]},
   {
     id: "specialisms",
     path: "/specialisms.html",

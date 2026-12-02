@@ -63,6 +63,7 @@ export const megaMenuGroups = [
     caption: "Useful digital products and resilient infrastructure, built as one.",
     items: [
       { label: "Development Overview", href: "/specialisms/tech", description: "Explore our complete technology offering." },
+      { label: "SaaS Products", href: "/saas", description: "Software products, starting with AiwaMail." },
       { label: "Technology Portfolio", href: "/work/technology", description: "Explore the things we have built." },
     ],
   },
