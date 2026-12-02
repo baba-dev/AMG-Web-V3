@@ -1,4 +1,4 @@
-/* Marketing Campaign Anatomy: static fallback (1), fly mode (2). Run one section with MARKETING_QA_ONLY=<n>. */
+/* Marketing Campaign Anatomy: static fallback (1), fly mode (2), keyboard + resilience (3). Run one section with MARKETING_QA_ONLY=<n>. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -30,6 +30,11 @@ async function open(browser,{width,height,scheme="dark",reduced=false,path="/spe
 const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 const waitMode=(page,mode)=>page.waitForFunction(m=>document.querySelector("#campaign-anatomy")?.dataset.widgetMode===m,mode,{timeout:15000});
 const debug=(page,expr)=>page.evaluate(`window.__widgetDebug && window.__widgetDebug.${expr}`);
+/** Wait until smooth scrolling has come to rest. */
+async function settle(page){
+ let last=-1;
+ for(let i=0;i<40;i++){const y=await page.evaluate(()=>scrollY);if(y===last)return;last=y;await page.waitForTimeout(150);}
+}
 /** Scroll so the pinned stage reports progress p (0..1) using the trigger range the page exposes under ?widgetdebug. */
 async function goProgress(page,p){
  const {start,end}=await page.evaluate(()=>window.__widgetDebug.stage());
@@ -127,6 +132,101 @@ async function goProgress(page,p){
     await waitMode(page,"fly");
     await page.setViewportSize({width:899,height:700});
     await waitMode(page,"static");
+    await context.close();
+   }
+  }
+  // --- Section 3: keyboard, release, duplicates, theme, stuck scroll, reload, hash
+  s3:{
+   if(skip(3))break s3;
+   const url="/specialisms/marketing?widgetdebug";
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);};
+   {
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    const section=page.locator("#campaign-anatomy"),stage=section.locator("[data-widget-stage]");
+    // keyboard: five real buttons, each reachable and operable
+    const chips=section.locator("[data-layer-jump]");
+    assert.equal(await chips.count(),5,"five layer chips");
+    assert.deepEqual(await chips.evaluateAll(l=>l.map(x=>x.tagName)),["BUTTON","BUTTON","BUTTON","BUTTON","BUTTON"]);
+    await chips.nth(3).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(()=>document.querySelector("[data-widget-stage]").dataset.activeLayer==="3",null,{timeout:8000});
+    assert.equal(await stage.getAttribute("data-phase"),"expand");
+    await settle(page);
+    assert.equal(await chips.nth(3).getAttribute("aria-current"),"true","current chip is announced");
+    assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute("data-layer-jump")),"3","focus stays on the chip");
+    // duplicate content: each layer once in the accessibility tree, no accordion alongside the stage
+    for(const label of labels)assert.equal(await section.getByRole("button",{name:new RegExp(label,"i")}).count(),1,label+" once");
+    assert.equal(await section.locator("details").count(),0);
+    assert.equal(await section.locator(".kit-layer__label:not([aria-hidden=true])").count(),0,"plane labels are decorative");
+    assert.equal(await section.locator('[role=img]').count(),1,"scene is one image for assistive technology");
+    // after the pin releases the reported figures and case link are reachable
+    const {start,end}=await page.evaluate(()=>window.__widgetDebug.stage());
+    await page.evaluate(y=>window.scrollTo(0,y),end+500);
+    await page.waitForTimeout(300);
+    for(const figure of await section.locator(".campaign-anatomy__figure").all()){
+     assert.ok(await figure.evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}),"figure in view after release");
+     assert.match(await figure.innerText(),/published case study/i);
+    }
+    await section.locator('a[href="/work/casabella-oman"]').focus();
+    assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute("href")),"/work/casabella-oman");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   for(const [from,to] of [["light","dark"],["dark","light"]]){
+    // theme toggle mid-sequence keeps every plane visible and legible
+    const {context,page}=await open(browser,{width:1440,height:900,scheme:from,path:url});
+    await ready(page);
+    await goProgress(page,0.6);
+    await setTheme(page,to);
+    const read=()=>page.evaluate(()=>{
+     const stage=document.querySelector("[data-widget-stage]"),bg=getComputedStyle(stage).backgroundColor;
+     return {bg,planes:[...stage.querySelectorAll(".kit-layer[data-layer-index]")].map(p=>({opacity:Number(getComputedStyle(p.querySelector(".kit-layer__inner")).opacity),stroke:getComputedStyle(p.querySelector(".la-ink")).stroke}))};
+    });
+    const after=await read();
+    assert.equal(after.planes.length,5);
+    after.planes.forEach((plane,i)=>{assert.ok(plane.opacity>0,from+"→"+to+": plane "+i+" visible");assert.notEqual(plane.stroke,after.bg,from+"→"+to+": plane "+i+" contrasts the stage");});
+    await page.screenshot({path:output+"/fly-theme-"+from+"-to-"+to+".png"});
+    await context.close();
+   }
+   {
+    // stuck scroll: a paused Lenis must recover on the next wheel
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await debug(page,"stopLenis()");
+    const y0=await page.evaluate(()=>scrollY);
+    await page.mouse.move(700,500);
+    await page.mouse.wheel(0,400);
+    await page.waitForTimeout(800);
+    assert.ok(await page.evaluate(()=>scrollY)>y0,"wheel scrolls after Lenis was paused");
+    assert.equal(await debug(page,"lenis()"),true);
+    await context.close();
+   }
+   {
+    // reload while inside the pinned zone keeps phase, layer and stage consistent with the scroll position
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await goProgress(page,0.6);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await ready(page);
+    await page.waitForTimeout(500);
+    const state=await page.evaluate(()=>{
+     const stage=document.querySelector("[data-widget-stage]"),{start,end}=window.__widgetDebug.stage();
+     return {p:(scrollY-start)/(end-start),phase:stage.dataset.phase,layer:stage.dataset.activeLayer,panels:stage.querySelectorAll(".kit-panels li").length,planes:stage.querySelectorAll(".kit-layer").length};
+    });
+    const expected=state.p<0.04?"whole":state.p<0.3?"dissect":state.p<0.9?"expand":"reassemble";
+    assert.equal(state.phase,expected,"phase matches restored scroll "+JSON.stringify(state));
+    assert.equal(state.panels,5);assert.equal(state.planes,6);
+    await context.close();
+   }
+   {
+    // deep link: the stage pins at the header, resting state visible
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/marketing?widgetdebug#campaign-anatomy"});
+    await ready(page);
+    await page.waitForTimeout(500);
+    const top=await page.locator("[data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok(top>=0&&top<200,"deep link lands on the stage, top="+top);
+    assert.equal(await page.locator("[data-widget-stage]").getAttribute("data-phase"),"whole");
     await context.close();
    }
   }

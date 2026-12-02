@@ -49,12 +49,19 @@ export function ScrollRuntime({ children }: { children: ReactNode }) {
       const instance = new LenisCtor({ autoRaf: false });
       const onTick = (time: number) => instance.raf(time * 1000);
       instance.on("scroll", ScrollTrigger.update);
+      // Safety net: a paused Lenis swallows the wheel. Nothing in widget-kit pauses it, so revive it on the next wheel or touch
+      // instead of leaving the page stuck.
+      const rescue = () => { if (instance.isStopped) instance.start(); };
+      window.addEventListener("wheel", rescue, { capture: true, passive: true });
+      window.addEventListener("touchstart", rescue, { capture: true, passive: true });
       gsap.ticker.add(onTick);
       gsap.ticker.lagSmoothing(0);
       activeTrigger = ScrollTrigger;
       activeLenis = instance;
       setLenis(instance);
       cleanup = () => {
+        window.removeEventListener("wheel", rescue, { capture: true });
+        window.removeEventListener("touchstart", rescue, { capture: true });
         gsap.ticker.remove(onTick);
         instance.destroy();
         ScrollTrigger.getAll().forEach(t => t.kill());
