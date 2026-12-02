@@ -21,6 +21,8 @@ export const specialismPolish: Readonly<Record<string, SpecialismPolish>> = {
     lead: "Live culture moves fast. We build content that keeps up with", emphasis: "the energy of the game.", countLabel: "CAPABILITIES" },
   social: { heroInk: "design", ink: "innovation", eyebrow: "MADE FOR THE FEED",
     lead: "The feed is crowded. We make things built to be", emphasis: "stopped for and shared.", countLabel: "CAPABILITIES" },
+  marketing: { heroInk: "oman", ink: "innovation", eyebrow: "STRATEGY. CONTENT. CONNECTION.",
+    lead: "Attention is earned. We build campaigns that give people a reason to", emphasis: "stop, look and stay.", countLabel: "CAPABILITIES" },
   studio: { heroInk: "innovation", ink: "design", eyebrow: "WHERE STORIES TAKE SHAPE",
     lead: "Stories need room to take shape. We build the place where ideas", emphasis: "become finished work.", countLabel: "CAPABILITIES" },
 };

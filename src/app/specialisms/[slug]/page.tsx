@@ -10,8 +10,10 @@ import { WorkTicker } from "@/components/work-ticker";
 import { ScrubStatement } from "@/components/work-manifesto";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { specialismPolish } from "@/lib/specialism-polish";
+import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
+import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import {
  specialisms, getSpecialism, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -32,7 +34,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  return {
   title:service.name+" — "+service.title+" | Aiwa Media Group",
   description,
-  alternates:{canonical:"/specialisms/"+service.slug},
+  alternates:{canonical:"/specialisms/"+(slug==="social"?"marketing":service.slug)},
   openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website"},
   twitter:{card:"summary_large_image",title:service.name+" | Aiwa Media Group",description},
  };
@@ -42,7 +44,7 @@ export default async function SpecialismDetail({params}:Props){
  const service=getSpecialism(slug);
  if(!service)notFound();
  const isDevelopment=slug==="tech";
- const Runtime=isDevelopment?FlightRuntime:Fragment;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isDevelopment?undefined:specialismPolish[slug];
@@ -72,7 +74,7 @@ export default async function SpecialismDetail({params}:Props){
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
       <Link href="/specialisms"><ArrowLeft size={19} aria-hidden="true"/> ALL SPECIALISMS</Link>
-      {!isEnhanced&&<span>AIWA / {String(service.index).padStart(2,"0")} OF 07</span>}
+      {!isEnhanced&&<span>AIWA / {String(service.index).padStart(2,"0")} OF {String(specialisms.length).padStart(2,"0")}</span>}
      </div>
      <div className="spec-detail__hero-main">
       {!isEnhanced&&<span className="spec-kicker">{service.kicker}</span>}
@@ -101,6 +103,7 @@ export default async function SpecialismDetail({params}:Props){
         {text:"MUSCAT",label:"MADE IN OMAN, SEEN EVERYWHERE"},
       ]}/>}
     {service.slug==="creatives" && <AiwaCreativesMotion/>}
+    {slug==="marketing" && <CampaignAnatomy/>}
 
     <section id="service-thinking" className="spec-detail__thinking spec-pad" aria-labelledby="service-thinking-heading">
      <div className="spec-detail__thinking-rail">

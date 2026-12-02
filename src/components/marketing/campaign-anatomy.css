@@ -1,0 +1,27 @@
+.campaign-anatomy { background: var(--aiwa-paper); color: var(--aiwa-paper-ink); padding-block: clamp(72px, 10vw, 160px); }
+.campaign-anatomy__head h2 { margin: 18px 0 clamp(36px, 5vw, 80px); font: 400 var(--type-display-m)/.95 var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
+.campaign-anatomy__head h2 em { font: italic 900 1em/.95 var(--type-emphasis); letter-spacing: -.045em; color: var(--spec-accent); }
+.campaign-anatomy__body { display: grid; gap: clamp(28px, 4vw, 64px); align-items: start; }
+.campaign-anatomy__art { margin: 0; }
+.campaign-anatomy__art img { display: block; width: 100%; height: auto; background: var(--aiwa-paper-raised); }
+.campaign-anatomy__art figcaption { margin-top: 12px; font: 500 var(--type-meta-size)/1.4 var(--type-mono); letter-spacing: var(--tracking-label); color: var(--aiwa-paper-muted); }
+.campaign-anatomy__figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 48px); margin: clamp(40px, 6vw, 96px) 0 0; }
+.campaign-anatomy__figure { display: flex; flex-direction: column-reverse; gap: 8px; padding-left: 16px; border-left: 4px solid var(--spec-accent); }
+.campaign-anatomy__figure dd { margin: 0; font: 400 var(--type-display-m)/.9 var(--type-display); letter-spacing: var(--tracking-display); }
+.campaign-anatomy__figure dt { font: 500 var(--type-meta-size)/1.4 var(--type-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.campaign-anatomy__figure p { margin: 0; color: var(--aiwa-paper-muted); font: 500 var(--type-ui-size)/1.45 var(--type-body); }
+.campaign-anatomy__link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: clamp(32px, 4vw, 56px); color: inherit; font: 600 var(--type-ui-size)/1 var(--type-body); letter-spacing: .04em; text-decoration: underline; text-underline-offset: 6px; }
+.campaign-anatomy__link:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 4px; }
+@media (min-width: 900px) { .campaign-anatomy__body { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
+
+/* Fly mode: the stage fills the viewport under the header; the section gutter is handled by the stage itself. */
+.campaign-anatomy:has(.kit-stage-wrap) { padding-block: 0 clamp(72px, 10vw, 160px); }
+.campaign-anatomy .kit-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 clamp(24px, 4vw, 72px); padding: 28px var(--aiwa-gutter) 28px; }
+.campaign-anatomy .kit-stage-wrap { margin-inline: calc(var(--aiwa-gutter) * -1); }
+.campaign-anatomy__stage-head { grid-column: 1 / -1; position: relative; z-index: 2; }
+.campaign-anatomy__stage-head .campaign-anatomy__head h2 { margin: 12px 0 0; font-size: var(--type-display-s); }
+.campaign-anatomy__stage-scene { position: relative; z-index: 1; display: grid; align-items: center; min-height: 0; padding-top: clamp(24px, 6vh, 72px); overflow: clip; }
+.campaign-anatomy__stage-panels { position: relative; z-index: 2; align-self: center; }
+
+/* The page's light paper cannot carry the pale accent as text; darken it the way the specialism template does. */
+.light .campaign-anatomy__head h2 em { color: color-mix(in srgb, var(--spec-accent) 52%, #000); }
