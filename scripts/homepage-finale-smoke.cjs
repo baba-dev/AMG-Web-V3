@@ -49,7 +49,7 @@ async function assertGlobalStructure(page, pathname) {
         name:a.querySelector("title")?.textContent || a.getAttribute("aria-label"),
         href:a.getAttribute("href"),
         target:a.getAttribute("target"),
-        rel:(a.getAttribute("rel")||"").split(/\\s+/),
+        rel:(a.getAttribute("rel")||"").split(/\s+/),
         label:a.getAttribute("aria-label"),
       })),
       salesEmailHref:document.querySelector(".aiwa-footer__contact a[href^='mailto:']")?.getAttribute("href"),
