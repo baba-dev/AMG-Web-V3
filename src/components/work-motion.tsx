@@ -9,7 +9,7 @@ import { useEffect } from "react";
  */
 export function WorkMotion() {
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>(".work-page, .cd-page, .spec-detail--creatives");
+    const root = document.querySelector<HTMLElement>(".work-page, .cd-page, .spec-detail");
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cleanups: Array<() => void> = [];
 

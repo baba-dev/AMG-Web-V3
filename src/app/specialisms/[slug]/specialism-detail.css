@@ -286,28 +286,28 @@
 .light .spec-detail--creatives .spec-detail__approach li,.light .spec-detail--creatives .spec-detail__approach-top{border-color:var(--detail-rule)}
 @media(max-width:767px){.spec-detail--creatives :is(.spec-detail__thinking,.spec-detail__approach,.spec-detail__capabilities,.spec-detail__related,.spec-detail__contact){padding-block:56px 72px}.spec-detail--creatives .spec-detail__hero-headline>span{overflow-wrap:break-word}.spec-detail--creatives .spec-detail__art figcaption{font-size:11px}.spec-detail--creatives .spec-detail__pager a{font-size:12px}}
 
-/* Creatives polish: shared motion kit tokens, calligraphy, depth and hover craft. */
-.spec-detail--creatives{--work-accent:var(--spec-accent);--work-active-ink:#0a0a0a;--work-surface:#0a0a0a;--work-ink:#f5f5f3;--work-muted:#b3b5ae;--work-line:rgba(255,255,255,.16);--work-line-strong:rgba(255,255,255,.3)}
-.light .spec-detail--creatives{--work-surface:#f5f5f3;--work-ink:#0a0a0a;--work-muted:#50534c;--work-line:rgba(10,10,10,.18);--work-line-strong:rgba(10,10,10,.35)}
-.spec-detail--creatives .work-manifesto{background:var(--work-surface);color:var(--work-ink)}
-.light .spec-detail--creatives .work-manifesto__word em{color:color-mix(in srgb,var(--spec-accent) 72%,#000)}
-.spec-detail--creatives .tech-ink{color:#8d8d88}
-.light .spec-detail--creatives .tech-ink{color:#101010}
+/* Specialism polish (all detail pages except Development): shared motion kit tokens, calligraphy, depth and hover craft. */
+.spec-detail:not(.spec-detail--tech){--work-accent:var(--spec-accent);--work-active-ink:#0a0a0a;--work-surface:#0a0a0a;--work-ink:#f5f5f3;--work-muted:#b3b5ae;--work-line:rgba(255,255,255,.16);--work-line-strong:rgba(255,255,255,.3)}
+.light .spec-detail:not(.spec-detail--tech){--work-surface:#f5f5f3;--work-ink:#0a0a0a;--work-muted:#50534c;--work-line:rgba(10,10,10,.18);--work-line-strong:rgba(10,10,10,.35)}
+.spec-detail:not(.spec-detail--tech) .work-manifesto{background:var(--work-surface);color:var(--work-ink)}
+.light .spec-detail:not(.spec-detail--tech) .work-manifesto__word em{color:color-mix(in srgb,var(--spec-accent) 52%,#000)}
+.spec-detail:not(.spec-detail--tech) .tech-ink{color:#8d8d88}
+.light .spec-detail:not(.spec-detail--tech) .tech-ink{color:#101010}
 .creatives-hero-ink{position:absolute;right:var(--aiwa-gutter);top:clamp(150px,24vh,260px);width:clamp(240px,34vw,560px);pointer-events:none;z-index:0}
 .creatives-hero-ink .tech-ink--background{position:static}
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
- .spec-detail--creatives .spec-detail__hero{--wx:0;--wy:0}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__hero{--wx:0;--wy:0}
  .creatives-hero-ink{translate:calc(var(--wx)*-14px) calc(var(--wy)*-10px);transition:translate .6s cubic-bezier(.22,1,.36,1)}
- .spec-detail--creatives .spec-detail__hero-headline em{display:inline-block;translate:calc(var(--wx)*10px) calc(var(--wy)*4px);transition:translate .6s cubic-bezier(.22,1,.36,1)}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__hero-headline em{display:inline-block;translate:calc(var(--wx)*10px) calc(var(--wy)*4px);transition:translate .6s cubic-bezier(.22,1,.36,1)}
 }
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
- .spec-detail--creatives .spec-detail__art img{animation:creatives-art-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__art img{animation:creatives-art-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
 }}
 @keyframes creatives-art-drift{from{scale:1.06;translate:0 -2%}to{scale:1;translate:0 2%}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- .spec-detail--creatives .spec-detail__capabilities li h3{transition:translate .45s cubic-bezier(.22,1,.36,1),color .3s}
- .spec-detail--creatives .spec-detail__capabilities li:hover h3{translate:8px 0;color:color-mix(in srgb,var(--spec-accent) 72%,#000)}
- .spec-detail--creatives .spec-detail__approach li{transition:translate .45s cubic-bezier(.22,1,.36,1)}
- .spec-detail--creatives .spec-detail__approach li:hover{translate:0 -6px}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__capabilities li h3{transition:translate .45s cubic-bezier(.22,1,.36,1),color .3s}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__capabilities li:hover h3{translate:8px 0;color:color-mix(in srgb,var(--spec-accent) 52%,#000)}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__approach li{transition:translate .45s cubic-bezier(.22,1,.36,1)}
+ .spec-detail:not(.spec-detail--tech) .spec-detail__approach li:hover{translate:0 -6px}
 }
 @media(max-width:767px){.creatives-hero-ink{top:84px;width:56vw}}
