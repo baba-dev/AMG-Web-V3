@@ -23,7 +23,6 @@ export const megaMenuGroups = [
     caption: "Campaigns, platforms and identities made with ambitious teams.",
     items: [
       { label: "Selected Work", href: "/work", description: "Our current portfolio and project stories." },
-      { label: "Technology Portfolio", href: "/work/technology", description: "Websites, products and connected digital systems." },
       { label: "Client Directory", href: "/work/clients", description: "Brands and organisations we have worked beside." },
       { label: "Case Studies", href: "/work/case-studies", description: "A closer look at the brief, thinking and outcome." },
     ],
