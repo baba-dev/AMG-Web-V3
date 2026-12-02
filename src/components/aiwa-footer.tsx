@@ -109,7 +109,14 @@ export function AiwaGlobalFooter() {
       </div>
 
       <div className="aiwa-footer__bottom" data-footer-beat>
-        <div className="aiwa-footer__signature"><AiwaBrand placement="footer" /><span>© 2026 AIWA MEDIA GROUP · BY AHMED AL AJMI TRADING</span></div>
+        <div className="aiwa-footer__signature">
+          <AiwaBrand placement="footer" />
+          <p className="aiwa-footer__copyright">
+            <span className="aiwa-footer__copyright-owner">© 2026 Aiwa Media Group.</span>
+            <span className="aiwa-footer__copyright-message">Made in Muscat, for ideas that refuse to whisper.</span>
+            <small className="aiwa-footer__copyright-attribution">By Ahmed Al Ajmi Trading.</small>
+          </p>
+        </div>
         <div>
           {footerLegal.map(link => <FooterAnchor key={link.label} link={link}>{link.label}</FooterAnchor>)}
         </div>
