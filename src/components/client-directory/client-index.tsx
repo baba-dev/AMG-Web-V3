@@ -50,7 +50,7 @@ export function ClientIndex(){
   },[query,industry,view,descending]);
   const selectedIndex=selected?filtered.findIndex(c=>c.id===selected.id):-1;
   return <section className="cd-index cd-gutter" id="client-index" aria-labelledby="cd-index-title">
-    <div className="cd-section-head"><div><p className="cd-label">01 / THE BRAND INDEX</p><h2 id="cd-index-title">THE INDEX<span className="cd-dot">.</span></h2></div><p>Different names. Different worlds. Discover the brands in our client archive.</p></div>
+    <div className="cd-section-head" data-work-reveal><div><p className="cd-label">01 / THE BRAND INDEX</p><h2 id="cd-index-title">THE INDEX<span className="cd-dot">.</span></h2></div><p>Different names. Different worlds. Discover the brands in our client archive.</p></div>
     <div className="cd-tools">
       <div className="cd-tools-main">
         <div className="cd-search"><Search size={20} aria-hidden="true"/><input type="search" value={query} onChange={e=>update({q:e.target.value},true)} placeholder="Find a brand…" aria-label="Search client names" maxLength={100}/>{query&&<button type="button" onClick={()=>update({q:""},true)} aria-label="Clear search"><X size={18} aria-hidden="true"/></button>}</div>
@@ -66,6 +66,6 @@ export function ClientIndex(){
       view==="playground"?<ClientPlayground clients={filtered} open={setSelected}/>:
       <ol className={"cd-gallery cd-gallery-"+view} ref={listRef} aria-label="Client brands">{filtered.map((client,index)=><ClientCard key={client.id} client={client} index={index} open={setSelected} list={view==="index"}/>)}</ol>}
     <div className="cd-result cd-label"><span>END OF THE EDIT / MORE TO COME</span><span>AIWA / MUSCAT</span></div>
-    <ClientDossier client={selected} close={()=>setSelected(null)} previous={selectedIndex>0?()=>setSelected(filtered[selectedIndex-1]):undefined} next={selectedIndex>=0&&selectedIndex<filtered.length-1?()=>setSelected(filtered[selectedIndex+1]):undefined}/>
+    <ClientDossier client={selected} select={setSelected} close={()=>setSelected(null)} previous={selectedIndex>0?()=>setSelected(filtered[selectedIndex-1]):undefined} next={selectedIndex>=0&&selectedIndex<filtered.length-1?()=>setSelected(filtered[selectedIndex+1]):undefined}/>
   </section>;
 }

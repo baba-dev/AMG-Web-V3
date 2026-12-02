@@ -1,7 +1,7 @@
 import { workProjects } from "@/lib/work/projects";
 import "./work-motion.css";
 
-const words = [...workProjects.map((project) => project.client), "BEYOND THE NOISE"];
+const defaultWords = [...workProjects.map((project) => project.client), "BEYOND THE NOISE"];
 
 function Star() {
   return (
@@ -12,7 +12,7 @@ function Star() {
 }
 
 /** Decorative client-name ticker; the real client list is in the directory below. */
-export function WorkTicker() {
+export function WorkTicker({ words = defaultWords }: { words?: readonly string[] }) {
   const group = (suffix: string) => (
     <ul className="work-ticker__group" key={suffix}>
       {words.map((word, index) => (

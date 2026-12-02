@@ -3,6 +3,8 @@ import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ClientHero } from "@/components/client-directory/client-hero";
 import { ClientIndex } from "@/components/client-directory/client-index";
 import { ClientConnections, ClientOutro } from "@/components/client-directory/client-connections";
+import { ClientTicker, ClientStatement } from "@/components/client-directory/client-statement";
+import { WorkMotion } from "@/components/work-motion";
 import "@/components/aiwa-polish.css";
 import "./client-directory.css";
 
@@ -14,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function ClientDirectoryPage(){
-  return <div className="aiwa-site cd-page"><AiwaInnerHeader/><main id="main-content"><ClientHero/><ClientIndex/><ClientConnections/><ClientOutro/></main></div>;
+  return <div className="aiwa-site cd-page"><AiwaInnerHeader/><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/><main id="main-content"><ClientHero/><ClientTicker/><ClientStatement/><ClientIndex/><ClientConnections/><ClientOutro/></main></div>;
 }

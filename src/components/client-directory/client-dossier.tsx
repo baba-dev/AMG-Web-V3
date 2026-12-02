@@ -3,10 +3,10 @@
 import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Globe, X } from "lucide-react";
-import { clientNumber, clientProject, type Client } from "@/lib/client-directory";
+import { clients, clientNumber, clientProject, type Client } from "@/lib/client-directory";
 import { ClientLogo } from "./client-logo";
 
-export function ClientDossier({client,close,previous,next}:{client:Client|null;close:()=>void;previous?:()=>void;next?:()=>void}){
+export function ClientDossier({client,close,select,previous,next}:{client:Client|null;close:()=>void;select?:(c:Client)=>void;previous?:()=>void;next?:()=>void}){
   const ref=useRef<HTMLDialogElement>(null);
   const open=client!==null;
   const restoreFocus=useRef<HTMLElement|null>(null);
@@ -22,6 +22,7 @@ export function ClientDossier({client,close,previous,next}:{client:Client|null;c
   },[open]);
   const project=client?clientProject(client):undefined;
   const website=client?.website;
+  const related=client?.industry?clients.filter(c=>c.industry===client.industry&&c.id!==client.id).slice(0,4):[];
   const hostname=website?new URL(website).hostname:undefined;
   return <dialog ref={ref} className="cd-dossier" aria-labelledby="cd-dossier-title" onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
     {client&&<article className="cd-dossier-inner">
@@ -37,6 +38,7 @@ export function ClientDossier({client,close,previous,next}:{client:Client|null;c
           </a>}
           {project?<><div className="cd-dossier-project"><p className="cd-label">RELATED PORTFOLIO</p><h3>{project.title}</h3><p>{project.shortDescription}</p><Link href={"/work/"+project.slug} onClick={close}>Explore the project <ArrowUpRight size={17} aria-hidden="true"/></Link></div></>:<p className="cd-dossier-note">From Aiwa’s client archive. Explore our selected work for more of the stories behind the agency.</p>}
         </div>
+        {related.length>0&&select&&<div className="cd-dossier-related"><p className="cd-label">MORE IN {client.industry?.toUpperCase()}</p><ul>{related.map(c=><li key={c.id}><button type="button" onClick={()=>select(c)}>{c.name} <ArrowUpRight size={14} aria-hidden="true"/></button></li>)}</ul></div>}
       </div>
       <footer><button type="button" onClick={previous} disabled={!previous}><ArrowLeft size={20} aria-hidden="true"/> Previous</button><span className="cd-label">THE ARCHIVE / {clientNumber(client)}</span><button type="button" onClick={next} disabled={!next}>Next <ArrowRight size={20} aria-hidden="true"/></button></footer>
     </article>}
