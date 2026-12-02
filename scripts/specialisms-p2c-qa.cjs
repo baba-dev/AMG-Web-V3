@@ -93,8 +93,11 @@ const sample=async page=>page.evaluate(()=>{
         check(/dedicated email hosting/i.test(await page.locator("#dev-email").innerText()),"Dedicated hosting service missing");
         await page.locator(".dev-faq details").first().locator("summary").click();
         assert.equal(await page.locator(".dev-faq details").first().evaluate(el=>el.open),true);
-        const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
-        assert.equal(schema["@type"],"Service");
+        // The shared Organization schema may precede this route's Service.
+        const schemas=(await page.locator('script[type="application/ld+json"]').allTextContents())
+          .map(text=>JSON.parse(text));
+        const schema=schemas.find(item=>item["@type"]==="Service");
+        assert.ok(schema,"tech: Service schema missing");
         check(schema.name.toLowerCase().includes("development"),"tech: schema incorrect");
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://next.aiwamediagroup.com/specialisms/tech");
         assert.equal(await page.locator(".spec-detail__pager a").count(),2);
