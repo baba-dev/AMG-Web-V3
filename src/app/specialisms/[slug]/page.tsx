@@ -47,6 +47,7 @@ export default async function SpecialismDetail({params}:Props){
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isDevelopment?undefined:specialismPolish[slug];
  const isEnhanced=Boolean(polish);
+ const isCreatives=slug==="creatives";
  const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
  const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
@@ -71,18 +72,18 @@ export default async function SpecialismDetail({params}:Props){
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
       <Link href="/specialisms"><ArrowLeft size={19} aria-hidden="true"/> ALL SPECIALISMS</Link>
-      <span>AIWA / {String(service.index).padStart(2,"0")} OF 07</span>
+      {!isCreatives&&<span>AIWA / {String(service.index).padStart(2,"0")} OF 07</span>}
      </div>
      <div className="spec-detail__hero-main">
-      <span className="spec-kicker">{service.kicker}</span>
-      <h1 id="specialism-heading">{service.name}</h1>
+      {!isCreatives&&<span className="spec-kicker">{service.kicker}</span>}
+      <h1 id="specialism-heading" className={isCreatives?"spec-detail__sr-only":undefined}>{service.name}</h1>
       <p className="spec-detail__hero-headline"><span>{service.headline[0]}</span><span><em>{service.headline[1]}</em></span></p>
       <div className="spec-detail__hero-bottom">
        <p>{service.lead}</p>
        <a href="#service-thinking">GET INTO IT <ArrowDown size={22} aria-hidden="true"/></a>
       </div>
      </div>
-     <div className="spec-detail__hero-foot"><span>{service.position}</span><span>CREATIVE / MUSCAT</span></div>
+     {!isCreatives&&<div className="spec-detail__hero-foot"><span>{service.position}</span><span>CREATIVE / MUSCAT</span></div>}
     </section>
 
     {isEnhanced&&<WorkTicker words={tickerWords.map(word=>word.toUpperCase())}/>}
