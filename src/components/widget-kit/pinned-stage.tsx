@@ -1,0 +1,58 @@
+"use client";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { activeIndexAt, phaseAt, type StageWindow } from "@/lib/widget-kit";
+import { useScrollRuntime, widgetDebug } from "./scroll-runtime";
+import "./widget-kit.css";
+
+/**
+ * Pins its content while the page scrolls `scrollLength`, and writes progress to the DOM:
+ * `--stage-p` (0..1), `data-phase` and `data-active-layer`, and `data-active` on `[data-layer-index]` descendants.
+ * Everything else is CSS, so scrolling never causes a React render.
+ */
+export function PinnedStage({ id, label, scrollLength, window: stageWindow, layerCount, children }: {
+  id: string; label: string; scrollLength: string; window: StageWindow; layerCount: number; children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { mode, lenis } = useScrollRuntime();
+
+  useEffect(() => {
+    if (mode !== "fly" || !lenis || !ref.current) return;
+    let disposed = false;
+    let kill = () => {};
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      if (disposed || !ref.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const el = ref.current;
+      const planes = Array.from(el.querySelectorAll<HTMLElement>("[data-layer-index]"));
+      const headerH = () => document.querySelector("[data-inner-header]")?.getBoundingClientRect().height ?? 84;
+      let lastIndex = -2;
+      const write = (p: number) => {
+        el.style.setProperty("--stage-p", p.toFixed(4));
+        const phase = phaseAt(p, stageWindow);
+        if (el.dataset.phase !== phase) el.dataset.phase = phase;
+        const index = activeIndexAt(p, layerCount, stageWindow.dissectEnd, stageWindow.expandEnd);
+        if (index === lastIndex) return;
+        lastIndex = index;
+        el.dataset.activeLayer = String(index);
+        planes.forEach(node => node.toggleAttribute("data-active", Number(node.dataset.layerIndex) === index));
+      };
+      const trigger = ScrollTrigger.create({
+        trigger: el, start: () => "top top+=" + headerH(), end: "+=" + scrollLength, pin: true, invalidateOnRefresh: true,
+        onRefresh: self => { el.style.setProperty("--stage-h", window.innerHeight - headerH() + "px"); write(self.progress); },
+        onUpdate: self => write(self.progress),
+      });
+      const debug = widgetDebug();
+      if (debug) debug.stage = () => ({ start: trigger.start, end: trigger.end });
+      kill = () => trigger.kill(true);
+    })();
+    return () => { disposed = true; kill(); };
+  }, [mode, lenis, scrollLength, stageWindow, layerCount]);
+
+  const vars = { "--w0": stageWindow.wholeEnd, "--w1": stageWindow.dissectEnd, "--w2": stageWindow.expandEnd, "--stage-p": 0 } as CSSProperties;
+  return (
+    <div ref={ref} id={id} className="kit-stage" role="group" aria-label={label} data-widget-stage="" data-phase="whole" data-active-layer="-1" style={vars}>
+      {children}
+    </div>
+  );
+}

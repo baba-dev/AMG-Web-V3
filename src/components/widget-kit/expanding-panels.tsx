@@ -4,10 +4,28 @@ import "./widget-kit.css";
 
 export type PanelItem = Readonly<{ id: string; label: string; kicker: string; body: ReactNode }>;
 
-/** Accordion variant: native `<details>`, exclusive via the shared `name`; works with no JavaScript. */
+/**
+ * "accordion": native `<details>`, exclusive via the shared `name`; works with no JavaScript.
+ * "stage": a rail driven by the pinned stage; the item with `data-active` expands and the others compress.
+ */
 export function ExpandingPanels({ items, variant, name }: {
-  items: readonly PanelItem[]; variant: "accordion"; name?: string;
+  items: readonly PanelItem[]; variant: "accordion" | "stage"; name?: string;
 }) {
+  if (variant === "stage") {
+    return (
+      <ol className="kit-panels" data-variant="stage">
+        {items.map((item, index) => (
+          <li key={item.id} data-layer-index={index}>
+            <div className="kit-panels__head">
+              <span className="kit-panels__kicker">{item.kicker}</span>
+              <span className="kit-panels__label" data-layer-label>{item.label}</span>
+            </div>
+            <div className="kit-panels__reveal"><div className="kit-panels__body">{item.body}</div></div>
+          </li>
+        ))}
+      </ol>
+    );
+  }
   return (
     <div className="kit-panels" data-variant={variant}>
       {items.map((item, index) => (

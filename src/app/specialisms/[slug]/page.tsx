@@ -13,6 +13,7 @@ import { specialismPolish } from "@/lib/specialism-polish";
 import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
+import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import {
  specialisms, getSpecialism, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -43,7 +44,7 @@ export default async function SpecialismDetail({params}:Props){
  const service=getSpecialism(slug);
  if(!service)notFound();
  const isDevelopment=slug==="tech";
- const Runtime=isDevelopment?FlightRuntime:Fragment;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isDevelopment?undefined:specialismPolish[slug];
