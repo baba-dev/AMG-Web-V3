@@ -12,8 +12,8 @@ const pages = [
   {
     id: "home",
     path: "/",
-    surfaces: [".aiwa-hero", ".aiwa-specialisms", ".aiwa-about", ".aiwa-work", ".aiwa-footer"],
-    shots: [".aiwa-hero", ".aiwa-specialisms", ".aiwa-about", ".aiwa-work", ".aiwa-footer"],
+    surfaces: [".aiwa-hero", ".aiwa-specialisms", ".aiwa-about", ".aiwa-work", ".aiwa-saas", ".aiwa-footer"],
+    shots: [".aiwa-hero", ".aiwa-specialisms", ".aiwa-about", ".aiwa-work", ".aiwa-saas", ".aiwa-footer"],
   },
   {
     id: "work",

@@ -1,0 +1,49 @@
+/* Homepage section 6: SaaS. Theme-aware via the shared editorial paper tokens; illustration panels keep their own dark artwork surface. */
+.aiwa-saas{--saas-accent:#ff8c69;--saas-gutter:clamp(18px,3vw,58px);position:relative;isolation:isolate;overflow:clip;background:var(--aiwa-paper);color:var(--aiwa-paper-ink);padding:clamp(72px,9vw,150px) var(--saas-gutter) clamp(80px,9vw,150px)}
+.light .aiwa-saas{--saas-accent:#af381e}
+.aiwa-saas::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle min(62vw,620px) at 82% 14%,color-mix(in srgb,#f59abb 20%,transparent),transparent),radial-gradient(circle min(54vw,520px) at 4% 96%,color-mix(in srgb,#8ea5ff 14%,transparent),transparent)}
+.aiwa-saas *,.aiwa-saas *::before,.aiwa-saas *::after{box-sizing:border-box}
+.aiwa-saas__top{display:flex;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--aiwa-paper-rule);font:500 var(--type-meta-size)/1.35 var(--type-mono);letter-spacing:var(--tracking-label)}
+.aiwa-saas__top span:last-child{color:var(--aiwa-paper-muted)}
+.aiwa-saas__header{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(24px,5vw,90px);padding-block:clamp(44px,6vw,100px) clamp(44px,5vw,84px)}
+.aiwa-saas__copy{min-width:0}
+.aiwa-saas h2{margin:0;font:400 var(--type-display-l)/.9 var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase}
+.aiwa-saas h2 span{display:block}
+.aiwa-saas h2 em{display:inline-block;font:italic 900 .98em/.9 var(--type-emphasis);letter-spacing:-.05em;color:var(--saas-accent)}
+.aiwa-saas__copy p{max-width:44ch;margin:clamp(22px,2.6vw,40px) 0 0;color:var(--aiwa-paper-muted);font:400 var(--type-body-large)/1.45 var(--type-body)}
+.aiwa-saas__cta{display:inline-flex;align-items:center;gap:clamp(18px,4vw,56px);min-height:52px;margin-top:clamp(22px,2.6vw,38px);padding:8px 0;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;font:700 var(--type-ui-size)/1.2 var(--type-body);transition:color .25s}
+.aiwa-saas__cta:hover{color:var(--saas-accent)}.aiwa-saas__cta svg{transition:transform .3s}.aiwa-saas__cta:hover svg{transform:translate(3px,-3px)}
+.aiwa-saas__art{min-width:0;max-width:600px;justify-self:end;width:100%}
+.aiwa-saas__art .saas-art{color:var(--aiwa-paper-ink);max-height:60vh}
+.aiwa-saas__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px)}
+.aiwa-saas__card{min-width:0}
+.aiwa-saas__card a{display:block;color:inherit;text-decoration:none}
+.aiwa-saas__card a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
+.aiwa-saas__panel{position:relative;display:block;overflow:hidden;background:#17151a;color:var(--p);isolation:isolate;aspect-ratio:16/10;transition:translate .5s cubic-bezier(.22,1,.36,1),box-shadow .5s}
+.aiwa-saas__panel::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--p) 30%,transparent),transparent 66%)}
+.aiwa-saas__panel svg{display:block;width:100%;height:100%;transition:scale .7s cubic-bezier(.22,1,.36,1)}
+.aiwa-saas__badge{position:absolute;left:12px;bottom:12px;padding:5px 9px;background:var(--p);color:#17151a;font:600 clamp(10px,.8vw,12px)/1 var(--type-mono);letter-spacing:var(--tracking-label)}
+.aiwa-saas__card a:is(:hover,:focus-visible) .aiwa-saas__panel{translate:0 -8px;box-shadow:0 28px 60px -28px color-mix(in srgb,var(--p) 70%,transparent)}
+.aiwa-saas__card a:is(:hover,:focus-visible) .aiwa-saas__panel svg{scale:1.05}
+.aiwa-saas__meta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:4px 14px;padding-top:clamp(14px,1.6vw,22px)}
+.aiwa-saas__no{color:var(--saas-accent);font:500 var(--type-meta-size)/1.3 var(--type-mono)}
+.aiwa-saas__meta strong{font:400 var(--type-project-list)/1.05 var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;overflow-wrap:anywhere}
+.aiwa-saas__lead{grid-column:2;color:var(--aiwa-paper-muted);font:400 var(--type-body-size)/1.4 var(--type-body)}
+.aiwa-saas__arrow{grid-column:3;grid-row:1;align-self:center;transition:transform .35s,color .25s}
+.aiwa-saas__card a:is(:hover,:focus-visible) .aiwa-saas__arrow{transform:translate(4px,-4px);color:var(--saas-accent)}
+/* Staged reveal only when JS and motion are available; otherwise everything is visible. */
+@media(prefers-reduced-motion:no-preference){
+ .aiwa-saas[data-motion="on"] .aiwa-saas__card{opacity:0;transform:translateY(34px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0) * 70ms)}
+ .aiwa-saas[data-motion="on"] .aiwa-saas__card[data-in="true"]{opacity:1;transform:none}
+ .aiwa-saas h2>span{animation:aiwa-saas-rise .9s both cubic-bezier(.22,1,.36,1)}.aiwa-saas h2>span:nth-child(2){animation-delay:.12s}
+ .aiwa-saas[data-running="false"] :is(.saas-art__ring,.saas-art__win,.saas-art__at,.saas-art__flap,.saas-art__letter,.saas-art__spark,.saas-scene__led,.saas-scene__float,.saas-scene__flow){animation-play-state:paused}
+}
+@keyframes aiwa-saas-rise{from{transform:translateY(.24em);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.aiwa-saas__panel,.aiwa-saas__panel svg,.aiwa-saas__arrow,.aiwa-saas__cta svg{transition:none!important}}
+@media(max-width:1000px){.aiwa-saas__header{grid-template-columns:minmax(0,1fr)}.aiwa-saas__art{justify-self:start;max-width:420px}}
+/* Phones: a swipeable row keeps the section short and every offering reachable. */
+@media(max-width:767px){
+ .aiwa-saas__grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--saas-gutter) * -1);padding-inline:var(--saas-gutter);padding-bottom:12px;scroll-padding-inline:var(--saas-gutter);-webkit-overflow-scrolling:touch}
+ .aiwa-saas__card{flex:0 0 min(82vw,360px);scroll-snap-align:start}
+ .aiwa-saas__art{max-width:300px}
+}
