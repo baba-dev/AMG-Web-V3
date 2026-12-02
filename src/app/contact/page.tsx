@@ -5,7 +5,7 @@ import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ContactEnquiries } from "@/components/contact-enquiries";
 import { ContactHeroV2 } from "@/components/contact/contact-hero-v2";
 import { ContactMotion } from "@/components/contact-motion";
-import { salesEmail, salesEmailHref, aiwaSocialProfiles } from "@/lib/aiwa-presence";
+import { salesEmail, salesEmailHref, aiwaWhatsAppHref } from "@/lib/aiwa-presence";
 import "@/components/aiwa-polish.css";
 import "./contact-page.css";
 
@@ -76,7 +76,7 @@ export default function AiwaContactPage() {
                 <a href="tel:+96896138461">+968 9613 8461 <ArrowUpRight size={20} aria-hidden="true" /></a>
                 <a href="mailto:info@aiwamediagroup.com">INFO@AIWAMEDIAGROUP.COM <ArrowUpRight size={20} aria-hidden="true" /></a>
                 <a href={salesEmailHref}>{salesEmail.toUpperCase()} <ArrowUpRight size={20} aria-hidden="true" /></a>
-                <a href={aiwaSocialProfiles[4].href} target="_blank" rel="noopener noreferrer"
+                <a href={aiwaWhatsAppHref} target="_blank" rel="noopener noreferrer"
                   aria-label="Chat with Aiwa on WhatsApp (opens in a new tab)">
                   WHATSAPP US <ArrowUpRight size={20} aria-hidden="true" />
                 </a>
