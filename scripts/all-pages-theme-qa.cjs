@@ -103,12 +103,25 @@ async function inspect(browser, config, theme, viewport, capture) {
   ];
   for (const mark of marks) {
     assert.equal(await mark.count(), 1, `${config.id}: official logo missing`);
-    const asset = await mark.evaluate(img => ({
-      path: new URL(img.currentSrc || img.src, location.href).pathname,
-      ready: img.complete && img.naturalWidth > 0,
-    }));
+    const asset = await mark.evaluate(img => {
+      const link = img.closest("a.aiwa-brand");
+      const style = getComputedStyle(link);
+      const ink = getComputedStyle(link, "::after");
+      return {
+        path: new URL(img.currentSrc || img.src, location.href).pathname,
+        ready: img.complete && img.naturalWidth > 0,
+        background: style.backgroundColor,
+        darkWordmark: ink.content !== "none" && ink.content !== "normal" &&
+          ink.filter !== "none" && ink.backgroundImage.includes("/branding/aiwa-logo.webp") &&
+          ink.clipPath !== "none",
+      };
+    });
     assert.equal(asset.path, "/branding/aiwa-logo.webp", `${config.id}: wrong logo source`);
     assert(asset.ready, `${config.id}: logo failed to decode`);
+    assert.equal(asset.background, "rgba(0, 0, 0, 0)",
+      `${config.id} ${theme}: white logo badge must not return`);
+    assert.equal(asset.darkWordmark, theme === "dark",
+      `${config.id} ${theme}: official icon must remain purple and text must be legible`);
   }
   const iconPaths = await page.locator('link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]')
     .evaluateAll(links => links.map(link => new URL(link.href).pathname));

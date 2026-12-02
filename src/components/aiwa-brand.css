@@ -1,6 +1,9 @@
-/* The official purple/ink mark has dark type: do not invert/recolor it.
-   A white identity surface preserves legibility in both site themes. */
+/* Official Aiwa artwork stays on the page background, without a badge.
+   The supplied horizontal mark has dark lettering. On dark themes we
+   overlay only its lettering with a white silhouette of the SAME asset;
+   the purple emblem stays untouched. The image and overlay align exactly. */
 .aiwa-brand {
+  position: relative;
   justify-self: start;
   display: inline-flex;
   align-items: center;
@@ -9,14 +12,34 @@
   width: clamp(130px, 11vw, 160px);
   min-width: 0;
   min-height: 44px;
-  padding: 4px 7px;
-  background: #fff;
-  border-radius: 3px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
   text-decoration: none;
   flex-shrink: 0;
   overflow: hidden;
 }
-.aiwa-brand__image { display: block; width: 100%; height: auto; object-fit: contain; }
+.aiwa-brand__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* After trimming the transparent source margins the emblem ends before
+   35.5% of the lockup width; the wordmark starts farther right. This
+   preserves the original purple emblem and restores contrast to the ink.
+   Use the same image URL to share the browser cache, without a second asset. */
+.dark .aiwa-brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/branding/aiwa-logo.webp") center / 100% 100% no-repeat;
+  filter: brightness(0) invert(1);
+  clip-path: inset(0 0 0 35.5%);
+}
+
 .aiwa-brand:focus-visible { outline: 2px solid #8a32ce !important; outline-offset: 3px; }
-.aiwa-brand--footer { width: clamp(185px, 19vw, 224px); padding: 7px 10px; }
-@media(max-width:390px) { .aiwa-brand--header { width: 132px; padding: 4px 6px; } }
+.aiwa-brand--footer { width: clamp(185px, 19vw, 224px); }
+@media(max-width:390px) { .aiwa-brand--header { width: 132px; } }
