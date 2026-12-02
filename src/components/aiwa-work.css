@@ -218,17 +218,6 @@
 .aiwa-work__cta:hover,.aiwa-work__cta:focus-visible { background:#fae8c4; box-shadow:0 10px 38px #0008; }
 .aiwa-work__cta:hover svg,.aiwa-work__cta:focus-visible svg { transform:translateX(7px); }
 
-.aiwa-work__art-disclosure {
-  position: relative; z-index: 3;
-  max-width: 100%; margin: 18px auto 0;
-  color: var(--work-muted); text-align: center;
-}
-@media (min-width:768px) and (prefers-reduced-motion:no-preference) {
-  .aiwa-work[data-motion="desktop"] .aiwa-work__art-disclosure {
-    position: absolute; z-index: 15; left: var(--work-gutter);
-    bottom: 18px; margin: 0; text-align: left;
-  }
-}
 .aiwa-work__slot:focus-within { z-index: 18!important; }
 @media (prefers-reduced-motion:reduce) {
   .aiwa-work__media > img, .aiwa-work__media-open,
@@ -294,4 +283,3 @@
 .aiwa-work__caption span{font:400 var(--type-meta-size)/1.35 var(--type-body);}
 .aiwa-work__cta{font:700 var(--type-ui-size)/1.2 var(--type-body);}
 .aiwa-work__media-marker{font:500 var(--type-meta-size)/1.2 var(--type-mono);}
-.aiwa-work__art-disclosure{font:500 11px/1.4 var(--type-mono);}
