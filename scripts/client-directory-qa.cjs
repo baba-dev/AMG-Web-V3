@@ -21,7 +21,7 @@ execFileSync(process.execPath,["scripts/client-directory-assets.mjs"],{stdio:"in
     const cards=page.locator(".cd-gallery [data-client-id]");
     await cards.first().waitFor();
     assert.equal(await cards.count(),29);
-    assert.equal(await page.locator('[data-client-id="rcs-oman"],[data-client-id="vitamin-phones"]').count(),0);
+    assert.equal(await page.locator('[data-client-id="rcs-oman"],[data-client-id="vitamin-phones"]').count(),2,"owner-confirmed identities display");
     assert.equal(await page.locator(".cd-card-art").first().evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(255, 255, 255)");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),width+": overflow");
     assert.equal(await page.locator(".cd-hero-top").count(),0,"archive header strip removed");
