@@ -14,6 +14,7 @@ import { AiwaFilmPlayer, type FilmOrigin } from "@/components/aiwa-film-player";
 import "./aiwa-hero.css";
 // Editorial typography, spacing and touch-target harmonization.
 import "./aiwa-polish.css";
+import "./aiwa-home-typography.css";
 
 const candidateId = process.env.NEXT_PUBLIC_AIWA_SHOWREEL_YOUTUBE_ID;
 const youtubeId = candidateId && /^[a-zA-Z0-9_-]{11}$/.test(candidateId)
