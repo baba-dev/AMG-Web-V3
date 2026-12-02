@@ -20,6 +20,7 @@ const testSelectors = [
   [".aiwa-about__heading", "about"],
   [".aiwa-about__description", "about-body"],
   [".aiwa-work__headline", "work"],
+  [".aiwa-saas h2", "saas"],
   [".aiwa-footer__intro p", "footer"],
 ];
 (async () => {
@@ -76,6 +77,32 @@ const testSelectors = [
         const poster = initial.fonts.filter(x=>["hero","specialisms","about","work","footer"].includes(x.key));
         assert(poster.every(x=>x.font.toLowerCase().includes("anton")),
           width+"px: poster headings should share an Anton stack: "+JSON.stringify(poster));
+        // After the cinematic hero, chapter titles follow a single responsive scale.
+        const chapters = initial.fonts.filter(x=>
+          ["about","work","saas","footer"].includes(x.key));
+        assert.equal(chapters.length,4,width+"px: missing homepage chapter headings");
+        const chapterSizes = chapters.map(x=>Number.parseFloat(x.size));
+        assert(Math.max(...chapterSizes)-Math.min(...chapterSizes)<=1,
+          width+"px: homepage heading scale drift: "+JSON.stringify(chapters.map(x=>({key:x.key,size:x.size}))));
+        assert(Number.parseFloat(initial.fonts.find(x=>x.key==="hero").size)>=
+          Math.max(...chapterSizes)*1.1,
+          width+"px: hero must stay visually above the chapter scale");
+        const editorialCopy=await page.evaluate(()=>({
+          about:document.querySelector(".aiwa-about__eyebrow")?.textContent.trim(),
+          cards:[...document.querySelectorAll(".aiwa-about-card__tag")].map(x=>x.textContent.trim()),
+          saas:document.querySelector(".aiwa-saas__top")?.textContent.trim(),
+          disclosure:!!document.querySelector(".aiwa-work__art-disclosure"),
+          copyright:document.querySelector(".aiwa-footer__copyright")?.textContent.trim()||"",
+        }));
+        assert.equal(editorialCopy.about,"ABOUT US");
+        assert(editorialCopy.cards.length===4 &&
+          editorialCopy.cards.every(x=>!/^\\d+\\s*\\//.test(x)),
+          "About cards should have descriptive, unnumbered category tags");
+        assert.equal(editorialCopy.saas,"SOFTWARE & SERVICES");
+        assert(!editorialCopy.disclosure,"Removed work archive disclosure must stay absent");
+        assert(editorialCopy.copyright.includes("Made in Muscat, for ideas that refuse to whisper.") &&
+          editorialCopy.copyright.includes("Ahmed Al Ajmi Trading"),
+          "Human copyright and business attribution must both be present");
         const roles = await page.evaluate(() => {
           const font = el => getComputedStyle(el).fontFamily;
           const rows = [...document.querySelectorAll(".aiwa-specialisms__row")];
