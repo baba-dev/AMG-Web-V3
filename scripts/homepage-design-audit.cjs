@@ -74,7 +74,7 @@ const testSelectors = [
         assert(bodyExpected.test(initial.bodyFont),
           width+"px: unexpected body family: "+initial.bodyFont);
 
-        const poster = initial.fonts.filter(x=>["hero","specialisms","about","work","footer"].includes(x.key));
+        const poster = initial.fonts.filter(x=>["hero","specialisms","about","work","saas","footer"].includes(x.key));
         assert(poster.every(x=>x.font.toLowerCase().includes("anton")),
           width+"px: poster headings should share an Anton stack: "+JSON.stringify(poster));
         // After the cinematic hero, chapter titles follow a single responsive scale.
@@ -96,7 +96,7 @@ const testSelectors = [
         }));
         assert.equal(editorialCopy.about,"ABOUT US");
         assert(editorialCopy.cards.length===4 &&
-          editorialCopy.cards.every(x=>!/^\\d+\\s*\\//.test(x)),
+          editorialCopy.cards.every(x=>!x.includes(" / ")),
           "About cards should have descriptive, unnumbered category tags");
         assert.equal(editorialCopy.saas,"SOFTWARE & SERVICES");
         assert(!editorialCopy.disclosure,"Removed work archive disclosure must stay absent");
