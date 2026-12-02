@@ -1,6 +1,6 @@
 # Specialism widget kit + Marketing "Campaign Anatomy"
 
-Status: **draft, awaiting owner approval**. Date: 2 Dec 2026.
+Status: **approved by the owner and implemented in PR #69** (see `docs/current-direction.md`). Date: 2 Dec 2026.
 
 ## Intent and why
 
