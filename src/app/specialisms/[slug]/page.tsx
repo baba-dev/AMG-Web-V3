@@ -10,6 +10,7 @@ import { WorkTicker } from "@/components/work-ticker";
 import { ScrubStatement } from "@/components/work-manifesto";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { specialismPolish } from "@/lib/specialism-polish";
+import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -101,6 +102,7 @@ export default async function SpecialismDetail({params}:Props){
         {text:"MUSCAT",label:"MADE IN OMAN, SEEN EVERYWHERE"},
       ]}/>}
     {service.slug==="creatives" && <AiwaCreativesMotion/>}
+    {slug==="marketing" && <CampaignAnatomy/>}
 
     <section id="service-thinking" className="spec-detail__thinking spec-pad" aria-labelledby="service-thinking-heading">
      <div className="spec-detail__thinking-rail">
