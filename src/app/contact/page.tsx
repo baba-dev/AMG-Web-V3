@@ -5,6 +5,7 @@ import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ContactEnquiries } from "@/components/contact-enquiries";
 import { ContactHeroV2 } from "@/components/contact/contact-hero-v2";
 import { ContactMotion } from "@/components/contact-motion";
+import { salesEmail, salesEmailHref, aiwaSocialProfiles } from "@/lib/aiwa-presence";
 import "@/components/aiwa-polish.css";
 import "./contact-page.css";
 
@@ -37,7 +38,7 @@ export default function AiwaContactPage() {
             <h2 id="contact-intro-title">GOT AN<br /><em>IDEA?</em></h2>
             <div className="contact-intro__aside">
               <p>A new brand. A brave campaign. Something ambitious in digital, production or technology. Whatever it is, we&apos;d love to hear about it.</p>
-              <a href="mailto:info@aiwamediagroup.com?subject=New%20project%20enquiry%20for%20Aiwa"
+              <a href={`${salesEmailHref}?subject=New%20project%20enquiry%20for%20Aiwa`}
                 className="contact-intro__primary">LET&apos;S TALK <ArrowUpRight size={27} strokeWidth={1.5} aria-hidden="true" /></a>
             </div>
           </div>
@@ -74,6 +75,11 @@ export default function AiwaContactPage() {
               <div className="contact-office__links">
                 <a href="tel:+96896138461">+968 9613 8461 <ArrowUpRight size={20} aria-hidden="true" /></a>
                 <a href="mailto:info@aiwamediagroup.com">INFO@AIWAMEDIAGROUP.COM <ArrowUpRight size={20} aria-hidden="true" /></a>
+                <a href={salesEmailHref}>{salesEmail.toUpperCase()} <ArrowUpRight size={20} aria-hidden="true" /></a>
+                <a href={aiwaSocialProfiles[4].href} target="_blank" rel="noopener noreferrer"
+                  aria-label="Chat with Aiwa on WhatsApp (opens in a new tab)">
+                  WHATSAPP US <ArrowUpRight size={20} aria-hidden="true" />
+                </a>
                 <a href={officeMapDirections}
                   target="_blank" rel="noopener noreferrer">GET DIRECTIONS <ArrowUpRight size={20} aria-hidden="true" /></a>
               </div>
