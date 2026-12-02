@@ -161,7 +161,7 @@ async function goProgress(page,p){
     assert.equal(await section.locator(".kit-layer__label:not([aria-hidden=true])").count(),0,"plane labels are decorative");
     assert.equal(await section.locator('[role=img]').count(),1,"scene is one image for assistive technology");
     // after the pin releases the reported figures and case link are reachable
-    const {start,end}=await page.evaluate(()=>window.__widgetDebug.stage());
+    const {end}=await page.evaluate(()=>window.__widgetDebug.stage());
     await page.evaluate(y=>window.scrollTo(0,y),end+500);
     await page.waitForTimeout(300);
     for(const figure of await section.locator(".campaign-anatomy__figure").all()){
