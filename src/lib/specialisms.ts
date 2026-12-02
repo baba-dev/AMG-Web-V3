@@ -149,7 +149,7 @@ export const specialisms = [
     slug:"social",name:"Social",index:5,kicker:"05 / MADE FOR THE FEED",
     headline:["DON'T JUST.","POST."],
     title:"Stories designed to travel.",
-    lead:"Social isn't a crop size. It's the conversation a brand chooses to join. Strategy, creative production and audience thinking should work as one.",
+    lead:"Social isn't a crop size. It's the conversation a brand chooses to join.",
     position:"SOCIAL FIRST. HUMAN ALWAYS.",
     question:"What does a brand add to the conversation?",
     answer:"Useful stories, distinctive visuals and a consistent rhythm. Aiwa describes digital marketing, social media management, advertising and content planning among its services.",
