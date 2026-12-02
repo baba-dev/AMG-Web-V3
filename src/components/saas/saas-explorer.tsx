@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CloudCog, Mail, QrCode, ReceiptText, Store } from "lucide-react";
+import { ArrowUpRight, CloudCog, FileText, Mail, QrCode, ReceiptText, Sparkles, Store } from "lucide-react";
 import type { SaasProduct } from "@/lib/saas-products";
 
-const icons = { aiwamail: Mail, "menu-minute": QrCode, storefront: Store, "web-hosting": CloudCog, "bababuilds-erp": ReceiptText } as const;
+const icons = { aiwamail: Mail, "aiwa-creators": Sparkles, "menu-minute": QrCode, storefront: Store, "web-hosting": CloudCog, "bababuilds-erp": ReceiptText } as const;
 const roles = ["hello", "sales", "support"] as const;
 const cleanHost = (value: string) =>
   value.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9.-]/g, "").slice(0, 36) || "yourcompany.com";
@@ -23,6 +23,22 @@ function Scene({ id }: { id: SaasProduct["id"] }) {
           <rect x={x + 18} y={y + 78} width="64" height="8" rx="4" fill="#17151a" opacity=".5"/>
         </g>;
       })}</g>;
+    case "aiwa-creators":
+      return <g>
+        {[0, 1, 2, 3].map((i) => <g key={i} className="saas-scene__pop" style={delay(i * 110)}>
+          <rect x={120 + i * 150} y="70" width="130" height="200" rx="14" fill={["#b9a2f9", "#ff8fb7", "#8ea5ff", "#f2ad67"][i]}/>
+          <circle cx={185 + i * 150} cy="140" r="26" fill="#fff" opacity=".75"/>
+          <path d={`M${120 + i * 150} 270 q65 -90 130 0 z`} fill="#17151a" opacity=".35"/>
+          <rect x={136 + i * 150} y="238" width="48" height="8" rx="4" fill="#fff" opacity=".8"/>
+        </g>)}
+        <g className="saas-scene__slide" style={delay(520)}>
+          <rect x="120" y="304" width="560" height="64" rx="32" fill="#25232b" stroke="currentColor" strokeWidth="3"/>
+          <text x="156" y="344" fill="#cfcfd6" fontSize="20" fontFamily="var(--type-mono)">Describe it. Make it 9:16.</text>
+          <circle cx="640" cy="336" r="22" fill="currentColor"/>
+          <path d="M630 336 h20 m-8 -8 l8 8 l-8 8" fill="none" stroke="#17151a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+        </g>
+        {[[96, 60, 12], [700, 96, 9], [712, 280, 11]].map(([x, y, r], i) => <path key={i} className={"saas-art__spark saas-art__spark--" + i} d={`M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z`} fill="#fff"/>)}
+      </g>;
     case "menu-minute":
       return <g>
         <g className="saas-scene__pop"><rect x="120" y="90" width="190" height="190" rx="16" fill="#fff"/>
@@ -99,6 +115,7 @@ export function SaasExplorer({ products }: { products: readonly SaasProduct[] })
       <div className="saas-explorer__panel">
         <svg viewBox="0 0 800 450" className="saas-explorer__svg" aria-hidden="true" focusable="false" key={product.id}><Scene id={product.id}/></svg>
         <span className="saas-explorer__badge">{product.category.toUpperCase()}</span>
+        {product.badge && <span className="saas-explorer__badge saas-explorer__badge--status">{product.badge.toUpperCase()}</span>}
       </div>
       <div className="saas-explorer__detail" key={product.id + "-detail"} aria-live={touched ? "polite" : "off"}>
         <span className="saas-eyebrow">0{active + 1} / 0{products.length}</span>
@@ -106,6 +123,10 @@ export function SaasExplorer({ products }: { products: readonly SaasProduct[] })
         <p className="saas-explorer__lead">{product.lead}</p>
         <p>{product.copy}</p>
         <ul className="saas-chips">{product.deliverables.map((item) => <li key={item}>{item}</li>)}</ul>
+        {product.docs.length > 0 && <ul className="saas-docs" aria-label={product.name + " downloads"}>
+          {product.docs.map((doc) => <li key={doc.href}><a href={doc.href} target="_blank" rel="noopener" aria-label={doc.label + " (PDF, " + doc.size + ", opens in a new tab)"}>
+            <FileText size={20} aria-hidden="true"/><span>{doc.label}</span><small>PDF / {doc.size}</small></a></li>)}
+        </ul>}
         {product.id === "aiwamail" && <div className="saas-domain">
           <label htmlFor="saas-domain-input">Try your domain</label>
           <input id="saas-domain-input" type="text" inputMode="url" autoComplete="off" spellCheck={false} maxLength={60} placeholder="yourcompany.com" value={domain} onChange={(event) => setDomain(event.target.value)}/>

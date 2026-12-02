@@ -12,10 +12,10 @@
 
 .saas-hero{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 83px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(20px,4vw,70px);padding-block:clamp(48px,6vw,100px);--wx:0;--wy:0;
  background:radial-gradient(ellipse 50% 60% at 78% 46%,color-mix(in srgb,#f59abb 20%,transparent),transparent 70%) var(--saas-bg);color:var(--saas-ink)}
-.saas-hero__ink{position:absolute;left:34%;top:clamp(80px,12vh,150px);width:clamp(160px,18vw,280px);pointer-events:none;z-index:-1}
-.saas-hero__ink .tech-ink--background{position:static}
+.saas-hero__ink{pointer-events:none;translate:calc(var(--wx)*-10px) calc(var(--wy)*-6px)}
+.saas-hero__ink .tech-ink--header{width:clamp(170px,20vw,300px);margin:0 0 clamp(8px,1.5vw,20px)}
 .saas-hero__copy{position:relative;z-index:1;min-width:0}
-.saas-hero h1{margin:clamp(20px,3vw,40px) 0 0;font:400 clamp(58px,10.4vw,176px)/.9 var(--type-display);letter-spacing:-.04em;text-transform:uppercase}
+.saas-hero h1{margin:0;font:400 clamp(58px,10.4vw,176px)/.9 var(--type-display);letter-spacing:-.04em;text-transform:uppercase}
 .saas-hero h1>span{display:block;animation:saas-rise .9s both cubic-bezier(.22,1,.36,1)}.saas-hero h1>span:nth-child(2){animation-delay:.12s}
 .saas-hero h1 em{display:inline-block;font:italic 900 .98em/.9 var(--type-emphasis);letter-spacing:-.05em;color:var(--saas-accent)}
 .saas-hero__copy p{max-width:44ch;margin:clamp(24px,3vw,44px) 0 0;color:var(--saas-muted);font:400 var(--type-body-large)/1.45 var(--type-body)}
@@ -41,7 +41,7 @@
 .saas-section-head p{margin:0 0 6px;color:var(--saas-muted);font:400 var(--type-body-size)/1.5 var(--type-body);max-width:46ch}
 .saas-section-head p strong{display:block;color:var(--saas-ink);font-weight:700;margin-bottom:6px}
 .saas-explorer{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);grid-template-areas:"tabs tabs" "panel detail";gap:clamp(14px,2vw,28px);--p:#f59abb}
-.saas-explorer__tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.saas-explorer__tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .saas-explorer__tabs button{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;min-height:60px;padding:10px 12px;border:1px solid var(--saas-rule);background:transparent;color:var(--saas-ink);text-align:left;font:600 var(--type-ui-size)/1.2 var(--type-body);cursor:pointer;transition:background .25s,color .25s,border-color .25s,translate .3s cubic-bezier(.22,1,.36,1)}
 .saas-explorer__tabs button small{font:500 var(--type-meta-size)/1 var(--type-mono);opacity:.7}
 .saas-explorer__tabs button:hover{translate:0 -3px;border-color:var(--p)}
@@ -51,6 +51,11 @@
 .saas-explorer__svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .saas-explorer__badge{position:absolute;left:16px;bottom:14px;padding:6px 10px;background:var(--p);color:#17151a;font:600 var(--type-meta-size)/1 var(--type-mono);letter-spacing:var(--tracking-label)}
 .saas-explorer__detail{grid-area:detail;display:flex;flex-direction:column;gap:14px;min-width:0;animation:saas-pop .5s both cubic-bezier(.22,1,.36,1)}
+.saas-explorer__badge--status{left:auto;right:16px;background:#fff}
+.saas-docs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.saas-docs a{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;min-height:52px;padding:10px 14px;border:1px solid var(--saas-rule);color:var(--saas-ink);text-decoration:none;font:600 var(--type-ui-size)/1.25 var(--type-body);transition:background .25s,border-color .25s,translate .3s cubic-bezier(.22,1,.36,1)}
+.saas-docs a:hover{background:var(--saas-raised);border-color:var(--p);translate:0 -2px}
+.saas-docs small{color:var(--saas-muted);font:500 var(--type-meta-size)/1 var(--type-mono)}
 .saas-explorer__detail h3{margin:0;font:400 var(--type-project-title)/1 var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase}
 .saas-explorer__detail p{margin:0;color:var(--saas-muted);font:400 var(--type-body-size)/1.5 var(--type-body)}
 .saas-explorer__detail p.saas-explorer__lead{color:var(--saas-ink);font-weight:700}
