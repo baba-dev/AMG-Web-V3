@@ -20,8 +20,10 @@ export type SaasProduct = Readonly<{
  * Owner-supplied offering list (2 Dec 2026). Copy comes only from owner-approved sources: the Development service
  * scope (src/lib/development.ts), the technology portfolio records (src/lib/work/technology.ts) and the line published
  * on aiwamail.com ("Professional Email Services By aiwamediagroup.com"). No plans, pricing, feature lists, customer
- * numbers or product URLs beyond those already on record are asserted. Storefront and Web Hosting have no product page
- * on record, so they link to an enquiry instead of an invented destination.
+ * numbers or product URLs beyond those on record are asserted. Web Hosting has no product page
+ * on record, so they link to an enquiry instead of an invented destination. Owner-supplied 2 Dec 2026: Storefront
+ * (https://pos.bababuilds.com/, "Point of Sale solution that's easy to use and extensible for each use case") and
+ * BabaBuilds ERP (https://erp.bababuilds.com/). The product is spelled MenuMinute.
  */
 export const saasProducts: readonly SaasProduct[] = [
   {
@@ -34,13 +36,13 @@ export const saasProducts: readonly SaasProduct[] = [
     id: "menu-minute", name: menu.name, category: "Hospitality technology", lead: menu.headline,
     copy: menu.description + " " + menu.detail.split(". ").pop(),
     deliverables: ["Digital menus", "QR ordering", "Kitchen workflows"], accent: service("software").accent,
-    link: { kind: "external", href: menu.website!, label: "VISIT MENU MINUTE" },
+    link: { kind: "external", href: menu.website!, label: "VISIT MENUMINUTE" },
   },
   {
-    id: "storefront", name: "Storefront (POS)", category: "Point of sale", lead: "Sell where your customers are.",
-    copy: "Point-of-sale and storefront software, part of Aiwa's SaaS and business software offering.",
-    deliverables: ["Point of sale", "Storefront"], accent: service("web").accent,
-    link: { kind: "enquiry", href: "/contact#enquiries", label: "ASK ABOUT STOREFRONT" },
+    id: "storefront", name: "Storefront (POS)", category: "Point of sale", lead: "Easy to use. Extensible.",
+    copy: "A point of sale solution that's easy to use and extensible for each use case.",
+    deliverables: ["Easy to use", "Extensible for each use case"], accent: service("web").accent,
+    link: { kind: "external", href: "https://pos.bababuilds.com/", label: "VISIT STOREFRONT" },
   },
   {
     id: "web-hosting", name: "Web Hosting", category: "Cloud & hosting", lead: cloud.lead,
@@ -52,7 +54,7 @@ export const saasProducts: readonly SaasProduct[] = [
     id: "bababuilds-erp", name: erp.name, category: "Business software", lead: erp.headline,
     copy: erp.description + " " + erp.detail.split(". ")[0] + ".",
     deliverables: ["Proposals", "E-signatures", "Invoicing", "Financial workflows"], accent: "#c3eb6a",
-    link: { kind: "internal", href: "/work/technology/bababuilds-erp", label: "SEE IT IN OUR PORTFOLIO" },
+    link: { kind: "external", href: "https://erp.bababuilds.com/", label: "VISIT BABABUILDS ERP" },
   },
 ];
 
