@@ -38,6 +38,9 @@ jobs:
           for route in about contact work work/clients work/case-studies work/technology specialisms specialisms/tech saas privacy terms; do
             test -f "out/$route.html" || test -f "out/$route/index.html" || exit 1
           done
+          for file in aiwa-creators-brochure-en-ar bababuilds-erp-sales-brochure menuminute-restaurant-brochure menuminute-user-guide; do
+            test -f "out/downloads/brochures/$file.pdf" || exit 1
+          done
           for slug in mymo-express casabella-oman best-genetco aqua-petro razmazaan vitamin-phones; do
             test -f "out/work/$slug.html" || test -f "out/work/$slug/index.html" || exit 1
           done

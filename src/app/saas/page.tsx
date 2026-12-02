@@ -38,11 +38,10 @@ export default function SaasPage() {
       <div className="work-progress" aria-hidden="true" data-work-progress/>
       <main id="main-content">
         <section className="saas-hero saas-gutter" aria-labelledby="saas-title" data-work-hero>
-          <div className="saas-hero__ink" aria-hidden="true"><InkCalligraphy word="tech" variant="background"/></div>
           <div className="saas-hero__copy">
-            <span className="saas-eyebrow">SAAS / PRODUCTS / MUSCAT</span>
+            <div className="saas-hero__ink" aria-hidden="true"><InkCalligraphy word="tech" variant="header"/></div>
             <h1 id="saas-title"><span>MAKE WORK</span><span><em>FLOW.</em></span></h1>
-            <p>Five offerings from Aiwa Media Group, from professional email and hosting to point of sale, menus and business software, plus custom SaaS built around you.</p>
+            <p>Software and services from Aiwa Media Group, from professional email and AI creative tools to menus, point of sale, hosting and business software, plus custom SaaS built around you.</p>
             <div className="saas-hero__actions">
               <a href="#saas-products" className="saas-link">EXPLORE THE OFFERINGS <ArrowDown size={20} aria-hidden="true"/></a>
               <Link href="/contact#enquiries" className="saas-link saas-link--quiet">START A CONVERSATION <ArrowUpRight size={20} aria-hidden="true"/></Link>
