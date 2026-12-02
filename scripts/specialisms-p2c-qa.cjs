@@ -148,7 +148,12 @@ const sample=async page=>page.evaluate(()=>{
       check(/conceptual/i.test(await page.locator("#specialism-art-caption").innerText()),
         slug+": original conceptual media not disclosed");
       assert.equal(await page.locator(".spec-detail__pager a").count(),2);
-      const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+      // RootLayout publishes an Organization identity as well; select this
+      // page's own schema by type rather than relying on script order.
+      const structuredData=(await page.locator('script[type="application/ld+json"]').allTextContents())
+        .map(JSON.parse);
+      const schema=structuredData.find(item=>item["@type"]==="Service");
+      assert.ok(schema,"Missing Service schema");
       assert.equal(schema["@type"],"Service");
       check(schema.name.toLowerCase().includes(slug==="tech"?"development":slug),slug+": schema incorrect");
       check((await page.title()).toLowerCase().includes(slug),slug+": page title missing");
