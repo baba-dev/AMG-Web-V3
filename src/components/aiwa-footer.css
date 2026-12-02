@@ -369,6 +369,13 @@
   padding:0;
   max-width:100%;
 }
+/* Phone and email are separate actionable rows, never side-by-side.
+   Preserve the existing shared link typography and aligned desktop rhythm. */
+.aiwa-footer .aiwa-footer__contact > a {
+  display:flex;
+  width:fit-content;
+  overflow-wrap:anywhere;
+}
 .aiwa-footer .aiwa-footer__contact address {
   margin:0;
   padding-block:calc((var(--footer-row) - 1.35em)/2) 0;
