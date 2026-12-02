@@ -152,8 +152,18 @@ async function testHeroSpecialismsMotion(browser, width, height) {
     const section=document.querySelector(".aiwa-specialisms");
     const list=[...section.querySelectorAll(".aiwa-specialisms__row")];
     const bounds=list.map(row=>{
-      const b=row.getBoundingClientRect(), t=row.querySelector(".aiwa-specialisms__visual")?.getBoundingClientRect();
-      return {width:b.width,right:b.right,mediaWidth:t?.width,category:row.textContent?.trim()};
+      const b=row.getBoundingClientRect();
+      const tile=row.querySelector(".aiwa-specialisms__visual");
+      // This checkpoint runs while rows are folded in 3D below the viewport.
+      // A transformed getBoundingClientRect() can approach zero despite a real
+      // properly sized media tile. Measure untransformed layout geometry.
+      const img=tile?.querySelector("img");
+      return {
+        width:b.width,right:b.right,
+        mediaWidth:tile?.offsetWidth,mediaHeight:tile?.offsetHeight,
+        mediaSrc:img?.getAttribute("src"),
+        category:row.textContent?.trim(),
+      };
     });
     return {top:section.getBoundingClientRect().top+scrollY,rows:bounds,
       background:getComputedStyle(section).backgroundColor};
@@ -162,7 +172,10 @@ async function testHeroSpecialismsMotion(browser, width, height) {
   assert(rgb.length>=3 && rgb.slice(0,3).every(channel=>channel<=30),
     "Dark-mode Specialisms needs an ink canvas, got "+spec.background);
   assert(spec.rows.length===6,"Six specialisms required");
-  assert(spec.rows.every(r=>r.mediaWidth>20),"Each category needs an embedded media tile");
+  assert(spec.rows.every(r=>
+    r.mediaWidth>20 && r.mediaHeight>20 &&
+    r.mediaSrc?.startsWith("/media/specialisms/")),
+    "Each category needs a sized, embedded media tile with a real image");
 
   const firstRowPosition=await page.locator(".aiwa-specialisms__row").first().evaluate(el=>el.getBoundingClientRect().top+scrollY);
   const states=[];
