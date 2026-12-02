@@ -5,6 +5,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { AiwaCreativesMotion } from "@/components/aiwa-creatives-motion";
+import { WorkMotion } from "@/components/work-motion";
+import { WorkTicker } from "@/components/work-ticker";
+import { ScrubStatement } from "@/components/work-manifesto";
+import { InkCalligraphy } from "@/components/development/ink-calligraphy";
+import { creativeDisciplines } from "@/lib/creatives";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -40,6 +45,8 @@ export default async function SpecialismDetail({params}:Props){
  const Runtime=isDevelopment?FlightRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
+ const isCreatives=slug==="creatives";
+ const reveal=(i=0)=>isCreatives?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
  const structured={
   "@context":"https://schema.org","@type":"Service",
@@ -55,9 +62,11 @@ export default async function SpecialismDetail({params}:Props){
     __html:JSON.stringify(structured).replace(/</g,"\\u003c"),
    }}/>
    <AiwaInnerHeader/>
+   {isCreatives&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
     {isDevelopment?<DevelopmentExperience/>:<>
-    <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading">
+    <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isCreatives?{"data-work-hero":""}:{})}>
+     {isCreatives&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word="design" variant="background"/></div>}
      <div className="spec-detail__hero-nav">
       <Link href="/specialisms"><ArrowLeft size={19} aria-hidden="true"/> ALL SPECIALISMS</Link>
       <span>AIWA / {String(service.index).padStart(2,"0")} OF 07</span>
@@ -74,12 +83,23 @@ export default async function SpecialismDetail({params}:Props){
      <div className="spec-detail__hero-foot"><span>{service.position}</span><span>CREATIVE / MUSCAT</span></div>
     </section>
 
+    {isCreatives&&<WorkTicker words={creativeDisciplines.map(name=>name.toUpperCase())}/>}
+
     <figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
      <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
      <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
     </figure>
 
-    {service.slug==="creatives" && <AiwaCreativesMotion/>}
+    {isCreatives&&<ScrubStatement id="creatives-statement-title" ink="innovation" gutterClass="spec-pad" eyebrowClass="spec-kicker"
+      eyebrow="THE CRAFT"
+      lead="Ideas are everywhere. The craft is making one"
+      emphasis="impossible to ignore."
+      stats={[
+        {to:creativeDisciplines.length,label:"CREATIVE DISCIPLINES"},
+        {to:service.approach.length,label:"STAGES FROM IDEA TO SCREEN"},
+        {text:"MUSCAT",label:"MADE IN OMAN, SEEN EVERYWHERE"},
+      ]}/>}
+    {isCreatives && <AiwaCreativesMotion/>}
 
     <section id="service-thinking" className="spec-detail__thinking spec-pad" aria-labelledby="service-thinking-heading">
      <div className="spec-detail__thinking-rail">
@@ -98,9 +118,9 @@ export default async function SpecialismDetail({params}:Props){
       <span className="spec-kicker">02 / THE APPROACH</span>
       <span>THINK / MAKE / MOVE</span>
      </div>
-     <h2 id="service-approach-heading">HOW WE<br/><em>MAKE IT MATTER.</em></h2>
+     <h2 id="service-approach-heading" {...reveal()}>HOW WE<br/><em>MAKE IT MATTER.</em></h2>
      <ol>
-      {service.approach.map((phase,i)=><li key={phase.name}>
+      {service.approach.map((phase,i)=><li key={phase.name} {...reveal(i)}>
        <span>0{i+1} / 03</span><h3>{phase.name}</h3><p>{phase.copy}</p><ArrowUpRight size={22} aria-hidden="true"/>
       </li>)}
      </ol>
@@ -109,11 +129,11 @@ export default async function SpecialismDetail({params}:Props){
     <section className="spec-detail__capabilities spec-pad" aria-labelledby="service-capabilities-heading">
      <header>
       <span className="spec-kicker">03 / CAPABILITIES</span>
-      <h2 id="service-capabilities-heading">THE RIGHT<br/><em>TOOLS FOR IT.</em></h2>
+      <h2 id="service-capabilities-heading" {...reveal()}>THE RIGHT<br/><em>TOOLS FOR IT.</em></h2>
       <p>Capabilities are drawn from Aiwa's publicly described services; specific scope is agreed per project.</p>
      </header>
      <ol>
-      {service.capabilities.map((item,i)=><li key={item.name}>
+      {service.capabilities.map((item,i)=><li key={item.name} {...reveal(i%2)}>
        <span>{String(i+1).padStart(2,"0")}</span>
        <h3>{item.name}</h3>
        <p>{item.copy}</p>
@@ -124,12 +144,12 @@ export default async function SpecialismDetail({params}:Props){
     <section className="spec-detail__related spec-pad" aria-labelledby="service-related-heading">
      <header>
       <span className="spec-kicker">04 / RELATED WORK</span>
-      <h2 id="service-related-heading">SEE IT<br/><em>IN PRACTICE.</em></h2>
+      <h2 id="service-related-heading" {...reveal()}>SEE IT<br/><em>IN PRACTICE.</em></h2>
       <p>{service.evidenceNote}</p>
      </header>
      {related.length>0?
        <div className="spec-detail__work-list">
-        {related.map((project,i)=><Link href={"/work/"+project.slug} key={project.slug} className="spec-detail__work-card" data-related-work={project.slug}>
+        {related.map((project,i)=><Link href={"/work/"+project.slug} key={project.slug} className="spec-detail__work-card" data-related-work={project.slug} {...reveal(i)}>
          <div className="spec-detail__work-art">
           <Image src={project.artwork} alt={project.alt} width={960} height={740}
            unoptimized loading="lazy" sizes="(max-width:767px) 100vw, 50vw"/>

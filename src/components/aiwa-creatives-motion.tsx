@@ -13,6 +13,7 @@ const modes=[
 ] as const;
 export function AiwaCreativesMotion(){
  const [active,setActive]=useState(0);
+ const [touched,setTouched]=useState(false);
  const ref=useRef<HTMLElement>(null);
  useEffect(()=>{
   const root=ref.current;
@@ -20,6 +21,16 @@ export function AiwaCreativesMotion(){
   const observer=new IntersectionObserver(([entry])=>{root.dataset.visible=String(entry.isIntersecting);},{threshold:.12});
   observer.observe(root);return()=>observer.disconnect();
  },[]);
+ useEffect(()=>{
+  // Gentle auto-cycle while visible; stops for good on the first interaction and never runs under reduced motion.
+  if(touched||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const root=ref.current;
+  if(!root)return;
+  const id=window.setInterval(()=>{
+   if(root.dataset.visible==="true"&&!root.matches(":hover,:focus-within"))setActive(value=>(value+1)%modes.length);
+  },4200);
+  return()=>window.clearInterval(id);
+ },[touched]);
  const mode=modes[active];
  return <section ref={ref} className="creative-lab spec-pad" aria-labelledby="creative-lab-heading">
   <header><span>AIWA / THE CREATIVE LAB</span><span>01 — 06 / EXPERIMENT IN FORM</span></header>
@@ -38,10 +49,10 @@ export function AiwaCreativesMotion(){
     </svg>
     <strong>{mode.word}<span>.</span></strong>
    </div>
-   <div className="creative-lab__caption"><span>0{active+1} / 06</span><p aria-live="polite">{mode.copy}</p><ArrowUpRight aria-hidden="true"/></div>
+   <div className="creative-lab__caption"><span>0{active+1} / 06</span><p aria-live={touched?"polite":"off"}>{mode.copy}</p><ArrowUpRight aria-hidden="true"/></div>
   </div>
   <div className="creative-lab__controls" role="group" aria-label="Creative disciplines">
-   {modes.map((item,i)=><button type="button" key={item.name} aria-pressed={active===i} aria-controls="creative-lab-stage" onClick={()=>setActive(i)}><item.icon size={20} aria-hidden="true"/><span>{item.name}</span><small>0{i+1}</small></button>)}
+   {modes.map((item,i)=><button type="button" key={item.name} aria-pressed={active===i} aria-controls="creative-lab-stage" onClick={()=>{setTouched(true);setActive(i);}}><item.icon size={20} aria-hidden="true"/><span>{item.name}</span><small>0{i+1}</small></button>)}
   </div>
   <p className="creative-lab__note">Original motion study / conceptual creative artwork.</p>
  </section>;
