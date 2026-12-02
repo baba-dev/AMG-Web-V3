@@ -98,7 +98,12 @@ const measure=async page=>page.evaluate(()=>{
       assert.equal(animation,"none",project.slug+": reduced motion not respected");
       assert.equal(await page.locator("meta[property='og:title']").count(),1);
       check((await page.title()).includes(project.client),project.slug+": SEO title missing client");
-      const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+      // RootLayout publishes an Organization identity as well; select this
+      // page's own schema by type rather than relying on script order.
+      const structuredData=(await page.locator('script[type="application/ld+json"]').allTextContents())
+        .map(JSON.parse);
+      const schema=structuredData.find(item=>item["@type"]==="WebPage");
+      assert.ok(schema,"Missing WebPage schema");
       assert.equal(schema["@type"],"WebPage");
       check(schema.name.includes(project.client),project.slug+": schema lacks client");
       if(project.status==="limited"){
