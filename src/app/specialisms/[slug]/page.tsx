@@ -32,7 +32,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  return {
   title:service.name+" — "+service.title+" | Aiwa Media Group",
   description,
-  alternates:{canonical:"/specialisms/"+service.slug},
+  alternates:{canonical:"/specialisms/"+(slug==="social"?"marketing":service.slug)},
   openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website"},
   twitter:{card:"summary_large_image",title:service.name+" | Aiwa Media Group",description},
  };
@@ -72,7 +72,7 @@ export default async function SpecialismDetail({params}:Props){
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
       <Link href="/specialisms"><ArrowLeft size={19} aria-hidden="true"/> ALL SPECIALISMS</Link>
-      {!isCreatives&&<span>AIWA / {String(service.index).padStart(2,"0")} OF 07</span>}
+      {!isCreatives&&<span>AIWA / {String(service.index).padStart(2,"0")} OF {String(specialisms.length).padStart(2,"0")}</span>}
      </div>
      <div className="spec-detail__hero-main">
       {!isCreatives&&<span className="spec-kicker">{service.kicker}</span>}

@@ -11,7 +11,7 @@
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -222,6 +222,32 @@ export const specialisms = [
     workSlugs:["vitamin-phones","aqua-petro"],
     evidenceNote:"Explore real digital experiences and documented work across software, industrial websites and retail operations.",
     sources:[{label:"Software and case-study work",href:"https://aiwamediagroup.com/case-study/"},{label:"Web and app services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
+    slug:"marketing",name:"Marketing",index:8,kicker:"MARKETING / MUSCAT",
+    headline:["STORIES THAT","TRAVEL."],
+    title:"Campaigns built to connect.",
+    lead:"Marketing is the conversation a brand chooses to join. Strategy, creative and channel thinking should work as one.",
+    position:"STRATEGY. CONTENT. CONNECTION.",
+    question:"How does a brand earn attention?",
+    answer:"With a clear message, distinctive creative and a consistent rhythm across channels. Aiwa describes digital marketing, social media management, advertising and content planning among its services.",
+    art:"/media/specialisms/social.svg",
+    alt:"Original pink-magenta editorial composition showing stacked campaign frames and expressive circular graphics",
+    accent:"#f59abb",ink:"#421b37",
+    approach:[
+      {name:"LISTEN FIRST",copy:"Understand the audience, the brand voice and where relevant conversations happen."},
+      {name:"MAKE IT MATTER",copy:"Design the message and the content around what the audience needs, not the platform template."},
+      {name:"KEEP LEARNING",copy:"Use response, context and evolving channels to inform the next creative decision."},
+    ],
+    capabilities:[
+      {name:"Social media planning",copy:"Channel, format and content planning for brand communication."},
+      {name:"Digital campaigns",copy:"Paid and organic advertising creative and management."},
+      {name:"Influencer collaborations",copy:"Aiwa describes influencer marketing among its broader offerings."},
+      {name:"Campaign content",copy:"Graphics, writing, photography and video coordination."},
+    ],
+    workSlugs:["casabella-oman","mymo-express"],
+    evidenceNote:"MYMO and Casabella are documented Aiwa client relationships with marketing or identity work; case pages clarify the specific verified scope.",
+    sources:[{label:"Digital marketing and client scope",href:"https://aiwamediagroup.com/case-study/"},{label:"Agency marketing services",href:"https://aiwamediagroup.com/about-us/"}],
   },
 ] as const satisfies readonly Specialism[];
 
