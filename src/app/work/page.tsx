@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { WorkGallery } from "@/components/work-gallery";
 import { WorkProcess } from "@/components/work-process";
+import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { WorkHero } from "@/components/work-hero";
 import { WorkTicker } from "@/components/work-ticker";
 import { WorkManifesto } from "@/components/work-manifesto";
@@ -48,6 +49,7 @@ export default function WorkDirectory() {
         </section>
         <WorkProcess />
         <section className="work-page__outro work-page__gutter" aria-labelledby="work-outro-title" data-work-reveal>
+          <div className="work-ink work-ink--outro" aria-hidden="true"><InkCalligraphy word="oman" variant="background"/></div>
           <span className="work-page__eyebrow">HAVE SOMETHING IN MIND?</span>
           <h2 id="work-outro-title">LET’S MAKE<br/><em>SOME NOISE.</em></h2>
           <a href="/contact" className="work-page__contact-link">START A CONVERSATION <ArrowUpRight size={25} aria-hidden="true"/></a>

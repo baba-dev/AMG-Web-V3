@@ -126,3 +126,17 @@
   .work-page__tech-callout h2 em { display:inline-block; }
 }
 @keyframes work-em-float { 50% { transform:translateY(-.06em) rotate(-1deg); } }
+
+/* Thuluth calligraphy: same traced words and pen write-on as the Development page. */
+.work-hero__ink,.work-ink { position:absolute; pointer-events:none; z-index:0; }
+.work-hero__ink { left:36%; top:clamp(150px,24vh,250px); width:clamp(200px,22vw,360px); }
+.work-hero__ink .tech-ink--background,.work-ink .tech-ink--background { position:static; }
+.work-manifesto,.work-page__outro { position:relative; overflow:clip; }
+.work-manifesto>:not(.work-ink),.work-page__outro>:not(.work-ink) { position:relative; z-index:1; }
+.work-ink--manifesto { right:var(--aiwa-gutter); top:clamp(40px,6vw,100px); width:clamp(220px,34vw,560px); }
+.work-ink--outro { right:var(--aiwa-gutter); bottom:clamp(30px,5vw,80px); width:clamp(220px,32vw,520px); }
+@media(max-width:767px) {
+  .work-hero__ink { bottom:auto; top:96px; left:auto; right:var(--aiwa-gutter); width:52vw; }
+  .work-ink--manifesto { top:20px; width:58vw; }
+  .work-ink--outro { bottom:auto; top:24px; width:56vw; }
+}

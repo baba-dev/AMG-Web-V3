@@ -1,5 +1,6 @@
 import { workProjects } from "@/lib/work/projects";
 import { directoryCategories } from "@/lib/work/directory";
+import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import "./work-motion.css";
 
 const lead = "We don't chase attention. We build brands, products and stories".split(" ");
@@ -19,6 +20,7 @@ export function WorkManifesto() {
   );
   return (
     <section className="work-manifesto work-page__gutter" aria-labelledby="work-manifesto-title">
+      <div className="work-ink work-ink--manifesto" aria-hidden="true"><InkCalligraphy word="innovation" variant="background"/></div>
       <span className="work-page__eyebrow">BEYOND THE NOISE</span>
       <h2 id="work-manifesto-title" className="work-manifesto__text" data-work-scrub
         style={{ "--n": total } as React.CSSProperties}>

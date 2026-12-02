@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { workProjects } from "@/lib/work/projects";
+import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import "./work-hero.css";
 
 /** Project-first cinematic opening, with real document flow and no scroll hijack. */
@@ -8,6 +9,7 @@ export function WorkHero() {
   const featured = workProjects[0];
   return (
     <section className="work-hero" aria-labelledby="work-opening-title" data-work-hero>
+      <div className="work-hero__ink" aria-hidden="true"><InkCalligraphy word="design" variant="background"/></div>
       <div className="work-hero__top work-page__gutter">
         <span>AIWA / WORK / 2026</span>
         <span>CREATIVE. DIGITAL. EVERYTHING IN BETWEEN.</span>
