@@ -28,7 +28,7 @@ async function run(browser,width,height){
    const words=[...headline.querySelectorAll(".aiwa-hero__mask")];
    const spec=document.querySelector(".aiwa-specialisms");
    const about=document.querySelector(".aiwa-about");
-   const aboutImage=about.querySelector(".aiwa-about__media");
+   const aboutImage=about.querySelector(".aiwa-about__track");
    const rgb=getComputedStyle(spec).backgroundColor;
    return {
      headline:rect(headline),words:words.map(rect),
@@ -53,17 +53,19 @@ async function run(browser,width,height){
  const aboutParts=geometry.aboutRGB.match(/\d+/g)?.map(Number)||[];
  assert(specParts.slice(0,3).every(x=>x<=30),"Dark Specialisms must use the ink surface");
  assert(aboutParts.slice(0,3).every(x=>x<=30),"Dark About must use the ink surface");
- assert(geometry.aboutImage.w>width*.28,"About must be media-led");
- if(width>700) {
+ assert(geometry.aboutImage.w>width*.28,"About must show its card row");
+ {
    const split=await page.evaluate(()=>({
-     imageLeft:document.querySelector(".aiwa-about__media").getBoundingClientRect().left,
-     statementRight:document.querySelector(".aiwa-about__heading").getBoundingClientRect().right,
+     cards:document.querySelectorAll(".aiwa-about-card").length,
+     headingBottom:document.querySelector(".aiwa-about__heading").getBoundingClientRect().bottom,
+     trackTop:document.querySelector(".aiwa-about__track").getBoundingClientRect().top,
      statement:document.querySelector("#aiwa-about-heading").textContent.replace(/\s+/g," ").trim(),
    }));
-   assert(split.statementRight < split.imageLeft + 8,
-     "Reference composition requires About type LEFT of its image");
+   assert(split.cards===4,"About must show four published-work cards");
+   assert(split.headingBottom <= split.trackTop + 8,
+     "About headline must sit above its card row");
    assert(split.statement.includes("BRAVE BRANDS."),
-     "Two-line Aiwa headline should fit reference-like About composition");
+     "Two-line Aiwa headline should remain in About");
  }
 
 

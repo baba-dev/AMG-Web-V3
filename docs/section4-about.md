@@ -32,3 +32,7 @@ The About navigation and Specialisms' `THIS IS WHY` link use smooth scrolling fo
 Chromium smoke tests verify 1440×900 desktop and 390×844 mobile layout (no page overflow or clipped lines, sections 1–3 unchanged) and, separately, normal-motion snapshots at entrance, mid reveal, fully settled, and reverse-scroll reset.
 
 Reference note: public inspection could not reliably expose all animation curves for The Romans, so these motion values are deliberately original editorial motion, not claimed as a pixel-identical extraction of its proprietary timeline.
+
+## 2026-12 layout update: "04 / ABOUT US" card strip
+
+The image-led collage layout was retired at the team's request. Section 4 now follows the Development page's "03 / INDUSTRIAL IoT" pattern on homepage paper tokens: kicker, two-line headline and short copy on top, then a row of four cards (published Aiwa archive images with short capability copy, no client-result claims) over outlined backdrop words. Four across from 1100px; a native swipeable snap row below. Nothing is pinned. The scroll-linked reveal, `--aiwa-about-progress`, `.aiwa-about__line-text`, `__description`, `__cta`, `__rule` and `href="/about"` are unchanged; the cards slide in from the right and the backdrop words counter-move. Reduced motion shows everything at rest. `scripts/homepage-fidelity-player.cjs` now asserts four cards under the headline instead of text-left/image-right.
