@@ -50,6 +50,10 @@ fs.mkdirSync(dir,{recursive:true});
      imageCount:document.querySelectorAll(".muscat-signal image").length,
      phone:!!document.querySelector('a[href="tel:+96896138461"]'),
      mail:!!document.querySelector('a[href="mailto:info@aiwamediagroup.com"]'),
+     sales:!!document.querySelector('.contact-office__links a[href="mailto:sales@aiwamediagroup.com"]'),
+     chat:document.querySelector('.contact-office__links a[aria-label^="Chat with Aiwa"]')?.getAttribute("href"),
+     newBusiness:document.querySelector('.contact-intro__primary')?.getAttribute("href"),
+
      directions:!!document.querySelector('.contact-office__links a[href^="https://www.google.com/maps/dir/"]'),
      body:root?getComputedStyle(root).backgroundColor:"",
      hiddenDecorative:document.querySelector('.muscat-signal')?.getAttribute('aria-hidden')==='true',
@@ -63,6 +67,10 @@ fs.mkdirSync(dir,{recursive:true});
    requireIt(structure.intro&&structure.office&&structure.panel,width+": expected contact sections");
    requireIt(structure.realOfficeCount===1,width+": do not imply unverified offices");
    requireIt(structure.phone&&structure.mail&&structure.directions,width+": official live contact links");
+   requireIt(structure.sales && structure.chat==="https://wa.link/emp9fe" &&
+     structure.newBusiness==="mailto:sales@aiwamediagroup.com?subject=New%20project%20enquiry%20for%20Aiwa",
+     width+": official sales and WhatsApp contact routes are missing");
+
    requireIt(structure.hiddenDecorative,width+": decorative hero map must be hidden from assistive technology");
    const map=page.locator(".contact-office__map iframe");
    assert.equal(await map.count(),1);

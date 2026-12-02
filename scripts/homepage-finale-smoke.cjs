@@ -45,7 +45,18 @@ async function assertGlobalStructure(page, pathname) {
       phone:document.querySelector('.aiwa-footer__contact a[href="tel:+96896138461"]')!==null,
       footerLinks:document.querySelectorAll(".aiwa-footer__links a").length,
       footerHrefs:Object.fromEntries([...document.querySelectorAll(".aiwa-footer__links a")].map(a=>[a.textContent.trim(),a.getAttribute("href")])),
-      footerSocials:document.querySelectorAll(".aiwa-footer__social-icons a").length,
+      footerSocials:[...document.querySelectorAll(".aiwa-footer__social-icons a")].map(a=>({
+        name:a.querySelector("title")?.textContent || a.getAttribute("aria-label"),
+        href:a.getAttribute("href"),
+        target:a.getAttribute("target"),
+        rel:(a.getAttribute("rel")||"").split(/\s+/),
+        label:a.getAttribute("aria-label"),
+      })),
+      salesEmailHref:document.querySelector(".aiwa-footer__contact a[href^='mailto:']")?.getAttribute("href"),
+      organizationIdentity:[...document.querySelectorAll('script[type="application/ld+json"]')]
+        .map(el=>{try{return JSON.parse(el.textContent)}catch{return null}})
+        .find(x=>x?.["@type"]==="Organization"),
+
       contrast:{
 
         footer:getComputedStyle(footer).backgroundColor,
@@ -78,7 +89,28 @@ async function assertGlobalStructure(page, pathname) {
     "Our Team":"#","Our Clients":"/work/clients","Case Studies":"/work/case-studies",
     "Customer Testimonials":"#","Downloadables":"#",
   },pathname+": footer links must point to existing pages, with # only for pages that do not exist yet");
-  assert.equal(data.footerSocials,5,pathname+": missing legacy social platforms");
+  const profiles = [
+    ["Facebook","https://www.facebook.com/aiwamediagroup.om/"],
+    ["X","https://x.com/aiwamediagroup/"],
+    ["YouTube","https://www.youtube.com/channel/UCw2v7Jnvb8qrrgaTNkTuVbQ"],
+    ["Instagram","https://www.instagram.com/aiwamediagroup.om/"],
+    ["WhatsApp","https://wa.link/emp9fe"],
+  ];
+  assert.equal(data.footerSocials.length,profiles.length,pathname+": missing social channels");
+  for(const [index,[name,href]] of profiles.entries()){
+    const link=data.footerSocials[index];
+    assert.equal(link.href,href,pathname+": wrong "+name+" URL");
+    assert.equal(link.target,"_blank",pathname+": "+name+" should open separately");
+    assert(link.rel.includes("noopener") && link.rel.includes("noreferrer"),
+      pathname+": external "+name+" link must be safe");
+    assert(link.label?.includes(name),pathname+": "+name+" needs a descriptive accessible label");
+  }
+  assert.equal(data.salesEmailHref,"mailto:sales@aiwamediagroup.com",
+    pathname+": missing sales contact in shared footer");
+  assert.equal(data.organizationIdentity?.email,"sales@aiwamediagroup.com",
+    pathname+": sales address missing from Organization JSON-LD");
+  assert.deepEqual(data.organizationIdentity?.sameAs,profiles.slice(0,4).map(([,href])=>href),
+    pathname+": structured social identities do not match official URLs");
   const rhythm=await page.evaluate(()=>{
     const first=[...document.querySelectorAll(".aiwa-footer__links li:first-child a")];
     const phone=document.querySelector(".aiwa-footer__contact > a");

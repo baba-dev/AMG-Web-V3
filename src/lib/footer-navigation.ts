@@ -38,5 +38,5 @@ export const footerLegal: readonly FooterLink[] = [
   { label: "SITE TERMS", href: "/terms" },
 ];
 export const footerPhone = { label: "+968 9613 8461", href: "tel:+96896138461" };
-/** Social profile URLs are not on record yet, so these stay placeholders. */
-export const footerSocials = ["Facebook", "X", "YouTube", "Instagram", "WhatsApp"] as const;
+// Official profiles are maintained in src/lib/aiwa-presence.ts.
+export { aiwaSocialProfiles as footerSocials } from "./aiwa-presence";

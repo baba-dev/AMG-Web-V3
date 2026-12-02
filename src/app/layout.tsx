@@ -5,6 +5,18 @@ import "@/styles/typography.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AiwaRouteTransition } from "@/components/aiwa-route-transition";
 import { AiwaGlobalEnding } from "@/components/aiwa-global-ending";
+import { aiwaProfileIdentityUrls, salesEmail } from "@/lib/aiwa-presence";
+
+const aiwaOrganization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Aiwa Media Group",
+  url: "https://next.aiwamediagroup.com/",
+  logo: "https://next.aiwamediagroup.com/branding/aiwa-logo.webp",
+  email: salesEmail,
+  sameAs: aiwaProfileIdentityUrls,
+  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: salesEmail },
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,7 +67,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/branding/aiwa-logo.webp", width: 480, height: 172, alt: "Aiwa Media Group official logo" }],
   },
-  twitter: { card: "summary", images: ["/branding/aiwa-logo.webp"] },
+  twitter: { card: "summary", site: "@aiwamediagroup", images: ["/branding/aiwa-logo.webp"] },
 };
 
 export default function RootLayout({
@@ -71,6 +83,12 @@ export default function RootLayout({
       data-aiwa-roc={process.env.AIWA_ROC_GROTESK_WOFF2_BASE64 || process.env.AIWA_ROC_GROTESK_B64_01 ? "true" : undefined}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(aiwaOrganization).replace(/</g, "\\u003c"),
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
