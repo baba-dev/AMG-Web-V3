@@ -1,3 +1,5 @@
+import "./saas-scenes.css";
+
 /** Original hero illustration: an envelope opening among floating app windows. Decorative; pure SVG + CSS. */
 export function SaasArt() {
   return (
