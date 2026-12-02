@@ -9,7 +9,7 @@ import { WorkMotion } from "@/components/work-motion";
 import { WorkTicker } from "@/components/work-ticker";
 import { ScrubStatement } from "@/components/work-manifesto";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
-import { creativeDisciplines } from "@/lib/creatives";
+import { specialismPolish } from "@/lib/specialism-polish";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -45,8 +45,10 @@ export default async function SpecialismDetail({params}:Props){
  const Runtime=isDevelopment?FlightRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
- const isCreatives=slug==="creatives";
- const reveal=(i=0)=>isCreatives?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
+ const polish=isDevelopment?undefined:specialismPolish[slug];
+ const isEnhanced=Boolean(polish);
+ const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
+ const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
  const structured={
   "@context":"https://schema.org","@type":"Service",
@@ -62,11 +64,11 @@ export default async function SpecialismDetail({params}:Props){
     __html:JSON.stringify(structured).replace(/</g,"\\u003c"),
    }}/>
    <AiwaInnerHeader/>
-   {isCreatives&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
+   {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
     {isDevelopment?<DevelopmentExperience/>:<>
-    <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isCreatives?{"data-work-hero":""}:{})}>
-     {isCreatives&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word="design" variant="background"/></div>}
+    <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
+     {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
       <Link href="/specialisms"><ArrowLeft size={19} aria-hidden="true"/> ALL SPECIALISMS</Link>
       <span>AIWA / {String(service.index).padStart(2,"0")} OF 07</span>
@@ -83,23 +85,21 @@ export default async function SpecialismDetail({params}:Props){
      <div className="spec-detail__hero-foot"><span>{service.position}</span><span>CREATIVE / MUSCAT</span></div>
     </section>
 
-    {isCreatives&&<WorkTicker words={creativeDisciplines.map(name=>name.toUpperCase())}/>}
+    {isEnhanced&&<WorkTicker words={tickerWords.map(word=>word.toUpperCase())}/>}
 
     <figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
      <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
      <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
     </figure>
 
-    {isCreatives&&<ScrubStatement id="creatives-statement-title" ink="innovation" gutterClass="spec-pad" eyebrowClass="spec-kicker"
-      eyebrow="THE CRAFT"
-      lead="Ideas are everywhere. The craft is making one"
-      emphasis="impossible to ignore."
+    {polish&&<ScrubStatement id="specialism-statement-title" ink={polish.ink} gutterClass="spec-pad" eyebrowClass="spec-kicker"
+      eyebrow={polish.eyebrow} lead={polish.lead} emphasis={polish.emphasis}
       stats={[
-        {to:creativeDisciplines.length,label:"CREATIVE DISCIPLINES"},
-        {to:service.approach.length,label:"STAGES FROM IDEA TO SCREEN"},
+        {to:tickerWords.length,label:polish.countLabel},
+        {to:service.approach.length,label:"STAGES FROM IDEA TO DELIVERY"},
         {text:"MUSCAT",label:"MADE IN OMAN, SEEN EVERYWHERE"},
       ]}/>}
-    {isCreatives && <AiwaCreativesMotion/>}
+    {service.slug==="creatives" && <AiwaCreativesMotion/>}
 
     <section id="service-thinking" className="spec-detail__thinking spec-pad" aria-labelledby="service-thinking-heading">
      <div className="spec-detail__thinking-rail">
