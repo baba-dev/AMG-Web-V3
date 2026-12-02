@@ -3,7 +3,7 @@
 .light .aiwa-saas{--saas-accent:#af381e}
 .aiwa-saas::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle min(62vw,620px) at 82% 14%,color-mix(in srgb,#f59abb 20%,transparent),transparent),radial-gradient(circle min(54vw,520px) at 4% 96%,color-mix(in srgb,#8ea5ff 14%,transparent),transparent)}
 .aiwa-saas *,.aiwa-saas *::before,.aiwa-saas *::after{box-sizing:border-box}
-.aiwa-saas__top{display:flex;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--aiwa-paper-rule);font:500 var(--type-meta-size)/1.35 var(--type-mono);letter-spacing:var(--tracking-label)}
+.aiwa-saas__top{display:flex;justify-content:flex-start;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--aiwa-paper-rule);font:500 var(--type-meta-size)/1.35 var(--type-mono);letter-spacing:var(--tracking-label)}
 .aiwa-saas__top span:last-child{color:var(--aiwa-paper-muted)}
 .aiwa-saas__header{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(24px,5vw,90px);padding-block:clamp(44px,6vw,100px) clamp(44px,5vw,84px)}
 .aiwa-saas__copy{min-width:0}
