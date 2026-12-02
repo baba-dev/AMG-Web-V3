@@ -5,13 +5,14 @@
  */
 export const salesEmail = "sales@aiwamediagroup.com" as const;
 export const salesEmailHref = `mailto:${salesEmail}` as const;
+export const aiwaWhatsAppHref = "https://wa.link/emp9fe" as const;
 
 export const aiwaSocialProfiles = [
   { name: "Facebook", href: "https://www.facebook.com/aiwamediagroup.om/" },
   { name: "X", href: "https://x.com/aiwamediagroup/" },
   { name: "YouTube", href: "https://www.youtube.com/channel/UCw2v7Jnvb8qrrgaTNkTuVbQ" },
   { name: "Instagram", href: "https://www.instagram.com/aiwamediagroup.om/" },
-  { name: "WhatsApp", href: "https://wa.link/emp9fe" },
+  { name: "WhatsApp", href: aiwaWhatsAppHref },
 ] as const;
 
 // WhatsApp is a direct conversation link, not an identifying social profile.
