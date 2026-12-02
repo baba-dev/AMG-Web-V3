@@ -14,7 +14,7 @@ const breakpoints = [
   [768, 850], [430, 932], [390, 844], [360, 800], [320, 700]
 ];
 const testSelectors = [
-  [".aiwa-header__identity", "brand"],
+  [".aiwa-brand--header", "brand"],
   [".aiwa-hero__headline", "hero"],
   [".aiwa-specialisms__row", "specialisms"],
   [".aiwa-about__heading", "about"],
@@ -73,7 +73,7 @@ const testSelectors = [
         assert(bodyExpected.test(initial.bodyFont),
           width+"px: unexpected body family: "+initial.bodyFont);
 
-        const poster = initial.fonts.filter(x=>["brand","hero","specialisms","about","work","footer"].includes(x.key));
+        const poster = initial.fonts.filter(x=>["hero","specialisms","about","work","footer"].includes(x.key));
         assert(poster.every(x=>x.font.toLowerCase().includes("anton")),
           width+"px: poster headings should share an Anton stack: "+JSON.stringify(poster));
         const roles = await page.evaluate(() => {
@@ -90,7 +90,7 @@ const testSelectors = [
         assert(roles.fontLoaded.some(x=>/space[_ ]?grotesk/i.test(x)),"Space Grotesk not loaded");
         const tap = await page.evaluate(() => {
           const selectors = [
-            ".aiwa-header__identity",".aiwa-hero__film-tile",
+            ".aiwa-brand--header",".aiwa-hero__film-tile",
             ".aiwa-footer__links a",".aiwa-footer__social-icons a",
             ".aiwa-footer__contact > a"
           ];

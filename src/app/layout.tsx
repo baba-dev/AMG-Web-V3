@@ -38,6 +38,14 @@ const aiwaPoster = Anton({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://next.aiwamediagroup.com"),
+  applicationName: "Aiwa Media Group",
+  icons: {
+    icon: [{ url: "/branding/aiwa-icon.png", sizes: "192x192", type: "image/png" }],
+    shortcut: "/branding/aiwa-icon.png",
+    apple: [{ url: "/branding/aiwa-icon.png", sizes: "192x192", type: "image/png" }],
+  },
+  manifest: "/site.webmanifest",
   title: "Aiwa Media Group | Creative, Digital & Technology Agency",
   description:
     "Aiwa Media Group is a Muscat-based creative, digital and technology agency. Branding, digital marketing, film production, events and software.",
@@ -45,7 +53,9 @@ export const metadata: Metadata = {
     title: "Aiwa Media Group",
     description: "Ideas that move people. Creative, digital and technology, from Muscat to everywhere.",
     type: "website",
+    images: [{ url: "/branding/aiwa-logo.webp", width: 480, height: 172, alt: "Aiwa Media Group official logo" }],
   },
+  twitter: { card: "summary", images: ["/branding/aiwa-logo.webp"] },
 };
 
 export default function RootLayout({

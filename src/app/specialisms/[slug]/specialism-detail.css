@@ -160,7 +160,7 @@
  .spec-detail__pager strong{font-size:clamp(27px,6vw,46px);}
  .spec-detail__contact{padding-block:110px 130px;}
  .spec-detail__contact h2{font-size:clamp(68px,11.3vw,104px);margin:88px 0 65px;}
- #service-thinking{scroll-margin-top:74px;}
+ #service-thinking{scroll-margin-top:80px;}
 }
 @media(max-width:390px){.spec-detail__hero-headline{font-size:11.7vw;}.spec-detail__hero h1{font-size:8vw;}.spec-detail__thinking h2{font-size:10vw;}.spec-detail__approach h2{font-size:11vw;}.spec-detail__capabilities h2,.spec-detail__related header h2,.spec-detail__contact h2{font-size:11vw;}}
 @media(prefers-reduced-motion:reduce){.spec-detail__hero-headline>span{animation:none!important;}.spec-detail__work-art img{transition:none!important;transform:none!important;}}

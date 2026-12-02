@@ -818,7 +818,7 @@
   width:var(--hero-intro-slot);
   animation:aiwa-opening-aperture 1.65s .28s cubic-bezier(.65,0,.19,1) backwards;
  }
- .aiwa-sequence[data-hero-intro="playing"] .aiwa-header__identity,
+ .aiwa-sequence[data-hero-intro="playing"] .aiwa-brand,
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-mega__triggers,
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-header__utility{animation:aiwa-opening-header .62s 1.94s cubic-bezier(.22,1,.36,1) backwards}
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-mega__triggers{animation:aiwa-opening-header .62s 2.04s cubic-bezier(.22,1,.36,1) backwards}

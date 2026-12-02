@@ -1,0 +1,17 @@
+{
+  "name": "Aiwa Media Group",
+  "short_name": "Aiwa",
+  "description": "Creative, Digital & Technology Agency",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#070707",
+  "theme_color": "#070707",
+  "icons": [
+    {
+      "src": "/branding/aiwa-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
