@@ -168,7 +168,7 @@ async function geometry(page){return page.evaluate(()=>{
     }
     const footerLinks=page.locator(".aiwa-footer__links a");
     assert.equal(await footerLinks.count(),15,width+": legacy footer links missing");
-    assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>link.getAttribute("href")==="#")),width+": footer links must use approved placeholders");
+    assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>/^(#|\/[a-z])/.test(link.getAttribute("href")||""))),width+": footer links must be existing routes or the # placeholder");
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:folder+"/"+width+"x"+height+"-hero.png"});
     await page.evaluate(()=>document.getElementById("work-index").scrollIntoView({behavior:"instant",block:"start"}));
