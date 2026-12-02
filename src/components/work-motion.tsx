@@ -116,6 +116,25 @@ export function WorkMotion() {
       });
     }
 
+    // Gallery cards tilt toward the pointer (fine pointers only).
+    const list = root.querySelector<HTMLElement>(".work-gallery__list");
+    if (list && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      const move = (event: PointerEvent) => {
+        const art = (event.target as HTMLElement).closest<HTMLElement>(".work-gallery__art");
+        if (!art || art.closest('[data-view="list"]')) return;
+        const rect = art.getBoundingClientRect();
+        art.style.setProperty("--ry", (((event.clientX - rect.left) / rect.width - 0.5) * 7).toFixed(2) + "deg");
+        art.style.setProperty("--rx", ((0.5 - (event.clientY - rect.top) / rect.height) * 5).toFixed(2) + "deg");
+      };
+      const leave = (event: PointerEvent) => {
+        const art = (event.target as HTMLElement).closest<HTMLElement>(".work-gallery__art");
+        art?.style.removeProperty("--rx"); art?.style.removeProperty("--ry");
+      };
+      list.addEventListener("pointermove", move);
+      list.addEventListener("pointerout", leave);
+      cleanups.push(() => { list.removeEventListener("pointermove", move); list.removeEventListener("pointerout", leave); });
+    }
+
     return () => cleanups.forEach((fn) => fn());
   }, []);
   return null;
