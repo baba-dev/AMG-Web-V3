@@ -13,3 +13,12 @@
 .campaign-anatomy__link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: clamp(32px, 4vw, 56px); color: inherit; font: 600 var(--type-ui-size)/1 var(--type-body); letter-spacing: .04em; text-decoration: underline; text-underline-offset: 6px; }
 .campaign-anatomy__link:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 4px; }
 @media (min-width: 900px) { .campaign-anatomy__body { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
+
+/* Fly mode: the stage fills the viewport under the header; the section gutter is handled by the stage itself. */
+.campaign-anatomy:has(.kit-stage-wrap) { padding-block: 0 clamp(72px, 10vw, 160px); }
+.campaign-anatomy .kit-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 clamp(24px, 4vw, 72px); padding: 28px var(--aiwa-gutter) 28px; }
+.campaign-anatomy .kit-stage-wrap { margin-inline: calc(var(--aiwa-gutter) * -1); }
+.campaign-anatomy__stage-head { grid-column: 1 / -1; position: relative; z-index: 2; }
+.campaign-anatomy__stage-head .campaign-anatomy__head h2 { margin: 12px 0 0; font-size: clamp(34px, 5vw, 80px); }
+.campaign-anatomy__stage-scene { position: relative; z-index: 1; display: grid; align-items: center; min-height: 0; padding-top: clamp(24px, 6vh, 72px); }
+.campaign-anatomy__stage-panels { position: relative; z-index: 2; align-self: center; }
