@@ -23,6 +23,10 @@ The existing Aiwa YouTube thumbnail is used as the placeholder. Add an approved 
 
 When present, native `video` begins muted playback near completion of the scroll transition; without it, the film section shows the poster rather than a potentially blocked YouTube embed. Clicking the inline tile or 'PLAY FULL FILM' opens the separate video dialog, falling back to YouTube in the absence of a local MP4. Native video is strongly recommended.
 
+### Hero loop (Beyond the Noise)
+
+`public/media/aiwa-hero-loop.mp4` (1920x1080, 24 s seamless loop, ~15 MB, no audio) is the default hero media. It autoplays muted/looped/inline from first paint in the headline tile and the scroll-projected film section, pauses while offscreen, and is skipped for reduced motion (poster stays). The full-film dialog still uses `NEXT_PUBLIC_AIWA_REEL_MP4_PATH` or YouTube; setting that variable also replaces the hero loop.
+
 ## Visual verification
 
 The GitHub Chromium smoke job verifies desktop 1440x900 and mobile 390x844 geometry:

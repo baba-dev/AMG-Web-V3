@@ -19,9 +19,13 @@ const youtubeId = candidateId && /^[a-zA-Z0-9_-]{11}$/.test(candidateId)
   ? candidateId : "d4wBqEmgFKA";
 const poster = "https://i.ytimg.com/vi/" + youtubeId + "/hqdefault.jpg";
 const candidateVideo = process.env.NEXT_PUBLIC_AIWA_REEL_MP4_PATH;
+// Optional full-film MP4 (opens in the dialog) via NEXT_PUBLIC_AIWA_REEL_MP4_PATH.
 const nativeVideo = candidateVideo &&
   /^\/media\/[a-zA-Z0-9_./-]+\.mp4$/.test(candidateVideo) &&
   !candidateVideo.includes("..") ? candidateVideo : null;
+// Muted autoplaying "Beyond the Noise" hero loop (public/media, ~15 MB).
+// The env showreel, when set, takes over the hero too.
+const heroLoop = nativeVideo ?? "/media/aiwa-hero-loop.mp4";
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const ease = (x: number) => {
@@ -57,6 +61,7 @@ export function AiwaHero() {
   const posterRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const filmControlsRef = useRef<HTMLDivElement>(null);
+  const reelVideoRef = useRef<HTMLVideoElement>(null);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [filmOpen, setFilmOpen] = useState(false);
@@ -86,7 +91,7 @@ export function AiwaHero() {
     let opening = !motion.matches && Math.abs(window.scrollY) < 2 && !window.location.hash;
     const startedAt = performance.now();
     sequence.dataset.heroIntro = opening ? "playing" : "settled";
-    setPlayOpeningVideo(opening && Boolean(nativeVideo));
+    setPlayOpeningVideo(opening);
     const finishOpening = () => {
       if (!opening) return;
       opening = false;
@@ -167,13 +172,21 @@ export function AiwaHero() {
         setFilmControlsActive(enabled);
       }
 
-      // Native video is only mounted after the animation is almost complete.
-      // Without an approved MP4, keep the Aiwa poster visible and offer the
-      // independently opened full-film player; don't embed a bot-wall inline.
-      const playVideo = Boolean(nativeVideo) && progress >= 0.94 && !motion.matches;
+      // The muted looping reel autoplays from first paint (it sits in the
+      // inline tile, then expands with the scroll projection). It is paused
+      // while offscreen so it never decodes unseen. Reduced motion keeps the
+      // poster. The full-film dialog stays on YouTube unless an env MP4 is set.
+      const playVideo = !motion.matches;
       if (playVideo !== nativePlaying) {
         nativePlaying = playVideo;
         setPlayNativeReel(playVideo);
+      }
+      const reelVideo = reelVideoRef.current;
+      if (reelVideo) {
+        const box = projection.getBoundingClientRect();
+        const onscreen = box.bottom > 0 && box.top < window.innerHeight;
+        if (onscreen && reelVideo.paused) reelVideo.play().catch(() => {});
+        else if (!onscreen && !reelVideo.paused) reelVideo.pause();
       }
       if (opening) schedule();
     };
@@ -267,7 +280,7 @@ export function AiwaHero() {
                   onClick={openFilm}
                   style={{ backgroundImage: "url(" + poster + ")" }}
                 >
-                  {nativeVideo && playOpeningVideo && <video className="aiwa-hero__inline-video" src={nativeVideo} muted autoPlay loop playsInline preload="metadata" aria-hidden="true" />}
+                  {playOpeningVideo && <video className="aiwa-hero__inline-video" src={heroLoop} muted autoPlay loop playsInline preload="metadata" aria-hidden="true" />}
                   <span className="aiwa-hero__film-icon" aria-hidden="true"><Play size={17} fill="currentColor" /></span>
                 </button>
                 <span className="aiwa-hero__mask"><span className="aiwa-hero__word aiwa-hero__word--four">WITH AIWA.</span></span>
@@ -289,9 +302,10 @@ export function AiwaHero() {
 
         <div className="aiwa-reel" ref={projectionRef} aria-hidden="true">
           <div ref={posterRef} className="aiwa-reel__poster" style={{ backgroundImage: "url(" + poster + ")" }} />
-          {nativeVideo && playNativeReel && (
-            <video className="aiwa-reel__video" src={nativeVideo} muted autoPlay loop playsInline
-              preload="metadata" aria-label="Aiwa Media Group film" />
+          {playNativeReel && (
+            <video ref={reelVideoRef} className="aiwa-reel__video" src={heroLoop} muted autoPlay loop playsInline
+              preload="auto" poster={poster} aria-label="Aiwa Media Group film"
+              onCanPlay={(e) => { e.currentTarget.muted = true; }} />
           )}
           <span className="aiwa-reel__shade" />
         </div>
