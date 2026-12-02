@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { salesEmailHref } from "@/lib/aiwa-presence";
 
 const enquiries = [
   {
@@ -12,7 +13,7 @@ const enquiries = [
     heading: "LET'S BUILD SOMETHING.",
     description: "Tell us what you're planning. We'll connect you with the right people in the team.",
     action: "START A PROJECT",
-    href: "mailto:info@aiwamediagroup.com?subject=New%20project%20enquiry%20for%20Aiwa",
+    href: `${salesEmailHref}?subject=New%20project%20enquiry%20for%20Aiwa`,
   },
   {
     id: "collaboration",
