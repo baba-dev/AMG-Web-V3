@@ -223,7 +223,7 @@ async function testViewport(browser, width, height) {
     const about = document.querySelector(".aiwa-about");
     const title = document.querySelector("#aiwa-hero-heading");
     return {
-      brand: document.querySelector(".aiwa-header__identity")?.textContent?.trim(),
+      brand: document.querySelector(".aiwa-brand--header img")?.getAttribute("src"),
       headline: title.textContent.replace(/\s+/g," ").trim(),
       hero: r(hero), film: r(film), specialisms: r(specials), about: r(about),
       tile: r(document.querySelector(".aiwa-hero__film-tile")),
@@ -236,7 +236,7 @@ async function testViewport(browser, width, height) {
     };
   });
 
-  assert.equal(initial.brand,"AIWA","Logo must be AIWA only");
+  assert.equal(initial.brand,"/branding/aiwa-logo.webp","Hero must use the official Aiwa logo");
   assert(initial.headline.includes("YOUR BRAND’S") && initial.headline.includes("TOO QUIET."),"First line missing");
   assert(initial.headline.includes("DOMINATE") && initial.headline.includes("WITH AIWA."),"Second line missing");
   assert.equal(initial.categories.join("|"),"Creatives|Marketing|Development|IT Support|Branding|Events");
@@ -433,7 +433,7 @@ async function testOpening(browser,width,height){
  await page.goto(URL,{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>document.querySelector(".aiwa-sequence")?.dataset.heroIntro==="playing");
  const frames=await page.evaluate(()=>{
-   const selectors=[".aiwa-hero__film-tile",".aiwa-header__identity",".aiwa-header__utility",".aiwa-hero__scroll"];
+   const selectors=[".aiwa-hero__film-tile",".aiwa-brand--header",".aiwa-header__utility",".aiwa-hero__scroll"];
    const nodes=selectors.map(s=>document.querySelector(s));
    const animations=nodes.map(n=>n.getAnimations().find(a=>a.animationName?.startsWith("aiwa-opening")));
    if(animations.some(a=>!a))throw Error("Opening animation missing");

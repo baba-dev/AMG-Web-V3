@@ -13,7 +13,7 @@ export function AiwaBrand({ placement = "header" }: { placement?: "header" | "fo
         width={480}
         height={172}
         unoptimized
-        priority={placement === "header"}
+        loading="eager"
       />
     </Link>
   );
