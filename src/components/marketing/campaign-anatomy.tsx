@@ -55,7 +55,7 @@ export function CampaignAnatomy() {
   const { mode } = useScrollRuntime();
   const layers = data.layers.map(layer => ({ id: layer.id, label: layer.label, art: <LayerArt id={layer.id} /> }));
   return (
-    <section id="campaign-anatomy" className="campaign-anatomy spec-pad" data-widget-mode={mode} aria-labelledby="campaign-anatomy-heading">
+    <section id="campaign-anatomy" className="campaign-anatomy spec-pad" data-scroll-anchor="" data-widget-mode={mode} aria-labelledby="campaign-anatomy-heading">
       {mode === "fly" ? (
         <div className="kit-stage-wrap">
           <PinnedStage id="campaign-anatomy-stage" label="Campaign anatomy: one campaign, five layers" scrollLength="500%" window={data.window} layerCount={data.layers.length}>

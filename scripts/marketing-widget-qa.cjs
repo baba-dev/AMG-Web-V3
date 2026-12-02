@@ -1,4 +1,4 @@
-/* Marketing Campaign Anatomy: static fallback (1), fly mode (2), keyboard + resilience (3). Run one section with MARKETING_QA_ONLY=<n>. */
+/* Marketing Campaign Anatomy: static fallback (1), fly mode (2), keyboard + resilience (3), review fixes (4). Run one section with MARKETING_QA_ONLY=<n>. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -227,6 +227,105 @@ async function goProgress(page,p){
     const top=await page.locator("[data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
     assert.ok(top>=0&&top<200,"deep link lands on the stage, top="+top);
     assert.equal(await page.locator("[data-widget-stage]").getAttribute("data-phase"),"whole");
+    await context.close();
+   }
+  }
+  // --- Section 4: review fixes (legibility, contrast, type roles, scroll anchoring)
+  s4:{
+   if(skip(4))break s4;
+   const url="/specialisms/marketing?widgetdebug";
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);};
+   // 4a: the projected planes never reach the heading on laptop-sized screens
+   for(const [width,height] of [[1366,768],[1280,720],[1024,768],[900,700],[1440,900]]){
+    const {context,page}=await open(browser,{width,height,scheme:"dark",path:url});
+    await ready(page);
+    for(const p of [0.3,0.5,0.72,0.84,0.88]){
+     await goProgress(page,p);
+     const hit=await page.evaluate(()=>{
+      const h=document.querySelector(".campaign-anatomy__stage-head h2").getBoundingClientRect();
+      const wrap=document.querySelector(".campaign-anatomy__stage-scene"),w=wrap.getBoundingClientRect();
+      const clipped=/clip|hidden/.test(getComputedStyle(wrap).overflowY);
+      return [...document.querySelectorAll(".kit-layer .kit-layer__inner")].map(el=>{
+       const r=el.getBoundingClientRect();
+       const left=Math.max(r.left,clipped?w.left:-1e9),right=Math.min(r.right,clipped?w.right:1e9),top=Math.max(r.top,clipped?w.top:-1e9),bottom=Math.min(r.bottom,clipped?w.bottom:1e9);
+       const ox=Math.min(right,h.right)-Math.max(left,h.left),oy=Math.min(bottom,h.bottom)-Math.max(top,h.top);
+       return ox>2&&oy>2;
+      }).some(Boolean);
+     });
+     assert.equal(hit,false,width+"x"+height+" p="+p+": a plane is drawn over the heading");
+    }
+    await context.close();
+   }
+   // 4b: contrast of heading emphasis and rail text in both themes
+   for(const scheme of ["light","dark"]){
+    const {context,page}=await open(browser,{width:1440,height:900,scheme,path:url});
+    await ready(page);
+    await goProgress(page,0.6);
+    const result=await page.evaluate(()=>{
+     const parse=c=>{const m=c.match(/[\d.]+/g).map(Number);return c.startsWith("color(")?m.slice(0,3).map(v=>v*255):m.slice(0,3);};
+     const alpha=c=>{const m=c.match(/[\d.]+/g).map(Number);return c.startsWith("color(")?(m[3]??1):(m[3]??1);};
+     const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(r)+.7152*f(g)+.0722*f(b);};
+     const bg=parse(getComputedStyle(document.querySelector(".kit-stage")).backgroundColor);
+     const effective=el=>{
+      let o=alpha(getComputedStyle(el).color);for(let n=el;n&&n.nodeType===1;n=n.parentElement)o*=Number(getComputedStyle(n).opacity);
+      const fg=parse(getComputedStyle(el).color).map((v,i)=>v*o+bg[i]*(1-o));
+      const [a,b]=[lum(fg),lum(bg)].sort((x,y)=>y-x);return (a+.05)/(b+.05);
+     };
+     return {em:effective(document.querySelector(".campaign-anatomy__stage-head h2 em")),
+      kickers:[...document.querySelectorAll(".kit-panels__kicker")].map(effective),
+      labels:[...document.querySelectorAll(".kit-panels__label")].map(effective)};
+    });
+    assert.ok(result.em>=3,scheme+": heading emphasis contrast "+result.em.toFixed(2));
+    result.kickers.forEach((c,i)=>assert.ok(c>=4.5,scheme+": kicker "+i+" contrast "+c.toFixed(2)));
+    result.labels.forEach((c,i)=>assert.ok(c>=3,scheme+": label "+i+" contrast "+c.toFixed(2)));
+    await context.close();
+   }
+   // 4c: type uses the canonical display roles
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    const sizes=await page.evaluate(()=>{
+     const role=name=>{const p=document.createElement("span");p.style.fontSize="var(--type-display-"+name+")";document.body.append(p);const v=getComputedStyle(p).fontSize;p.remove();return v;};
+     const px=sel=>getComputedStyle(document.querySelector(sel)).fontSize;
+     return [[".campaign-anatomy__stage-head h2",role("s")],[".kit-panels__label",role("s")],[".campaign-anatomy__figure dd",role("m")]].map(([sel,want])=>({sel,want,got:px(sel)}));
+    });
+    sizes.forEach(x=>assert.equal(x.got,x.want,x.sel+" uses its canonical role"));
+    await context.close();
+   }
+   // 4d: the reader keeps their place when the layout changes height (static <-> pinned)
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await page.locator(".spec-detail__pager").scrollIntoViewIfNeeded();
+    await settle(page);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await ready(page);
+    await page.waitForTimeout(800);
+    const top=await page.locator(".spec-detail__pager").evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok(top>=0&&top<900,"reload below the widget stays at the pager, top="+top);
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/marketing?widgetdebug#service-thinking"});
+    await ready(page);
+    await page.waitForTimeout(800);
+    const top=await page.locator("#service-thinking").evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok(top>=-10&&top<260,"hash target after the widget is reached, top="+top);
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await goProgress(page,0.6);
+    await page.setViewportSize({width:600,height:900});
+    await waitMode(page,"static");
+    await page.waitForTimeout(600);
+    const inView=()=>page.locator("#campaign-anatomy").evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;});
+    assert.ok(await inView(),"pinned -> static keeps the widget in view");
+    await page.setViewportSize({width:1440,height:900});
+    await ready(page);
+    await page.waitForTimeout(800);
+    assert.ok(await inView(),"static -> pinned keeps the widget in view");
     await context.close();
    }
   }

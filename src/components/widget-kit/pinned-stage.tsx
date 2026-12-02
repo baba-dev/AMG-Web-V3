@@ -19,7 +19,7 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
   id: string; label: string; scrollLength: string; window: StageWindow; layerCount: number; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { mode, lenis } = useScrollRuntime();
+  const { mode, lenis, pinReady } = useScrollRuntime();
   const triggerRef = useRef<ScrollTriggerInstance | null>(null);
   const jumpToLayer = useCallback((index: number) => {
     const trigger = triggerRef.current;
@@ -64,12 +64,13 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
         onUpdate: self => write(self.progress),
       });
       triggerRef.current = trigger;
+      pinReady(); // the pin spacer now exists, so the reader's place can be re-anchored
       const debug = widgetDebug();
       if (debug) debug.stage = () => ({ start: trigger.start, end: trigger.end });
       kill = () => { triggerRef.current = null; trigger.kill(true); };
     })();
     return () => { disposed = true; kill(); };
-  }, [mode, lenis, scrollLength, stageWindow, layerCount]);
+  }, [mode, lenis, pinReady, scrollLength, stageWindow, layerCount]);
 
   const vars = { "--w0": stageWindow.wholeEnd, "--w1": stageWindow.dissectEnd, "--w2": stageWindow.expandEnd, "--stage-p": 0 } as CSSProperties;
   return (

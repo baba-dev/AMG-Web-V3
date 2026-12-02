@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { register } from "node:module";
 register("./ts-extless-loader.mjs", import.meta.url);
-const { phaseAt, activeIndexAt, progressForIndex, clamp01, segment } = await import("../src/lib/widget-kit.ts");
+const { phaseAt, activeIndexAt, progressForIndex, clamp01, segment, remapScroll } = await import("../src/lib/widget-kit.ts");
 const { campaignAnatomy } = await import("../src/lib/marketing-anatomy.ts");
 
 const w = { wholeEnd: 0.04, dissectEnd: 0.3, expandEnd: 0.9 };
@@ -26,6 +26,16 @@ assert.equal(activeIndexAt(NaN, 5, 0.3, 0.9), -1);
 for (let i = 0; i < 5; i++) {
   assert.equal(activeIndexAt(progressForIndex(i, 5, 0.3, 0.9), 5, 0.3, 0.9), i, "round trip " + i);
 }
+
+// Scroll re-anchoring when a widget's section changes height (static <-> pinned fly mode)
+const oldBox = { top: 1000, height: 800 }, newBox = { top: 1000, height: 5000 };
+assert.equal(remapScroll(100, oldBox, newBox), 100, "above the section: unchanged");
+assert.equal(remapScroll(1400, oldBox, newBox), 3500, "inside: same fraction of the section");
+assert.equal(remapScroll(2000, oldBox, newBox), 6200, "below: same distance past the section bottom");
+assert.equal(remapScroll(6200, newBox, oldBox), 2000, "round trip below");
+assert.equal(remapScroll(1000, { top: 1000, height: 0 }, newBox), 1000, "empty old section does not divide by zero");
+assert.equal(remapScroll(1400, { top: 1000, height: 0 }, newBox), 6400, "below an empty section");
+assert.equal(remapScroll(1000, oldBox, { top: 1200, height: 800 }), 1200, "section top moved: stays at its top");
 
 const c = campaignAnatomy;
 assert.deepEqual(c.layers.map(l => l.id), ["digital-marketing", "advertising-campaigns", "client-servicing", "brand-identity", "print-design"]);

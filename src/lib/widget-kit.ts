@@ -30,6 +30,19 @@ export function activeIndexAt(p: number, count: number, from: number, to: number
   return Math.min(count - 1, Math.floor(((p - from) / (to - from)) * count));
 }
 
+export type Box = Readonly<{ top: number; height: number }>;
+
+/**
+ * Where the reader should be after a section changes size (static <-> pinned): above it nothing moves,
+ * inside it keeps the same fraction of the section, below it keeps the same distance past its bottom.
+ */
+export function remapScroll(y: number, from: Box, to: Box): number {
+  const fromBottom = from.top + from.height;
+  if (y <= from.top) return y + (to.top - from.top);
+  if (y >= fromBottom) return y + (to.top + to.height) - fromBottom;
+  return to.top + ((y - from.top) / from.height) * to.height;
+}
+
 /** Progress at the centre of slice `index` of [from, to). */
 export function progressForIndex(index: number, count: number, from: number, to: number): number {
   const i = Math.min(Math.max(index, 0), Math.max(count - 1, 0));
