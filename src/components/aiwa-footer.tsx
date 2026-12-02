@@ -5,7 +5,8 @@ import { AiwaBrand } from "@/components/aiwa-brand";
 import { ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { footerGroups, footerLegal, footerPhone, footerPlaceholder, footerSocials, footerStart, type FooterLink } from "@/lib/footer-navigation";
+import { footerGroups, footerLegal, footerPhone, footerSocials, footerStart, type FooterLink } from "@/lib/footer-navigation";
+import { salesEmail, salesEmailHref } from "@/lib/aiwa-presence";
 import "./aiwa-footer.css";
 
 /** Internal destinations use next/link (route transition); placeholders stay plain anchors. */
@@ -15,7 +16,7 @@ function FooterAnchor({ link, className, children }: { link: FooterLink; classNa
     : <a href={link.href} className={className}>{children}</a>;
 }
 
-function SocialIcon({ name }: { name: typeof footerSocials[number] }) {
+function SocialIcon({ name }: { name: (typeof footerSocials)[number]["name"] }) {
   const paths = {
     Facebook: "M14 21v-8h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8",
     X: "M4 3h4l12 18h-4L4 3ZM20 3 4 21",
@@ -87,10 +88,17 @@ export function AiwaGlobalFooter() {
           <section className="aiwa-footer__contact" data-footer-beat aria-label="Contact Us">
             <h2 className="aiwa-footer__eyebrow">Contact Us</h2>
             <a href={footerPhone.href}>Tele: {footerPhone.label}</a>
+            <a href={salesEmailHref} aria-label={`Email Aiwa sales at ${salesEmail}`}>Email: {salesEmail}</a>
             <address><span>Our Address:</span><br />HGRW+VMV, 3711 Way,<br />Muscat, Oman</address>
             <span className="aiwa-footer__social-label" id="footer-social-label">Follow Aiwa</span>
             <div className="aiwa-footer__social-icons" role="group" aria-labelledby="footer-social-label">
-              {footerSocials.map(name => <a key={name} href={footerPlaceholder} aria-label={name}><SocialIcon name={name} /></a>)}
+              {footerSocials.map(({ name, href }) => (
+                <a key={name} href={href} target="_blank" rel="noopener noreferrer"
+                  aria-label={name === "WhatsApp" ? "Message Aiwa on WhatsApp (opens in a new tab)" : `Aiwa Media Group on ${name} (opens in a new tab)`}
+                  title={name === "WhatsApp" ? "Chat with Aiwa on WhatsApp" : `Follow Aiwa on ${name}`}>
+                  <SocialIcon name={name} />
+                </a>
+              ))}
             </div>
           </section>
         </div>
