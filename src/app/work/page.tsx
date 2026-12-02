@@ -41,7 +41,6 @@ export default function WorkDirectory() {
             <p>The brands, ideas and digital experiences we have helped bring into focus.</p>
           </div>
           <WorkGallery />
-          <p className="work-page__disclosure work-page__gutter">Illustrations shown are original conceptual editorial artwork, not documentary campaign photography.</p>
         </section>
         <section className="work-page__tech-callout work-page__gutter" aria-labelledby="work-tech-title" data-work-reveal>
           <div><span className="work-page__eyebrow">DEVELOPMENT / PRODUCTS / SYSTEMS</span><h2 id="work-tech-title">Beautifully<br/><em>engineered.</em></h2></div>

@@ -86,11 +86,6 @@ export function WorkGallery() {
   return (
     <section className="work-gallery" aria-label="Selected Aiwa projects"
       data-work-gallery data-filter={category} data-view={view}>
-      <div className="work-gallery__tools work-page__gutter">
-        <span>THE WORK / 001—{String(workProjects.length).padStart(3, "0")}</span>
-        <span>AN EDITORIAL SELECTION FROM MUSCAT</span>
-      </div>
-
       <div className="work-gallery__filterbar work-page__gutter">
         <div className="work-gallery__filters" role="group" aria-label="Filter projects by discipline">
           {directoryCategories.map((option) => {
@@ -120,19 +115,17 @@ export function WorkGallery() {
         </div>
       </div>
 
-      <div className="work-gallery__summary work-page__gutter">
-        <p aria-live="polite" aria-atomic="true" className="work-gallery__count">
-          SHOWING {String(filtered.length).padStart(2, "0")} / {String(workProjects.length).padStart(2, "0")} PROJECTS
-        </p>
-        <span>{view === "list" ? "A CLOSER LOOK AT EVERY STORY" : "IDEAS MADE VISIBLE"}</span>
-      </div>
+      <p aria-live="polite" aria-atomic="true" className="work-gallery__count work-gallery__sr">
+        SHOWING {String(filtered.length).padStart(2, "0")} / {String(workProjects.length).padStart(2, "0")} PROJECTS
+      </p>
 
       <ol className="work-gallery__list work-page__gutter" id="work-projects">
         {filtered.map((project) => {
           const projectNumber = String(workProjects.findIndex((item) => item.slug === project.slug) + 1).padStart(2, "0");
           return (
             <li key={project.slug} className={"work-gallery__item work-gallery__item--" + project.slug}
-              data-work-project={project.slug} data-category={directoryCategory(project)}>
+              data-work-project={project.slug} data-category={directoryCategory(project)}
+              style={{ "--project-accent": workVisuals[project.slug].accent } as React.CSSProperties}>
               <Link className="work-gallery__link" href={"/work/" + project.slug}
                 aria-label={"Explore " + project.client + " project overview"}>
                 <span className="work-gallery__number" aria-hidden="true">{projectNumber}</span>
@@ -160,7 +153,7 @@ export function WorkGallery() {
       </ol>
 
       <div className="work-gallery__closing work-page__gutter">
-        <span>END OF THE EDIT / MORE TO COME</span><span>AIWA / MUSCAT</span>
+        <span>END OF THE EDIT / MORE TO COME</span>
       </div>
     </section>
   );
