@@ -1,0 +1,16 @@
+/* Shared specialism widget kit. Chrome uses the canonical paper tokens (src/components/aiwa-polish.css). */
+.kit-panels { border-top: 1px solid var(--aiwa-paper-rule); }
+.kit-panels details { border-bottom: 1px solid var(--aiwa-paper-rule); }
+.kit-panels summary {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; color: var(--aiwa-paper-ink);
+}
+.kit-panels summary::-webkit-details-marker { display: none; }
+.kit-panels summary:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 4px; }
+.kit-panels__kicker { font: 500 var(--type-meta-size)/1.3 var(--type-mono); letter-spacing: var(--tracking-label); color: var(--aiwa-paper-muted); }
+.kit-panels__label { font: 400 clamp(22px, 4.2vw, 44px)/1 var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
+.kit-panels__icon { transition: transform var(--aiwa-motion-fast, .2s) var(--aiwa-motion-ease, ease); }
+.kit-panels details[open] .kit-panels__icon { transform: rotate(45deg); }
+.kit-panels__body { max-width: 60ch; padding: 0 0 24px; color: var(--aiwa-paper-muted); font: 500 var(--type-body-size)/1.5 var(--type-body); }
+.kit-panels__body > p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .kit-panels__icon { transition: none; } }
