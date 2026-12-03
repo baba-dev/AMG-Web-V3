@@ -3,7 +3,8 @@ import { cameraAt, clusterCenters, clusterInstanceCounts, pillarAt, sceneBudget,
 import type { StageConfig, StageScene } from "@/components/pillar-stage/webgl-stage";
 import { catmullRomPoints, rng } from "@/components/pillar-stage/scene-kit";
 import { buildClusters } from "./clusters";
-import { lineFragment, lineVertex, pointFragment, pointVertex } from "./shaders";
+import { lineFragment, lineVertex, pointFragment } from "@/components/pillar-stage/stage-shaders";
+import { pointVertex } from "./shaders";
 
 /** Catmull-Rom through the cluster centres, extended one segment at each end. */
 function backbonePoints(samples: number): Vec3[] {
