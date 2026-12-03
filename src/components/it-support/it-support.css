@@ -44,3 +44,6 @@
 .it-rail__btn:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 2px; }
 /* Narrower fly windows keep the button's name for assistive technology but show only the number. */
 @media (max-width: 1100px) { .it-rail__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* Keeps overlay text legible over any part of the scene. */
+.it-stage__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--aiwa-paper) 94%, transparent) 0%, color-mix(in srgb, var(--aiwa-paper) 78%, transparent) 26%, color-mix(in srgb, var(--aiwa-paper) 0%, transparent) 56%), linear-gradient(0deg, color-mix(in srgb, var(--aiwa-paper) 80%, transparent) 0%, transparent 38%), linear-gradient(270deg, color-mix(in srgb, var(--aiwa-paper) 82%, transparent) 0%, color-mix(in srgb, var(--aiwa-paper) 0%, transparent) 22%); }

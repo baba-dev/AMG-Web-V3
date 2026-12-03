@@ -1,4 +1,4 @@
-/* IT Support Control Room: static tree (1), fly shell (2), engine (3). Run one section with IT_QA_ONLY=<n>. */
+/* IT Support Control Room: static tree (1), fly shell (2), engine (3), clusters (4). Run one section with IT_QA_ONLY=<n>. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -207,6 +207,52 @@ async function goProgress(page,p){
     }
     const live=await page.evaluate(()=>window.__itDebug.created()-window.__itDebug.disposed());
     assert.ok(live<=1,"no leaked GL contexts after repeated crossings: "+live);
+    await context.close();
+   }
+  }
+  // --- Section 4: five clusters
+  s4:{
+   if(skip(4))break s4;
+   const url="/specialisms/it-support?widgetdebug&itdebug";
+   const centre=i=>0.1+(i+0.5)*0.16;
+   for(const scheme of ["light","dark"]){
+    const tag="1440 "+scheme;
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:url});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);
+    await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:15000});
+    const counts=await page.evaluate(()=>window.__itDebug.instanceCounts());
+    assert.equal(counts.length,5,tag+": five clusters");
+    counts.forEach((n,i)=>assert.ok(n>0&&n<=400,tag+": cluster "+i+" within the per-cluster budget ("+n+")"));
+    assert.ok(counts.reduce((a,b)=>a+b,0)<=1800,tag+": total instance budget");
+    assert.equal(await page.evaluate(()=>window.__itDebug.declaredCountsMatch()),true,tag+": declared instance counts match the built geometry");
+    const shots=[];
+    for(let i=0;i<5;i++){
+     await goProgress(page,centre(i));
+     await page.waitForTimeout(1600);
+     assert.equal(await page.evaluate(()=>window.__itDebug.drawCalls())<=12,true,tag+": draw calls at pillar "+i);
+     assert.equal(await page.evaluate(()=>window.__itDebug.glErrors()),0,tag+": GL errors at pillar "+i);
+     // overlay legibility: the scene behind the active overlay text must leave contrast for the text colour
+     const rect=await page.locator(".it-overlay[data-active]").boundingBox();
+     const textRgb=await page.locator(".it-overlay[data-active] .it-overlay__hook").evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).slice(0,3).map(Number));
+     await page.addStyleTag({content:".it-overlay,.it-hero--stage,.it-rail,.it-closing{visibility:hidden!important}"}).catch(()=>{});
+     const png=PNG.sync.read(await page.screenshot({clip:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}}));
+     const lum=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+     const L=(r,g,b)=>.2126*lum(r)+.7152*lum(g)+.0722*lum(b);
+     const textL=L(...textRgb),pix=[];
+     for(let k=0;k<png.data.length;k+=4)pix.push(L(png.data[k],png.data[k+1],png.data[k+2]));
+     pix.sort((a,b)=>a-b);
+     const worst=textL>.5?pix[Math.floor(pix.length*.97)]:pix[Math.floor(pix.length*.03)];
+     const contrast=(Math.max(textL,worst)+.05)/(Math.min(textL,worst)+.05);
+     assert.ok(contrast>=4.5,tag+": overlay text contrast at pillar "+i+" is "+contrast.toFixed(2));
+     const shot=await canvasShot(page);
+     assert.ok(shot.deviant>150,tag+": pillar "+i+" is not blank ("+shot.deviant+")");
+     shots.push(shot);
+     await page.screenshot({path:output+"/cluster-"+i+"-"+scheme+".png"});
+     await page.evaluate(()=>{for(const s of document.querySelectorAll("style")) if(s.textContent.startsWith(".it-overlay,.it-hero--stage"))s.remove();});
+    }
+    for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)assert.ok(diffPixels(shots[i],shots[j])>1500,tag+": pillars "+i+" and "+j+" look different ("+diffPixels(shots[i],shots[j])+")");
+    assert.deepEqual(errors,[],tag+": page errors");
     await context.close();
    }
   }

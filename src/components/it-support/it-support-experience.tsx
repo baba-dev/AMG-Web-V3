@@ -59,6 +59,7 @@ export function ItSupportExperience() {
         <div className="kit-stage-wrap">
           <PinnedStage id="it-support-stage" label="IT Support: five service pillars" scrollLength="800%" window={itWindow} layerCount={pillars.length} onProgress={p => { progressRef.current = p; }}>
             <div className="it-stage__scene" data-control-room=""><ControlRoomLoader progress={progressRef} onFail={noop} /></div>
+            <div className="it-stage__scrim" aria-hidden="true" />
             <div className="it-hero it-hero--stage">
               <span className="spec-kicker">IT SUPPORT / MUSCAT</span>
               <p className="it-hero__headline"><span>{heroHeadline[0]}</span><em>{heroHeadline[1]}</em></p>

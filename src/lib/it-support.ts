@@ -34,12 +34,15 @@ export type CameraPose = Readonly<{ position: Vec3; target: Vec3 }>;
 /** Five clusters strung along a gentle S-curve receding into the screen. */
 export const clusterCenters: readonly Vec3[] = [[-5, 0, 0], [4, 1.5, -14], [-3, -1, -28], [5, 1, -42], [-2, 0, -56]];
 
+/** Quads per cluster motif (cloud, email, apps, review, monitor); the scene asserts its built geometry matches. */
+export const clusterInstanceCounts: readonly number[] = [108, 103, 120, 65, 43];
+
 /** Frame budget for a mid-range laptop. */
 export const sceneBudget = { instancesPerCluster: 400, totalInstances: 1800, drawCalls: 12, maxDpr: 1.5 } as const;
 
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const centroid: Vec3 = [0, 1, 2].map(k => clusterCenters.reduce((sum, c) => sum + c[k], 0) / clusterCenters.length) as unknown as Vec3;
-const DWELL: Vec3 = [0, 1.2, 6]; // camera sits just in front of and above the cluster it is dwelling on
+const DWELL: Vec3 = [0, 1.4, 10.5]; // camera sits in front of and above the cluster it is dwelling on, far enough to frame all of it
 
 /** Keyframes: wide hero, one dwell per pillar at the centre of its slice, then a high pull-back. */
 const keyframes: readonly (Readonly<{ at: number } & CameraPose>)[] = [
@@ -48,7 +51,7 @@ const keyframes: readonly (Readonly<{ at: number } & CameraPose>)[] = [
     at: progressForIndex(i, clusterCenters.length, itWindow.dissectEnd, itWindow.expandEnd),
     position: add(c, DWELL), target: c,
   })),
-  { at: 1, position: [0, 34, -6], target: centroid },
+  { at: 1, position: [0, 38, -4], target: centroid },
 ];
 
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

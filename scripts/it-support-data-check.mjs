@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { register } from "node:module";
 register("./ts-extless-loader.mjs", import.meta.url);
-const { pillars, itWindow, closingLine, conceptNote, heroHeadline, clusterCenters, cameraAt, pillarAt, sceneBudget } = await import("../src/lib/it-support.ts");
+const { pillars, itWindow, closingLine, conceptNote, heroHeadline, clusterCenters, cameraAt, pillarAt, sceneBudget, clusterInstanceCounts } = await import("../src/lib/it-support.ts");
 const { progressForIndex } = await import("../src/lib/widget-kit.ts");
 
 assert.deepEqual(pillars.map(p => p.id), ["cloud", "email", "apps", "review", "monitor"]);
@@ -57,4 +57,7 @@ const far = dist(cameraAt(1).position, centroid);
 for (let i = 0; i < 5; i++) assert.ok(far > dist(cameraAt(progressForIndex(i, 5, 0.10, 0.90)).position, centroid), "pull-back is wider than pillar " + i);
 assert.deepEqual(sceneBudget, { instancesPerCluster: 400, totalInstances: 1800, drawCalls: 12, maxDpr: 1.5 });
 assert.ok(sceneBudget.instancesPerCluster * 5 >= sceneBudget.totalInstances);
+assert.equal(clusterInstanceCounts.length, 5);
+for (const n of clusterInstanceCounts) assert.ok(Number.isInteger(n) && n > 0 && n <= sceneBudget.instancesPerCluster, "cluster within per-cluster budget: " + n);
+assert.ok(clusterInstanceCounts.reduce((a, b) => a + b, 0) <= sceneBudget.totalInstances, "clusters within the total budget");
 console.log("IT_SUPPORT_DATA_PASS");

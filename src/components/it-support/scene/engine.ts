@@ -1,6 +1,7 @@
-import { Camera, Geometry, Mesh, Program, Renderer } from "ogl";
-import { cameraAt, clusterCenters, sceneBudget, type Vec3 } from "@/lib/it-support";
+import { Camera, Geometry, Mesh, Program, Renderer, Transform } from "ogl";
+import { cameraAt, clusterCenters, clusterInstanceCounts, pillarAt, sceneBudget, type Vec3 } from "@/lib/it-support";
 import { clamp01 } from "@/lib/widget-kit";
+import { buildClusters } from "./clusters";
 import { lineFragment, lineVertex, pointFragment, pointVertex } from "./shaders";
 import type { Rgb, SceneColors } from "./colors";
 
@@ -12,9 +13,10 @@ export type ControlRoom = {
 };
 
 /** Test hook, present only with `?itdebug` in the URL. */
-type ItDebug = { frames(): number; canvases(): number; created(): number; disposed(): number; drawCalls(): number; glErrors(): number };
+type ItDebug = { frames(): number; canvases(): number; created(): number; disposed(): number; drawCalls(): number; glErrors(): number; instanceCounts(): number[]; declaredCountsMatch(): boolean };
 declare global { interface Window { __itDebug?: ItDebug } }
 let created = 0, disposed = 0, totalFrames = 0, lastDrawCalls = 0, glErrors = 0;
+let builtCounts: number[] = [];
 const debugOn = () => typeof window !== "undefined" && new URLSearchParams(location.search).has("itdebug");
 function installDebug() {
   window.__itDebug = {
@@ -24,6 +26,8 @@ function installDebug() {
     disposed: () => disposed,
     drawCalls: () => lastDrawCalls,
     glErrors: () => glErrors,
+    instanceCounts: () => builtCounts,
+    declaredCountsMatch: () => builtCounts.length === clusterInstanceCounts.length && builtCounts.every((n, i) => n === clusterInstanceCounts[i]),
   };
 }
 
@@ -92,15 +96,22 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
   const fieldMesh = makePoints(field.position, field.scatter, field.seed, 150);
   const hubPositions = new Float32Array(clusterCenters.flat());
   const hubs = makePoints(hubPositions, hubPositions, new Float32Array(clusterCenters.map(() => 1)), 700);
-  const meshes = [backbone, fieldMesh, hubs];
+  const clusters = buildClusters(gl, clusterCenters);
+  builtCounts = clusters.map(c => c.instances);
+  const scene = new Transform();
+  for (const mesh of [backbone, fieldMesh, hubs]) mesh.setParent(scene);
+  for (const cluster of clusters) cluster.root.setParent(scene);
+  const programs = [backbone.program, fieldMesh.program, hubs.program, ...clusters.flatMap(c => c.programs)];
+  const activity = clusters.map(() => 0.3);
 
   const setColors = (next: SceneColors) => {
     const base: Rgb = next.additive
       ? [0, 1, 2].map(k => next.accent[k] * 0.75 + 0.25) as unknown as Rgb
       : [0, 1, 2].map(k => next.ink[k] * 0.6 + next.accent[k] * 0.4) as unknown as Rgb;
-    for (const mesh of meshes) {
-      const program = mesh.program;
-      program.uniforms.uColor.value = base;
+    const accent: Rgb = next.additive ? [0, 1, 2].map(k => next.accent[k] * 0.8 + 0.2) as unknown as Rgb : [0, 1, 2].map(k => next.accent[k] * 0.55 + next.ink[k] * 0.3) as unknown as Rgb;
+    for (const program of programs) {
+      if (program.uniforms.uColor) program.uniforms.uColor.value = base;
+      if (program.uniforms.uAccent) program.uniforms.uAccent.value = accent;
       program.uniforms.uAlpha.value = next.additive ? 1 : 0.9;
       // Premultiplied output: add glow on dark paper, ordinary over-blending on light paper.
       program.setBlendFunc(gl.ONE, next.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
@@ -120,6 +131,7 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
     const w = Math.max(host.clientWidth, 1), h = Math.max(host.clientHeight, 1);
     renderer.setSize(w, h);
     camera.perspective({ aspect: w / h });
+    camera.projectionMatrix[8] = -0.3; // frames the active cluster right of centre, leaving the left for the overlay text
   };
   resize();
   const ro = new ResizeObserver(resize);
@@ -138,12 +150,15 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
     camera.lookAt([...pose.target]);
     const seconds = (performance.now() - started) / 1000;
     const assemble = clamp01(smooth / 0.08);
-    for (const mesh of meshes) { mesh.program.uniforms.uTime.value = seconds; mesh.program.uniforms.uAssemble.value = assemble; }
-    renderer.render({ scene: meshes[0], camera, clear: true });
-    gl.disable(gl.DEPTH_TEST);
-    renderer.render({ scene: fieldMesh, camera, clear: false });
-    renderer.render({ scene: hubs, camera, clear: false });
-    frames++; totalFrames++; lastDrawCalls = meshes.length;
+    for (const program of [backbone.program, fieldMesh.program, hubs.program]) { program.uniforms.uTime.value = seconds; program.uniforms.uAssemble.value = assemble; }
+    const current = pillarAt(smooth);
+    clusters.forEach((cluster, i) => {
+      const target = current === i ? 1 : smooth > 0.9 ? 0.85 : 0.3;
+      activity[i] += (target - activity[i]) * (1 - Math.exp(-dt * 5));
+      cluster.update(seconds, activity[i]);
+    });
+    renderer.render({ scene, camera, sort: false });
+    frames++; totalFrames++; lastDrawCalls = programs.length;
     if (debugOn() && frames % 20 === 0 && gl.getError() !== gl.NO_ERROR) glErrors++;
     raf = requestAnimationFrame(render);
   };
@@ -162,6 +177,7 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
       io.disconnect(); ro.disconnect();
       document.removeEventListener("visibilitychange", kick);
       window.removeEventListener("pointermove", onPointer);
+      for (const cluster of clusters) cluster.dispose();
       gl.canvas.remove();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       disposed++;
