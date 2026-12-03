@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { readSceneColors } from "./scene/colors";
-import { createControlRoom } from "./scene/engine";
+import { readSceneColors } from "@/components/pillar-stage/scene-colors";
+import { createWebglStage } from "@/components/pillar-stage/webgl-stage";
+import { itSupportStageConfig } from "./scene/build";
 
 /** Mounts the ogl scene, keeps it in step with the theme, and disposes it on unmount. */
 export default function ControlRoomScene({ progress, onFail }: { progress: { current: number }; onFail: () => void }) {
@@ -9,7 +10,7 @@ export default function ControlRoomScene({ progress, onFail }: { progress: { cur
   useEffect(() => {
     const node = host.current;
     if (!node) return;
-    const room = createControlRoom(node, readSceneColors(node), progress);
+    const room = createWebglStage(node, readSceneColors(node), progress, itSupportStageConfig);
     if (!room) { onFail(); return; }
     // A lost context cannot be restored in-session: hand over to the static layout.
     const canvas = node.querySelector("canvas");

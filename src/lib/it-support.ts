@@ -1,4 +1,7 @@
-import { activeIndexAt, clamp01, progressForIndex, type StageWindow } from "@/lib/widget-kit";
+import { progressForIndex, type StageWindow } from "@/lib/widget-kit";
+import { makeCameraPath, pillarIndexAt, projectToNdc as projectWithView, type CameraKeyframe, type CameraPose, type Vec3 } from "@/lib/pillar-stage";
+
+export type { CameraPose, Vec3 };
 
 /**
  * IT Support: owner-confirmed pillars only (3 Dec 2026), drawn from the approved Development scope. Not offered, and
@@ -25,11 +28,8 @@ export const itWindow: StageWindow = { wholeEnd: 0.08, dissectEnd: 0.10, expandE
 
 /** Index of the current pillar (0..4), or -1 during the hero and the pull-back. */
 export function pillarAt(p: number): number {
-  return activeIndexAt(p, pillars.length, itWindow.dissectEnd, itWindow.expandEnd);
+  return pillarIndexAt(p, pillars.length, itWindow);
 }
-
-export type Vec3 = readonly [number, number, number];
-export type CameraPose = Readonly<{ position: Vec3; target: Vec3 }>;
 
 /** Five clusters strung along a gentle S-curve receding into the screen. */
 export const clusterCenters: readonly Vec3[] = [[-5, 0, 0], [4, 1.5, -14], [-3, -1, -28], [5, 1, -42], [-2, 0, -56]];
@@ -42,17 +42,7 @@ export const sceneView = { fovDeg: 42, shiftX: -0.3, near: 0.1, far: 220 } as co
 
 /** Where a world point lands on screen (NDC) for a pose and aspect; z is the depth in front of the camera (<= 0 means behind it). */
 export function projectToNdc(point: Vec3, pose: CameraPose, aspect: number): Vec3 {
-  const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const unit = (v: Vec3): Vec3 => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
-  const forward = unit(sub(pose.target, pose.position));
-  const right = unit(cross(forward, [0, 1, 0]));
-  const up = cross(right, forward);
-  const rel = sub(point, pose.position);
-  const depth = dot(rel, forward);
-  const t = Math.tan((sceneView.fovDeg * Math.PI) / 360);
-  return [dot(rel, right) / (depth * t * aspect) - sceneView.shiftX, dot(rel, up) / (depth * t), depth];
+  return projectWithView(point, pose, aspect, sceneView);
 }
 
 /** Frame budget for a mid-range laptop. */
@@ -63,7 +53,7 @@ const centroid: Vec3 = [0, 1, 2].map(k => clusterCenters.reduce((sum, c) => sum 
 const DWELL: Vec3 = [0, 1.4, 10.5]; // camera sits in front of and above the cluster it is dwelling on, far enough to frame all of it
 
 /** Keyframes: wide hero, one dwell per pillar at the centre of its slice, then a high pull-back. */
-const keyframes: readonly (Readonly<{ at: number } & CameraPose>)[] = [
+const keyframes: readonly CameraKeyframe[] = [
   { at: 0, position: [0, 8, 30], target: [0, 0, -14] },
   ...clusterCenters.map((c, i) => ({
     at: progressForIndex(i, clusterCenters.length, itWindow.dissectEnd, itWindow.expandEnd),
@@ -72,15 +62,5 @@ const keyframes: readonly (Readonly<{ at: number } & CameraPose>)[] = [
   { at: 1, position: [0, 20, 32], target: centroid },
 ];
 
-const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-
 /** Pure camera path: smoothstep between keyframes, so the camera nearly rests at every pillar. */
-export function cameraAt(p: number): CameraPose {
-  const v = clamp01(p);
-  let i = 0;
-  while (i < keyframes.length - 2 && v > keyframes[i + 1].at) i++;
-  const from = keyframes[i], to = keyframes[i + 1];
-  const u = clamp01((v - from.at) / (to.at - from.at));
-  const e = u * u * (3 - 2 * u);
-  return { position: mix(from.position, to.position, e), target: mix(from.target, to.target, e) };
-}
+export const cameraAt = makeCameraPath(keyframes);

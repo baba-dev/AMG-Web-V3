@@ -47,7 +47,7 @@ async function canvasShot(page){
  return {lum,median,deviant:lum.filter(v=>Math.abs(v-median)>40).length,width:png.width,height:png.height};
 }
 const diffPixels=(a,b)=>{let n=0;for(let i=0;i<a.lum.length;i++)if(Math.abs(a.lum[i]-b.lum[i])>30)n++;return n;};
-const frames=page=>page.evaluate(()=>window.__itDebug.frames());
+const frames=page=>page.evaluate(()=>window.__stageDebug.frames());
 /** Worst-case contrast of text colour against the canvas pixels behind a DOM element (its own text hidden while sampling). */
 async function backdropContrast(page,selector){
  const handle=page.locator(selector);
@@ -176,14 +176,14 @@ async function goProgress(page,p){
   // --- Section 3: engine (canvas, camera, pause, disposal)
   s3:{
    if(skip(3))break s3;
-   const url="/specialisms/it-support?widgetdebug&itdebug";
+   const url="/specialisms/it-support?widgetdebug&stagedebug";
    const hideDom=page=>page.addStyleTag({content:".it-overlay,.it-hero--stage,.it-rail,.it-closing{visibility:hidden!important}"});
    for(const scheme of ["light","dark"]){
     const tag="1440 "+scheme;
     const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:url});
     await waitMode(page,"fly");
     await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);
-    await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:15000});
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
     await hideDom(page);
     const canvas=page.locator("[data-control-room] canvas");
     assert.equal(await canvas.count(),1,tag+": one canvas");
@@ -199,8 +199,8 @@ async function goProgress(page,p){
     await goProgress(page,0.2);await page.waitForTimeout(1200);
     const moved=await canvasShot(page);
     assert.ok(diffPixels(hero,moved)>500,tag+": camera moved between 0 and 0.2 ("+diffPixels(hero,moved)+")");
-    assert.equal(await page.evaluate(()=>window.__itDebug.glErrors()),0,tag+": no GL errors");
-    assert.ok(await page.evaluate(()=>window.__itDebug.drawCalls())<=12,tag+": draw call budget");
+    assert.equal(await page.evaluate(()=>window.__stageDebug.glErrors()),0,tag+": no GL errors");
+    assert.ok(await page.evaluate(()=>window.__stageDebug.drawCalls())<=12,tag+": draw call budget");
     await page.screenshot({path:output+"/engine-1440-"+scheme+".png"});
     // pauses offscreen, resumes on return
     const {end}=await page.evaluate(()=>window.__widgetDebug.stage());
@@ -216,14 +216,14 @@ async function goProgress(page,p){
    {
     const {context,page}=await open(browser,{width:1440,height:900,path:url});
     await waitMode(page,"fly");
-    await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:15000});
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
     for(let i=0;i<5;i++){
      await page.setViewportSize({width:600,height:900});await waitMode(page,"static");
-     await page.waitForFunction(()=>window.__itDebug.canvases()===0,null,{timeout:8000});
+     await page.waitForFunction(()=>window.__stageDebug.canvases()===0,null,{timeout:8000});
      await page.setViewportSize({width:1440,height:900});await waitMode(page,"fly");
-     await page.waitForFunction(()=>window.__itDebug.canvases()===1,null,{timeout:15000});
+     await page.waitForFunction(()=>window.__stageDebug.canvases()===1,null,{timeout:15000});
     }
-    const live=await page.evaluate(()=>window.__itDebug.created()-window.__itDebug.disposed());
+    const live=await page.evaluate(()=>window.__stageDebug.created()-window.__stageDebug.disposed());
     assert.ok(live<=1,"no leaked GL contexts after repeated crossings: "+live);
     await context.close();
    }
@@ -231,25 +231,25 @@ async function goProgress(page,p){
   // --- Section 4: five clusters
   s4:{
    if(skip(4))break s4;
-   const url="/specialisms/it-support?widgetdebug&itdebug";
+   const url="/specialisms/it-support?widgetdebug&stagedebug";
    const centre=i=>0.1+(i+0.5)*0.16;
    for(const scheme of ["light","dark"]){
     const tag="1440 "+scheme;
     const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:url});
     await waitMode(page,"fly");
     await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);
-    await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:15000});
-    const counts=await page.evaluate(()=>window.__itDebug.instanceCounts());
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
+    const counts=await page.evaluate(()=>window.__stageDebug.instanceCounts());
     assert.equal(counts.length,5,tag+": five clusters");
     counts.forEach((n,i)=>assert.ok(n>0&&n<=400,tag+": cluster "+i+" within the per-cluster budget ("+n+")"));
     assert.ok(counts.reduce((a,b)=>a+b,0)<=1800,tag+": total instance budget");
-    assert.equal(await page.evaluate(()=>window.__itDebug.declaredCountsMatch()),true,tag+": declared instance counts match the built geometry");
+    assert.equal(await page.evaluate(()=>window.__stageDebug.declaredCountsMatch()),true,tag+": declared instance counts match the built geometry");
     const shots=[];
     for(let i=0;i<5;i++){
      await goProgress(page,centre(i));
      await page.waitForTimeout(1600);
-     assert.equal(await page.evaluate(()=>window.__itDebug.drawCalls())<=12,true,tag+": draw calls at pillar "+i);
-     assert.equal(await page.evaluate(()=>window.__itDebug.glErrors()),0,tag+": GL errors at pillar "+i);
+     assert.equal(await page.evaluate(()=>window.__stageDebug.drawCalls())<=12,true,tag+": draw calls at pillar "+i);
+     assert.equal(await page.evaluate(()=>window.__stageDebug.glErrors()),0,tag+": GL errors at pillar "+i);
      // overlay legibility: the scene behind the active overlay text must leave contrast for the text colour
      const rect=await page.locator(".it-overlay[data-active]").boundingBox();
      const textRgb=await page.locator(".it-overlay[data-active] .it-overlay__hook").evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).slice(0,3).map(Number));
@@ -290,8 +290,8 @@ async function goProgress(page,p){
   // --- Section 5: fallback and resilience
   s5:{
    if(skip(5))break s5;
-   const url="/specialisms/it-support?widgetdebug&itdebug";
-   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:20000});};
+   const url="/specialisms/it-support?widgetdebug&stagedebug";
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:20000});};
    const hideDom=page=>page.addStyleTag({content:".it-overlay,.it-hero--stage,.it-rail,.it-closing{visibility:hidden!important}"});
    const staticTree=async(page,tag)=>{
     const root=page.locator("#it-support");
@@ -362,7 +362,7 @@ async function goProgress(page,p){
     await context.close();
    }
    {
-    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/it-support?widgetdebug&itdebug#it-support"});
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/it-support?widgetdebug&stagedebug#it-support"});
     await ready(page);await page.waitForTimeout(800);
     const top=await page.locator("[data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
     assert.ok(top>=0&&top<200,"hash lands on the stage, top="+top);
@@ -400,11 +400,11 @@ async function goProgress(page,p){
     for(let i=0;i<5;i++){
      await page.locator('.spec-detail__pager a[href="/specialisms/marketing"]').click();
      await page.waitForURL(/\/specialisms\/marketing/,{timeout:15000});
-     await page.waitForFunction(()=>window.__itDebug.canvases()===0,null,{timeout:10000});
+     await page.waitForFunction(()=>window.__stageDebug.canvases()===0,null,{timeout:10000});
      await page.goBack();
      await ready(page);
     }
-    const live=await page.evaluate(()=>window.__itDebug.created()-window.__itDebug.disposed());
+    const live=await page.evaluate(()=>window.__stageDebug.created()-window.__stageDebug.disposed());
     assert.ok(live<=1,"no leaked contexts after client navigation: "+live);
     assert.deepEqual(errors,[]);
     await context.close();
@@ -413,7 +413,7 @@ async function goProgress(page,p){
   // --- Section 6: review fixes
   s6:{
    if(skip(6))break s6;
-   const url="/specialisms/it-support?widgetdebug&itdebug";
+   const url="/specialisms/it-support?widgetdebug&stagedebug";
    {
     // no WebGL on a capable desktop: reload keeps the reader's place (native restoration, no pin)
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
@@ -450,10 +450,10 @@ async function goProgress(page,p){
     // draw calls are measured, not assumed
     const {context,page}=await open(browser,{width:1440,height:900,path:url});
     await waitMode(page,"fly");
-    await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:20000});
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:20000});
     for(const p of [0,0.5]){
      await goProgress(page,p);await page.waitForTimeout(800);
-     assert.equal(await page.evaluate(()=>window.__itDebug.drawCallsMeasured()),9,"measured draw calls per frame at "+p);
+     assert.equal(await page.evaluate(()=>window.__stageDebug.drawCallsMeasured()),9,"measured draw calls per frame at "+p);
     }
     await context.close();
    }
