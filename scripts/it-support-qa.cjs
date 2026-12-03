@@ -1,4 +1,4 @@
-/* IT Support Control Room: static tree (1). Run one section with IT_QA_ONLY=<n>. */
+/* IT Support Control Room: static tree (1), fly shell (2). Run one section with IT_QA_ONLY=<n>. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -77,6 +77,70 @@ async function goProgress(page,p){
    {
     const {context,page}=await open(browser,{width:1440,height:900,reduced:true});
     assert.equal(await page.locator("#it-support").getAttribute("data-widget-mode"),"static","reduced motion forces static");
+    await context.close();
+   }
+  }
+  // --- Section 2: fly shell (stage, overlays, pillar buttons)
+  s2:{
+   if(skip(2))break s2;
+   const url="/specialisms/it-support?widgetdebug";
+   const centre=i=>0.1+(i+0.5)*0.16;
+   for(const scheme of ["light","dark"]){
+    const tag="1440 "+scheme;
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:url});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);
+    const root=page.locator("#it-support"),stage=root.locator("[data-widget-stage]");
+    assert.equal(await stage.count(),1,tag+": one stage");
+    assert.equal(await root.locator(".it-pillar-row").count(),0,tag+": no static rows in fly mode");
+    const visible=sel=>page.waitForFunction(q=>[...document.querySelectorAll(q)].some(el=>Number(getComputedStyle(el).opacity)>0.9),sel,{timeout:6000});
+    await goProgress(page,0);
+    assert.equal(await stage.getAttribute("data-phase"),"whole");
+    await visible(".it-hero");
+    for(let i=0;i<5;i++){
+     await goProgress(page,centre(i));
+     assert.equal(await stage.getAttribute("data-active-layer"),String(i),tag+": layer at pillar "+i);
+     assert.equal(await stage.getAttribute("data-phase"),"expand");
+     await page.waitForFunction(n=>{const v=[...document.querySelectorAll(".it-overlay")].filter(el=>Number(getComputedStyle(el).opacity)>0.9);return v.length===1&&v[0].dataset.layerIndex===String(n);},i,{timeout:6000});
+     assert.equal((await root.locator(".it-overlay[data-active] .it-overlay__hook").textContent()).trim(),hooks[i],tag+": hook "+i);
+    }
+    assert.equal(await root.locator("[data-layer-index][data-active]").count(),2,tag+": overlay and rail item active");
+    await page.screenshot({path:output+"/fly-1440-"+scheme+"-pillar5.png"});
+    await goProgress(page,0.95);
+    assert.equal(await stage.getAttribute("data-phase"),"reassemble");
+    await visible(".it-closing");
+    assert.match(await root.locator(".it-closing").textContent(),/Terms agreed for each engagement\./);
+    // pillar buttons: five real buttons, one accessible name each, keyboard operable
+    const chips=root.locator("button[data-layer-jump]");
+    assert.equal(await chips.count(),5);
+    for(const label of labels)assert.equal(await root.getByRole("button",{name:new RegExp(label.replace("&","&"),"i")}).count(),1,label+" once");
+    await chips.nth(3).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(()=>document.querySelector("[data-widget-stage]").dataset.activeLayer==="3",null,{timeout:8000});
+    await settle(page);
+    assert.equal(await chips.nth(3).getAttribute("aria-current"),"true");
+    assert.ok(await overflow(page)<=0,tag+": horizontal overflow");
+    assert.deepEqual(errors,[],tag+": page errors");
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__widgetDebug?.triggers()===1);
+    await page.setViewportSize({width:600,height:900});
+    await waitMode(page,"static");
+    await page.waitForFunction(()=>window.__widgetDebug.triggers()===0);
+    assert.equal(await debug(page,"lenis()"),false);
+    assert.equal(await page.locator("#it-support .it-pillar-row").count(),5,"static tree back after resize");
+    await page.setViewportSize({width:1440,height:900});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__widgetDebug.triggers()===1);
+    await page.setViewportSize({width:1440,height:699});
+    await waitMode(page,"static");
+    await page.setViewportSize({width:900,height:700});
+    await waitMode(page,"fly");
+    await page.setViewportSize({width:899,height:700});
+    await waitMode(page,"static");
     await context.close();
    }
   }

@@ -1,7 +1,11 @@
 "use client";
 import { ArrowUpRight } from "lucide-react";
-import { closingLine, conceptNote, heroHeadline, pillars } from "@/lib/it-support";
+import { PinnedStage } from "@/components/widget-kit/pinned-stage";
+import { useScrollRuntime } from "@/components/widget-kit/scroll-runtime";
+import { closingLine, conceptNote, heroHeadline, itWindow, pillars } from "@/lib/it-support";
 import { PillarArt } from "./pillar-art";
+import { PillarOverlays } from "./pillar-overlay";
+import { PillarRail } from "./pillar-rail";
 import { StaticPoster } from "./static-poster";
 import "./it-support.css";
 
@@ -29,10 +33,11 @@ function StaticTree() {
   );
 }
 
-function Finale() {
+/** `showLine` is false in fly mode, where the closing line already appears in the stage's last phase (each text once). */
+function Finale({ showLine }: { showLine: boolean }) {
   return (
-    <section className="spec-detail__contact spec-pad it-finale" aria-labelledby="it-finale-heading">
-      <h2 id="it-finale-heading" className="it-finale__line">{closingLine}</h2>
+    <section className="spec-detail__contact spec-pad it-finale" {...(showLine ? { "aria-labelledby": "it-finale-heading" } : { "aria-label": "Contact" })}>
+      {showLine && <h2 id="it-finale-heading" className="it-finale__line">{closingLine}</h2>}
       <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
       <p className="it-finale__note">{conceptNote}</p>
     </section>
@@ -41,11 +46,25 @@ function Finale() {
 
 /** IT Support: pinned WebGL Control Room in fly mode, a calm static layout everywhere else. */
 export function ItSupportExperience() {
+  const { mode } = useScrollRuntime();
   return (
-    <section id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode="static" aria-labelledby="specialism-heading">
+    <section id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode={mode} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">IT Support</h1>
-      <StaticTree />
-      <Finale />
+      {mode === "fly" ? (
+        <div className="kit-stage-wrap">
+          <PinnedStage id="it-support-stage" label="IT Support: five service pillars" scrollLength="800%" window={itWindow} layerCount={pillars.length}>
+            <div className="it-stage__scene" data-control-room="" />
+            <div className="it-hero it-hero--stage">
+              <span className="spec-kicker">IT SUPPORT / MUSCAT</span>
+              <p className="it-hero__headline"><span>{heroHeadline[0]}</span><em>{heroHeadline[1]}</em></p>
+            </div>
+            <PillarOverlays />
+            <PillarRail />
+            <div className="it-closing"><p className="it-closing__line">{closingLine}</p></div>
+          </PinnedStage>
+        </div>
+      ) : <StaticTree />}
+      <Finale showLine={mode !== "fly"} />
     </section>
   );
 }
