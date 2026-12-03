@@ -1,9 +1,10 @@
 import { Geometry, Mesh, Program, type OGLRenderingContext, type Transform } from "ogl";
-import { beatHz, eventClusterCenters, eventsBudget, eventsCameraAt, eventsPillarAt, eventsView } from "@/lib/events";
+import { beatHz, eventClusterCenters, eventClusterInstanceCounts, eventsBudget, eventsCameraAt, eventsPillarAt, eventsView } from "@/lib/events";
 import type { Vec3 } from "@/lib/pillar-stage";
 import type { StageConfig, StageScene } from "@/components/pillar-stage/webgl-stage";
 import { catmullRomPoints, quadGeometry, rng } from "@/components/pillar-stage/scene-kit";
 import { lineFragment, lineVertex, pointFragment } from "@/components/pillar-stage/stage-shaders";
+import { buildEventClusters } from "./clusters";
 import { beamFragment, beamVertex, crowdVertex } from "./shaders";
 
 const CROWD_POINTS = 1100;
@@ -15,7 +16,7 @@ function ribbonPoints(): Vec3[] {
   return catmullRomPoints([[c[0][0] + 4, c[0][1], c[0][2] + 10], ...c, [c[4][0] - 4, c[4][1], c[4][2] - 10]], RIBBON_SAMPLES);
 }
 
-/** Events' base scene: the ribbon, a crowd that assembles along it and ripples with the beat, a hub per zone and the hero spotlight. */
+/** Events' scene: the ribbon, a crowd that assembles along it and ripples with the beat, a hub per zone and the hero spotlight. */
 function build(gl: OGLRenderingContext, scene: Transform): StageScene {
   const ribbon = ribbonPoints();
   const ribbonMesh = new Mesh(gl, {
@@ -58,9 +59,9 @@ function build(gl: OGLRenderingContext, scene: Transform): StageScene {
   });
 
   for (const mesh of [ribbonMesh, crowd, hubs, beam]) mesh.setParent(scene);
-  return { programs: [ribbonMesh.program, crowd.program, hubs.program, beam.program], clusters: [] };
+  return { programs: [ribbonMesh.program, crowd.program, hubs.program, beam.program], clusters: buildEventClusters(gl, eventClusterCenters) };
 }
 
 export const eventsStageConfig: StageConfig = {
-  cameraAt: eventsCameraAt, pillarAt: eventsPillarAt, view: eventsView, budget: eventsBudget, declaredCounts: [], assembleEnd: 0.08, build,
+  cameraAt: eventsCameraAt, pillarAt: eventsPillarAt, view: eventsView, budget: eventsBudget, declaredCounts: eventClusterInstanceCounts, assembleEnd: 0.08, build,
 };

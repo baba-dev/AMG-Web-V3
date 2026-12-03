@@ -37,8 +37,20 @@ export function eventsPillarAt(p: number): number { return pillarIndexAt(p, even
  * Photosensitivity: the scene's shared beat is time-based (there is no sound) and every blink, pulse and sweep rate it uses is
  * listed here, each at most 3 Hz. The shaders receive these values as uniforms, so this list is the source of truth.
  */
-export const beatHz = 2;
-export const flashRatesHz: readonly number[] = [beatHz];
+export const eventRates = {
+  beatHz: 2,        // crowd ripple
+  sweepHz: 0.2,     // moving-light beam sweeps
+  cueHz: 0.25,      // cue ticks chasing along the rig, and screen scanlines
+  blinkHz: 1,       // the record dot
+  apertureHz: 0.3,  // aperture rings opening and closing
+  waveHz: 0.2,      // corridor pulse and banner sway
+  tileHz: 0.5,      // corridor light tiles
+} as const;
+export const beatHz = eventRates.beatHz;
+export const flashRatesHz: readonly number[] = Object.values(eventRates);
+
+/** Quads per cluster motif (planning, corridor, arena, truss, viewfinders); the scene asserts its built geometry matches. */
+export const eventClusterInstanceCounts: readonly number[] = [26, 73, 125, 32, 24];
 
 /** Five zones along a curve receding into the screen, swinging left and right. */
 export const eventClusterCenters: readonly Vec3[] = [[3, 0, 0], [-4, 1, -13], [2, -1.5, -27], [-5, 1, -40], [1, 0.5, -55]];

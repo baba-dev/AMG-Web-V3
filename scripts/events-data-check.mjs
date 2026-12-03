@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 register("./ts-extless-loader.mjs", import.meta.url);
-const { eventPillars, eventsContent, beatHz, flashRatesHz, eventClusterCenters, eventsCameraAt, eventsView, eventsBudget, eventsPillarAt } = await import("../src/lib/events.ts");
+const { eventPillars, eventsContent, beatHz, flashRatesHz, eventClusterCenters, eventsCameraAt, eventsView, eventsBudget, eventsPillarAt, eventRates, eventClusterInstanceCounts } = await import("../src/lib/events.ts");
 const { projectToNdc } = await import("../src/lib/pillar-stage.ts");
 const { progressForIndex } = await import("../src/lib/widget-kit.ts");
 
@@ -72,5 +73,18 @@ for (const aspect of [16 / 9, 4 / 3, 1366 / 768, 900 / 700]) {
     assert.ok(Math.abs(ndc[0]) <= 0.85 && Math.abs(ndc[1]) <= 0.78, "cluster " + i + " framed at aspect " + aspect.toFixed(2) + " (" + ndc.map(v => v.toFixed(2)).join(", ") + ")");
   }
 }
+// Every named rate is at most 3 Hz and the list the QA reads is exactly those rates.
+assert.deepEqual(Object.keys(eventRates).sort(), ["apertureHz", "beatHz", "blinkHz", "cueHz", "sweepHz", "tileHz", "waveHz"]);
+for (const [name, hz] of Object.entries(eventRates)) assert.ok(hz > 0 && hz <= 3, name + " is at most 3 Hz (" + hz + ")");
+assert.deepEqual([...flashRatesHz].sort(), Object.values(eventRates).sort());
+assert.equal(beatHz, eventRates.beatHz);
+// Mechanical guard: no literal multiplier of time in the scene shaders exceeds 3 (as fract(t*k) that is k Hz; as sin(t*k) it is k/2π Hz).
+const shaderSource = readFileSync(new URL("../src/components/events/scene/shaders.ts", import.meta.url), "utf8");
+const multipliers = [...shaderSource.matchAll(/(?:uTime|\bt)\s*\*\s*(\d*\.?\d+)|(\d*\.?\d+)\s*\*\s*(?:uTime|\bt)\b/g)].map(m => Number(m[1] ?? m[2]));
+assert.ok(multipliers.every(k => k <= 3), "time multipliers in shaders stay at or below 3: " + multipliers.join(", "));
+// Cluster budgets.
+assert.equal(eventClusterInstanceCounts.length, 5);
+for (const n of eventClusterInstanceCounts) assert.ok(Number.isInteger(n) && n > 0 && n <= 500, "cluster within the per-cluster budget: " + n);
+assert.ok(eventClusterInstanceCounts.reduce((a, b) => a + b, 0) <= 2400, "clusters within the total budget");
 assert.deepEqual(eventsBudget, { instancesPerCluster: 500, totalInstances: 2400, drawCalls: 14, maxDpr: 1.5 });
 console.log("EVENTS_DATA_PASS");
