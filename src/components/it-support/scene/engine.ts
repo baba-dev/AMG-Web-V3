@@ -1,5 +1,5 @@
 import { Camera, Geometry, Mesh, Program, Renderer, Transform } from "ogl";
-import { cameraAt, clusterCenters, clusterInstanceCounts, pillarAt, sceneBudget, type Vec3 } from "@/lib/it-support";
+import { cameraAt, clusterCenters, clusterInstanceCounts, pillarAt, sceneBudget, sceneView, type Vec3 } from "@/lib/it-support";
 import { clamp01 } from "@/lib/widget-kit";
 import { buildClusters } from "./clusters";
 import { lineFragment, lineVertex, pointFragment, pointVertex } from "./shaders";
@@ -13,11 +13,12 @@ export type ControlRoom = {
 };
 
 /** Test hook, present only with `?itdebug` in the URL. */
-type ItDebug = { frames(): number; canvases(): number; created(): number; disposed(): number; drawCalls(): number; glErrors(): number; instanceCounts(): number[]; declaredCountsMatch(): boolean };
+type ItDebug = { frames(): number; canvases(): number; created(): number; disposed(): number; drawCalls(): number; drawCallsMeasured(): number; glErrors(): number; instanceCounts(): number[]; declaredCountsMatch(): boolean };
 declare global { interface Window { __itDebug?: ItDebug } }
-let created = 0, disposed = 0, totalFrames = 0, lastDrawCalls = 0, glErrors = 0;
+let created = 0, disposed = 0, totalFrames = 0, lastDrawCalls = 0, measuredDrawCalls = 0, glErrors = 0;
 let builtCounts: number[] = [];
-const debugOn = () => typeof window !== "undefined" && new URLSearchParams(location.search).has("itdebug");
+let debugCache: boolean | null = null;
+const debugOn = () => (debugCache ??= typeof window !== "undefined" && new URLSearchParams(location.search).has("itdebug"));
 function installDebug() {
   window.__itDebug = {
     frames: () => totalFrames,
@@ -25,6 +26,7 @@ function installDebug() {
     created: () => created,
     disposed: () => disposed,
     drawCalls: () => lastDrawCalls,
+    drawCallsMeasured: () => measuredDrawCalls,
     glErrors: () => glErrors,
     instanceCounts: () => builtCounts,
     declaredCountsMatch: () => builtCounts.length === clusterInstanceCounts.length && builtCounts.every((n, i) => n === clusterInstanceCounts[i]),
@@ -63,8 +65,11 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
   host.appendChild(gl.canvas);
   gl.canvas.setAttribute("aria-hidden", "true");
   gl.clearColor(0, 0, 0, 0);
+  // Debug only: count the draw calls the renderer really issues each frame.
+  let drawCount = 0;
+  if (debugOn()) for (const name of ["drawElements", "drawArrays"] as const) { const original = gl[name].bind(gl) as (...args: unknown[]) => void; (gl as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => { drawCount++; original(...args); }; }
 
-  const camera = new Camera(gl, { fov: 42, near: 0.1, far: 220, aspect: 1 });
+  const camera = new Camera(gl, { fov: sceneView.fovDeg, near: sceneView.near, far: sceneView.far, aspect: 1 });
 
   // Backbone: a hairline through every cluster with pulses travelling along it.
   const line = backbonePoints(BACKBONE_SAMPLES);
@@ -131,7 +136,7 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
     const w = Math.max(host.clientWidth, 1), h = Math.max(host.clientHeight, 1);
     renderer.setSize(w, h);
     camera.perspective({ aspect: w / h });
-    camera.projectionMatrix[8] = -0.3; // frames the active cluster right of centre, leaving the left for the overlay text
+    camera.projectionMatrix[8] = sceneView.shiftX; // frames the active cluster right of centre, leaving the left for the overlay text
   };
   resize();
   const ro = new ResizeObserver(resize);
@@ -158,7 +163,7 @@ export function createControlRoom(host: HTMLElement, initial: SceneColors, progr
       cluster.update(seconds, activity[i]);
     });
     renderer.render({ scene, camera, sort: false });
-    frames++; totalFrames++; lastDrawCalls = programs.length;
+    frames++; totalFrames++; lastDrawCalls = programs.length; measuredDrawCalls = drawCount; drawCount = 0;
     if (debugOn() && frames % 20 === 0 && gl.getError() !== gl.NO_ERROR) glErrors++;
     raf = requestAnimationFrame(render);
   };

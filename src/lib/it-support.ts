@@ -37,6 +37,24 @@ export const clusterCenters: readonly Vec3[] = [[-5, 0, 0], [4, 1.5, -14], [-3, 
 /** Quads per cluster motif (cloud, email, apps, review, monitor); the scene asserts its built geometry matches. */
 export const clusterInstanceCounts: readonly number[] = [108, 103, 120, 65, 43];
 
+/** Shared by the engine's camera and by the framing check: field of view and the rightward shift of the frame. */
+export const sceneView = { fovDeg: 42, shiftX: -0.3, near: 0.1, far: 220 } as const;
+
+/** Where a world point lands on screen (NDC) for a pose and aspect; z is the depth in front of the camera (<= 0 means behind it). */
+export function projectToNdc(point: Vec3, pose: CameraPose, aspect: number): Vec3 {
+  const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (v: Vec3): Vec3 => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+  const forward = unit(sub(pose.target, pose.position));
+  const right = unit(cross(forward, [0, 1, 0]));
+  const up = cross(right, forward);
+  const rel = sub(point, pose.position);
+  const depth = dot(rel, forward);
+  const t = Math.tan((sceneView.fovDeg * Math.PI) / 360);
+  return [dot(rel, right) / (depth * t * aspect) - sceneView.shiftX, dot(rel, up) / (depth * t), depth];
+}
+
 /** Frame budget for a mid-range laptop. */
 export const sceneBudget = { instancesPerCluster: 400, totalInstances: 1800, drawCalls: 12, maxDpr: 1.5 } as const;
 
@@ -51,7 +69,7 @@ const keyframes: readonly (Readonly<{ at: number } & CameraPose>)[] = [
     at: progressForIndex(i, clusterCenters.length, itWindow.dissectEnd, itWindow.expandEnd),
     position: add(c, DWELL), target: c,
   })),
-  { at: 1, position: [0, 38, -4], target: centroid },
+  { at: 1, position: [0, 20, 32], target: centroid },
 ];
 
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

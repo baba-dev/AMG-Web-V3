@@ -49,7 +49,7 @@ function Finale({ showLine }: { showLine: boolean }) {
 
 /** IT Support: pinned WebGL Control Room in fly mode, a calm static layout everywhere else. */
 export function ItSupportExperience() {
-  const { mode } = useScrollRuntime();
+  const { mode, release, webglMissing } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
   // WebGL unavailable or the context lost: fall back to the static tree, keeping the reader's place in the section.
   const [failed, setFailed] = useState(false);
@@ -64,8 +64,9 @@ export function ItSupportExperience() {
   const onFail = useCallback(() => {
     const el = sectionRef.current;
     if (el) { const rect = el.getBoundingClientRect(); beforeFail.current = { y: window.scrollY, box: { top: rect.top + window.scrollY, height: rect.height } }; }
+    release();
     setFailed(true);
-  }, []);
+  }, [release]);
   useLayoutEffect(() => {
     const before = beforeFail.current;
     const now = measure();
@@ -74,7 +75,7 @@ export function ItSupportExperience() {
   }, [failed]);
   const fly = mode === "fly" && !failed;
   return (
-    <section ref={sectionRef} id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed ? "webgl" : undefined} aria-labelledby="specialism-heading">
+    <section ref={sectionRef} id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">IT Support</h1>
       {fly ? (
         <div className="kit-stage-wrap">
@@ -84,6 +85,7 @@ export function ItSupportExperience() {
             <div className="it-hero it-hero--stage">
               <span className="spec-kicker">IT SUPPORT / MUSCAT</span>
               <p className="it-hero__headline"><span>{heroHeadline[0]}</span><em>{heroHeadline[1]}</em></p>
+              <span className="it-hero__cue" aria-hidden="true">SCROLL</span>
             </div>
             <PillarOverlays />
             <PillarRail />

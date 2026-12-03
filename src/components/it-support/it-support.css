@@ -47,3 +47,7 @@
 
 /* Keeps overlay text legible over any part of the scene. */
 .it-stage__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--aiwa-paper) 94%, transparent) 0%, color-mix(in srgb, var(--aiwa-paper) 78%, transparent) 26%, color-mix(in srgb, var(--aiwa-paper) 0%, transparent) 56%), linear-gradient(0deg, color-mix(in srgb, var(--aiwa-paper) 80%, transparent) 0%, transparent 38%), linear-gradient(270deg, color-mix(in srgb, var(--aiwa-paper) 82%, transparent) 0%, color-mix(in srgb, var(--aiwa-paper) 0%, transparent) 22%); }
+
+.it-hero__cue { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font: 500 var(--type-meta-size)/1 var(--type-mono); letter-spacing: var(--tracking-label); color: var(--aiwa-paper-muted); }
+.it-hero__cue::after { content: ""; width: 1px; height: 36px; background: linear-gradient(var(--aiwa-paper-ink), transparent); animation: it-cue 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes it-cue { 0%, 100% { transform: scaleY(.35); opacity: .5; } 50% { transform: scaleY(1); opacity: 1; } }

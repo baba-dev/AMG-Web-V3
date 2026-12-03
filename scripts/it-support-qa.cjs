@@ -1,4 +1,4 @@
-/* IT Support Control Room: static tree (1), fly shell (2), engine (3), clusters (4), fallback + resilience (5). Run one section with IT_QA_ONLY=<n>. */
+/* IT Support Control Room: static tree (1), fly shell (2), engine (3), clusters (4), fallback + resilience (5), review fixes (6). Run one section with IT_QA_ONLY=<n>. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -352,7 +352,8 @@ async function goProgress(page,p){
     await page.reload({waitUntil:"domcontentloaded"});
     await ready(page);await page.waitForTimeout(800);
     const state=await page.evaluate(()=>{const {start,end}=window.__widgetDebug.stage();return {p:(scrollY-start)/(end-start),layer:document.querySelector("[data-widget-stage]").dataset.activeLayer};});
-    assert.equal(state.layer,String(expectedLayer(state.p)),"reload keeps the layer consistent with the restored scroll "+JSON.stringify(state));
+    assert.ok(Math.abs(state.p-0.5)<0.03,"reload restores the reader to the same progress "+JSON.stringify(state));
+    assert.equal(state.layer,"2","reload restores the same pillar "+JSON.stringify(state));
     await page.locator(".spec-detail__pager").scrollIntoViewIfNeeded();await settle(page);
     await page.reload({waitUntil:"domcontentloaded"});
     await ready(page);await page.waitForTimeout(800);
@@ -406,6 +407,69 @@ async function goProgress(page,p){
     const live=await page.evaluate(()=>window.__itDebug.created()-window.__itDebug.disposed());
     assert.ok(live<=1,"no leaked contexts after client navigation: "+live);
     assert.deepEqual(errors,[]);
+    await context.close();
+   }
+  }
+  // --- Section 6: review fixes
+  s6:{
+   if(skip(6))break s6;
+   const url="/specialisms/it-support?widgetdebug&itdebug";
+   {
+    // no WebGL on a capable desktop: reload keeps the reader's place (native restoration, no pin)
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.addInitScript(()=>{const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){if(/webgl/i.test(String(type)))return null;return orig.call(this,type,...rest);};});
+    const page=await context.newPage();
+    await page.goto(origin+url,{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>document.querySelector("#it-support")?.dataset.renderFallback==="webgl",null,{timeout:20000});
+    await page.locator('.it-pillar-row[data-pillar-id="review"]').evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.waitForTimeout(600);
+    const before=await page.evaluate(()=>scrollY);
+    assert.ok(before>800,"scrolled into the pillar rows ("+before+")");
+    for(let i=0;i<3;i++){
+     await page.reload({waitUntil:"domcontentloaded"});
+     await page.waitForFunction(()=>document.querySelector("#it-support")?.dataset.renderFallback==="webgl",null,{timeout:20000});
+     await page.waitForTimeout(900);
+     const after=await page.evaluate(()=>scrollY);
+     assert.ok(Math.abs(after-before)<200,"reload "+i+" keeps the place without WebGL ("+before+" → "+after+")");
+    }
+    await context.close();
+   }
+   {
+    // hero shows a scroll cue that is gone once the pillars start
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);
+    await goProgress(page,0);
+    // the cue is a child of the hero block, which carries the fade
+    await page.waitForFunction(()=>{const el=document.querySelector(".it-hero--stage .it-hero__cue");return el&&Number(getComputedStyle(el.parentElement).opacity)>0.9;},null,{timeout:6000});
+    await goProgress(page,0.18);
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector(".it-hero--stage .it-hero__cue").parentElement).opacity)<0.1,null,{timeout:6000});
+    await context.close();
+   }
+   {
+    // draw calls are measured, not assumed
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:20000});
+    for(const p of [0,0.5]){
+     await goProgress(page,p);await page.waitForTimeout(800);
+     assert.equal(await page.evaluate(()=>window.__itDebug.drawCallsMeasured()),9,"measured draw calls per frame at "+p);
+    }
+    await context.close();
+   }
+   {
+    // the scene chunk fails to load (stale deploy, offline): fall back instead of crashing the page
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.route("**/_next/static/chunks/**",async route=>{
+     const response=await route.fetch();const body=await response.text();
+     if(body.includes("webglcontextlost"))return route.abort();
+     return route.fulfill({response,body});
+    });
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+url,{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>document.querySelector("#it-support")?.dataset.renderFallback==="webgl",null,{timeout:20000});
+    assert.equal(await page.locator("#it-support .it-pillar-row").count(),5,"chunk failure: the five pillars still render");
+    assert.deepEqual(errors,[],"chunk failure: no uncaught page errors");
     await context.close();
    }
   }

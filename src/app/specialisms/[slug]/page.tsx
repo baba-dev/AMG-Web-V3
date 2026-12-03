@@ -15,6 +15,7 @@ import { DevelopmentExperience } from "@/components/development/development-expe
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { ItSupportExperience } from "@/components/it-support/it-support-experience";
+import { ItSupportRuntime } from "@/components/it-support/it-support-runtime";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import {
  specialisms, getSpecialism, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -48,7 +49,7 @@ export default async function SpecialismDetail({params}:Props){
  const isDevelopment=slug==="tech";
  const isItSupport=slug==="it-support";
  const isBespoke=isDevelopment||isItSupport;
- const Runtime=isDevelopment?FlightRuntime:(slug==="marketing"||isItSupport)?ScrollRuntime:Fragment;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:isItSupport?ItSupportRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
