@@ -14,6 +14,7 @@ import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
+import { ItSupportExperience } from "@/components/it-support/it-support-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import {
  specialisms, getSpecialism, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -31,6 +32,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!service)return {title:"Specialism not found | Aiwa Media Group",robots:{index:false}};
  const description=service.lead;
  if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url="https://next.aiwamediagroup.com/specialisms/tech";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website",images:["https://next.aiwamediagroup.com/media/technology/aiwa-creators/desktop-1600.webp"]},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url="https://next.aiwamediagroup.com/specialisms/it-support";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
  return {
   title:service.name+" — "+service.title+" | Aiwa Media Group",
   description,
@@ -44,10 +46,12 @@ export default async function SpecialismDetail({params}:Props){
  const service=getSpecialism(slug);
  if(!service)notFound();
  const isDevelopment=slug==="tech";
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:Fragment;
+ const isItSupport=slug==="it-support";
+ const isBespoke=isDevelopment||isItSupport;
+ const Runtime=isDevelopment?FlightRuntime:(slug==="marketing"||isItSupport)?ScrollRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
- const polish=isDevelopment?undefined:specialismPolish[slug];
+ const polish=isBespoke?undefined:specialismPolish[slug];
  const isEnhanced=Boolean(polish);
  const isCreatives=slug==="creatives";
  const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
@@ -59,6 +63,7 @@ export default async function SpecialismDetail({params}:Props){
   description:service.lead,
   provider:{"@type":"Organization",name:"Aiwa Media Group",url:"https://aiwamediagroup.com/"},
   areaServed:{"@type":"Place",name:"Oman"},
+  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"],url:"https://next.aiwamediagroup.com/specialisms/it-support"}:{}),
   ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"],url:"https://next.aiwamediagroup.com/specialisms/tech"}:{}),
  };
  return <div className={"aiwa-site spec-site spec-detail spec-detail--"+service.slug}
@@ -69,7 +74,7 @@ export default async function SpecialismDetail({params}:Props){
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
-    {isDevelopment?<DevelopmentExperience/>:<>
+    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
@@ -172,7 +177,7 @@ export default async function SpecialismDetail({params}:Props){
 
     </>}
 
-    {!isDevelopment&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
+    {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
       <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa's published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
       <div>{service.sources.map(source=><a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
@@ -182,7 +187,7 @@ export default async function SpecialismDetail({params}:Props){
      <Link href={"/specialisms/"+after.slug}>NEXT SPECIALISM <ArrowRight size={21} aria-hidden="true"/><strong>{after.name}</strong></Link>
     </nav>
 
-    {!isDevelopment&&<section className="spec-detail__contact spec-pad" aria-labelledby="specialism-contact-heading">
+    {!isBespoke&&<section className="spec-detail__contact spec-pad" aria-labelledby="specialism-contact-heading">
      <span className="spec-kicker">LET'S TALK ABOUT YOUR IDEA.</span>
      <h2 id="specialism-contact-heading">READY FOR<br/><em>THE NEXT MOVE?</em></h2>
      <a href="/contact">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true"/></a>

@@ -14,6 +14,7 @@ const records=[
  ["studio","STUDIO",1],
  ["tech","DEVELOPMENT",2],
  ["marketing","MARKETING",2],
+ ["it-support","IT SUPPORT",0],
 ];
 fs.mkdirSync(output,{recursive:true});
 const check=(v,message)=>assert.ok(v,message);
@@ -57,7 +58,7 @@ const sample=async page=>page.evaluate(()=>{
     assert.equal(await page.locator("[data-specialism-card]").count(),6,width+": cards");
     assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "#", "#", "#"],width+": wrong project href order");
+      ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "#", "#"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
@@ -108,6 +109,17 @@ const sample=async page=>page.evaluate(()=>{
         check(small.every(x=>x.height>=43.5),width+"/tech: undersized CTA "+JSON.stringify(small));
         assert.equal(await page.locator(".tech-hero__line>span").first().evaluate(x=>getComputedStyle(x).animationName),"none","tech: reduced-motion should disable hero animation");
         check((await sample(page)).overflow<=2,width+"/tech: horizontal overflow");
+        continue;
+      }
+      if(slug==="it-support"){
+        assert.equal(await page.locator("#it-support").count(),1,width+"/it-support: experience present");
+        const schemas=(await page.locator('script[type="application/ld+json"]').allTextContents()).map(text=>JSON.parse(text));
+        const schema=schemas.find(item=>item["@type"]==="Service");
+        assert.ok(schema,"it-support: Service schema present");
+        check(schema.name.toLowerCase().includes("it support"),"it-support: schema incorrect");
+        assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/it-support\/?$/,"it-support canonical");
+        assert.equal(await page.locator(".spec-detail__pager a").count(),2);
+        check((await sample(page)).overflow<=2,width+"/it-support: horizontal overflow");
         continue;
       }
       assert.equal(await page.locator(".spec-detail__approach li").count(),3,width+"/"+slug+": three approach phases");
@@ -224,7 +236,7 @@ const sample=async page=>page.evaluate(()=>{
   const homePage=await home.newPage();
   await homePage.goto(origin+"/",{waitUntil:"domcontentloaded"});
   assert.deepEqual(await homePage.locator(".aiwa-specialisms__row").evaluateAll(nodes=>nodes.map(x=>x.getAttribute("href"))),
-    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "#", "#", "#"],"Homepage must link completed Creatives and Development pages");
+    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "#", "#"],"Homepage must link completed Creatives and Development pages");
   assert.equal(await homePage.locator(".aiwa-specialisms__all").getAttribute("href"),"#");
   assert.equal(await homePage.locator('#aiwa-mega-panel-creatives a[href="/specialisms/creatives"]').first().getAttribute("href"),"/specialisms/creatives");
   await home.close();
@@ -281,6 +293,6 @@ const sample=async page=>page.evaluate(()=>{
   assert.equal(await noJsPage.locator("[data-no-verified-case-study]").count(),1);
   await noJs.close();
   fs.writeFileSync(output+"/measurements.json",JSON.stringify(measurements,null,2));
-  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:9,viewports:viewports.length,serviceChecks:measurements.length}));
+  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:10,viewports:viewports.length,serviceChecks:measurements.length}));
  }finally{await browser.close();}
 })().catch(err=>{console.error("AIWA_SPECIALISMS_P2C_FAIL",err);process.exitCode=1;});
