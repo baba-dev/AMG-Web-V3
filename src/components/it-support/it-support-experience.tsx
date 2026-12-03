@@ -1,7 +1,8 @@
 "use client";
-import { useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PinnedStage } from "@/components/widget-kit/pinned-stage";
+import { remapScroll, type Box } from "@/lib/widget-kit";
 import { useScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { closingLine, conceptNote, heroHeadline, itWindow, pillars } from "@/lib/it-support";
 import { ControlRoomLoader } from "./control-room-loader";
@@ -46,19 +47,39 @@ function Finale({ showLine }: { showLine: boolean }) {
   );
 }
 
-const noop = () => {};
-
 /** IT Support: pinned WebGL Control Room in fly mode, a calm static layout everywhere else. */
 export function ItSupportExperience() {
   const { mode } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
+  // WebGL unavailable or the context lost: fall back to the static tree, keeping the reader's place in the section.
+  const [failed, setFailed] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const beforeFail = useRef<{ y: number; box: Box } | null>(null);
+  const measure = (): Box | null => {
+    const el = sectionRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return { top: rect.top + window.scrollY, height: rect.height };
+  };
+  const onFail = useCallback(() => {
+    const el = sectionRef.current;
+    if (el) { const rect = el.getBoundingClientRect(); beforeFail.current = { y: window.scrollY, box: { top: rect.top + window.scrollY, height: rect.height } }; }
+    setFailed(true);
+  }, []);
+  useLayoutEffect(() => {
+    const before = beforeFail.current;
+    const now = measure();
+    if (!failed || !before || !now) return;
+    window.scrollTo(0, Math.max(0, remapScroll(before.y, before.box, now)));
+  }, [failed]);
+  const fly = mode === "fly" && !failed;
   return (
-    <section id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode={mode} aria-labelledby="specialism-heading">
+    <section ref={sectionRef} id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">IT Support</h1>
-      {mode === "fly" ? (
+      {fly ? (
         <div className="kit-stage-wrap">
           <PinnedStage id="it-support-stage" label="IT Support: five service pillars" scrollLength="800%" window={itWindow} layerCount={pillars.length} onProgress={p => { progressRef.current = p; }}>
-            <div className="it-stage__scene" data-control-room=""><ControlRoomLoader progress={progressRef} onFail={noop} /></div>
+            <div className="it-stage__scene" data-control-room=""><ControlRoomLoader progress={progressRef} onFail={onFail} /></div>
             <div className="it-stage__scrim" aria-hidden="true" />
             <div className="it-hero it-hero--stage">
               <span className="spec-kicker">IT SUPPORT / MUSCAT</span>
@@ -70,7 +91,7 @@ export function ItSupportExperience() {
           </PinnedStage>
         </div>
       ) : <StaticTree />}
-      <Finale showLine={mode !== "fly"} />
+      <Finale showLine={!fly} />
     </section>
   );
 }

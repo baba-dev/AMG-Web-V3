@@ -1,4 +1,4 @@
-/* IT Support Control Room: static tree (1), fly shell (2), engine (3), clusters (4). Run one section with IT_QA_ONLY=<n>. */
+/* IT Support Control Room: static tree (1), fly shell (2), engine (3), clusters (4), fallback + resilience (5). Run one section with IT_QA_ONLY=<n>. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -48,6 +48,24 @@ async function canvasShot(page){
 }
 const diffPixels=(a,b)=>{let n=0;for(let i=0;i<a.lum.length;i++)if(Math.abs(a.lum[i]-b.lum[i])>30)n++;return n;};
 const frames=page=>page.evaluate(()=>window.__itDebug.frames());
+/** Worst-case contrast of text colour against the canvas pixels behind a DOM element (its own text hidden while sampling). */
+async function backdropContrast(page,selector){
+ const handle=page.locator(selector);
+ const rect=await handle.boundingBox();
+ const textRgb=await handle.evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).slice(0,3).map(Number));
+ await page.addStyleTag({content:".it-overlay,.it-hero--stage,.it-rail,.it-closing{visibility:hidden!important}"});
+ const png=PNG.sync.read(await page.screenshot({clip:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}}));
+ await page.evaluate(()=>{for(const st of document.querySelectorAll("style"))if(st.textContent.startsWith(".it-overlay,.it-hero--stage"))st.remove();});
+ const lum=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+ const L=(r,g,b)=>.2126*lum(r)+.7152*lum(g)+.0722*lum(b);
+ const textL=L(...textRgb),pix=[];
+ for(let k=0;k<png.data.length;k+=4)pix.push(L(png.data[k],png.data[k+1],png.data[k+2]));
+ pix.sort((a,b)=>a-b);
+ const worst=textL>.5?pix[Math.floor(pix.length*.97)]:pix[Math.floor(pix.length*.03)];
+ return (Math.max(textL,worst)+.05)/(Math.min(textL,worst)+.05);
+}
+const meanLum=shot=>shot.lum.reduce((a,b)=>a+b,0)/shot.lum.length;
+const expectedLayer=p=>p>=.1&&p<.9?Math.floor((p-.1)/.8*5):-1;
 /** Scroll so the pinned stage reports progress p (0..1) using the trigger range the page exposes under ?widgetdebug. */
 async function goProgress(page,p){
  const {start,end}=await page.evaluate(()=>window.__widgetDebug.stage());
@@ -253,6 +271,128 @@ async function goProgress(page,p){
     }
     for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)assert.ok(diffPixels(shots[i],shots[j])>1500,tag+": pillars "+i+" and "+j+" look different ("+diffPixels(shots[i],shots[j])+")");
     assert.deepEqual(errors,[],tag+": page errors");
+    await context.close();
+   }
+  }
+  // --- Section 5: fallback and resilience
+  s5:{
+   if(skip(5))break s5;
+   const url="/specialisms/it-support?widgetdebug&itdebug";
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);await page.waitForFunction(()=>window.__itDebug&&window.__itDebug.canvases()===1,null,{timeout:20000});};
+   const hideDom=page=>page.addStyleTag({content:".it-overlay,.it-hero--stage,.it-rail,.it-closing{visibility:hidden!important}"});
+   const staticTree=async(page,tag)=>{
+    const root=page.locator("#it-support");
+    assert.equal(await root.getAttribute("data-widget-mode"),"static",tag+": static tree");
+    assert.equal(await root.getAttribute("data-render-fallback"),"webgl",tag+": fallback flagged");
+    assert.deepEqual(await root.locator(".it-pillar-row [data-pillar-label]").allTextContents(),labels,tag+": same five pillars");
+    assert.equal(await root.locator(".it-poster").count(),1);
+    assert.equal(await root.locator("canvas").count(),0,tag+": no canvas left");
+    assert.equal(await page.evaluate(()=>window.__widgetDebug.triggers()),0,tag+": no pin left");
+   };
+   {
+    // (a) WebGL unavailable
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.addInitScript(()=>{const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){if(/webgl/i.test(String(type)))return null;return orig.call(this,type,...rest);};});
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+url,{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>document.querySelector("#it-support")?.dataset.renderFallback==="webgl",null,{timeout:20000});
+    await staticTree(page,"no WebGL");
+    assert.deepEqual(errors,[],"no WebGL: page errors");
+    await context.close();
+   }
+   {
+    // (b) context lost mid-session
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await goProgress(page,0.5);
+    await page.evaluate(()=>{document.querySelector("[data-control-room] canvas").getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();});
+    await page.waitForFunction(()=>document.querySelector("#it-support")?.dataset.renderFallback==="webgl",null,{timeout:5000});
+    await staticTree(page,"context lost");
+    assert.ok(await page.locator("#it-support").evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),"context lost: the reader is not thrown past the section");
+    assert.deepEqual(errors,[],"context lost: page errors");
+    await context.close();
+   }
+   for(const [from,to] of [["light","dark"],["dark","light"]]){
+    // (c) theme toggled mid-sequence
+    const {context,page}=await open(browser,{width:1440,height:900,scheme:from,path:url});
+    await ready(page);
+    await hideDom(page);
+    await goProgress(page,0.5);await page.waitForTimeout(1500);
+    const before=await canvasShot(page);
+    await setTheme(page,to);await page.waitForTimeout(1500);
+    const after=await canvasShot(page);
+    assert.ok(before.deviant>150&&after.deviant>150,from+"→"+to+": canvas non-blank both sides ("+before.deviant+"/"+after.deviant+")");
+    const delta=meanLum(after)-meanLum(before);
+    assert.ok(to==="light"?delta>20:delta<-20,from+"→"+to+": scene recoloured (mean luminance change "+delta.toFixed(1)+")");
+    await page.evaluate(()=>{for(const st of document.querySelectorAll("style"))if(st.textContent.startsWith(".it-overlay,.it-hero--stage"))st.remove();});
+    for(const sel of [".it-overlay[data-active] .it-overlay__hook",".it-overlay[data-active] .it-overlay__line"]){
+     const c=await backdropContrast(page,sel);
+     assert.ok(c>=4.5,from+"→"+to+": "+sel+" contrast "+c.toFixed(2));
+    }
+    await context.close();
+   }
+   {
+    // (d) reload, hash, rotation keep the reader's place
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await goProgress(page,0.5);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await ready(page);await page.waitForTimeout(800);
+    const state=await page.evaluate(()=>{const {start,end}=window.__widgetDebug.stage();return {p:(scrollY-start)/(end-start),layer:document.querySelector("[data-widget-stage]").dataset.activeLayer};});
+    assert.equal(state.layer,String(expectedLayer(state.p)),"reload keeps the layer consistent with the restored scroll "+JSON.stringify(state));
+    await page.locator(".spec-detail__pager").scrollIntoViewIfNeeded();await settle(page);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await ready(page);await page.waitForTimeout(800);
+    const pagerTop=await page.locator(".spec-detail__pager").evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok(pagerTop>=0&&pagerTop<900,"reload below the stage returns to the pager, top="+pagerTop);
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/it-support?widgetdebug&itdebug#it-support"});
+    await ready(page);await page.waitForTimeout(800);
+    const top=await page.locator("[data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok(top>=0&&top<200,"hash lands on the stage, top="+top);
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:1024,height:768,path:url});
+    await ready(page);
+    await goProgress(page,0.5);
+    await page.setViewportSize({width:768,height:1024});await waitMode(page,"static");await page.waitForTimeout(600);
+    const inView=()=>page.locator("#it-support").evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;});
+    assert.ok(await inView(),"rotating to portrait keeps the section in view");
+    await page.setViewportSize({width:1024,height:768});await ready(page);await page.waitForTimeout(800);
+    assert.ok(await inView(),"rotating back keeps the section in view");
+    await context.close();
+   }
+   {
+    // (e) hidden tab pauses the loop
+    const {context,page}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    await page.evaluate(()=>{Object.defineProperty(document,"hidden",{get:()=>true,configurable:true});document.dispatchEvent(new Event("visibilitychange"));});
+    await page.waitForTimeout(500);
+    const a=await frames(page);await page.waitForTimeout(600);
+    assert.equal(await frames(page),a,"hidden tab: render loop stops");
+    await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));});
+    await page.waitForTimeout(500);
+    const b=await frames(page);await page.waitForTimeout(500);
+    assert.ok(await frames(page)>b,"visible again: render loop resumes");
+    await context.close();
+   }
+   {
+    // (f) client-side navigation away and back leaves no leaked GL
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:url});
+    await ready(page);
+    for(let i=0;i<5;i++){
+     await page.locator('.spec-detail__pager a[href="/specialisms/marketing"]').click();
+     await page.waitForURL(/\/specialisms\/marketing/,{timeout:15000});
+     await page.waitForFunction(()=>window.__itDebug.canvases()===0,null,{timeout:10000});
+     await page.goBack();
+     await ready(page);
+    }
+    const live=await page.evaluate(()=>window.__itDebug.created()-window.__itDebug.disposed());
+    assert.ok(live<=1,"no leaked contexts after client navigation: "+live);
+    assert.deepEqual(errors,[]);
     await context.close();
    }
   }

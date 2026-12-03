@@ -11,9 +11,13 @@ export default function ControlRoomScene({ progress, onFail }: { progress: { cur
     if (!node) return;
     const room = createControlRoom(node, readSceneColors(node), progress);
     if (!room) { onFail(); return; }
+    // A lost context cannot be restored in-session: hand over to the static layout.
+    const canvas = node.querySelector("canvas");
+    const lost = (event: Event) => { event.preventDefault(); onFail(); };
+    canvas?.addEventListener("webglcontextlost", lost);
     const theme = new MutationObserver(() => room.setColors(readSceneColors(node)));
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { theme.disconnect(); room.dispose(); };
+    return () => { canvas?.removeEventListener("webglcontextlost", lost); theme.disconnect(); room.dispose(); };
   }, [progress, onFail]);
   return <div ref={host} className="it-stage__canvas" aria-hidden="true" />;
 }
