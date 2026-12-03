@@ -5,5 +5,5 @@ export const directorySpecialisms = [
  {slug:"development",name:"Development",href:"/specialisms/tech",art:"/media/specialisms/tech.svg",accent:"#8ea5ff",position:"DESIGN. BUILD. CONNECT.",title:"Websites, software, cloud and connected hardware built around business needs."},
  {slug:"it-support",name:"IT Support",href:"/specialisms/it-support",art:"/media/specialisms/global.svg",accent:"#71b9d3",position:"KEEP BUSINESS MOVING.",title:"Practical technical support for connected business operations."},
  {slug:"branding",name:"Branding",href:"#",art:"/media/specialisms/consumer.svg",accent:"#cb9e6c",position:"IDENTITY WITH INTENT.",title:"Distinctive visual identities and consistent brand expression."},
- {slug:"events",name:"Events",href:"#",art:"/media/specialisms/sports.svg",accent:"#c3eb6a",position:"BRING PEOPLE TOGETHER.",title:"Event planning, creative production and orchestration."},
+ {slug:"events",name:"Events",href:"/specialisms/events",art:"/media/specialisms/sports.svg",accent:"#c3eb6a",position:"BRING PEOPLE TOGETHER.",title:"Event planning, creative production and orchestration."},
 ] as const;

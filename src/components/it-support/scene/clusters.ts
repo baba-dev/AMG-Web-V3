@@ -1,44 +1,10 @@
 import { Geometry, Mesh, Program, Transform, type OGLRenderingContext } from "ogl";
-import type { Vec3 } from "@/lib/it-support";
+import type { Vec3 } from "@/lib/pillar-stage";
+import { quadGeometry, rng, type Quad } from "@/components/pillar-stage/scene-kit";
+import type { StageCluster } from "@/components/pillar-stage/webgl-stage";
 import { clusterFragment, clusterVertex, edgeFragment, edgeVertex } from "./shaders";
 
-export type Cluster = {
-  root: Transform;
-  programs: Program[];
-  /** Quads in this motif; checked against `clusterInstanceCounts`. */
-  instances: number;
-  update(time: number, active: number): void;
-  dispose(): void;
-};
-
-type Quad = { c: Vec3; size: readonly [number, number]; phase: number; kind: number; shape: number; extra?: number };
 const SHAPE = { slab: 0, envelope: 1, module: 2, panel: 3, ring: 4, disc: 5 } as const;
-const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
-
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-
-function quadGeometry(gl: OGLRenderingContext, quads: readonly Quad[]) {
-  const n = quads.length;
-  const position = new Float32Array(n * 12), corner = new Float32Array(n * 8), size = new Float32Array(n * 8), misc = new Float32Array(n * 16);
-  const index = new Uint16Array(n * 6);
-  quads.forEach((q, i) => {
-    for (let v = 0; v < 4; v++) {
-      position.set(q.c, (i * 4 + v) * 3);
-      corner.set(CORNERS[v], (i * 4 + v) * 2);
-      size.set(q.size, (i * 4 + v) * 2);
-      misc.set([q.phase, q.kind, q.shape, q.extra ?? 0], (i * 4 + v) * 4);
-    }
-    index.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
-  });
-  return new Geometry(gl, {
-    position: { size: 3, data: position }, aCorner: { size: 2, data: corner }, aSize: { size: 2, data: size },
-    aMisc: { size: 4, data: misc }, index: { data: index },
-  });
-}
-
 /** Quad lists for the five motifs (local coordinates, centred on the cluster). */
 function motifs(): readonly (readonly Quad[])[] {
   const rand = rng(11);
@@ -92,7 +58,7 @@ function reviewEdges(nodes: readonly Quad[]): Float32Array {
 }
 
 /** One batched mesh per motif (plus the review edges): at most two draw calls each. */
-export function buildClusters(gl: OGLRenderingContext, centers: readonly Vec3[]): readonly Cluster[] {
+export function buildClusters(gl: OGLRenderingContext, centers: readonly Vec3[]): readonly StageCluster[] {
   return motifs().map((quads, i) => {
     const root = new Transform();
     root.position.set(centers[i][0], centers[i][1], centers[i][2]);

@@ -11,7 +11,7 @@
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -275,6 +275,33 @@ export const specialisms = [
     workSlugs:[],
     evidenceNote:"Service scope follows Aiwa's published Development services; terms are agreed for each engagement.",
     sources:[{label:"Aiwa services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
+    slug:"events",name:"Events",index:10,kicker:"EVENTS / MUSCAT",
+    headline:["BRING PEOPLE","TOGETHER."],
+    title:"Event planning, creative production and orchestration.",
+    lead:"Events planned, produced and captured around one idea: bringing people together.",
+    position:"BRING PEOPLE TOGETHER.",
+    question:"What turns an event into an experience?",
+    answer:"An idea people care about, the right environment and thoughtful production. Aiwa publicly offers event planning, branded experiences and esports event orchestration, with production, coordination, event-day support and coverage.",
+    art:"/media/specialisms/sports.svg",
+    alt:"Original illustration of a venue made of light",
+    accent:"#c3eb6a",ink:"#2a3314",
+    approach:[
+      {name:"SHAPE THE EVENT",copy:"Plan a creative idea, visual system and format appropriate to the occasion."},
+      {name:"MAKE IT HAPPEN",copy:"Coordinate the event, production and communication requirements."},
+      {name:"CAPTURE IT",copy:"Photo and video coverage, plus the creative assets around the event."},
+    ],
+    capabilities:[
+      {name:"Event planning",copy:"A creative idea, visual system and format shaped for the occasion."},
+      {name:"Branded experiences",copy:"Experiences designed around a brand's identity."},
+      {name:"Esports events",copy:"Esports event orchestration."},
+      {name:"Event-day production",copy:"Planning, coordination and event-day support."},
+      {name:"Coverage and content",copy:"Photo and video coverage, plus the creative assets around the event."},
+    ],
+    workSlugs:[],
+    evidenceNote:"Service scope follows Aiwa's published event offering; scope is agreed for each event.",
+    sources:[{label:"Aiwa event and esports offering",href:"https://aiwamediagroup.com/event-planning/"}],
   },
 ] as const satisfies readonly Specialism[];
 
