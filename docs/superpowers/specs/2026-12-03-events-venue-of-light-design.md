@@ -1,6 +1,6 @@
 # Events page: "Venue of Light" (WebGL scroll experience)
 
-Status: **draft, awaiting owner approval**. Date: 3 Dec 2026. Route: `/specialisms/events`.
+Status: **approved by the owner; implemented in the Events implementation PR** (see `docs/current-direction.md`). Date: 3 Dec 2026. Route: `/specialisms/events`.
 
 ## Intent and why
 
