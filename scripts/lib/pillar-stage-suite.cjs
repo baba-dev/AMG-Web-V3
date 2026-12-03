@@ -361,7 +361,7 @@ async function runPillarStageSuite(config){
     const page=await context.newPage();
     await page.goto(origin+url,{waitUntil:"domcontentloaded"});
     await page.waitForFunction(id=>document.querySelector("#"+id)?.dataset.renderFallback==="webgl",rootId,{timeout:20000});
-    await page.locator('.ps-pillar-row[data-pillar-id="review"]').evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.locator('.ps-pillar-row:nth-child(4)').evaluate(el=>el.scrollIntoView({block:"start"}));
     await page.waitForTimeout(600);
     const before=await page.evaluate(()=>scrollY);
     assert.ok(before>800,"scrolled into the pillar rows ("+before+")");
