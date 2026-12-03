@@ -455,3 +455,19 @@
 @media(max-width:767px) {
   .aiwa-footer__copyright { max-width: 34ch; font-size: 14px; }
 }
+
+/* Compact footer: no logo, tighter rhythm, tagline and legal links grouped to the right, no back-to-top. */
+.aiwa-footer { padding-top:clamp(22px,2.6vw,36px); padding-bottom:18px; }
+.aiwa-footer__intro { padding-bottom:clamp(18px,2.2vw,32px); row-gap:clamp(10px,1.2vw,18px); }
+.aiwa-footer .aiwa-footer__legacy-grid { padding-block:clamp(20px,2.4vw,36px); }
+.aiwa-footer__echo { margin:clamp(8px,1.2vw,20px) 0 4px; min-height:clamp(96px,11vw,160px); font-size:clamp(22px,4.2vw,64px); }
+.aiwa-footer__bottom { padding-top:16px; align-items:center; }
+.aiwa-footer__bottom .aiwa-footer__signature { display:block; }
+.aiwa-footer__tagline { margin:0 0 0 auto; color:var(--footer-ink); font:500 clamp(13px,.99vw,15px)/1.42 var(--type-body); letter-spacing:var(--tracking-body); }
+.aiwa-footer__legal { display:flex; gap:25px; }
+.aiwa-footer__copyright-attribution { margin-top:0; }
+@media(max-width:767px) {
+  .aiwa-footer__bottom { display:grid; grid-template-columns:minmax(0,1fr); row-gap:12px; }
+  .aiwa-footer__tagline { margin:0; max-width:34ch; font-size:14px; }
+  .aiwa-footer__legal { gap:18px; flex-wrap:wrap; }
+}
