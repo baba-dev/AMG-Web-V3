@@ -269,6 +269,19 @@ async function goProgress(page,p){
      await page.screenshot({path:output+"/cluster-"+i+"-"+scheme+".png"});
      await page.evaluate(()=>{for(const s of document.querySelectorAll("style")) if(s.textContent.startsWith(".it-overlay,.it-hero--stage"))s.remove();});
     }
+    // rail legibility: the rail carries its own token-colour backing, so its labels clear 4.5:1 even over the brightest/darkest scene pixel
+    const rail=await page.evaluate(()=>{
+     const nums=c=>c.match(/-?[\d.]+/g).map(Number),rgb=c=>c.startsWith("color(")?nums(c).slice(0,3).map(v=>v*255):nums(c).slice(0,3);
+     const alpha=c=>{const n=nums(c);return c.startsWith("color(")?(n[3]??1):(n[3]??1);};
+     const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(r)+.7152*f(g)+.0722*f(b);};
+     const railEl=document.querySelector(".it-rail"),bg=getComputedStyle(railEl).backgroundColor,a=alpha(bg),paper=rgb(bg);
+     const worst=[0,1,2].map(()=>0);
+     const texts=[...document.querySelectorAll(".it-rail__btn")].map(el=>rgb(getComputedStyle(el).color));
+     const light=lum(texts[0])>.5;const scene=light?[255,255,255]:[0,0,0];
+     const blended=paper.map((v,i)=>v*a+scene[i]*(1-a));
+     return texts.map(t=>{const [hi,lo]=[lum(t),lum(blended)].sort((x,y)=>y-x);return (hi+.05)/(lo+.05);}).reduce((x,y)=>Math.min(x,y));
+    });
+    assert.ok(rail>=4.5,tag+": rail labels keep contrast over a worst-case scene ("+rail.toFixed(2)+")");
     for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)assert.ok(diffPixels(shots[i],shots[j])>1500,tag+": pillars "+i+" and "+j+" look different ("+diffPixels(shots[i],shots[j])+")");
     assert.deepEqual(errors,[],tag+": page errors");
     await context.close();

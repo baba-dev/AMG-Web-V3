@@ -1,6 +1,6 @@
 # IT Support page: "Control Room" (WebGL scroll experience)
 
-Status: **draft, awaiting owner approval**. Date: 3 Dec 2026. Route: `/specialisms/it-support`.
+Status: **approved by the owner; implemented in the IT Support implementation PR** (see `docs/current-direction.md`). Date: 3 Dec 2026. Route: `/specialisms/it-support`.
 
 ## Intent and why
 
