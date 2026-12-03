@@ -26,6 +26,7 @@
 
 /* ---- Fly mode: pinned stage ---- */
 .it-stage__scene { position: absolute; inset: 0; background: radial-gradient(ellipse at 68% 42%, color-mix(in srgb, var(--spec-accent) 20%, transparent), transparent 62%); }
+.it-stage__canvas { position: absolute; inset: 0; }
 .it-stage__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .it-hero--stage, .it-overlay, .it-closing { position: absolute; left: var(--aiwa-gutter); bottom: clamp(32px, 8vh, 96px); z-index: 2; pointer-events: none; }
 .it-hero--stage { padding: 0; opacity: clamp(0, calc(1 - var(--stage-p) / var(--w0) * 1.25), 1); }

@@ -1,8 +1,10 @@
 "use client";
+import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PinnedStage } from "@/components/widget-kit/pinned-stage";
 import { useScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { closingLine, conceptNote, heroHeadline, itWindow, pillars } from "@/lib/it-support";
+import { ControlRoomLoader } from "./control-room-loader";
 import { PillarArt } from "./pillar-art";
 import { PillarOverlays } from "./pillar-overlay";
 import { PillarRail } from "./pillar-rail";
@@ -44,16 +46,19 @@ function Finale({ showLine }: { showLine: boolean }) {
   );
 }
 
+const noop = () => {};
+
 /** IT Support: pinned WebGL Control Room in fly mode, a calm static layout everywhere else. */
 export function ItSupportExperience() {
   const { mode } = useScrollRuntime();
+  const progressRef = useRef(0); // read by the render loop each frame; written by the stage
   return (
     <section id="it-support" className="it-support" data-scroll-anchor="" data-widget-mode={mode} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">IT Support</h1>
       {mode === "fly" ? (
         <div className="kit-stage-wrap">
-          <PinnedStage id="it-support-stage" label="IT Support: five service pillars" scrollLength="800%" window={itWindow} layerCount={pillars.length}>
-            <div className="it-stage__scene" data-control-room="" />
+          <PinnedStage id="it-support-stage" label="IT Support: five service pillars" scrollLength="800%" window={itWindow} layerCount={pillars.length} onProgress={p => { progressRef.current = p; }}>
+            <div className="it-stage__scene" data-control-room=""><ControlRoomLoader progress={progressRef} onFail={noop} /></div>
             <div className="it-hero it-hero--stage">
               <span className="spec-kicker">IT SUPPORT / MUSCAT</span>
               <p className="it-hero__headline"><span>{heroHeadline[0]}</span><em>{heroHeadline[1]}</em></p>
