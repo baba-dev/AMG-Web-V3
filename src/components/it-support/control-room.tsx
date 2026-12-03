@@ -20,5 +20,5 @@ export default function ControlRoomScene({ progress, onFail }: { progress: { cur
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => { canvas?.removeEventListener("webglcontextlost", lost); theme.disconnect(); room.dispose(); };
   }, [progress, onFail]);
-  return <div ref={host} className="it-stage__canvas" aria-hidden="true" />;
+  return <div ref={host} className="ps-stage__canvas" aria-hidden="true" />;
 }

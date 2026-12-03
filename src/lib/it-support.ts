@@ -1,5 +1,5 @@
 import { progressForIndex, type StageWindow } from "@/lib/widget-kit";
-import { makeCameraPath, pillarIndexAt, projectToNdc as projectWithView, type CameraKeyframe, type CameraPose, type Vec3 } from "@/lib/pillar-stage";
+import { makeCameraPath, pillarIndexAt, projectToNdc as projectWithView, type CameraKeyframe, type CameraPose, type StageContent, type Vec3 } from "@/lib/pillar-stage";
 
 export type { CameraPose, Vec3 };
 
@@ -25,6 +25,12 @@ export const conceptNote = "Conceptual illustration, not client deployment media
 
 /** Hero, five pillars (layer index = pillar) and the pull-back, expressed in the widget kit's stage window. */
 export const itWindow: StageWindow = { wholeEnd: 0.08, dissectEnd: 0.10, expandEnd: 0.90 };
+
+/** Everything the shared pillar-stage page renders for IT Support. */
+export const itSupportContent: StageContent = {
+  rootId: "it-support", headingText: "IT Support", kicker: "IT SUPPORT / MUSCAT", heroHeadline, closingLine, conceptNote,
+  pillars, window: itWindow, scrollLength: "800%",
+};
 
 /** Index of the current pillar (0..4), or -1 during the hero and the pull-back. */
 export function pillarAt(p: number): number {

@@ -6,6 +6,13 @@ export type CameraPose = Readonly<{ position: Vec3; target: Vec3 }>;
 export type CameraKeyframe = Readonly<{ at: number } & CameraPose>;
 /** Field of view, the rightward shift of the frame (so the active cluster sits right of centre) and clip planes. */
 export type SceneView = Readonly<{ fovDeg: number; shiftX: number; near: number; far: number }>;
+/** One pillar's copy. */
+export type PillarCopy = Readonly<{ id: string; label: string; kicker: string; hook: string; line: string }>;
+/** Everything the shared stage page needs to render a pillar page's copy and timing. */
+export type StageContent = Readonly<{
+  rootId: string; headingText: string; kicker: string; heroHeadline: readonly [string, string];
+  closingLine: string; conceptNote: string; pillars: readonly PillarCopy[]; window: StageWindow; scrollLength: string;
+}>;
 export type SceneBudget = Readonly<{ instancesPerCluster: number; totalInstances: number; drawCalls: number; maxDpr: number }>;
 
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
