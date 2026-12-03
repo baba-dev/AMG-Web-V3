@@ -254,8 +254,8 @@ async function testViewport(browser, width, height) {
   assert(initial.headline.includes("DOMINATE") && initial.headline.includes("WITH AIWA."),"Second line missing");
   assert.equal(initial.categories.join("|"),"Creatives|Marketing|Development|IT Support|Branding|Events");
   assert.deepEqual(initial.serviceHrefs,
-    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "#", "#"],
-    "Homepage must link completed Creatives, Marketing, Development and IT Support pages");
+    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "#", "/specialisms/events"],
+    "Homepage must link completed Creatives, Marketing, Development, IT Support and Events pages");
   const expectedHeroHeight = width <= 720 ? height*.75 : height;
   assert(closeTo(initial.hero.height,expectedHeroHeight,3),
     "Hero must match desktop full-screen or reference mobile film fold");

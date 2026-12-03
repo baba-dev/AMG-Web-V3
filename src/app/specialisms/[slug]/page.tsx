@@ -16,6 +16,7 @@ import { FlightRuntime } from "@/components/development/flight-runtime";
 import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { ItSupportExperience } from "@/components/it-support/it-support-experience";
 import { StageRuntime } from "@/components/pillar-stage/stage-runtime";
+import { EventsExperience } from "@/components/events/events-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import {
  specialisms, getSpecialism, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -33,11 +34,12 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!service)return {title:"Specialism not found | Aiwa Media Group",robots:{index:false}};
  const description=service.lead;
  if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url="https://next.aiwamediagroup.com/specialisms/tech";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website",images:["https://next.aiwamediagroup.com/media/technology/aiwa-creators/desktop-1600.webp"]},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url="https://next.aiwamediagroup.com/specialisms/events";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
  if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url="https://next.aiwamediagroup.com/specialisms/it-support";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
  return {
   title:service.name+" — "+service.title+" | Aiwa Media Group",
   description,
-  alternates:{canonical:"/specialisms/"+(slug==="social"?"marketing":service.slug)},
+  alternates:{canonical:"/specialisms/"+(slug==="social"?"marketing":slug==="sports"?"events":service.slug)},
   openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website"},
   twitter:{card:"summary_large_image",title:service.name+" | Aiwa Media Group",description},
  };
@@ -48,8 +50,9 @@ export default async function SpecialismDetail({params}:Props){
  if(!service)notFound();
  const isDevelopment=slug==="tech";
  const isItSupport=slug==="it-support";
- const isBespoke=isDevelopment||isItSupport;
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:isItSupport?StageRuntime:Fragment;
+ const isEvents=slug==="events";
+ const isBespoke=isDevelopment||isItSupport||isEvents;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents)?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
@@ -64,6 +67,7 @@ export default async function SpecialismDetail({params}:Props){
   description:service.lead,
   provider:{"@type":"Organization",name:"Aiwa Media Group",url:"https://aiwamediagroup.com/"},
   areaServed:{"@type":"Place",name:"Oman"},
+  ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"],url:"https://next.aiwamediagroup.com/specialisms/events"}:{}),
   ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"],url:"https://next.aiwamediagroup.com/specialisms/it-support"}:{}),
   ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"],url:"https://next.aiwamediagroup.com/specialisms/tech"}:{}),
  };
@@ -75,7 +79,7 @@ export default async function SpecialismDetail({params}:Props){
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
-    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:<>
+    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">

@@ -85,7 +85,7 @@ async function assertGlobalStructure(page, pathname) {
   assert.deepEqual(data.footerHrefs,{
     "About Us":"/about","Service Brochure":"#","Contact Us":"/contact",
     "Digital Marketing":"#","Social Media":"/specialisms/social","I.T Development":"/specialisms/tech",
-    "Video Production":"/specialisms/creatives","Digital Branding":"/specialisms/global","Events Orchestration":"#",
+    "Video Production":"/specialisms/creatives","Digital Branding":"/specialisms/global","Events Orchestration":"/specialisms/events",
     "Our Team":"#","Our Clients":"/work/clients","Case Studies":"/work/case-studies",
     "Customer Testimonials":"#","Downloadables":"#",
   },pathname+": footer links must point to existing pages, with # only for pages that do not exist yet");
