@@ -78,7 +78,7 @@ function segmentGeometry(gl: OGLRenderingContext, segments: readonly Segment[]):
 
 const zoneUniforms = (motif: number) => ({
   uColor: { value: [1, 1, 1] }, uAccent: { value: [1, 1, 1] }, uTime: { value: 0 }, uActive: { value: 0.3 }, uAlpha: { value: 1 }, uMotif: { value: motif },
-  uBeatHz: { value: eventRates.beatHz }, uSweepHz: { value: eventRates.sweepHz }, uCueHz: { value: eventRates.cueHz }, uBlinkHz: { value: eventRates.blinkHz },
+  uBeatHz: { value: eventRates.beatHz }, uSweepHz: { value: eventRates.sweepHz }, uCueHz: { value: eventRates.cueHz }, uScanHz: { value: eventRates.scanlineHz }, uBlinkHz: { value: eventRates.blinkHz },
   uApertureHz: { value: eventRates.apertureHz }, uWaveHz: { value: eventRates.waveHz }, uTileHz: { value: eventRates.tileHz },
 });
 

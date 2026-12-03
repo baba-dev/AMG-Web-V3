@@ -74,6 +74,7 @@ uniform float uActive;
 uniform float uBeatHz;
 uniform float uSweepHz;
 uniform float uCueHz;
+uniform float uScanHz;
 uniform float uBlinkHz;
 uniform float uApertureHz;
 uniform float uWaveHz;
@@ -106,7 +107,7 @@ void main() {
   } else if (uMotif < 2.5) {
     float beat = pow(.5 + .5 * sin(TAU * uBeatHz * t - phase * TAU), 3.);
     if (kind < .5) { hi = beat * .5; }
-    else if (kind < 1.5) { aux = fract(uCueHz * t + phase); hi = .2; }
+    else if (kind < 1.5) { aux = fract(uScanHz * t + phase); hi = .2; }
     else if (kind < 2.5) { size *= 1. + .35 * beat; hi = beat * .6; }
     else { alpha = .5 + .5 * (.6 + .4 * sin(TAU * uSweepHz * t + phase * TAU)); }
   } else if (uMotif < 3.5) {
@@ -167,7 +168,7 @@ void main() {
     a *= a;
   } else if (vShape < 6.5) {
     float d = box(p, vec2(.95, .88), .1);
-    float lines = .2 * step(d, 0.) * (.5 + .5 * step(.5, fract(p.y * 6. + vAux * 4.)));
+    float lines = .2 * step(d, 0.) * (.5 + .5 * step(.5, fract(p.y * 6. + vAux)));
     a = max(max(smoothstep(.08, 0., abs(d)), lines), .45 * step(abs(p.y - .2), .06) * step(abs(p.x + .1), .55));
   } else if (vShape < 7.5) {
     float t = (1. - p.y) * .5;

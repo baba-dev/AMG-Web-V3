@@ -40,7 +40,8 @@ export function eventsPillarAt(p: number): number { return pillarIndexAt(p, even
 export const eventRates = {
   beatHz: 2,        // crowd ripple
   sweepHz: 0.2,     // moving-light beam sweeps
-  cueHz: 0.25,      // cue ticks chasing along the rig, and screen scanlines
+  cueHz: 0.25,      // cue ticks chasing along the rig
+  scanlineHz: 1,    // screen scanlines: one line period per cycle, so this is also the flicker rate at any pixel
   blinkHz: 1,       // the record dot
   apertureHz: 0.3,  // aperture rings opening and closing
   waveHz: 0.2,      // corridor pulse and banner sway

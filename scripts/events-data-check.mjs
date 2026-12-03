@@ -74,7 +74,7 @@ for (const aspect of [16 / 9, 4 / 3, 1366 / 768, 900 / 700]) {
   }
 }
 // Every named rate is at most 3 Hz and the list the QA reads is exactly those rates.
-assert.deepEqual(Object.keys(eventRates).sort(), ["apertureHz", "beatHz", "blinkHz", "cueHz", "sweepHz", "tileHz", "waveHz"]);
+assert.deepEqual(Object.keys(eventRates).sort(), ["apertureHz", "beatHz", "blinkHz", "cueHz", "scanlineHz", "sweepHz", "tileHz", "waveHz"]);
 for (const [name, hz] of Object.entries(eventRates)) assert.ok(hz > 0 && hz <= 3, name + " is at most 3 Hz (" + hz + ")");
 assert.deepEqual([...flashRatesHz].sort(), Object.values(eventRates).sort());
 assert.equal(beatHz, eventRates.beatHz);
