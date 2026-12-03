@@ -1,11 +1,12 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type Lenis from "lenis";
 import { remapScroll, WIDGET_MOTION_QUERY, WIDGET_WIDE_QUERY, type Box, type WidgetMode } from "@/lib/widget-kit";
 import { useWidgetMode } from "./use-widget-mode";
+import { webglAvailable } from "./webgl-support";
 
-type RuntimeValue = { mode: WidgetMode; lenis: Lenis | null; pinReady: () => void };
-const RuntimeContext = createContext<RuntimeValue>({ mode: "static", lenis: null, pinReady: () => {} });
+type RuntimeValue = { mode: WidgetMode; lenis: Lenis | null; pinReady: () => void; release: () => void; webglMissing: boolean };
+const RuntimeContext = createContext<RuntimeValue>({ mode: "static", lenis: null, pinReady: () => {}, release: () => {}, webglMissing: false });
 export function useScrollRuntime() { return useContext(RuntimeContext); }
 
 /** Test hook, present only with `?widgetdebug` in the URL. */
@@ -24,8 +25,9 @@ let activeTrigger: ScrollTriggerModule | null = null;
 let activeLenis: Lenis | null = null;
 
 /** Owns the Lenis + ScrollTrigger lifecycle for a route that uses widget-kit. Heavy code loads only in "fly" mode. */
-export function ScrollRuntime({ children }: { children: ReactNode }) {
-  const mode = useWidgetMode();
+export function ScrollRuntime({ children, requireWebgl = false }: { children: ReactNode; requireWebgl?: boolean }) {
+  const mode = useWidgetMode(requireWebgl);
+  const webglMissing = useSyncExternalStore(() => () => {}, () => requireWebgl && !webglAvailable(), () => false);
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   // Static and pinned layouts differ in height by thousands of pixels, so the reader's place is re-anchored to the
@@ -35,6 +37,8 @@ export function ScrollRuntime({ children }: { children: ReactNode }) {
   const pending = useRef<{ y: number; from: Box | null } | null>(null);
   const savedY = useRef<number | null>(null);
   const pinned = useRef(false);
+  const released = useRef(false);
+  const restorationRef = useRef<ScrollRestoration | null>(null);
   const measure = useCallback((): Box | null => {
     const el = document.querySelector("[data-scroll-anchor]");
     if (!el) return null;
@@ -72,10 +76,11 @@ export function ScrollRuntime({ children }: { children: ReactNode }) {
       if (saved !== null && nav && (nav.type === "reload" || nav.type === "back_forward")) savedY.current = Number(saved);
     } catch { /* storage unavailable: fall back to anchoring only */ }
     let frame = 0;
-    const current = (): WidgetMode => (matchMedia(WIDGET_WIDE_QUERY).matches && matchMedia(WIDGET_MOTION_QUERY).matches ? "fly" : "static");
+    const current = (): WidgetMode => (matchMedia(WIDGET_WIDE_QUERY).matches && matchMedia(WIDGET_MOTION_QUERY).matches && (!requireWebgl || webglAvailable()) ? "fly" : "static");
     // The browser restores scroll against the short static layout after load and would overwrite ours, so when the
     // pinned layout is about to be used the runtime restores the reader's place itself.
     const restoration = history.scrollRestoration;
+    restorationRef.current = restoration;
     if (current() === "fly") history.scrollRestoration = "manual";
     const record = () => {
       if (frame) return;
@@ -86,7 +91,7 @@ export function ScrollRuntime({ children }: { children: ReactNode }) {
       });
     };
     const save = () => {
-      try { if (modeRef.current === "fly") sessionStorage.setItem(key, String(window.scrollY)); else sessionStorage.removeItem(key); } catch { /* ignore */ }
+      try { if (modeRef.current === "fly" && !released.current) sessionStorage.setItem(key, String(window.scrollY)); else sessionStorage.removeItem(key); } catch { /* ignore */ }
     };
     window.addEventListener("scroll", record, { passive: true });
     window.addEventListener("resize", record, { passive: true });
@@ -98,10 +103,19 @@ export function ScrollRuntime({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", record);
       window.removeEventListener("pagehide", save);
     };
-  }, [measure]);
+  }, [measure, requireWebgl]);
+
+  // The pinned layout was abandoned (scene failed): give scroll restoration back to the browser and stop saving fly positions.
+  const release = useCallback(() => {
+    released.current = true;
+    pending.current = null;
+    savedY.current = null;
+    if (restorationRef.current) history.scrollRestoration = restorationRef.current;
+    try { sessionStorage.removeItem("widget-kit-scroll:" + location.pathname); } catch { /* ignore */ }
+  }, []);
 
   useLayoutEffect(() => {
-    if (modeRef.current === mode) return;
+    if (released.current || modeRef.current === mode) return;
     modeRef.current = mode;
     const from = anchor.current;
     const y = window.scrollY;
@@ -153,6 +167,6 @@ export function ScrollRuntime({ children }: { children: ReactNode }) {
     return () => { disposed = true; cleanup(); };
   }, [mode]);
 
-  const value = useMemo(() => ({ mode, lenis, pinReady }), [mode, lenis, pinReady]);
+  const value = useMemo(() => ({ mode, lenis, pinReady, release, webglMissing }), [mode, lenis, pinReady, release, webglMissing]);
   return <RuntimeContext.Provider value={value}><div className="kit-runtime" data-widget-runtime={mode}>{children}</div></RuntimeContext.Provider>;
 }

@@ -77,7 +77,10 @@ const skip = n => only && only !== String(n);
       assert.ok(headline.includes("GOOD IDEAS.") && headline.includes("GREAT ENGINEERING."), "hero headline copy");
       assert.equal(await hero.locator('a[href="#dev-services"]').count(), 1, "hero services link");
       assert.equal(await hero.locator(".tech-hero__ink").count(), 1, "hero ink slot");
-      const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().innerText());
+      // The shared Organization schema may precede this route's Service.
+      const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
+      const ld = schemas.find(item => item["@type"] === "Service");
+      assert.ok(ld, "JSON-LD Service present");
       assert.equal(ld.serviceType.length, 6, "JSON-LD service types");
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://next.aiwamediagroup.com/specialisms/tech");
       const clipped = await hero.locator(".tech-hero__headline").evaluate(n => n.scrollWidth > n.clientWidth + 1);

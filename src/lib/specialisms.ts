@@ -11,7 +11,7 @@
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -248,6 +248,33 @@ export const specialisms = [
     workSlugs:["casabella-oman","mymo-express"],
     evidenceNote:"MYMO and Casabella are documented Aiwa client relationships with marketing or identity work; case pages clarify the specific verified scope.",
     sources:[{label:"Digital marketing and client scope",href:"https://aiwamediagroup.com/case-study/"},{label:"Agency marketing services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
+    slug:"it-support",name:"IT Support",index:9,kicker:"IT SUPPORT / MUSCAT",
+    headline:["KEEP BUSINESS","MOVING."],
+    title:"Practical technical support for connected business operations.",
+    lead:"Hosting, email, applications and connected systems, looked after so the business keeps moving.",
+    position:"KEEP BUSINESS MOVING.",
+    question:"Who keeps the technology running?",
+    answer:"The people who understand how it was built. Aiwa offers cloud and DevOps services, professional and dedicated email hosting, application maintenance and technical support, with responsibilities and service terms agreed for each engagement.",
+    art:"/media/specialisms/global.svg",
+    alt:"Original connected-network illustration for technical support",
+    accent:"#71b9d3",ink:"#16323d",
+    approach:[
+      {name:"REVIEW FIRST",copy:"Assess existing applications, data and infrastructure before recommending changes."},
+      {name:"CARE FOR IT",copy:"Hosting, email and application maintenance, with scope agreed up front."},
+      {name:"KEEP WATCH",copy:"Connected monitoring for sensors, power and multi-site video."},
+    ],
+    capabilities:[
+      {name:"Cloud and hosting care",copy:"Hosting, deployment and ongoing operations."},
+      {name:"Business email",copy:"Mailboxes and dedicated environments, set up and migrated."},
+      {name:"Application care",copy:"Updates, troubleshooting and improvements."},
+      {name:"Systems review",copy:"Assessment before integration, migration or replacement."},
+      {name:"Connected monitoring",copy:"Central monitoring of sensors, power and video."},
+    ],
+    workSlugs:[],
+    evidenceNote:"Service scope follows Aiwa's published Development services; terms are agreed for each engagement.",
+    sources:[{label:"Aiwa services",href:"https://aiwamediagroup.com/about-us/"}],
   },
 ] as const satisfies readonly Specialism[];
 

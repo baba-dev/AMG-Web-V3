@@ -15,12 +15,14 @@ export function useStage() { return useContext(StageContext); }
  * `--stage-p` (0..1), `data-phase` and `data-active-layer`, and `data-active` on `[data-layer-index]` descendants.
  * Everything else is CSS, so scrolling never causes a React render.
  */
-export function PinnedStage({ id, label, scrollLength, window: stageWindow, layerCount, children }: {
-  id: string; label: string; scrollLength: string; window: StageWindow; layerCount: number; children: ReactNode;
+export function PinnedStage({ id, label, scrollLength, window: stageWindow, layerCount, onProgress, children }: {
+  id: string; label: string; scrollLength: string; window: StageWindow; layerCount: number; onProgress?: (p: number) => void; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { mode, lenis, pinReady } = useScrollRuntime();
   const triggerRef = useRef<ScrollTriggerInstance | null>(null);
+  const onProgressRef = useRef(onProgress);
+  useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
   const jumpToLayer = useCallback((index: number) => {
     const trigger = triggerRef.current;
     if (!trigger) return;
@@ -44,6 +46,7 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
       let lastIndex = -2;
       const write = (p: number) => {
         el.style.setProperty("--stage-p", p.toFixed(4));
+        onProgressRef.current?.(p);
         const phase = phaseAt(p, stageWindow);
         if (el.dataset.phase !== phase) el.dataset.phase = phase;
         const index = activeIndexAt(p, layerCount, stageWindow.dissectEnd, stageWindow.expandEnd);
