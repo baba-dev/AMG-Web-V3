@@ -191,6 +191,31 @@
   transform:rotate(-12deg);
 }
 
+/* Previously published evidence is visually distinct from conceptual art. */
+.case-evidence{
+  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  align-items:center;gap:clamp(34px,8vw,145px);
+  padding-block:clamp(90px,11vw,205px);
+  background:var(--case-paper);color:var(--case-ink);
+  border-bottom:1px solid rgba(10,10,10,.24);
+}
+.case-evidence__copy h2{
+  margin:clamp(28px,4vw,65px) 0 28px;
+  font:400 clamp(54px,6.4vw,110px)/.87 var(--font-aiwa-poster),Impact,sans-serif;
+  letter-spacing:-.028em;
+}
+.case-evidence__copy h2 em{font:italic 900 .92em/.87 var(--font-aiwa-display),"Arial Narrow",sans-serif;}
+.case-evidence__copy p{
+  margin:0;max-width:43ch;color:var(--case-muted);
+  font:500 clamp(15px,1.2vw,19px)/1.55 var(--font-space-grotesk),Arial,sans-serif;
+}
+.case-evidence figure{margin:0;min-width:0;background:#fff;border:1px solid rgba(10,10,10,.18);}
+.case-evidence figure img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;}
+.case-evidence figcaption{
+  padding:14px 16px;border-top:1px solid rgba(10,10,10,.15);color:#54564e;
+  font:600 10px/1.45 var(--font-geist-mono),monospace;letter-spacing:.04em;
+}
+
 /* 05 — Documentary deliverables, no invented metrics or project claims. */
 .case-deliverables{
   background:var(--case-paper-secondary);color:var(--case-ink);
@@ -250,8 +275,7 @@
   background:var(--case-accent);overflow:hidden;
 }
 .case-visual-study__image img{
-  display:block;width:100%;height:100%;object-fit:cover;object-position:68% 48%;
-  transform:scale(1.38);
+  display:block;width:100%;height:100%;object-fit:cover;
 }
 .case-visual-study__image figcaption{
   position:absolute;bottom:25px;left:clamp(18px,2.5vw,45px);color:#fff;
@@ -271,6 +295,12 @@
 .case-visual-study__type p{
   max-width:41ch;font:500 clamp(14px,1.1vw,19px)/1.5 var(--font-space-grotesk),Arial,sans-serif;
   color:#cccac4;
+}
+.case-visual-study__wide{position:relative;margin:0;min-width:0;background:#111;}
+.case-visual-study__wide img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;}
+.case-visual-study__wide figcaption{
+  position:absolute;left:var(--aiwa-gutter);bottom:clamp(18px,2.5vw,38px);right:var(--aiwa-gutter);
+  color:#fff;font:700 11px/1.45 var(--font-space-grotesk),Arial,sans-serif;text-shadow:0 2px 8px #000b;
 }
 
 /* 07 — Grounded takeaway, provenance, and deliberate next-project flow. */
@@ -341,15 +371,11 @@
  }
 }
 
-/* Route-specific type art direction, without changing the source artwork. */
+/* Route-specific type art direction. */
 .case-study--mymo-express .case-hero__display,
 .case-study--vitamin-phones .case-hero__display{letter-spacing:-.042em;}
 .case-study--best-genetco .case-idea,
 .case-study--casabella-oman .case-idea{border-top-color:var(--case-accent);}
-.case-study--aqua-petro .case-visual-study__image img{object-position:75% 45%;transform:scale(1.25);}
-.case-study--razmazaan .case-visual-study__image img{object-position:48% 50%;transform:scale(1.3);}
-.case-study--vitamin-phones .case-visual-study__image img{object-position:61% 45%;transform:scale(1.24);}
-.case-study--best-genetco .case-visual-study__image img{object-position:58% 50%;transform:scale(1.27);}
 
 /* Scroll progress is composited and optional; no JavaScript or layout reads. */
 .case-scroll-progress{
@@ -448,6 +474,9 @@
  .case-idea__bottom{align-items:end;}
  .case-idea__bottom p{margin:0;max-width:30ch;font-size:17px;}
  .case-idea__bottom>span{font-size:79px;}
+ .case-evidence{display:block;padding-block:90px 105px;}
+ .case-evidence__copy{margin-bottom:55px;}
+ .case-evidence__copy h2{font-size:clamp(53px,10.4vw,86px);}
  .case-deliverables{padding-block:95px 109px;}
  .case-deliverables__heading{display:block;padding-bottom:75px;}
  .case-deliverables__heading>.work-page__eyebrow{margin-bottom:65px;}

@@ -1,6 +1,7 @@
 import { siteOrigin } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WorkEnquiryLink } from "@/components/work-enquiry-link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -36,7 +37,7 @@ export default async function TechnologyProjectPage({params}:Props){
       </section>
       <section className="tech-section tech-gutter tech-detail__context"><div><p className="tech-meta">01 / THE EXPERIENCE</p><h2>{project.headline}</h2></div><div><p>{project.detail}</p>{project.website&&<a className="tech-link" href={project.website}>Visit the website <ArrowUpRight size={21}/></a>}{project.relatedWork&&<Link className="tech-link" href={project.relatedWork}>Related Aiwa work <ArrowUpRight size={21}/></Link>}</div></section>
 
-      <section className="tech-section tech-gutter tech-detail__next"><p className="tech-meta">UP NEXT / {next.sector}</p><Link href={`/work/technology/${next.slug}`}><div><h2>{next.name}.</h2><ArrowUpRight size={40}/></div><TechPair project={next} compact/></Link><Link href="/contact#enquiries" className="tech-link">Discuss your own project <ArrowUpRight size={22}/></Link></section>
+      <section className="tech-section tech-gutter tech-detail__next"><p className="tech-meta">UP NEXT / {next.sector}</p><Link href={`/work/technology/${next.slug}`}><div><h2>{next.name}.</h2><ArrowUpRight size={40}/></div><TechPair project={next} compact/></Link><WorkEnquiryLink context={{origin:"technology-project",project:project.slug,interest:"digital"}} placement="technology-detail" className="tech-link">Discuss your own project <ArrowUpRight size={22}/></WorkEnquiryLink></section>
     </main>
   </div>;
 }
