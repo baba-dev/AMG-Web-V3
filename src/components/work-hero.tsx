@@ -2,6 +2,7 @@ import { ArrowDown } from "lucide-react";
 import { getWorkProject } from "@/lib/work/projects";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { WorkHeroFrame, type WorkHeroItem } from "@/components/work-hero-frame";
+import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
 import "./work-hero.css";
 
 /** Curated examples, not a second project registry. Archive images are
@@ -10,14 +11,15 @@ const featured = ["mymo-express", "casabella-oman", "vitamin-phones"] as const;
 const items: WorkHeroItem[] = featured.map(slug => {
   const project = getWorkProject(slug);
   if (!project) throw new Error("Missing featured Work project: " + slug);
-  const archive = "archiveArtwork" in project ? project.archiveArtwork : undefined;
+  const media = authenticMediaForRole(project.media, "execution-showcase")
+    ?? mediaForRole(project.media, "landscape-cover");
+  const archive = media.provenance === "published-aiwa-archive";
   return {
     slug: project.slug, client: project.client, title: project.title,
     discipline: project.discipline, description: project.shortDescription,
-    artwork: archive ?? project.artwork,
-    alt: archive ? project.client + " promotional artwork from Aiwa’s published archive" : project.alt,
+    media,
     source: archive ? "PUBLISHED AIWA ARCHIVE" : "CONCEPTUAL EDITORIAL ART",
-    archive: Boolean(archive),
+    archive,
   };
 });
 

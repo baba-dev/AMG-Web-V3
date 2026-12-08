@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, LayoutGrid, List } from "lucide-react";
 import { workProjects } from "@/lib/work/projects";
@@ -10,6 +9,8 @@ import {
   workVisuals, directoryCategories, isDirectoryCategory, type DirectoryCategory,
 } from "@/lib/work/directory";
 import "./work-gallery.css";
+import { WorkMedia } from "@/components/work-media";
+import { mediaForRole } from "@/lib/work/media";
 
 type WorkView = "grid" | "list";
 const viewPreferenceKey = "aiwa-work-view";
@@ -95,6 +96,7 @@ export function WorkGallery() {
           const projectNumber = String(workProjects.findIndex(item => item.slug === project.slug) + 1).padStart(2, "0");
           const tags = directoryCapabilities(project);
           const labels = directoryCategories.filter(option => tags.some(tag => tag === option.id));
+          const media = mediaForRole(project.media, view === "list" ? "list-thumbnail" : "gallery-cover");
           return (
             <li key={project.slug} className={"work-gallery__item work-gallery__item--" + project.slug}
               data-work-project={project.slug} data-category={directoryCategory(project)} data-capabilities={tags.join(" ")}>
@@ -102,15 +104,16 @@ export function WorkGallery() {
                 aria-labelledby={"work-client-" + project.slug} aria-describedby={"work-description-" + project.slug}>
                 <span className="work-gallery__number" aria-hidden="true">{projectNumber}</span>
                 <div className="work-gallery__art" style={{ backgroundColor: workVisuals[project.slug].accent }}>
-                  <Image src={project.artwork} alt={project.alt} width={960} height={740}
-                    unoptimized loading="lazy" sizes="(max-width: 767px) 90vw, 50vw"/>
+                  <WorkMedia asset={media} sizes={view === "list"
+                    ? "(max-width: 767px) 32vw, 24vw"
+                    : "(max-width: 767px) 92vw, 48vw"}/>
                 </div>
                 <div className="work-gallery__caption">
                   <strong className="work-gallery__client" id={"work-client-" + project.slug}>{project.client}</strong>
                   <span className="work-gallery__title">{project.title}</span>
                   <span className="work-gallery__desc" id={"work-description-" + project.slug}>{project.shortDescription}</span>
                   <span className="work-gallery__discipline">{labels.map(option => option.label).join(" / ")}</span>
-                  <span className="work-gallery__provenance">CONCEPTUAL EDITORIAL ART</span>
+                  <span className="work-gallery__provenance">{media.provenance.replaceAll("-", " ").toUpperCase()}</span>
                 </div>
                 <ArrowUpRight className="work-gallery__row-arrow" size={26} strokeWidth={1.5} aria-hidden="true"/>
               </Link>

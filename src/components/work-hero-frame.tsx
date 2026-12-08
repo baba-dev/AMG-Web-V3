@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { WorkMedia } from "@/components/work-media";
+import type { WorkMediaAsset } from "@/lib/work/media";
 
 export type WorkHeroItem = Readonly<{
   slug: string; client: string; title: string; discipline: string; description: string;
-  artwork: string; alt: string; source: string; archive: boolean;
+  media: WorkMediaAsset; source: string; archive: boolean;
 }>;
 
 const intervalMs = 6500;
@@ -67,10 +68,10 @@ export function WorkHeroFrame({ items }: { items: readonly WorkHeroItem[] }) {
       <div className="work-hero__frame-inner">
         <Link href={"/work/" + item.slug} className="work-hero__frame-link" aria-label={"Explore " + item.client + " project overview"}>
           {items.map((slide, index) => (
-            <Image key={slide.slug} className="work-hero__slide" data-active={index === active} data-archive={slide.archive}
-              src={slide.artwork} width={960} height={740} alt={index === active ? slide.alt : ""}
-              aria-hidden={index !== active} unoptimized loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : "low"} sizes="(max-width: 767px) 90vw, 49vw"/>
+            <WorkMedia key={slide.slug} className="work-hero__slide"
+              asset={slide.media} alt={index === active ? slide.media.alt : ""}
+              active={index === active} ariaHidden={index !== active}
+              priority={index === 0} sizes="(max-width: 767px) 90vw, 49vw"/>
           ))}
           <span className="work-hero__frame-corner" aria-hidden="true"><ArrowUpRight size={22}/></span>
         </Link>

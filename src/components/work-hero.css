@@ -60,7 +60,7 @@
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; opacity: 0; visibility: hidden;
 }
-.work-hero__frame-inner .work-hero__slide[data-archive="true"] { object-fit: contain; }
+.work-hero__frame-inner .work-hero__slide[data-media-provenance="published-aiwa-archive"] { object-fit: contain; }
 .work-hero__frame-inner .work-hero__slide[data-active="true"] { opacity: 1; visibility: visible; }
 .work-hero__frame-corner {
   position: absolute; z-index: 2; right: 12px; bottom: 12px; display: grid; place-items: center;
