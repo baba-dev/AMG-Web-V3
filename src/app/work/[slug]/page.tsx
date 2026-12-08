@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
+import { PullQuote } from "@/components/testimonials/pull-quote";
+import { forWork } from "@/lib/testimonials";
 import { WorkCaseStudyArticle } from "@/components/work-case-study-article";
 import { workProjects, getWorkProject } from "@/lib/work/projects";
 import { workVisuals } from "@/lib/work/directory";
@@ -56,6 +58,7 @@ export default async function WorkProjectCaseStudy({params}:ProjectProps){
     <AiwaInnerHeader/>
     <main id="main-content">
       <WorkCaseStudyArticle project={project} story={story} index={index}/>
+      {forWork(slug)[0]&&<PullQuote item={forWork(slug)[0]}/>}
     </main>
   </div>;
 }

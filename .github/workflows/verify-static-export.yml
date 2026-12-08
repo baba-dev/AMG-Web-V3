@@ -38,13 +38,15 @@ jobs:
           node scripts/events-data-check.mjs
           node scripts/tech-flight-data-check.mjs
           node scripts/work-media-check.mjs
+          node scripts/branding-data-check.mjs
+          node scripts/testimonials-data-check.mjs
       - name: Build static site
         run: npm run build
       - name: Verify public Pages output
         run: |
           test -f out/index.html
           test -d out/_next/static
-          for route in about contact work work/clients work/case-studies work/technology specialisms specialisms/tech specialisms/marketing specialisms/it-support specialisms/events saas privacy terms; do
+          for route in about contact work work/clients work/case-studies work/technology specialisms specialisms/tech specialisms/marketing specialisms/it-support specialisms/events specialisms/branding testimonials saas privacy terms; do
             test -f "out/$route.html" || test -f "out/$route/index.html" || exit 1
           done
           for file in aiwa-creators-brochure-en-ar bababuilds-erp-sales-brochure menuminute-restaurant-brochure menuminute-user-guide; do

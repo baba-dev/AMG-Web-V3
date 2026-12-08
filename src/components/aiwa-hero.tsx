@@ -7,6 +7,7 @@ import { AiwaSpecialisms } from "@/components/aiwa-specialisms";
 import { AiwaAbout } from "@/components/aiwa-about";
 import { AiwaWorkShowcase } from "@/components/aiwa-work";
 import { AiwaSaas } from "@/components/aiwa-saas";
+import { AiwaTestimonials } from "@/components/aiwa-testimonials";
 import { ModeToggle } from "@/components/mode-toggle";
 import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
 import { AiwaBrand } from "@/components/aiwa-brand";
@@ -327,6 +328,7 @@ export function AiwaHero() {
       <AiwaSpecialisms />
       <AiwaAbout />
       <AiwaWorkShowcase />
+      <AiwaTestimonials />
       <AiwaSaas />
       <AiwaFilmPlayer
         open={filmOpen}

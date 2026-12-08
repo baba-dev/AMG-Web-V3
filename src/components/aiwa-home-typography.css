@@ -13,6 +13,7 @@
 .aiwa-site .aiwa-about__heading,
 .aiwa-site .aiwa-work__headline,
 .aiwa-site .aiwa-saas h2,
+.aiwa-site .aiwa-voices__heading,
 .aiwa-site .aiwa-footer__intro p {
   font-family: var(--type-display);
   font-size: var(--home-chapter-size);
@@ -29,6 +30,7 @@
   letter-spacing: var(--tracking-display);
 }
 .aiwa-site .aiwa-about-card__hook,
+.aiwa-site .aiwa-voices__slide blockquote,
 .aiwa-site .aiwa-saas__meta strong {
   font-family: var(--type-display);
   font-size: var(--home-feature-size);
@@ -40,7 +42,8 @@
 .aiwa-site .aiwa-specialisms__footer p,
 .aiwa-site .aiwa-saas__copy p,
 .aiwa-site .aiwa-about-card__copy,
-.aiwa-site .aiwa-saas__lead {
+.aiwa-site .aiwa-saas__lead,
+.aiwa-site .aiwa-voices__slide figcaption {
   font-family: var(--type-body);
   font-size: var(--home-copy-size);
   font-weight: 400;
@@ -51,6 +54,7 @@
 .aiwa-site .aiwa-specialisms__top h2,
 .aiwa-site .aiwa-work__eyebrow,
 .aiwa-site .aiwa-saas__top,
+.aiwa-site .aiwa-voices__eyebrow,
 .aiwa-site .aiwa-footer__eyebrow {
   font-family: var(--type-body);
   font-size: var(--home-label-size);

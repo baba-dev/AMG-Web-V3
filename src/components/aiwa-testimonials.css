@@ -1,0 +1,22 @@
+/* Homepage Client Voices. Reads the shared homepage roles (--home-*) from aiwa-home-typography.css; canonical paper tokens only. */
+.aiwa-voices { padding: clamp(64px, 8vw, 140px) var(--aiwa-gutter); background: var(--aiwa-paper); color: var(--aiwa-paper-ink); border-top: 1px solid var(--aiwa-paper-rule); }
+.aiwa-voices__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.aiwa-voices__eyebrow { margin: 0; }
+.aiwa-voices__all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--aiwa-paper-ink); font: 600 var(--type-eyebrow-size)/1.3 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.aiwa-voices__all:focus-visible, .aiwa-voices__controls button:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 3px; }
+.aiwa-voices__heading { margin: clamp(15px, 1.7vw, 26px) 0 0; text-transform: uppercase; }
+.aiwa-voices__stage { margin-top: clamp(28px, 4vw, 56px); }
+.aiwa-voices__slide { margin: 0; display: grid; gap: 18px; max-width: 34em; animation: aiwa-voice-in .45s ease-out both; }
+.aiwa-voices__slide[hidden] { display: none; }
+.aiwa-voices__slide blockquote { margin: 0; text-transform: uppercase; }
+.aiwa-voices__slide figcaption { color: var(--aiwa-paper-muted); }
+.aiwa-voices__slide figcaption strong { color: var(--aiwa-paper-ink); font-weight: 600; margin-right: 8px; }
+.aiwa-voices__controls { margin-top: clamp(24px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.aiwa-voices__controls > button { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--aiwa-paper-rule); border-radius: 50%; cursor: pointer; color: var(--aiwa-paper-ink); }
+.aiwa-voices__dots { display: flex; flex-wrap: wrap; }
+.aiwa-voices__dots button { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.aiwa-voices__dots button:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: -4px; }
+.aiwa-voices__dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--aiwa-paper-ink); transition: background .2s ease; }
+.aiwa-voices__dots button[aria-current="true"] span { background: var(--aiwa-paper-ink); }
+@keyframes aiwa-voice-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aiwa-voices__slide { animation: none; } .aiwa-voices__dots span { transition: none; } }
