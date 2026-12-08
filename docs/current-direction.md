@@ -8,7 +8,7 @@ Owner-approved route structure is recorded in [IA 2.0 route contract](ia2-route-
 
 ## SEO 2.0 search publication policy
 
-The SEO-1–10 implementation is described in [Search discovery](search-discovery.md). Build-generated sitemap index, XML children, robots.txt, llms.txt and search headers consume the published route registry. The HTML directory is `/resources/sitemap`. Production indexing is opt-in; identifiable AI training crawler blocking is the reversible default. Do not publish dormant SEO services or placeholders. Confirm owner-approved production origin and console ownership before enabling indexing or submitting URLs. The live domain migration is separate.
+The SEO-1–10 implementation is described in [Search discovery](search-discovery.md). Build-generated sitemap index, XML children, robots.txt, llms.txt and search headers consume the published route registry. The HTML directory is `/resources/sitemap`. Production indexing is opt-in; identifiable AI training crawler blocking is the reversible default. Do not publish dormant SEO services or placeholders. Confirm owner-approved production origin and console ownership before enabling indexing or submitting URLs. The live domain migration is governed by [SEO-11 cutover gates](production-migration.md). The owner approved apex canonical, WordPress preservation, and cutover only after all gates pass. No DNS cutover is implied by code.
 
 ## Creative direction
 

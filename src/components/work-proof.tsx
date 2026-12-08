@@ -1,3 +1,4 @@
+import { legacyEvidenceHref } from "@/lib/legacy-evidence";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { workProjects } from "@/lib/work/projects";
@@ -44,7 +45,7 @@ export function WorkEvidence() {
           </li>;
         })}
       </ul>
-      <p className="work-evidence__source">Historical reported campaign results, not independently audited or guaranteed future outcomes. <a href={legacyCaseSource}>Original published source <ArrowUpRight size={14} aria-hidden="true"/></a>.</p>
+      <p className="work-evidence__source">Historical reported campaign results, not independently audited or guaranteed future outcomes. <a href={legacyEvidenceHref(legacyCaseSource)}>Original published source <ArrowUpRight size={14} aria-hidden="true"/></a>.</p>
     </section>
   );
 }

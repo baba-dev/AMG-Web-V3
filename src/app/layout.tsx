@@ -1,3 +1,4 @@
+import { legacyArchiveOrigin } from "@/lib/legacy-evidence";
 import { searchPolicy } from "@/lib/search-policy";
 import { siteOrigin, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -41,6 +42,8 @@ const aiwaPoster = Anton({
   display: "swap",
 });
 
+// Fail closed on a production-origin build until evidence continuity is configured.
+legacyArchiveOrigin();
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   applicationName: "Aiwa Media Group",
