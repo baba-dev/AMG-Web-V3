@@ -1,8 +1,8 @@
 /** One static export, then deterministic search assets. Never submit URLs during builds. */
 import { register } from "node:module";
-import { existsSync,readFileSync,writeFileSync,mkdirSync } from "node:fs";
+import { existsSync,writeFileSync,mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadPage,imageLocations,section,urlset,sitemapIndex,localAsset } from "./lib/search-export.mjs";
+import { loadPage,imageLocations,section,urlset,sitemapIndex } from "./lib/search-export.mjs";
 register("./ts-extless-loader.mjs",import.meta.url);
 const { publishedRoutes }=await import("../src/lib/public-routes.ts");
 const { siteUrl,siteOrigin }=await import("../src/lib/seo.ts");

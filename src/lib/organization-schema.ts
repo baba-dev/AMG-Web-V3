@@ -17,7 +17,7 @@ export const organizationSchema = {
   location:{"@id":officeId},
 };
 export const officeSchema = {
-  "@context":"https://schema.org","@type":"ProfessionalService","@id":officeId,
+  "@context":"https://schema.org","@type":"LocalBusiness","@id":officeId,
   name:"Aiwa Media Group",url:siteUrl("/contact/office"),parentOrganization:{"@id":organizationId},
   telephone:officeIdentity.telephone,email:officeIdentity.infoEmail,
   address:organizationSchema.address,

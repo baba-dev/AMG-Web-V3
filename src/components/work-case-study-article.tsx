@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { specialisms } from "@/lib/specialisms";
+import { servicePathForContent } from "@/lib/routes";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { FeaturedWorkProject } from "@/lib/work/projects";
@@ -16,6 +18,7 @@ export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
  const next=workProjects[(index+1)%workProjects.length];
  const showcase=getShowcaseChapter(project.slug);
  const isLimited=story.confidence==="limited";
+ const relatedServices=isLimited?[]:specialisms.filter(service=>service.workSlugs.includes(project.slug));
  const opening=mediaForRole(project.media,"case-study-opening");
  const detailA=mediaForRole(project.media,"detail-study-a");
  const detailB=mediaForRole(project.media,"detail-study-b");
@@ -163,6 +166,7 @@ export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
     <h2 id="case-cta-heading">YOUR MOVE.<br/><em>OUR ENERGY.</em></h2>
     <p className="case-cta__copy">{isLimited ? "Have a brief of your own? Let’s explore the possibilities." : "Inspired by this work? Tell us what you want to achieve, and we’ll discuss the right approach for your own project."}</p>
     <WorkEnquiryLink context={{origin:"project",project:project.slug}} placement="case-closing" className="work-page__contact-link">DISCUSS YOUR PROJECT <ArrowUpRight size={25} aria-hidden="true"/></WorkEnquiryLink>
+    {relatedServices.map(service=><Link key={service.slug} href={servicePathForContent(service.slug)} className="work-proof__link">EXPLORE {service.name.toUpperCase()} <ArrowUpRight size={18} aria-hidden="true"/></Link>)}
     <Link href="/work#work-index" className="work-proof__link">MORE WORK <ArrowUpRight size={18} aria-hidden="true"/></Link>
   </section>
  </>;
