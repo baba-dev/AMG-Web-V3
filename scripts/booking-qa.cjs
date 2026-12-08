@@ -346,6 +346,131 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     await context.close();
    }
   }
+
+  // --- Section 5: review fixes (time passing, keyboard-only, emoji, storage, topic link, mobile pass bar)
+  s5:{
+   if(skip(5))break s5;
+   const spy=page=>page.evaluate(()=>{window.__mails=[];document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='mailto:']");if(a){e.preventDefault();window.__mails.push(a.href);}},true);});
+   const toDetails=async(page,agent=0)=>{await page.locator(".bk-agent").nth(agent).click();await next(page);await page.locator(".bk-day").nth(1).click();await next(page);await page.locator(".bk-slot").nth(2).click();await next(page);};
+   const fillValid=async page=>{await page.locator("#bk-f-name").fill("Ann Lee");await page.locator("#bk-f-email").fill("ann@example.com");await page.locator(".bk-topic").nth(0).click();};
+   {
+    // Time passes while the visitor is on Review: they are told, sent to Time, and picking again does not skip back to Review.
+    const {context,page,errors}=await open(browser);
+    await toDetails(page,0);await fillValid(page);await next(page);
+    assert.equal(await step(page),"5");
+    await page.clock.fastForward("23:20:00");      // Sunday 09:50 -> Monday 09:10 Muscat: the 10:00 slot is now inside the lead time
+    await page.waitForFunction(()=>document.querySelector("#booking")?.dataset.step==="3",null,{timeout:15000});
+    assert.match(await page.locator(".bk-notice").textContent(),/no longer available/i,"the visitor is told why");
+    assert.equal(await page.locator("input[name='bk-time']:checked").count(),0,"the lapsed time is not shown as selected");
+    await page.locator(".bk-slot").nth(3).click();
+    assert.equal(await step(page),"3","choosing a new time stays on Time (no jump back to Review)");
+    assert.equal(await page.locator(".bk-notice").count(),0,"the notice clears once a new time is chosen");
+    await next(page);await next(page);
+    assert.equal(await step(page),"5","details were kept");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // Send re-checks the real clock: a lapsed slot never reaches the mail app.
+    const {context,page}=await open(browser);
+    await spy(page);
+    await toDetails(page,0);await fillValid(page);await next(page);
+    await page.clock.setSystemTime(new Date("2026-12-07T05:30:00Z"));    // Monday 09:30 Muscat, before any timer tick
+    await page.locator("[data-bk-send]").click();
+    await page.waitForFunction(()=>document.querySelector("#booking")?.dataset.step==="3",null,{timeout:15000});
+    assert.equal((await page.evaluate(()=>window.__mails)).length,0,"nothing was opened for a lapsed slot");
+    assert.match(await page.locator(".bk-notice").textContent(),/no longer available/i);
+    assert.equal(await page.locator("input[name='bk-time']:checked").count(),0,"no stale selection, so no loop");
+    await context.close();
+   }
+   {
+    // Emoji and Arabic notes: the page never crashes, the mailto stays valid and under 2000, and Copy keeps the full note.
+    const {context,page,errors}=await open(browser,{permissions:["clipboard-read","clipboard-write"]});
+    await spy(page);
+    await toDetails(page,0);await fillValid(page);
+    const note="😀".repeat(116)+"ع".repeat(100);
+    await page.locator("#bk-f-note").fill(note);
+    await next(page);
+    assert.equal(await step(page),"5","an emoji note reaches Review");
+    await page.locator("[data-bk-send]").click();
+    await page.waitForFunction(()=>window.__mails.length===1);
+    const href=(await page.evaluate(()=>window.__mails))[0];
+    assert.ok(href.length<=2000,"mailto under 2000: "+href.length);
+    assert.doesNotThrow(()=>decodeURIComponent(href.split("&body=")[1]));
+    const arabic="ع".repeat(500);
+    await page.locator("[data-edit='4']").click();await page.locator("#bk-f-note").fill(arabic);await next(page);
+    assert.match(await page.locator(".bk-status").textContent()+await page.locator(".bk-shortened").textContent(),/shortened/i,"a shortened email draft says so");
+    await page.locator("[data-bk-copy]").click();
+    await page.waitForFunction(()=>/Copied/.test(document.querySelector(".bk-status")?.textContent||""),null,{timeout:5000}).catch(()=>{});
+    assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes(arabic),"Copy draft keeps the whole note");
+    assert.deepEqual(errors,[],"no crash");
+    await context.close();
+   }
+   {
+    // Topic error link focuses the topic; Enter advances from text fields; the whole flow works from the keyboard.
+    const {context,page}=await open(browser);
+    await toDetails(page,0);
+    await next(page);
+    await page.locator(".bk-errors a",{hasText:"about"}).click();
+    assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute("name")),"bk-topic","topic summary link lands on the topic");
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser);
+    await page.locator("input[name='bk-agent']:checked").focus();
+    await page.keyboard.press("ArrowRight");                              // Imaad
+    assert.equal(await page.locator("input[name='bk-agent']:checked").getAttribute("value"),"imaad");
+    await page.keyboard.press("Enter");
+    assert.equal(await step(page),"2","Enter advances from a radio");
+    await page.locator("input[name='bk-day']").first().focus();await page.keyboard.press("Space");await page.keyboard.press("Enter");
+    assert.equal(await step(page),"3");
+    await page.locator("input[name='bk-time']").first().focus();await page.keyboard.press("Space");await page.keyboard.press("Enter");
+    assert.equal(await step(page),"4");
+    await page.locator("#bk-f-name").focus();await page.keyboard.type("Ann Lee");await page.keyboard.press("Tab");await page.keyboard.type("ann@example.com");
+    await page.keyboard.press("Tab");await page.keyboard.press("Space");                         // first topic
+    await page.keyboard.press("Enter");
+    assert.equal(await step(page),"5","the whole flow completes from the keyboard");
+    await context.close();
+   }
+   {
+    // Storage: only agent, day and time are kept; a stale saved choice is ignored; a good one is restored.
+    const {context,page}=await open(browser);
+    await toDetails(page,1);await fillValid(page);
+    const dump=await page.evaluate(()=>JSON.stringify({s:Object.entries(sessionStorage),l:Object.entries(localStorage).filter(([k])=>/book|aiwa-booking/i.test(k))}));
+    assert.ok(!/Ann|ann@example|Project/.test(dump),"no personal details in browser storage: "+dump);
+    assert.ok(/imaad/.test(dump),"agent is kept");
+    await context.close();
+    const stale=await browser.newContext({viewport:{width:1440,height:900}});
+    const p2=await stale.newPage();
+    await p2.addInitScript(()=>{sessionStorage.setItem("aiwa-booking-v1",JSON.stringify({agent:"imaad",dayIso:"2026-12-04",time:"09:00"}));});
+    await p2.clock.install({time:new Date(SUNDAY)});
+    await p2.goto(origin+"/book/");await p2.waitForSelector("#booking[data-ready='true']");
+    assert.equal(await p2.locator("input[name='bk-agent']:checked").getAttribute("value"),"imaad","agent restored");
+    await next(p2);
+    assert.equal(await p2.locator("input[name='bk-day']:checked").count(),0,"a past saved day is ignored");
+    await stale.close();
+    const good=await browser.newContext({viewport:{width:1440,height:900}});
+    const p3=await good.newPage();
+    await p3.addInitScript(()=>{sessionStorage.setItem("aiwa-booking-v1",JSON.stringify({agent:"mehmoud",dayIso:"2026-12-08",time:"11:00"}));});
+    await p3.clock.install({time:new Date(SUNDAY)});
+    await p3.goto(origin+"/book/");await p3.waitForSelector("#booking[data-ready='true']");
+    await next(p3);
+    assert.equal(await p3.locator("input[name='bk-day']:checked").getAttribute("value"),"2026-12-08","a valid saved day is restored");
+    await good.close();
+   }
+   {
+    // Phones: step names are available to screen readers, the pass bar toggles, and focusing a field collapses it.
+    const {context,page}=await open(browser,{width:390,height:844});
+    await next(page);
+    assert.ok(await page.getByRole("button",{name:/Agent/}).count()>=1,"completed rail step keeps its name on small screens");
+    assert.equal(await page.locator(".bk-pass__card").isVisible(),false);
+    await page.locator(".bk-pass__bar").click();
+    assert.equal(await page.locator(".bk-pass__card").isVisible(),true,"pass bar expands the card");
+    await page.locator(".bk-day").nth(1).click();
+    assert.equal(await page.locator(".bk-pass__card").isVisible(),false,"interacting with the form collapses the card");
+    await context.close();
+   }
+  }
   console.log("BOOKING_QA_PASS");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

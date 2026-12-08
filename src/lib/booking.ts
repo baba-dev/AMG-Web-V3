@@ -81,9 +81,10 @@ export function nextWorkingDays(now: Date): BookingDay[] {
 }
 
 const labelIn = (ms: number, timeZone: string) => {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms));
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms));
   const get = (t: string) => parts.find(p => p.type === t)?.value ?? "";
-  return { time: `${get("hour")}:${get("minute")}`, dateLabel: `${get("weekday")} ${get("day")} ${get("month")}` };
+  // Month names come from our own table so they always match `formatDay` ("Sep", never Intl's "Sept").
+  return { time: `${get("hour")}:${get("minute")}`, dateLabel: `${get("weekday")} ${Number(get("day"))} ${months[Number(get("month")) - 1]}` };
 };
 
 export function localLabel(slot: Slot, timeZone: string): { time: string; dateLabel: string; sameAsMuscat: boolean } {
@@ -111,10 +112,13 @@ export function validateBooking(b: Partial<Booking>, now?: Date): Record<string,
   return errors;
 }
 
-export type BookingDraft = Readonly<{ to: string; subject: string; body: string }>;
+/** `body` is what the mailto carries (capped to fit a link); `fullBody` is everything the visitor typed, for copy and paste. */
+export type BookingDraft = Readonly<{ to: string; subject: string; body: string; fullBody: string; shortened: boolean }>;
 const oneLine = (s: string | undefined) => (s ?? "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+/** Cut on code points, never UTF-16 units, so an emoji or other astral character is never split. */
+const clip = (text: string, max: number) => { const chars = Array.from(text); return chars.length <= max ? text : chars.slice(0, max).join("").trimEnd() + "…"; };
 
-const encodeMailto = (d: BookingDraft) => `mailto:${d.to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
+const encodeMailto = (d: { to: string; subject: string; body: string }) => `mailto:${d.to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
 export const mailtoHref = (d: BookingDraft) => encodeMailto(d);
 
 export function bookingDraft(b: Booking, clientTimeZone: string): BookingDraft {
@@ -122,9 +126,9 @@ export function bookingDraft(b: Booking, clientTimeZone: string): BookingDraft {
   const slot: Slot = { time: b.time, startsAt: startOf(b.dayIso, b.time) };
   const local = localLabel(slot, clientTimeZone);
   const name = oneLine(b.name);
-  const subject = `Meeting request: ${name}, ${formatDay(b.dayIso)}, ${b.time} Muscat time`;
   const note = (b.note ?? "").replace(/\r\n|\r|\n/g, "\n").trim().slice(0, noteLimit);
-  const build = (n: string) => [
+  const subjectFor = (n: string) => `Meeting request: ${n}, ${formatDay(b.dayIso)}, ${b.time} Muscat time`;
+  const build = (o: { note: string; extras: boolean; signName: string }) => [
     `Hello ${agent.name},`, "",
     "I would like to request a 30-minute meeting.", "",
     `Meeting with: ${agent.name} (${agent.role})`,
@@ -132,18 +136,29 @@ export function bookingDraft(b: Booking, clientTimeZone: string): BookingDraft {
     `My local time: ${local.dateLabel}, ${local.time} (${oneLine(clientTimeZone) || "unknown timezone"})`, "",
     `Name: ${name}`,
     `Email: ${oneLine(b.email)}`,
-    ...(oneLine(b.phone) ? [`Phone: ${oneLine(b.phone)}`] : []),
-    ...(oneLine(b.company) ? [`Company: ${oneLine(b.company)}`] : []),
+    ...(o.extras && oneLine(b.phone) ? [`Phone: ${oneLine(b.phone)}`] : []),
+    ...(o.extras && oneLine(b.company) ? [`Company: ${oneLine(b.company)}`] : []),
     `Topic: ${b.topic}`,
-    ...(n ? ["", "Note:", ...n.split("\n")] : []), "",
+    ...(o.note ? ["", "Note:", ...o.note.split("\n")] : []), "",
     "Please confirm this time or suggest another.", "",
-    "Thank you,", name,
+    "Thank you,", o.signName,
   ].join("\r\n");
-  let shown = note;
-  let draft: BookingDraft = { to: agent.email, subject, body: build(shown) };
-  while (encodeMailto(draft).length > mailtoLimit && shown.length > 0) {
-    shown = shown.slice(0, Math.max(0, Math.floor(shown.length * 0.9) - 1)).trimEnd();
-    draft = { to: agent.email, subject, body: build(shown ? shown + "…" : "(shortened)") };
+
+  const to = agent.email;
+  const fullBody = build({ note, extras: true, signName: name });
+  const fits = (d: { subject: string; body: string }) => encodeMailto({ to, ...d }).length <= mailtoLimit;
+  let draft = { subject: subjectFor(name), body: fullBody };
+  if (!fits(draft)) {
+    // Staged, so the visitor loses as little as possible: shorten the note, then drop it, then the optional lines, then trim the name used in the subject and sign-off.
+    let shown = note, signName = name, extras = true, subjectName = name;
+    const next = () => ({ subject: subjectFor(subjectName), body: build({ note: shown, extras, signName }) });
+    while (!fits(draft) && Array.from(shown).length > 0) {
+      const keep = Math.floor(Array.from(shown).length * 0.9) - 1;
+      shown = keep > 0 ? clip(shown, keep) : "";
+      draft = next();
+    }
+    if (!fits(draft)) { extras = false; draft = next(); }
+    if (!fits(draft)) { subjectName = signName = clip(name, 30); draft = next(); }
   }
-  return draft;
+  return { to, subject: draft.subject, body: draft.body, fullBody, shortened: draft.body !== fullBody };
 }

@@ -11,7 +11,7 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
   const draft = bookingDraft(booking, tz);
   const local = localLabel({ time: booking.time, startsAt }, tz);
   const shown = draft.body.replace(/\r\n/g, "\n");
-  const full = `To: ${draft.to}\nSubject: ${draft.subject}\n\n${shown}`;
+  const full = `To: ${draft.to}\nSubject: ${draft.subject}\n\n${draft.fullBody.replace(/\r\n/g, "\n")}`;
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(full); setStatus("copied"); }
@@ -51,6 +51,7 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
         <button type="button" className="bk-btn bk-btn--solid" data-bk-send onClick={send}>OPEN IN MAIL APP <ArrowUpRight size={18} aria-hidden="true" /></button>
         <button type="button" className="bk-btn" data-bk-copy onClick={copy}><Copy size={18} aria-hidden="true" /> COPY DRAFT</button>
       </div>
+      {draft.shortened && <p className="bk-shortened">The draft above was shortened to fit an email link. Use Copy draft to keep everything you wrote.</p>}
       <p className="bk-status" role="status" data-status={status}>
         {status === "sent" ? "Draft ready. Send it from your mail app and the team will confirm. If nothing opened, use Copy draft."
           : status === "copied" ? "Copied. Paste it into an email to " + draft.to + "."

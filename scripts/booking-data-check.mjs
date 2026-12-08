@@ -104,6 +104,32 @@ const unicode = b.bookingDraft({ ...good, note: "مرحبا ".repeat(80).slice(0
 assert.ok(b.mailtoHref(unicode).length <= 2000, "unicode note stays under 2000");
 assert.ok(unicode.body.includes("Note:"), "note label kept when shortened");
 
+
+// Final-review fixes. A note cut for the mailto must never split an emoji (encodeURIComponent would throw).
+for (const n of [100, 116, 117, 150, 200, 250]) {
+  const e = b.bookingDraft({ ...good, note: "😀".repeat(n), name: "Ann Lee", company: "Acme" }, "Asia/Muscat");
+  assert.ok(b.mailtoHref(e).length <= 2000, "emoji note stays under the cap: " + n);
+  assert.doesNotThrow(() => decodeURIComponent(b.mailtoHref(e).split("&body=")[1]), "valid encoding: " + n);
+}
+for (let seed = 0; seed < 300; seed++) {
+  const note = Array.from({ length: 200 + (seed % 280) }, (_, i) => ((i * 7 + seed) % 19 === 0 ? "👍" : "ع")).join("").slice(0, 500);
+  assert.doesNotThrow(() => b.mailtoHref(b.bookingDraft({ ...good, note }, "Asia/Muscat")), "mixed Arabic and emoji note " + seed);
+}
+// The cap holds with the longest allowed everything in a script that needs six encoded characters per letter.
+const arabic = "ع".repeat(80);
+const longest = b.bookingDraft({ ...good, name: arabic, company: arabic, phone: "٠".repeat(30), email: "a".repeat(100) + "@example.com", note: "ع".repeat(500) }, "America/Argentina/Buenos_Aires");
+assert.ok(b.mailtoHref(longest).length <= 2000, "longest Arabic booking stays under 2000: " + b.mailtoHref(longest).length);
+// Nothing the visitor typed is lost from the copy-paste version, and a shortened mailto says so.
+const longNote = "ع".repeat(500);
+const cut = b.bookingDraft({ ...good, note: longNote }, "Asia/Muscat");
+assert.equal(cut.shortened, true, "a shortened draft is flagged");
+assert.ok(cut.fullBody.includes(longNote), "fullBody keeps the whole note");
+assert.equal(b.bookingDraft(good, "Asia/Muscat").shortened, false);
+assert.equal(b.bookingDraft(good, "Asia/Muscat").fullBody, b.bookingDraft(good, "Asia/Muscat").body);
+// September: Intl spells it "Sept" in en-GB; a visitor in Muscat must still read as the same time.
+const sep = b.slotsFor("2026-09-06", muscat("2026-09-04", "10:00")).find(s => s.time === "10:00");
+assert.deepEqual(b.localLabel(sep, "Asia/Muscat"), { time: "10:00", dateLabel: "Sun 6 Sep", sameAsMuscat: true }, "September label matches");
+
 // Sender seam.
 assert.equal(bookingSender, mailtoSender);
 let navigated = "";

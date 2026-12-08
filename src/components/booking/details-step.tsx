@@ -42,9 +42,9 @@ export function DetailsStep({ value, errors, summaryRef, onChange }: Props) {
       <fieldset className="bk-fieldset bk-field" data-stagger-item data-invalid={errors.topic ? "true" : undefined} aria-describedby={errors.topic ? "bk-e-topic" : undefined}>
         <legend>What is it about?</legend>
         <div className="bk-topics">
-          {topics.map((t) => (
+          {topics.map((t, i) => (
             <label key={t} className="bk-topic">
-              <input type="radio" name="bk-topic" value={t} checked={value.topic === t} onChange={() => onChange("topic", t as Topic)} />
+              <input id={i === 0 ? "bk-f-topic" : undefined} type="radio" name="bk-topic" value={t} checked={value.topic === t} onChange={() => onChange("topic", t as Topic)} />
               <span>{t}</span>
             </label>
           ))}
