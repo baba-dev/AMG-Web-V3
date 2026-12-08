@@ -113,14 +113,24 @@ const measure=async page=>page.evaluate(()=>{
       assert.equal(animation,"none",project.slug+": reduced motion not respected");
       assert.equal(await page.locator("meta[property='og:title']").count(),1);
       check((await page.title()).includes(project.client),project.slug+": SEO title missing client");
-      // RootLayout publishes an Organization identity as well; select this
-      // page's own schema by type rather than relying on script order.
+      // RootLayout publishes Organization independently. W6 groups the
+      // project WebPage and BreadcrumbList in a JSON-LD graph.
       const structuredData=(await page.locator('script[type="application/ld+json"]').allTextContents())
-        .map(JSON.parse);
-      const schema=structuredData.find(item=>item["@type"]==="WebPage");
-      assert.ok(schema,"Missing WebPage schema");
-      assert.equal(schema["@type"],"WebPage");
+        .map(JSON.parse)
+        .flatMap(item=>Array.isArray(item)?item:Array.isArray(item["@graph"])?item["@graph"]:[item]);
+      const pages=structuredData.filter(item=>item["@type"]==="WebPage");
+      assert.equal(pages.length,1,project.slug+": expected exactly one WebPage schema");
+      const schema=pages[0];
       check(schema.name.includes(project.client),project.slug+": schema lacks client");
+      const projectUrl="https://next.aiwamediagroup.com/work/"+project.slug;
+      assert.equal(schema.url,projectUrl,project.slug+": schema URL");
+      const breadcrumbs=structuredData.filter(item=>item["@type"]==="BreadcrumbList");
+      assert.equal(breadcrumbs.length,1,project.slug+": expected exactly one BreadcrumbList");
+      assert.deepEqual(breadcrumbs[0].itemListElement,[
+        {"@type":"ListItem",position:1,name:"Home",item:"https://next.aiwamediagroup.com/"},
+        {"@type":"ListItem",position:2,name:"Work",item:"https://next.aiwamediagroup.com/work/"},
+        {"@type":"ListItem",position:3,name:project.client,item:projectUrl},
+      ],project.slug+": breadcrumb structure and destinations");
       if(project.status==="limited"){
         const robots=await page.locator('meta[name="robots"]').getAttribute("content");
         check(robots?.includes("noindex"),"BEST incomplete story must not be indexed");
