@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const out="test-artifacts/work-case-studies";
-const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
+const viewports=[[1920,1080],[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
 const projects=[
  {slug:"mymo-express",client:"MYMO EXPRESS",deliverables:4,status:"documented"},
  {slug:"casabella-oman",client:"CASABELLA OMAN",deliverables:4,status:"documented"},
@@ -69,6 +69,21 @@ const measure=async page=>page.evaluate(()=>{
         project.slug+": invalid source link");
       const note=await page.locator("#case-media-description").innerText();
       check(/conceptual|editorial|original/i.test(note),project.slug+": art disclosure missing");
+      assert.equal(await page.locator(".case-evidence").count(),index<2?1:0,
+        project.slug+": archive evidence visibility");
+      const mediaNodes=page.locator("img[data-media-id]");
+      for(const image of await mediaNodes.all()){
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(node=>node.decode());
+      }
+      const media=await mediaNodes.evaluateAll(images=>images.map(image=>({
+        complete:image.complete,naturalWidth:image.naturalWidth,alt:image.alt,
+        provenance:image.dataset.mediaProvenance,srcset:image.getAttribute("srcset"),
+      })));
+      check(media.length>=(index<2?4:3)&&media.every(image=>image.complete&&image.naturalWidth>0&&image.alt.length>=40&&image.srcset),
+        project.slug+": broken or inaccessible media "+JSON.stringify(media));
+      check(media.some(image=>image.provenance==="conceptual-editorial-art"),project.slug+": conceptual provenance missing");
+      if(index<2)check(media.some(image=>image.provenance==="published-aiwa-archive"),project.slug+": archive provenance missing");
       const values=await measure(page);
       check(values.overflow<=2,project.slug+" at "+width+": page overflow "+values.overflow);
       check(values.headings.every(h=>h.box && h.box.width>0 &&
@@ -98,14 +113,24 @@ const measure=async page=>page.evaluate(()=>{
       assert.equal(animation,"none",project.slug+": reduced motion not respected");
       assert.equal(await page.locator("meta[property='og:title']").count(),1);
       check((await page.title()).includes(project.client),project.slug+": SEO title missing client");
-      // RootLayout publishes an Organization identity as well; select this
-      // page's own schema by type rather than relying on script order.
+      // RootLayout publishes Organization independently. W6 groups the
+      // project WebPage and BreadcrumbList in a JSON-LD graph.
       const structuredData=(await page.locator('script[type="application/ld+json"]').allTextContents())
-        .map(JSON.parse);
-      const schema=structuredData.find(item=>item["@type"]==="WebPage");
-      assert.ok(schema,"Missing WebPage schema");
-      assert.equal(schema["@type"],"WebPage");
+        .map(JSON.parse)
+        .flatMap(item=>Array.isArray(item)?item:Array.isArray(item["@graph"])?item["@graph"]:[item]);
+      const pages=structuredData.filter(item=>item["@type"]==="WebPage");
+      assert.equal(pages.length,1,project.slug+": expected exactly one WebPage schema");
+      const schema=pages[0];
       check(schema.name.includes(project.client),project.slug+": schema lacks client");
+      const projectUrl="https://next.aiwamediagroup.com/work/"+project.slug;
+      assert.equal(schema.url,projectUrl,project.slug+": schema URL");
+      const breadcrumbs=structuredData.filter(item=>item["@type"]==="BreadcrumbList");
+      assert.equal(breadcrumbs.length,1,project.slug+": expected exactly one BreadcrumbList");
+      assert.deepEqual(breadcrumbs[0].itemListElement,[
+        {"@type":"ListItem",position:1,name:"Home",item:"https://next.aiwamediagroup.com/"},
+        {"@type":"ListItem",position:2,name:"Work",item:"https://next.aiwamediagroup.com/work/"},
+        {"@type":"ListItem",position:3,name:project.client,item:projectUrl},
+      ],project.slug+": breadcrumb structure and destinations");
       if(project.status==="limited"){
         const robots=await page.locator('meta[name="robots"]').getAttribute("content");
         check(robots?.includes("noindex"),"BEST incomplete story must not be indexed");

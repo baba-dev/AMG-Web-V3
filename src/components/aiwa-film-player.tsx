@@ -69,8 +69,9 @@ export function AiwaFilmPlayer({
     if (open) {
       sourceFocusRef.current = document.activeElement as HTMLElement | null;
       previousOverflowRef.current = document.body.style.overflow;
-      setPlayerReady(false);
-      setLoaded(false);
+      queueMicrotask(() => {
+        if (generationRef.current === generation) { setPlayerReady(false); setLoaded(false); }
+      });
 
       if (!dialog.open) dialog.showModal();
       dialog.dataset.phase = "opening";
@@ -89,8 +90,9 @@ export function AiwaFilmPlayer({
         closeRef.current?.focus({ preventScroll: true });
       }).catch(() => {});
     } else if (dialog.open) {
-      setPlayerReady(false);
-      setLoaded(false);
+      queueMicrotask(() => {
+        if (generationRef.current === generation) { setPlayerReady(false); setLoaded(false); }
+      });
       dialog.dataset.phase = "closing";
       const toTransform = sourceTransform();
       const animation = panel.animate([

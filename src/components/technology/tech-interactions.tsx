@@ -14,7 +14,7 @@ export function TechnologyReel() {
   useEffect(()=>{
     const node=root.current;
     if(!node) return;
-    if(!("IntersectionObserver" in window)){setVisible(true);return;}
+    if(!("IntersectionObserver" in window)){queueMicrotask(()=>setVisible(true));return;}
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{threshold:0});
     observer.observe(node);
     return ()=>observer.disconnect();

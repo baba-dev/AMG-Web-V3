@@ -1,14 +1,30 @@
-import { ArrowDown } from "lucide-react";
-import { workProjects } from "@/lib/work/projects";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { getWorkProject } from "@/lib/work/projects";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
-import { WorkHeroFrame } from "@/components/work-hero-frame";
+import { WorkHeroFrame, type WorkHeroItem } from "@/components/work-hero-frame";
+import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
+import { WorkEnquiryLink } from "./work-enquiry-link";
 import "./work-hero.css";
 
-/** Project-first cinematic opening, with real document flow and no scroll hijack. */
+/** Curated examples, not a second project registry. Archive images are
+ * published Aiwa assets; the technology illustration is explicitly labelled. */
+const featured = ["mymo-express", "casabella-oman", "vitamin-phones"] as const;
+const items: WorkHeroItem[] = featured.map(slug => {
+  const project = getWorkProject(slug);
+  if (!project) throw new Error("Missing featured Work project: " + slug);
+  const media = authenticMediaForRole(project.media, "execution-showcase")
+    ?? mediaForRole(project.media, "landscape-cover");
+  const archive = media.provenance === "published-aiwa-archive";
+  return {
+    slug: project.slug, client: project.client, title: project.title,
+    discipline: project.discipline, description: project.shortDescription,
+    media,
+    source: archive ? "PUBLISHED AIWA ARCHIVE" : "CONCEPTUAL EDITORIAL ART",
+    archive,
+  };
+});
+
 export function WorkHero() {
-  const items = workProjects.map((project) => ({
-    slug: project.slug, client: project.client, artwork: project.artwork, alt: project.alt,
-  }));
   return (
     <section className="work-hero" aria-labelledby="work-opening-title" data-work-hero>
       <div className="work-hero__main work-page__gutter">
@@ -17,21 +33,15 @@ export function WorkHero() {
           <h1 id="work-opening-title">
             <span><span>IDEAS</span></span>
             <span><span>THAT MAKE</span></span>
-            <span className="work-hero__last">
-              <em>NOISE.</em>
-              <svg className="work-hero__scribble" viewBox="0 0 380 24" aria-hidden="true" focusable="false">
-                <path d="M3 17 Q177 -5 377 12 M57 23 Q235 4 347 16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" pathLength="1"/>
-              </svg>
-            </span>
+            <span className="work-hero__last"><em>NOISE.</em></span>
           </h1>
-          <p>Work with impact. Ideas with identity. Creative thinking made real for brands and businesses.</p>
+          <p>From identities that stand out to digital experiences that move businesses forward. Made in Muscat, built to be remembered.</p>
+          <div className="work-hero__actions">
+            <a className="work-hero__browse" href="#work-index">EXPLORE THE WORK <ArrowDown size={20} aria-hidden="true"/></a>
+            <WorkEnquiryLink context={{origin:"work"}} placement="work-hero" className="work-proof__link">START A PROJECT <ArrowUpRight size={18} aria-hidden="true"/></WorkEnquiryLink>
+          </div>
         </div>
         <WorkHeroFrame items={items}/>
-      </div>
-      <div className="work-hero__bottom work-page__gutter">
-        <a href="#work-index" aria-label="Explore the selected projects">
-          EXPLORE THE WORK <ArrowDown size={22} aria-hidden="true"/>
-        </a>
       </div>
     </section>
   );
