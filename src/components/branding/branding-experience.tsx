@@ -8,6 +8,7 @@ import { BrandingHero } from "./hero";
 import { CaseBlock } from "./case-block";
 import { IdentityDiagram } from "./identity-diagram";
 import { ProcessStrip } from "./process-strip";
+import { useReveal } from "./use-reveal";
 import "./branding.css";
 
 /** Branding: an identity-forming hero, then reader-first sections built on archive artwork and original motion graphics. */
@@ -38,14 +39,16 @@ export function BrandingExperience() {
   const fly = mode === "fly" && !failed;
   // No pin spacer here: once Lenis is up the layout is final, so the runtime can re-anchor or restore the reader's place.
   useEffect(() => { if (fly && lenis) pinReady(); }, [fly, lenis, pinReady]);
+  const rootRef = useRef<HTMLElement>(null);
+  useReveal(rootRef, fly && Boolean(lenis));
   return (
-    <section id={content.rootId} className="br-root" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
+    <section ref={rootRef} id={content.rootId} className="br-root" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">{content.headingText}</h1>
       <BrandingHero heroRef={heroRef} fly={fly} onFail={onFail} />
       <section id="idea" className="br-idea spec-pad" aria-labelledby="idea-heading">
         <span className="spec-kicker">{content.idea.kicker}</span>
         <h2 id="idea-heading">{content.idea.title}</h2>
-        <div className="br-idea__body">{content.idea.body.map(text => <p key={text}>{text}</p>)}</div>
+        <div className="br-idea__body" data-reveal="">{content.idea.body.map(text => <p key={text}>{text}</p>)}</div>
         <IdentityDiagram nodes={content.idea.nodes} />
       </section>
       {content.cases.map((block, i) => <CaseBlock key={block.id} block={block} side={i % 2 === 0 ? "left" : "right"} />)}

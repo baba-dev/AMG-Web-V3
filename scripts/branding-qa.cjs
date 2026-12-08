@@ -185,6 +185,70 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
     await context.close();
    }
   }
+
+  // --- Section 4: editorial motion and media
+  s4:{
+   if(skip(4))break s4;
+   const loops=page=>page.evaluate(()=>document.getAnimations().filter(a=>/^br-(pulse|draw|slide)$/.test(a.animationName||"")&&a.playState==="running").length);
+   const opacity=(page,selector)=>page.locator(selector).evaluateAll(nodes=>nodes.map(n=>Number(getComputedStyle(n).opacity)));
+   {
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?widgetdebug&stagedebug"});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__widgetDebug&&window.__widgetDebug.triggers()>0,null,{timeout:15000});
+    // reveals start hidden and end at rest
+    const before=await opacity(page,"#process [data-reveal]");
+    assert.ok(before.every(v=>v<1),"process steps wait below the fold: "+before.join(","));
+    await page.evaluate(()=>document.querySelector("#casabella").scrollIntoView());await settle(page);await page.waitForTimeout(1800);
+    assert.ok((await opacity(page,"#casabella [data-reveal]")).every(v=>v===1),"casabella has revealed");
+    await page.evaluate(()=>document.querySelector("#process").scrollIntoView());await settle(page);await page.waitForTimeout(2200);
+    assert.ok((await opacity(page,"#process [data-reveal]")).every(v=>v===1),"process has revealed");
+    // looping motion graphics and the pause control
+    assert.ok(await loops(page)>0,"loops run when motion is allowed");
+    const toggle=page.locator(".br-motion");
+    assert.equal(await toggle.getAttribute("aria-pressed"),"false");
+    await toggle.focus();await page.keyboard.press("Enter");
+    assert.equal(await toggle.getAttribute("aria-pressed"),"true","Enter pauses");
+    assert.equal(await page.locator("#process-loops").getAttribute("data-motion"),"paused");
+    assert.equal(await loops(page),0,"paused: no loops run");
+    await page.keyboard.press("Space");
+    assert.equal(await toggle.getAttribute("aria-pressed"),"false","Space resumes");
+    assert.ok(await loops(page)>0,"resumed: loops run");
+    // callouts: keyboard and pointer highlight the matching marker
+    const first=page.locator("#casabella .br-case__item").first();
+    await first.scrollIntoViewIfNeeded();await first.focus();
+    await page.keyboard.press("Enter");
+    assert.ok(await page.locator('#casabella [data-marker="logo"][data-active]').count()===1,"Enter highlights the marker");
+    assert.equal(await first.getAttribute("aria-pressed"),"true");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#casabella [data-marker][data-active]").count(),0,"pressing again clears it");
+    for(let i=0;i<4;i++)await page.keyboard.press("Tab");
+    assert.match(await page.evaluate(()=>document.activeElement.textContent.trim()),/READ THE CASE STUDY/i,"Tab order: four deliverables, then the case-study link");
+    const second=page.locator("#mymo .br-case__item").nth(1);
+    await second.scrollIntoViewIfNeeded();await second.hover();
+    assert.equal(await page.locator('#mymo [data-spoke="1"][data-active]').count(),1,"hover lights the matching channel spoke");
+    assert.equal(await overflow(page)<=0,true,"no horizontal overflow in fly mode");
+    // leaving fly mode removes every trigger and restores the resting state
+    await page.setViewportSize({width:600,height:900});await waitMode(page,"static");await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(()=>window.__widgetDebug.triggers()),0,"no ScrollTrigger left behind");
+    assert.ok((await opacity(page,"[data-reveal]")).every(v=>v===1),"static: everything at rest");
+    assert.deepEqual(errors,[],"page errors");
+    await context.close();
+   }
+   {
+    // reduced motion: nothing loops and every section is fully visible
+    const {context,page}=await open(browser,{width:390,height:844,reduced:true});
+    assert.equal(await loops(page),0,"reduced motion: no loops");
+    assert.ok((await opacity(page,"[data-reveal]")).every(v=>v===1),"reduced motion: everything visible");
+    assert.equal(await page.locator(".br-motion").isVisible(),false,"reduced motion: no pause control needed");
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:900,height:700});
+    await waitMode(page,"fly");
+    assert.ok(await overflow(page)<=0,"900x700 overflow");
+    await context.close();
+   }
+  }
   console.log("BRANDING_QA_PASS"+(only?" (section "+only+")":""));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

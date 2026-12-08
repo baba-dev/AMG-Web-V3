@@ -44,8 +44,10 @@
 .br-case figcaption { margin-top: 10px; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.4 var(--type-mono); letter-spacing: var(--tracking-label); }
 .br-case__text p { margin: 16px 0 0; color: var(--aiwa-paper-muted); font: 500 var(--type-body-large)/1.5 var(--type-body); }
 .br-case__list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 4px; }
-.br-case__list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: baseline; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--aiwa-paper-rule); font: 500 var(--type-body-size)/1.4 var(--type-body); }
-.br-case__list li:focus-visible, .br-case__list li[data-active] { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 2px; }
+.br-case__list li { border-top: 1px solid var(--aiwa-paper-rule); }
+.br-case__item { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: baseline; min-height: 44px; padding: 8px 4px; cursor: pointer; color: var(--aiwa-paper-ink); font: 500 var(--type-body-size)/1.4 var(--type-body); }
+.br-case__list li[data-active] .br-case__item { background: color-mix(in srgb, var(--spec-accent) 14%, transparent); }
+.br-case__item:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 2px; }
 .br-case__num { font: 500 var(--type-meta-size)/1 var(--type-mono); color: var(--aiwa-paper-muted); }
 .br-case__list strong { font-weight: 700; }
 .br-case__link { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; min-height: 44px; color: var(--aiwa-paper-ink); font: 500 var(--type-meta-size)/1 var(--type-mono); letter-spacing: var(--tracking-label); }
@@ -63,3 +65,29 @@
 
 .br-finale__line { margin: 0 0 24px; }
 .br-finale__note { margin: 24px 0 0; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.4 var(--type-mono); letter-spacing: var(--tracking-label); }
+
+.br-channels { display: block; width: 100%; max-width: 360px; height: auto; margin: 16px auto 0; color: var(--aiwa-paper-ink); }
+.br-channels [data-active] { opacity: 1; }
+.br-channels g:not([data-active]) { opacity: .7; }
+.br-channels circle[data-active] { transform-box: fill-box; transform-origin: center; transform: scale(1.12); }
+
+.br-process__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.br-motion { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; border: 1px solid var(--aiwa-paper-rule); border-radius: 999px; cursor: pointer; color: var(--aiwa-paper-ink); font: 500 var(--type-meta-size)/1 var(--type-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.br-motion:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 2px; }
+
+/* Looping motion graphics: one five-second period (the loopHz rate in src/lib/branding.ts). Never run under reduced motion. */
+.br-loop__draw, .br-channels__spoke { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .br-loop--1 .ip-fill { transform-box: fill-box; transform-origin: center; animation: br-pulse 5s ease-in-out infinite; }
+  .br-loop--2 .br-loop__draw { animation: br-draw 5s ease-in-out infinite; }
+  .br-loop--3 .ip-soft { animation: br-slide 5s ease-in-out infinite; }
+  .br-channels__spoke { animation: br-draw 1.2s ease-out both; } /* draws once, no loop */
+  [data-motion="paused"] .br-loop * { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .br-motion { display: none; } }
+@keyframes br-pulse { 0%, 100% { transform: scale(.7); } 50% { transform: scale(1.5); } }
+@keyframes br-draw { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes br-slide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-16px, -12px); } }
+.br-case__item strong { display: block; }
+.br-case__item span:last-child { color: var(--aiwa-paper-muted); }
+.br-case__item span:last-child strong { color: var(--aiwa-paper-ink); }
