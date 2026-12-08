@@ -25,7 +25,7 @@ export function SaasExplorer({ products }: { products: readonly SaasProduct[] })
     // Deep link from the homepage: /saas/?offering=menu-minute
     const wanted = new URLSearchParams(window.location.search).get("offering");
     const index = products.findIndex((item) => item.id === wanted);
-    if (index >= 0) { setActive(index); setTouched(true); }
+    if (index >= 0) queueMicrotask(() => { setActive(index); setTouched(true); });
   }, [products]);
 
   useEffect(() => {

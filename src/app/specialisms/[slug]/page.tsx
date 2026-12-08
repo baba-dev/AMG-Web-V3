@@ -144,7 +144,7 @@ export default async function SpecialismDetail({params}:Props){
      <header>
       <span className="spec-kicker">03 / CAPABILITIES</span>
       <h2 id="service-capabilities-heading" {...reveal()}>THE RIGHT<br/><em>TOOLS FOR IT.</em></h2>
-      <p>Capabilities are drawn from Aiwa's publicly described services; specific scope is agreed per project.</p>
+      <p>Capabilities are drawn from Aiwa’s publicly described services; specific scope is agreed per project.</p>
      </header>
      <ol>
       {service.capabilities.map((item,i)=><li key={item.name} {...reveal(i%2)}>
@@ -183,7 +183,7 @@ export default async function SpecialismDetail({params}:Props){
     </>}
 
     {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
-      <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa's published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
+      <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa’s published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
       <div>{service.sources.map(source=><a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
 
@@ -193,9 +193,9 @@ export default async function SpecialismDetail({params}:Props){
     </nav>
 
     {!isBespoke&&<section className="spec-detail__contact spec-pad" aria-labelledby="specialism-contact-heading">
-     <span className="spec-kicker">LET'S TALK ABOUT YOUR IDEA.</span>
+     <span className="spec-kicker">LET’S TALK ABOUT YOUR IDEA.</span>
      <h2 id="specialism-contact-heading">READY FOR<br/><em>THE NEXT MOVE?</em></h2>
-     <a href="/contact">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true"/></a>
+     <Link href="/contact">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true"/></Link>
     </section>}
    </main></Runtime>
   </div>;

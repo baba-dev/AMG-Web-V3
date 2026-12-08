@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { WorkGallery } from "@/components/work-gallery";
 import { WorkProcess } from "@/components/work-process";
@@ -44,7 +45,7 @@ export default function WorkDirectory() {
         </section>
         <section className="work-page__tech-callout work-page__gutter" aria-labelledby="work-tech-title" data-work-reveal>
           <div><span className="work-page__eyebrow">DEVELOPMENT / PRODUCTS / SYSTEMS</span><h2 id="work-tech-title">Beautifully<br/><em>engineered.</em></h2></div>
-          <div><p>Explore responsive websites, AI products, business software and the technology behind them.</p><a className="work-page__contact-link" href="/work/technology">TECHNOLOGY PORTFOLIO <ArrowUpRight size={23} aria-hidden="true"/></a></div>
+          <div><p>Explore responsive websites, AI products, business software and the technology behind them.</p><Link className="work-page__contact-link" href="/work/technology">TECHNOLOGY PORTFOLIO <ArrowUpRight size={23} aria-hidden="true"/></Link></div>
         </section>
         <WorkProcess />
         <section className="work-page__outro work-page__gutter" aria-labelledby="work-outro-title" data-work-reveal>
