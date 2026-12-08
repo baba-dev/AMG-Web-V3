@@ -35,7 +35,7 @@ export default function SiteTerms() {
         <p>Information on this portfolio is an introduction, not a
           quotation, contract or offer of a specific service.
           For proposals, formal terms or questions, use
-          {" "}<a href="https://aiwamediagroup.com/contact-us/">Aiwa&apos;s official contact page</a>.
+          {" "}<a href="/contact">Aiwa&apos;s official contact page</a>.
         </p>
       </article>
       </main>

@@ -73,17 +73,18 @@ export default async function SpecialismDetail({params}:Props){
   "@context":"https://schema.org","@type":"Service",
   name:service.name+" — Aiwa Media Group",
   description:service.lead,
+  url:siteUrl(servicePathForContent(slug)),
   provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/")},
   areaServed:{"@type":"Place",name:"Oman"},
-  ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"],url:siteUrl("/services/branding")}:{}),
-  ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"],url:siteUrl("/services/events")}:{}),
-  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"],url:siteUrl("/services/it-support")}:{}),
-  ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"],url:siteUrl("/services/development")}:{}),
+  ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
+  ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),
+  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"]}:{}),
+  ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"]}:{}),
  };
  return <div className={"aiwa-site spec-site spec-detail spec-detail--"+service.slug}
     style={vars} data-specialism={service.slug}>
    <script type="application/ld+json" dangerouslySetInnerHTML={{
-    __html:JSON.stringify(structured).replace(/</g,"\\u003c"),
+    __html:JSON.stringify({"@context":"https://schema.org","@graph":[structured,{"@type":"BreadcrumbList",itemListElement:[["Home","/"],["Services","/services"],[service.name,servicePathForContent(slug)]].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:siteUrl(path)}))}]}).replace(/</g,"\\u003c"),
    }}/>
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}

@@ -1,0 +1,24 @@
+import { iaRoutes as r, legacyRedirects, portfolioPath, projectPath, servicePath, serviceSlugs } from "./routes";
+import { projectRegistry } from "./work/project-registry";
+import { getEditorialStory } from "./work/case-studies";
+
+/** Public static HTML contract, used by export validation and future sitemap. */
+const staticRoutes = [
+  r.home, r.services, r.work, r.caseStudies, r.portfolio, portfolioPath("development"),
+  r.products, r.saas, r.about, r.clients, r.testimonials, r.contact, r.book, r.office,
+  r.resources, r.downloads, r.legal, r.privacy, r.terms,
+] as const;
+export const publishedRoutes = [
+  ...staticRoutes.map(path => ({ path, index: true })),
+  ...serviceSlugs.map(slug => ({ path: servicePath(slug), index: true })),
+  ...projectRegistry.map(record => ({
+    path: projectPath(record.slug),
+    index: record.kind === "technology" || getEditorialStory(record.slug)?.confidence === "documented",
+  })),
+];
+export const redirectEntries = [
+  ...Object.entries(legacyRedirects),
+  ...projectRegistry.filter(record => record.kind === "technology").map(record => [
+    "/work/technology/" + record.slug, projectPath(record.slug),
+  ] as const),
+];

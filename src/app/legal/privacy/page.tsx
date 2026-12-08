@@ -23,7 +23,7 @@ export default function PrivacyNotes() {
           They are not a replacement for the privacy terms of other websites
           that you choose to visit.</p>
         <h2>THE WEBSITE ITSELF</h2>
-        <p>This statically hosted portfolio has no built-in user accounts,
+        <p>This statically hosted portfolio has no built-in user accounts
           or checkout. Project enquiries and meeting requests use links and browser-generated email drafts; the site itself does not transmit the completed enquiry to a server.</p>
         <h2>BOOKING A MEETING</h2>
         <p>The Book a Meeting page collects your choices in your browser only. It

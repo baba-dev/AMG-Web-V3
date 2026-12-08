@@ -34,10 +34,10 @@ html.dark .contact-page{
   align-items:end;gap:clamp(26px,6vw,105px);
   margin:clamp(70px,9vw,140px) 0 clamp(90px,10vw,175px);
 }
-.contact-intro h2,.contact-office :is(h1,h2),.contact-outro h2{
+.contact-intro h2,.contact-office > :is(h1,h2),.contact-outro h2{
   margin:0;;;
 }
-.contact-intro h2 em,.contact-office :is(h1,h2) em,.contact-outro h2 em{
+.contact-intro h2 em,.contact-office > :is(h1,h2) em,.contact-outro h2 em{
   color:var(--contact-accent);;;
 }
 .contact-intro__aside{padding-bottom:10px;}
@@ -101,7 +101,7 @@ html.dark .contact-page{
   background:var(--contact-paper);color:var(--contact-ink);scroll-margin-top:83px;
   border-top:1px solid var(--contact-rule);
 }
-.contact-office :is(h1,h2){
+.contact-office > :is(h1,h2){
   margin:clamp(55px,7vw,115px) 0 clamp(50px,7vw,100px);;;
 }
 .contact-office__layout{
@@ -123,10 +123,10 @@ html.dark .contact-page{
 .contact-office__count{
   color:var(--contact-muted);;
 }
-.contact-office__details h3{
+.contact-office__details :is(h2,h3){
   margin:clamp(35px,5vw,75px) 0 18px;;;
 }
-.contact-office__details h3 span{color:var(--contact-accent);}
+.contact-office__details :is(h2,h3) span{color:var(--contact-accent);}
 .contact-office__details>p{
   max-width:380px;margin:0 0 35px;color:var(--contact-muted);;;
 }
@@ -174,7 +174,7 @@ html.dark .contact-page{
 
 @media(max-width:1100px){
   .contact-enquiries{grid-template-columns:minmax(230px,.85fr) minmax(0,1fr);}
-  .contact-office__details h3{;}
+  .contact-office__details :is(h2,h3){;}
 }
 @media(max-width:767px){
   .contact-page{--aiwa-gutter:17px;}
@@ -208,13 +208,13 @@ html.dark .contact-page{
   .contact-enquiries__panel p{;margin-block:25px;}
   .contact-enquiries__panel>a{;min-height:50px;}
   .contact-office{padding-block:75px 90px;}
-  .contact-office :is(h1,h2){;margin-block:50px 45px;}
+  .contact-office > :is(h1,h2){;margin-block:50px 45px;}
   .contact-office__layout{display:block;}
   .contact-office__map{height:clamp(340px,90vw,470px);min-height:0;}
   .contact-office__map-caption{font-size:10px;gap:8px}
   .contact-office__map-caption a{font-size:12px}
   .contact-office__details{padding:29px 0 36px;border-left:0;gap:0;}
-  .contact-office__details h3{;margin-block:48px 20px;}
+  .contact-office__details :is(h2,h3){;margin-block:48px 20px;}
   .contact-office__details>p{;margin-bottom:40px;}
   .contact-office__address{margin-bottom:32px;}
   .contact-office__bottom{;gap:12px;}
@@ -225,8 +225,8 @@ html.dark .contact-page{
 }
 @media(max-width:390px){
   .contact-intro h2{;}
-  .contact-office :is(h1,h2){;}
-  .contact-office__details h3{;}
+  .contact-office > :is(h1,h2){;}
+  .contact-office__details :is(h2,h3){;}
   .contact-outro h2{;}
 }
 @media(prefers-reduced-motion:reduce){
@@ -239,7 +239,7 @@ html.dark .contact-page{
 .contact-page[data-contact-motion="ready"] .contact-intro:not([data-entered="true"])
   :is(.contact-intro__top,.contact-intro__grid h2,.contact-intro__aside) ,
 .contact-page[data-contact-motion="ready"] .contact-office:not([data-entered="true"])
-  :is(.contact-office__eyebrows,.contact-office :is(h1,h2),.contact-office__details),
+  :is(.contact-office__eyebrows,.contact-office > :is(h1,h2),.contact-office__details),
 .contact-page[data-contact-motion="ready"] .contact-enquiries:not([data-entered="true"])
   :is(.contact-enquiries__tabs,.contact-enquiries__panel),
 .contact-page[data-contact-motion="ready"] .contact-outro:not([data-entered="true"]) > span,
@@ -317,8 +317,8 @@ html.dark .contact-page{
   }
 }
 .contact-intro__top,.contact-office__eyebrows{font:600 var(--type-eyebrow-size)/1.3 var(--type-body);letter-spacing:var(--tracking-label);}
-.contact-intro h2,.contact-office :is(h1,h2),.contact-outro h2{font:400 var(--type-contact-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);}
-.contact-intro h2 em,.contact-office :is(h1,h2) em,.contact-outro h2 em{font:italic 900 1em/.94 var(--type-emphasis);letter-spacing:-.045em;}
+.contact-intro h2,.contact-office > :is(h1,h2),.contact-outro h2{font:400 var(--type-contact-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);}
+.contact-intro h2 em,.contact-office > :is(h1,h2) em,.contact-outro h2 em{font:italic 900 1em/.94 var(--type-emphasis);letter-spacing:-.045em;}
 .contact-intro__aside p{font:400 var(--type-body-large)/var(--leading-body) var(--type-body);letter-spacing:var(--tracking-body);}
 .contact-intro__primary,.contact-enquiries__panel>a{font:700 var(--type-ui-size)/1.2 var(--type-body);}
 .contact-enquiries__tabs button>span:first-child{font:500 var(--type-meta-size)/1.2 var(--type-mono);}
@@ -327,7 +327,7 @@ html.dark .contact-page{
 .contact-enquiries__panel h3{font:400 var(--type-contact-panel)/1.02 var(--type-display);letter-spacing:var(--tracking-display);}
 .contact-enquiries__panel p{font:400 var(--type-body-size)/var(--leading-body) var(--type-body);}
 .contact-office__count{font:500 var(--type-meta-size)/1.3 var(--type-mono);}
-.contact-office__details h3{font:400 var(--type-contact-office)/.94 var(--type-display);letter-spacing:var(--tracking-display);}
+.contact-office__details :is(h2,h3){font:400 var(--type-contact-office)/.94 var(--type-display);letter-spacing:var(--tracking-display);}
 .contact-office__details>p{font:400 var(--type-body-size)/var(--leading-body) var(--type-body);letter-spacing:var(--tracking-body);}
 .contact-office__address>span{font:600 var(--type-eyebrow-size)/1.3 var(--type-body);}
 .contact-office__address address{font:400 var(--type-body-size)/var(--leading-body) var(--type-body);font-style:normal;}
@@ -338,11 +338,11 @@ html.dark .contact-page{
 .contact-page{font-family:var(--type-body);font-synthesis:none}
 .contact-intro,.contact-office{padding-block:clamp(64px,8vw,140px)}
 .contact-intro__grid{margin-block:clamp(48px,6vw,100px)}
-.contact-office :is(h1,h2){margin-block:clamp(40px,6vw,95px)}
+.contact-office > :is(h1,h2){margin-block:clamp(40px,6vw,95px)}
 .contact-enquiries__panel h3{overflow-wrap:break-word;max-width:16ch}
 .contact-enquiries__panel p{max-width:48ch}
 .contact-enquiries__tabs strong{min-width:0;overflow-wrap:anywhere}
-.contact-office__details h3{overflow-wrap:break-word}
+.contact-office__details :is(h2,h3){overflow-wrap:break-word}
 .contact-office__details{min-width:0}
 .contact-intro__primary,.contact-enquiries__panel>a,.contact-outro>a{gap:clamp(20px,4vw,60px)}
 .contact-outro{min-height:clamp(440px,65vh,800px);padding-block:clamp(65px,8vw,140px)}

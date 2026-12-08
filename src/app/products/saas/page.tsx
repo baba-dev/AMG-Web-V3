@@ -90,8 +90,8 @@ export default function SaasPage() {
             })}
           </ol>
           <div className="saas-custom__links">
-            <Link href="/specialisms/tech" className="saas-link">EXPLORE DEVELOPMENT <ArrowUpRight size={20} aria-hidden="true"/></Link>
-            <Link href="/work/technology" className="saas-link saas-link--quiet">SEE WHAT WE HAVE BUILT <ArrowUpRight size={20} aria-hidden="true"/></Link>
+            <Link href="/services/development" className="saas-link">EXPLORE DEVELOPMENT <ArrowUpRight size={20} aria-hidden="true"/></Link>
+            <Link href="/portfolio/development" className="saas-link saas-link--quiet">SEE WHAT WE HAVE BUILT <ArrowUpRight size={20} aria-hidden="true"/></Link>
           </div>
         </section>
 

@@ -13,7 +13,7 @@ export function WorkTrust() {
     <section className="work-trust work-page__gutter" aria-labelledby="work-trust-title">
       <div className="work-trust__intro">
         <h2 id="work-trust-title">Good company.</h2>
-        <Link href="/work/clients" className="work-proof__link">CLIENT DIRECTORY <ArrowUpRight size={19} aria-hidden="true"/></Link>
+        <Link href="/about/clients" className="work-proof__link">CLIENT DIRECTORY <ArrowUpRight size={19} aria-hidden="true"/></Link>
       </div>
       <ul className="work-trust__names" aria-label="Selected brands from our published work">
         {selected.map(project => <li key={project.slug}><Link href={"/work/" + project.slug}>{project.client}<ArrowUpRight size={15} aria-hidden="true"/></Link></li>)}
@@ -59,16 +59,16 @@ export function WorkTechnology() {
         <span className="work-page__eyebrow">DEVELOPMENT / PRODUCTS / SYSTEMS</span>
         <h2 id="work-tech-title">Beautifully<br/><em>engineered.</em></h2>
         <p>From responsive websites to software and AI-powered workflows, we bring design and engineering together to build useful digital experiences.</p>
-        <Link className="work-page__contact-link" href="/work/technology">TECHNOLOGY PORTFOLIO <ArrowUpRight size={23} aria-hidden="true"/></Link>
+        <Link className="work-page__contact-link" href="/portfolio/development">TECHNOLOGY PORTFOLIO <ArrowUpRight size={23} aria-hidden="true"/></Link>
       </div>
       <figure className="work-tech__feature">
-        <Link className="work-tech__visual" href={"/work/technology/" + project.slug} aria-label={"Explore " + project.name}>
+        <Link className="work-tech__visual" href={"/work/" + project.slug} aria-label={"Explore " + project.name}>
           <div className="work-tech__desktop"><TechImage project={project} device="desktop" sizes="(max-width: 767px) 76vw, 40vw"/></div>
           <div className="work-tech__mobile"><TechImage project={project} device="mobile" sizes="(max-width: 767px) 24vw, 13vw"/></div>
         </Link>
         <figcaption>
           <div><span className="work-page__eyebrow">AIWA PRODUCT / PUBLIC WEBSITE CAPTURES</span><h3>{project.name}</h3><p>{project.description}</p></div>
-          <Link className="work-proof__link" href={"/work/technology/" + project.slug}>VIEW PRODUCT <ArrowUpRight size={19} aria-hidden="true"/></Link>
+          <Link className="work-proof__link" href={"/work/" + project.slug}>VIEW PRODUCT <ArrowUpRight size={19} aria-hidden="true"/></Link>
         </figcaption>
       </figure>
     </section>

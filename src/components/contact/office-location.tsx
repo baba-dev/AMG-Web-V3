@@ -8,6 +8,7 @@ const officeMapDirections = "https://www.google.com/maps/dir/?api=1&destination=
 
 export function OfficeLocation({ standalone = false }: { standalone?: boolean }) {
   const Heading = standalone ? "h1" : "h2";
+  const Subheading = standalone ? "h2" : "h3";
   return (
     <section className="contact-office contact-pad" id="contact-office" data-contact-reveal aria-labelledby="contact-office-title">
           <div className="contact-office__eyebrows">
@@ -30,7 +31,7 @@ export function OfficeLocation({ standalone = false }: { standalone?: boolean })
             </div>
             <div className="contact-office__details">
               <span className="contact-office__count">01 / 01 — OUR OFFICE</span>
-              <h3>MUSCAT<span>.</span></h3>
+              <Subheading>MUSCAT<span>.</span></Subheading>
               <p>Where our ideas begin. Reach out, come say hello, or find us in the heart of Oman.</p>
               <div className="contact-office__address">
                 <span>FIND US AT</span>

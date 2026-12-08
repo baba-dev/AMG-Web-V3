@@ -1,5 +1,5 @@
 /**
- * IA 2.0 URL contract. Planned paths are not published until their App Router
+ * IA 2.0 URL contract. Reserved paths are not published until their App Router
  * pages, content and export checks exist. Keep canonical URL policy separate
  * from navigation so dormant routes never accidentally become public.
  */
@@ -25,6 +25,7 @@ export const iaRoutes = {
   office: "/contact/office",
   resources: "/resources",
   downloads: "/resources/downloads",
+  legal: "/legal",
   privacy: "/legal/privacy",
   terms: "/legal/terms",
 } as const;
@@ -36,8 +37,8 @@ export function projectPath(slug: string) {
   return `/work/${slug}` as const;
 }
 
-/** Explicit aliases; activated only when the corresponding destination ships. */
-export const plannedRedirects = {
+/** Exact legacy aliases; corresponding targets are verified after export. */
+export const legacyRedirects = {
   "/specialisms": iaRoutes.services,
   "/specialisms/creatives": servicePath("creative-production"),
   "/specialisms/marketing": servicePath("marketing"),
