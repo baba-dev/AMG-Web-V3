@@ -16,6 +16,7 @@ const records=[
  ["marketing","MARKETING",2],
  ["it-support","IT SUPPORT",0],
  ["events","EVENTS",0],
+ ["branding","BRANDING",0],
 ];
 fs.mkdirSync(output,{recursive:true});
 const check=(v,message)=>assert.ok(v,message);
@@ -59,7 +60,7 @@ const sample=async page=>page.evaluate(()=>{
     assert.equal(await page.locator("[data-specialism-card]").count(),6,width+": cards");
     assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "#", "/specialisms/events"],width+": wrong project href order");
+      ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "/specialisms/branding", "/specialisms/events"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
@@ -112,8 +113,8 @@ const sample=async page=>page.evaluate(()=>{
         check((await sample(page)).overflow<=2,width+"/tech: horizontal overflow");
         continue;
       }
-      if(slug==="it-support"||slug==="events"){
-        const bespoke={"it-support":"it support",events:"events"}[slug];
+      if(slug==="it-support"||slug==="events"||slug==="branding"){
+        const bespoke={"it-support":"it support",events:"events",branding:"branding"}[slug];
         assert.equal(await page.locator("#"+slug).count(),1,width+"/"+slug+": experience present");
         const schemas=(await page.locator('script[type="application/ld+json"]').allTextContents()).map(text=>JSON.parse(text));
         const schema=schemas.find(item=>item["@type"]==="Service");
@@ -176,6 +177,7 @@ const sample=async page=>page.evaluate(()=>{
       check((await page.title()).toLowerCase().includes(slug),slug+": page title missing");
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href")!==null,true);
       if(slug==="sports")assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/events\/?$/,"sports canonical must point to events");
+      if(slug==="global")assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/branding\/?$/,"global canonical must point to branding");
       if(slug==="social")assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/marketing\/?$/,"social canonical must point to marketing");
       const state=await sample(page);
       check(state.overflow<=2,width+"/"+slug+": horizontal overflow "+state.overflow);
@@ -239,7 +241,7 @@ const sample=async page=>page.evaluate(()=>{
   const homePage=await home.newPage();
   await homePage.goto(origin+"/",{waitUntil:"domcontentloaded"});
   assert.deepEqual(await homePage.locator(".aiwa-specialisms__row").evaluateAll(nodes=>nodes.map(x=>x.getAttribute("href"))),
-    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "#", "/specialisms/events"],"Homepage must link completed Creatives and Development pages");
+    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "/specialisms/branding", "/specialisms/events"],"Homepage must link completed Creatives and Development pages");
   assert.equal(await homePage.locator(".aiwa-specialisms__all").getAttribute("href"),"#");
   assert.equal(await homePage.locator('#aiwa-mega-panel-creatives a[href="/specialisms/creatives"]').first().getAttribute("href"),"/specialisms/creatives");
   await home.close();
@@ -296,6 +298,6 @@ const sample=async page=>page.evaluate(()=>{
   assert.equal(await noJsPage.locator("[data-no-verified-case-study]").count(),1);
   await noJs.close();
   fs.writeFileSync(output+"/measurements.json",JSON.stringify(measurements,null,2));
-  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:11,viewports:viewports.length,serviceChecks:measurements.length}));
+  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:12,viewports:viewports.length,serviceChecks:measurements.length}));
  }finally{await browser.close();}
 })().catch(err=>{console.error("AIWA_SPECIALISMS_P2C_FAIL",err);process.exitCode=1;});

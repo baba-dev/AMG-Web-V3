@@ -11,7 +11,7 @@
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -302,6 +302,31 @@ export const specialisms = [
     workSlugs:[],
     evidenceNote:"Service scope follows Aiwa's published event offering; scope is agreed for each event.",
     sources:[{label:"Aiwa event and esports offering",href:"https://aiwamediagroup.com/event-planning/"}],
+  },
+  {
+    slug:"branding",name:"Branding",index:11,kicker:"BRANDING / MUSCAT",
+    headline:["IDENTITY","WITH INTENT."],
+    title:"Distinctive visual identities and consistent brand expression.",
+    lead:"Identity that holds together from the first mark to the last printed detail, shaped for the places a brand needs to be seen.",
+    position:"IDENTITY WITH INTENT.",
+    question:"What keeps a brand recognizable everywhere?",
+    answer:"A clear identity and a consistent system: one visual language that adapts to each format without losing itself. Aiwa's published branding work covers logo design, brand identity, theme design, brand guidelines and printed applications.",
+    art:"/media/specialisms/consumer.svg",
+    alt:"Original conceptual illustration of an identity system taking shape",
+    accent:"#cb9e6c",ink:"#2b2012",
+    approach:[
+      {name:"UNDERSTAND THE CONTEXT",copy:"Learn the audience, the market and the meaning behind the message before creative execution."},
+      {name:"FIND THE COMMON THREAD",copy:"Develop a recognizable voice and visual language with room for different channels."},
+      {name:"ADAPT THE EXPRESSION",copy:"Shape the format for the places a brand actually needs to be seen."},
+    ],
+    capabilities:[
+      {name:"Brand consistency",copy:"Keep identities and creative systems coherent across formats."},
+      {name:"Multichannel content",copy:"Plan adaptable visual and written material for relevant channels."},
+      {name:"Regional perspective",copy:"Create from Aiwa's Muscat base with an eye on wider audiences."},
+    ],
+    workSlugs:["casabella-oman","mymo-express"],
+    evidenceNote:"Scope follows Aiwa's published branding work; scope is agreed for each identity.",
+    sources:[{label:"Client and branding records",href:"https://aiwamediagroup.com/branding/"},{label:"Published case-study index",href:"https://aiwamediagroup.com/case-study/"}],
   },
 ] as const satisfies readonly Specialism[];
 
