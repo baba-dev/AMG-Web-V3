@@ -22,7 +22,7 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
   s1:{
    if(skip(1))break s1;
    {const html=require("fs").readFileSync(require("path").join(__dirname,"..","out","index.html"),"utf8");
-    assert.ok(/href="\/specialisms\/branding"[^>]*>[\s\S]{0,400}?Brand &amp; Identity|Brand &amp; Identity[\s\S]{0,600}?href="\/specialisms\/branding"|href="\/specialisms\/branding"[\s\S]{0,600}?Brand &amp; Identity/.test(html),"mega-menu Brand & Identity entry links to Branding");}
+    assert.ok(/href="\/services\/branding"[^>]*>[\s\S]{0,400}?Brand &amp; Identity|Brand &amp; Identity[\s\S]{0,600}?href="\/services\/branding"|href="\/services\/branding"[\s\S]{0,600}?Brand &amp; Identity/.test(html),"mega-menu Brand & Identity entry links to Branding");}
    for(const [width,height] of [[390,844],[320,700]]) for(const scheme of ["light","dark"]){
     const tag=width+" "+scheme;
     const {context,page,errors}=await open(browser,{width,height,scheme,reduced:true});
