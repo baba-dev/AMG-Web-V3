@@ -1,3 +1,6 @@
+/* The runtime re-anchors the reader's place when the hero swaps between its fly and static layouts; the browser's own scroll anchoring would correct it a second time. */
+.spec-detail--branding { overflow-anchor: none; }
+
 /* Branding. Chrome uses the canonical paper tokens and the page accent (--spec-accent); art uses theme ink plus that accent. */
 .br-root { background: var(--aiwa-paper); color: var(--aiwa-paper-ink); }
 .br-root h2 { margin: 12px 0 0; font: 400 var(--type-display-m)/.95 var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; text-wrap: balance; }
@@ -7,6 +10,13 @@
 .br-hero__headline { margin: 18px 0 0; display: flex; flex-direction: column; font: 400 var(--type-display-l)/.92 var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
 .br-hero__headline em { font: italic 900 1em/.92 var(--type-emphasis); letter-spacing: -.045em; color: var(--spec-accent); }
 .light .br-hero__headline em { color: color-mix(in srgb, var(--spec-accent) 52%, #000); }
+.br-hero--fly { display: block; position: relative; height: calc(150svh - 84px); padding: 0; }
+.br-hero__sticky { position: sticky; top: 84px; height: calc(100svh - 84px); display: flex; align-items: center; overflow: clip; }
+.br-hero__canvas { position: absolute; inset: 0; }
+.br-hero__canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.br-hero__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--aiwa-paper) 94%, transparent) 0%, color-mix(in srgb, var(--aiwa-paper) 80%, transparent) 36%, transparent 62%); }
+.br-hero--fly .br-hero__text { position: relative; z-index: 2; max-width: min(720px, 56vw); padding-block: 0; }
+.br-hero__cue { display: inline-block; margin-top: 32px; font: 500 var(--type-meta-size)/1 var(--type-mono); letter-spacing: var(--tracking-label); color: var(--aiwa-paper-muted); }
 .br-hero__lead { margin: 20px 0 0; color: var(--aiwa-paper-muted); font: 500 var(--type-body-large)/1.45 var(--type-body); }
 .br-poster { display: block; width: 100%; height: auto; max-height: 70svh; color: var(--aiwa-paper-ink); }
 .br-poster__cell { fill: none; stroke: var(--aiwa-paper-rule); stroke-width: 2; }

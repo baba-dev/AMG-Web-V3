@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { register } from "node:module";
 register("./ts-extless-loader.mjs", import.meta.url);
 const { brandingContent: c, brandingRates, flashRatesHz, brandingBudget, brandingView, brandingCameraAt, brandingMarkExtent } = await import("../src/lib/branding.ts");
@@ -61,4 +61,10 @@ for (const aspect of [16 / 9, 4 / 3, 1366 / 768, 900 / 700, 2560 / 1300]) {
     }
   }
 }
+// Mechanical guard: no literal multiplier of time in the hero shaders exceeds 3.
+const shaderSource = readFileSync(new URL("../src/components/branding/scene/shaders.ts", import.meta.url), "utf8");
+const multipliers = [...shaderSource.matchAll(/(?:uTime|\bt)\s*\*\s*(\d*\.?\d+)|(\d*\.?\d+)\s*\*\s*(?:uTime|\bt)\b/g)].map(m => Number(m[1] ?? m[2]));
+assert.ok(multipliers.every(k => k <= 3), "time multipliers in shaders stay at or below 3: " + multipliers.join(", "));
+// Every rate the shaders use is a uniform fed from brandingRates.
+for (const u of ["uDriftHz", "uMorphHz", "uShimmerHz"]) assert.ok(shaderSource.includes(u), u + " used by the shader");
 console.log("BRANDING_DATA_PASS");

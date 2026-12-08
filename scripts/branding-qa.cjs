@@ -2,6 +2,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
+const {PNG}=require("pngjs");
 const createStageQaHelpers=require("./lib/stage-qa-helpers.cjs");
 
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
@@ -14,7 +15,7 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
  const helpers=createStageQaHelpers({origin,rootId:"branding",defaultPath:path});
- const {open,overflow}=helpers;
+ const {open,overflow,waitMode,settle,canvasShot,diffPixels,frames}=helpers;
  const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
  try{
   // --- Section 1: static tree
@@ -62,6 +63,127 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
    const pager=await page.locator(".spec-detail__pager a").evaluateAll(a=>a.map(x=>x.getAttribute("href")));
    assert.deepEqual(pager,["/specialisms/events","/specialisms/global"],"pager neighbours");
    await context.close();
+  }
+
+  // --- Section 2: hero shell
+  s2:{
+   if(skip(2))break s2;
+   const {context,page,errors}=await open(browser,{width:1366,height:768,path:path+"?stagedebug"});
+   await waitMode(page,"fly");
+   const hero=page.locator(".br-hero--fly");
+   assert.equal(await hero.count(),1,"fly hero present");
+   const height=await hero.evaluate(n=>n.getBoundingClientRect().height);
+   assert.ok(Math.abs(height-(768*1.5-84))<=2,"fly hero is one and a half screens tall below the header: "+height);
+   assert.equal(await page.locator("h1").count(),1,"a single h1");
+   assert.equal(await page.locator("#branding .br-hero__headline").count(),1,"headline appears once");
+   assert.equal(await page.locator("#branding .br-poster").count(),0,"no static poster in fly mode");
+   await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
+   assert.equal(await page.locator('[data-control-room] canvas[aria-hidden="true"], [data-control-room][aria-hidden="true"] canvas').count(),1,"canvas hidden from assistive technology");
+   const y0=(await page.locator(".br-hero__text").boundingBox()).y;
+   await page.evaluate(()=>scrollTo(0,300));await settle(page);
+   const y1=(await page.locator(".br-hero__text").boundingBox()).y;
+   assert.ok(Math.abs(y1-y0)<=2,"hero text stays in place while the mark spreads into the grid (sticky): "+y0+" -> "+y1);
+   await page.evaluate(h=>scrollTo(0,h+120),height);await settle(page);
+   const idea=await page.locator("#idea h2").boundingBox();
+   assert.ok(idea.y>=0&&idea.y<768,"the idea section follows the hero: "+idea.y);
+   assert.deepEqual(errors,[],"page errors");
+   await context.close();
+  }
+
+  // --- Section 3: hero engine
+  s3:{
+   if(skip(3))break s3;
+   const hideText=page=>page.addStyleTag({content:".br-hero__text{visibility:hidden!important}"});
+   const travel=page=>page.evaluate(()=>{const h=document.querySelector(".br-hero--fly");return h.offsetHeight-(innerHeight-84);});
+   const contrast=async(page,selector)=>{
+    const handle=page.locator(selector);
+    const rect=await handle.boundingBox();
+    const textRgb=await handle.evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).slice(0,3).map(Number));
+    const style=await page.addStyleTag({content:".br-hero__text{visibility:hidden!important}"});
+    const png=PNG.sync.read(await page.screenshot({clip:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}}));
+    await style.evaluate(n=>n.remove());
+    const lum=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+    const L=(r,g,b)=>.2126*lum(r)+.7152*lum(g)+.0722*lum(b);
+    const textL=L(...textRgb),pix=[];
+    for(let k=0;k<png.data.length;k+=4)pix.push(L(png.data[k],png.data[k+1],png.data[k+2]));
+    pix.sort((a,b)=>a-b);
+    const worst=textL>.5?pix[Math.floor(pix.length*.97)]:pix[Math.floor(pix.length*.03)];
+    return (Math.max(textL,worst)+.05)/(Math.min(textL,worst)+.05);
+   };
+   for(const scheme of ["dark","light"]){
+    const tag="1440 "+scheme;
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:path+"?stagedebug"});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
+    await page.waitForTimeout(3600); // the intro takes about three seconds
+    const a=await frames(page);await page.waitForTimeout(500);
+    assert.ok(await frames(page)>a,tag+": render loop runs");
+    for(const p of [0,1]){
+     await page.evaluate(y=>scrollTo(0,y),Math.round(p*await travel(page)));await settle(page);await page.waitForTimeout(1500);
+     for(const selector of [".br-hero__headline em",".br-hero__lead"]){
+      const ratio=await contrast(page,selector);
+      assert.ok(ratio>=4.5,tag+": "+selector+" contrast "+ratio.toFixed(2)+" at p="+p);
+     }
+    }
+    await page.evaluate(()=>scrollTo(0,0));await settle(page);await page.waitForTimeout(1500);
+    await hideText(page);
+    const mark=await canvasShot(page);
+    assert.ok(mark.deviant>400,tag+": the mark is drawn (non-blank): "+mark.deviant);
+    await page.screenshot({path:output+"/hero-"+scheme+"-mark.png"});
+    await page.evaluate(async()=>{scrollTo(0,document.querySelector(".br-hero--fly").offsetHeight-(innerHeight-84));});await settle(page);await page.waitForTimeout(1500);
+    const grid=await canvasShot(page);
+    assert.ok(diffPixels(mark,grid)>800,tag+": the grid differs from the mark: "+diffPixels(mark,grid));
+    await page.screenshot({path:output+"/hero-"+scheme+"-grid.png"});
+    const dbg=await page.evaluate(()=>({dc:window.__stageDebug.drawCallsMeasured(),match:window.__stageDebug.declaredCountsMatch(),errs:window.__stageDebug.glErrors(),canvases:window.__stageDebug.canvases()}));
+    assert.ok(dbg.dc>=1&&dbg.dc<=8,tag+": draw calls "+dbg.dc);
+    assert.ok(dbg.match,tag+": declared counts match");
+    assert.equal(dbg.errs,0,tag+": GL errors");
+    assert.equal(dbg.canvases,1,tag+": one canvas");
+    // offscreen: the loop stops once the hero has scrolled away, and resumes on return
+    await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await settle(page);await page.waitForTimeout(600);
+    const off=await frames(page);await page.waitForTimeout(600);
+    assert.equal(await frames(page),off,tag+": offscreen render loop stops");
+    await page.evaluate(()=>scrollTo(0,0));await settle(page);await page.waitForTimeout(500);
+    const back=await frames(page);await page.waitForTimeout(500);
+    assert.ok(await frames(page)>back,tag+": render loop resumes");
+    assert.deepEqual(errors,[],tag+": page errors");
+    await context.close();
+   }
+   {
+    // hidden tab
+    const {context,page}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
+    await page.evaluate(()=>{Object.defineProperty(document,"hidden",{get:()=>true,configurable:true});document.dispatchEvent(new Event("visibilitychange"));});
+    await page.waitForTimeout(500);
+    const a=await frames(page);await page.waitForTimeout(600);
+    assert.equal(await frames(page),a,"hidden tab: render loop stops");
+    await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));});
+    await page.waitForTimeout(500);
+    const b=await frames(page);await page.waitForTimeout(500);
+    assert.ok(await frames(page)>b,"visible again: render loop resumes");
+    await context.close();
+   }
+   {
+    // crossing the 900x700 gate repeatedly leaks nothing and keeps the reader's place
+    const {context,page}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
+    await page.evaluate(()=>document.querySelector("#casabella").scrollIntoView());await settle(page);
+    const before=(await page.locator("#casabella").boundingBox()).y;
+    for(let i=0;i<4;i++){
+     await page.setViewportSize({width:600,height:900});await waitMode(page,"static");
+     await page.waitForFunction(()=>window.__stageDebug.canvases()===0,null,{timeout:8000});
+     await page.setViewportSize({width:1440,height:900});await waitMode(page,"fly");
+     await page.waitForFunction(()=>window.__stageDebug.canvases()===1,null,{timeout:15000});
+    }
+    await settle(page);
+    const after=(await page.locator("#casabella").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=200,"reader's place kept across mode changes: "+before+" -> "+after);
+    const live=await page.evaluate(()=>window.__stageDebug.created()-window.__stageDebug.disposed());
+    assert.ok(live<=1,"no leaked GL contexts after repeated crossings: "+live);
+    await context.close();
+   }
   }
   console.log("BRANDING_QA_PASS"+(only?" (section "+only+")":""));
  }finally{await browser.close();}

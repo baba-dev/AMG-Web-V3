@@ -95,13 +95,13 @@ export const brandingRates = {
 export const flashRatesHz: readonly number[] = Object.values(brandingRates);
 
 export const brandingBudget: SceneBudget = { instancesPerCluster: 1500, totalInstances: 1500, drawCalls: 8, maxDpr: 1.5 };
-export const brandingView: SceneView = { fovDeg: 40, shiftX: -0.25, near: 0.1, far: 120 };
+export const brandingView: SceneView = { fovDeg: 40, shiftX: -0.38, near: 0.1, far: 120 };
 
 /** Extremes of everything the hero draws (the mark and the 3x3 grid around it); the framing check projects these. */
 export const brandingMarkExtent: readonly Vec3[] = [[-3.2, -3.2, 0], [3.2, -3.2, 0], [3.2, 3.2, 0], [-3.2, 3.2, 0]];
 
 const keyframes: readonly CameraKeyframe[] = [
-  { at: 0, position: [0, 0, 15], target: [0, 0, 0] },
-  { at: 1, position: [1.2, 0.8, 13.5], target: [0, 0, 0] },
+  { at: 0, position: [0, 0, 17], target: [0, 0, 0] },
+  { at: 1, position: [1.2, 0.8, 15.5], target: [0, 0, 0] },
 ];
 export const brandingCameraAt = makeCameraPath(keyframes);
