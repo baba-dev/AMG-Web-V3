@@ -27,6 +27,12 @@ export function renderSearchHeaders(policy = searchPolicy()) {
   if (!policy.enabled) rules.push("/*\n  X-Robots-Tag: noindex, nofollow");
   // Cloudflare preview builds also receive a platform-level noindex header.
   rules.push("https://:project.pages.dev/*\n  X-Robots-Tag: noindex","https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex");
+  // Defense in depth during the apex cutover: an alternate hostname is never
+  // eligible for indexing, even before the host redirect is activated.
+  if (policy.origin === "https://aiwamediagroup.com" || policy.origin === "https://www.aiwamediagroup.com") {
+    const alternate = policy.origin === "https://aiwamediagroup.com" ? "https://www.aiwamediagroup.com" : "https://aiwamediagroup.com";
+    rules.push("https://next.aiwamediagroup.com/*\n  X-Robots-Tag: noindex", alternate+"/*\n  X-Robots-Tag: noindex");
+  }
   // Brochures are downloadable, but not individually submitted until approved.
   rules.push("/downloads/brochures/*\n  X-Robots-Tag: noindex");
   return rules.join("\n\n") + "\n";

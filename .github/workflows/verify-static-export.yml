@@ -44,6 +44,7 @@ jobs:
           node scripts/booking-data-check.mjs
           node scripts/ia-route-data-check.mjs
           node scripts/seo-policy-data-check.mjs
+          node scripts/migration-data-check.mjs
       - name: Build static site
         run: npm run build
       - name: Verify public Pages output
@@ -52,6 +53,7 @@ jobs:
           test -d out/_next/static
           node scripts/ia-export-check.mjs
           node scripts/seo-export-check.mjs
+          node scripts/migration-preflight.mjs --inventory
           for file in aiwa-creators-brochure-en-ar bababuilds-erp-sales-brochure menuminute-restaurant-brochure menuminute-user-guide; do
             test -f "out/downloads/brochures/$file.pdf" || exit 1
           done
@@ -80,6 +82,14 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           node scripts/ci-browser.cjs
+      - name: Retain migration inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-migration-inventory
+          path: test-artifacts/migration/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Retain search discovery audit
         if: always()
         uses: actions/upload-artifact@v4
