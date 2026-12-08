@@ -107,7 +107,7 @@ assert.ok(unicode.body.includes("Note:"), "note label kept when shortened");
 // Sender seam.
 assert.equal(bookingSender, mailtoSender);
 let navigated = "";
-globalThis.window = { location: { set href(v) { navigated = v; } } };
+globalThis.document = { createElement: () => ({ set href(v) { navigated = v; }, set rel(_) {}, click() {}, remove() {} }), body: { appendChild() {} } };
 const res = await mailtoSender.send(d);
 assert.deepEqual(res, { ok: true, mode: "mailto" });
 assert.equal(navigated, b.mailtoHref(d));

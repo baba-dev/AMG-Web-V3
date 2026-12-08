@@ -137,6 +137,132 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     await context.close();
    }
   }
+
+  // --- Section 2: details and review
+  s2:{
+   if(skip(2))break s2;
+   const toDetails=async(page,agent=0)=>{await page.locator(".bk-agent").nth(agent).click();await next(page);await page.locator(".bk-day").nth(1).click();await next(page);await page.locator(".bk-slot").nth(2).click();await next(page);};
+   const mails=page=>page.evaluate(()=>window.__mails);
+   {
+    const {context,page,errors}=await open(browser,{permissions:["clipboard-read","clipboard-write"]});
+    await page.evaluate(()=>{window.__mails=[];document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='mailto:']");if(a){e.preventDefault();window.__mails.push(a.href);}},true);});
+    await toDetails(page,1);
+    assert.equal(await step(page),"4");
+    await page.waitForFunction(()=>document.activeElement?.hasAttribute("data-step-heading"));
+    // Empty form: stays, focuses the error summary, links each error to its field.
+    await next(page);
+    assert.equal(await step(page),"4","stays on Details when invalid");
+    await page.waitForFunction(()=>document.activeElement?.classList.contains("bk-errors"));
+    const summary=await page.locator(".bk-errors").textContent();
+    assert.ok(/name/i.test(summary)&&/email/i.test(summary)&&/about/i.test(summary),"summary lists the problems: "+summary);
+    for(const id of ["name","email"]){
+     const input=page.locator("#bk-f-"+id);
+     assert.equal(await input.getAttribute("aria-invalid"),"true",id+" invalid");
+     const described=await input.getAttribute("aria-describedby");
+     assert.ok(described&&(await page.locator("#"+described.split(" ").pop()).textContent()).trim().length>3,id+" error is described");
+    }
+    assert.equal(await page.locator("#bk-f-name").getAttribute("autocomplete"),"name");
+    assert.equal(await page.locator("#bk-f-email").getAttribute("autocomplete"),"email");
+    await page.locator(".bk-errors a").first().click();
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),"bk-f-name","summary link focuses the field");
+    // Bad email is blocked; the error clears once corrected.
+    await page.locator("#bk-f-name").fill("Ann Lee");
+    await page.locator("#bk-f-email").fill("nope");
+    await next(page);
+    assert.match(await page.locator("#bk-e-email").textContent(),/valid email/i);
+    await page.locator("#bk-f-email").fill("ann@example.com");
+    assert.equal(await page.locator("#bk-e-email").count(),0,"error clears as the field is fixed");
+    await next(page);
+    assert.equal(await step(page),"4","topic is still required");
+    assert.match(await page.locator("#bk-e-topic").textContent(),/about/i);
+    await page.locator(".bk-topic").nth(0).click();
+    // Note: capped at 500 with a counter.
+    await page.locator("#bk-f-note").fill("n".repeat(520));
+    assert.equal((await page.locator("#bk-f-note").inputValue()).length,500,"note stops at 500");
+    assert.match(await page.locator(".bk-counter").textContent(),/500\s*\/\s*500/);
+    await page.locator("#bk-f-note").fill("Need a new site.");
+    await page.locator("#bk-f-company").fill("Acme");
+    await page.locator("#bk-f-phone").fill("+44 7000 000000");
+    assert.ok((await page.locator(".bk-pass").innerText()).toUpperCase().includes("ANN LEE"),"pass shows the guest");
+    await next(page);
+    assert.equal(await step(page),"5","valid details reach Review");
+    // Review: the mail window.
+    const mail=page.locator(".bk-mail");
+    assert.match(await mail.locator("[data-mail-to]").textContent(),/imaad@aiwamediagroup\.com/);
+    assert.equal((await mail.locator("[data-mail-subject]").textContent()).trim(),"Meeting request: Ann Lee, Mon 7 Dec, 10:00 Muscat time");
+    const body=await mail.locator("[data-mail-body]").textContent();
+    for(const bit of ["Imaad","Project Manager","Mon 7 Dec","10:00","Ann Lee","ann@example.com","+44 7000 000000","Acme","Project","Need a new site.","Please confirm this time or suggest another."]) assert.ok(body.includes(bit),"draft has "+bit);
+    assert.ok(!/\b(booked|confirmed)\b/i.test(await page.locator("#booking").innerText()),"honest wording on the page");
+    // Editing flows back and the draft follows.
+    await page.locator("[data-edit='4']").click();
+    assert.equal(await step(page),"4");
+    await page.locator("#bk-f-name").fill("Anne Lee");
+    await next(page);
+    assert.match(await page.locator("[data-mail-subject]").textContent(),/Anne Lee/);
+    // Choosing today (where 10:00 is not offered) clears the time instead of leaving a stale slot.
+    await page.locator("[data-edit='2']").click();
+    await page.locator(".bk-day").nth(0).click();
+    await next(page);
+    assert.equal(await step(page),"3");
+    assert.equal(await page.locator("input[name='bk-time']:checked").count(),0,"stale time cleared");
+    assert.equal(await page.locator("[data-bk-next]").isDisabled(),true);
+    await page.locator(".bk-slot").nth(1).click();
+    await next(page);await next(page);
+    assert.equal(await step(page),"5");
+    assert.match(await page.locator("[data-mail-subject]").textContent(),/Sun 6 Dec, 11:30 Muscat time/,"draft follows the new day and time");
+    // Copy.
+    await page.locator("[data-bk-copy]").click();
+    await page.waitForFunction(()=>/Copied/.test(document.querySelector(".bk-status")?.textContent||""),null,{timeout:5000}).catch(()=>{});
+    assert.match(await page.locator(".bk-status").textContent(),/Copied/);
+    const copied=await page.evaluate(()=>navigator.clipboard.readText());
+    assert.ok(copied.includes("To: imaad@aiwamediagroup.com")&&copied.includes("Subject: Meeting request: Anne Lee")&&copied.includes("Need a new site."),"clipboard has the full draft");
+    // Open in mail app: exact mailto href equals the displayed draft.
+    await page.locator("[data-bk-send]").click();
+    await page.waitForFunction(()=>window.__mails.length===1);
+    const href=(await mails(page))[0];
+    assert.ok(href.startsWith("mailto:imaad@aiwamediagroup.com?subject="),href);
+    const parsed=new URL(href);
+    assert.deepEqual([...parsed.searchParams.keys()],["subject","body"]);
+    const norm=t=>t.replace(/\r\n/g,"\n").trim();
+    assert.equal(norm(parsed.searchParams.get("body")),norm(await page.locator("[data-mail-body]").textContent()),"mailto body equals the displayed draft");
+    assert.match(await page.locator(".bk-status").textContent(),/Draft ready/);
+    assert.deepEqual(errors,[],"no page errors");
+    await context.close();
+   }
+   {
+    // Injection: ampersands and line breaks in the note cannot add mail headers or recipients.
+    const {context,page}=await open(browser);
+    await page.evaluate(()=>{window.__mails=[];document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='mailto:']");if(a){e.preventDefault();window.__mails.push(a.href);}},true);});
+    await toDetails(page,0);
+    await page.locator("#bk-f-name").fill("Ann&cc=evil@x.y");
+    await page.locator("#bk-f-email").fill("ann@example.com");
+    await page.locator(".bk-topic").nth(1).click();
+    await page.locator("#bk-f-note").fill("hello&bcc=a@b.c\r\nBcc: z@z.zz");
+    await next(page);
+    await page.locator("[data-bk-send]").click();
+    await page.waitForFunction(()=>window.__mails.length===1);
+    const parsed=new URL((await mails(page))[0]);
+    assert.deepEqual([...parsed.searchParams.keys()],["subject","body"],"no extra mailto parameters");
+    assert.ok(!/[\r\n]/.test(parsed.searchParams.get("subject")),"subject stays one line");
+    await context.close();
+   }
+   for(const [width,height] of [[320,700],[390,844],[1440,900]]) for(const scheme of ["light","dark"]){
+    const tag=width+" "+scheme;
+    const {context,page,errors}=await open(browser,{width,height,scheme});
+    await toDetails(page,0);
+    await next(page);
+    assert.equal(await overflow(page),0,tag+": no overflow with errors");
+    await page.locator("#bk-f-name").fill("Ann Lee");await page.locator("#bk-f-email").fill("ann@example.com");await page.locator(".bk-topic").nth(2).click();
+    assert.equal(await overflow(page),0,tag+": no overflow at Details");
+    for(const el of await page.locator(".bk-topic,#bk-f-name,#bk-f-email,#bk-f-company,#bk-f-phone,[data-bk-next]").all()){const box=await el.boundingBox();assert.ok(box&&box.height>=44,tag+": 44px target");}
+    await next(page);
+    assert.equal(await step(page),"5");
+    assert.equal(await overflow(page),0,tag+": no overflow at Review");
+    for(const el of await page.locator("[data-bk-send],[data-bk-copy],[data-edit]").all()){const box=await el.boundingBox();assert.ok(box&&box.height>=44,tag+": 44px target on Review");}
+    assert.deepEqual(errors,[],tag+": no page errors");
+    await context.close();
+   }
+  }
   console.log("BOOKING_QA_PASS");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

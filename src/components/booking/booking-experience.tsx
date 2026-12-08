@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { bookingAgents, nextWorkingDays, slotsFor, type AgentId, type Topic } from "@/lib/booking";
+import { bookingAgents, nextWorkingDays, slotsFor, validateBooking, type AgentId, type Topic } from "@/lib/booking";
 import { AgentStep } from "./agent-step";
 import { DayStep } from "./day-step";
 import { TimeStep } from "./time-step";
+import { DetailsStep } from "./details-step";
+import { ReviewStep } from "./review-step";
 import { BookingPass } from "./booking-pass";
 import { ProgressRail, stepLabels } from "./progress-rail";
 
@@ -26,6 +28,8 @@ export function BookingExperience() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [state, setState] = useState<BookingState>(initial);
   const [passOpen, setPassOpen] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const summaryRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -69,15 +73,33 @@ export function BookingExperience() {
   // Move focus to the new step's heading (never on first paint).
   useEffect(() => {
     if (!moved.current) { moved.current = true; return; }
-    headingRef.current?.focus({ preventScroll: false });
+    headingRef.current?.focus({ preventScroll: true });
+    // Keep the progress rail and heading in view under the fixed header (and the sticky pass bar on phones).
+    const panel = document.querySelector<HTMLElement>("#booking .bk-panel");
+    if (panel && panel.getBoundingClientRect().top < 90) {
+      panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
   }, [step]);
 
   const go = useCallback((n: number) => { setDirection(n > step ? 1 : -1); setStep(n); }, [step]);
-  const set = useCallback(<K extends keyof BookingState>(k: K, v: BookingState[K]) => setState((s) => ({ ...s, [k]: v })), []);
+  const set = useCallback(<K extends keyof BookingState>(k: K, v: BookingState[K]) => {
+    setState((s) => ({ ...s, [k]: v }));
+    setErrors((e) => { if (!e[k]) return e; const rest = { ...e }; delete rest[k]; return rest; });
+  }, []);
   const onDay = (iso: string) => setState((s) => ({ ...s, dayIso: iso, time: now && s.time && slotsFor(iso, now).some((x) => x.time === s.time) ? s.time : undefined }));
 
   const canNext = step === 1 ? true : step === 2 ? !!state.dayIso : step === 3 ? !!state.time : true;
-  const advance = () => { if (canNext && step < 5) go(step + 1); };
+  const advance = () => {
+    if (!canNext || step >= 5) return;
+    if (step === 4) {
+      const found = validateBooking(state, now ?? undefined);
+      if (found.time || found.dayIso) { go(found.dayIso ? 2 : 3); return; }
+      const mine = Object.fromEntries(Object.entries(found).filter(([k]) => ["name", "email", "topic", "note"].includes(k)));
+      if (Object.keys(mine).length) { setErrors(mine); setTimeout(() => summaryRef.current?.focus(), 0); return; }
+      setErrors({});
+    }
+    go(step + 1);
+  };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const t = e.target as HTMLElement;
     if (e.key === "Enter" && t instanceof HTMLInputElement && t.type === "radio" && step <= 3) { e.preventDefault(); advance(); }
@@ -104,6 +126,8 @@ export function BookingExperience() {
             {step === 1 && <AgentStep agent={state.agent} onAgent={(id) => set("agent", id)} />}
             {step === 2 && <DayStep days={days} dayIso={state.dayIso} onDay={onDay} />}
             {step === 3 && state.dayIso && <TimeStep slots={slots} dayIso={state.dayIso} time={state.time} tz={tz} onTime={(t) => set("time", t)} />}
+            {step === 4 && <DetailsStep value={state} errors={errors} summaryRef={summaryRef} onChange={set} />}
+            {step === 5 && slot && <ReviewStep state={state} tz={tz} startsAt={slot.startsAt} onEdit={go} onStale={() => go(3)} />}
           </div>
           <div className="bk-nav">
             {step > 1 && <button type="button" className="bk-btn" data-bk-back onClick={() => go(step - 1)}><ArrowLeft size={18} aria-hidden="true" /> BACK</button>}
