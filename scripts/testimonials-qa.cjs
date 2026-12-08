@@ -185,6 +185,42 @@ const path="/testimonials";
    assert.equal(await p2.locator("#testimonials").count(),1,"footer link opens the page");
    await c2.close();
   }
+
+  // --- Section 6: homepage carousel
+  s6:{
+   if(skip(6))break s6;
+   for(const [width,height,reduced] of [[1440,900,false],[390,844,false],[1440,900,true]]){
+    const tag=width+(reduced?" reduced":"");
+    const {context,page,errors}=await open(browser,{width,height,reduced,path:"/"});
+    const root=page.locator(".aiwa-voices");
+    assert.equal(await root.count(),1,tag+": section present");
+    await root.scrollIntoViewIfNeeded();
+    assert.equal(await root.locator("[data-voice]:not([hidden])").count(),1,tag+": one slide visible");
+    assert.ok(await root.locator("[data-voice]").count()>=8,tag+": all slides in the page");
+    const label=await root.locator(".aiwa-voices__eyebrow").textContent();
+    assert.ok(!/\d/.test(label),tag+": unnumbered descriptive label: "+label);
+    const cur=()=>root.locator("[data-voice]:not([hidden])").getAttribute("data-voice");
+    const first=await cur();
+    await page.waitForTimeout(6000);
+    assert.equal(await cur(),first,tag+": never advances by itself");
+    const next=root.getByRole("button",{name:/next/i}),prev=root.getByRole("button",{name:/previous/i});
+    await next.focus();await page.keyboard.press("Enter");
+    assert.notEqual(await cur(),first,tag+": Next by keyboard");
+    await prev.click();assert.equal(await cur(),first,tag+": Previous returns");
+    const dots=root.locator(".aiwa-voices__dots button");
+    assert.ok(await dots.count()>=8,tag+": dots");
+    await dots.nth(3).click();assert.equal(await dots.nth(3).getAttribute("aria-current"),"true");
+    assert.equal(await root.locator('a[href="/testimonials"]').count(),1,tag+": link to all testimonials");
+    const font=await root.locator("[data-voice]:not([hidden]) blockquote").evaluate(e=>getComputedStyle(e).fontFamily);
+    assert.match(font,/Anton/,tag+": quote in the display role");
+    const small=await root.locator("button").evaluateAll(b=>b.filter(x=>x.getBoundingClientRect().height<44).length);
+    assert.equal(small,0,tag+": 44px targets");
+    if(reduced)assert.equal(await root.locator("[data-voice]:not([hidden])").evaluate(e=>getComputedStyle(e).animationName),"none","reduced motion: no slide animation");
+    assert.ok(await overflow(page)<=0,tag+": no overflow");
+    assert.deepEqual(errors,[],tag+": page errors");
+    await context.close();
+   }
+  }
   console.log("TESTIMONIALS_QA_PASS"+(only?" (section "+only+")":""));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

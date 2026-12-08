@@ -21,6 +21,7 @@ const testSelectors = [
   [".aiwa-about__description", "about-body"],
   [".aiwa-work__headline", "work"],
   [".aiwa-saas h2", "saas"],
+  [".aiwa-voices__heading", "voices"],
   [".aiwa-footer__intro p", "footer"],
 ];
 (async () => {
@@ -79,8 +80,8 @@ const testSelectors = [
           width+"px: poster headings should share an Anton stack: "+JSON.stringify(poster));
         // After the cinematic hero, chapter titles follow a single responsive scale.
         const chapters = initial.fonts.filter(x=>
-          ["about","work","saas","footer"].includes(x.key));
-        assert.equal(chapters.length,4,width+"px: missing homepage chapter headings");
+          ["about","work","saas","voices","footer"].includes(x.key));
+        assert.equal(chapters.length,5,width+"px: missing homepage chapter headings");
         const chapterSizes = chapters.map(x=>Number.parseFloat(x.size));
         assert(Math.max(...chapterSizes)-Math.min(...chapterSizes)<=1,
           width+"px: homepage heading scale drift: "+JSON.stringify(chapters.map(x=>({key:x.key,size:x.size}))));
