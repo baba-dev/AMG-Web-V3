@@ -1,5 +1,4 @@
-import { workProjects } from "@/lib/work/projects";
-import { directoryCategories } from "@/lib/work/directory";
+import { Fingerprint, Megaphone, Code2 } from "lucide-react";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import "./work-motion.css";
 
@@ -38,15 +37,21 @@ export function ScrubStatement({ eyebrow, lead, emphasis, stats, ink, gutterClas
   );
 }
 
+const pillars = [
+  { title:"Identity.", Icon:Fingerprint, copy:"Brand strategy, visual identity and design systems that make a business recognizable." },
+  { title:"Attention.", Icon:Megaphone, copy:"Campaigns, content, production and experiences designed to give people a reason to pay attention." },
+  { title:"Experience.", Icon:Code2, copy:"Websites, software and digital systems that connect a good idea with the way a business works." },
+] as const;
+
+/** A compact, readable capabilities chapter; shared ScrubStatement is unchanged. */
 export function WorkManifesto() {
-  return (
-    <ScrubStatement id="work-manifesto-title" ink="innovation" gutterClass="work-page__gutter" eyebrowClass="work-page__eyebrow"
-      eyebrow="BEYOND THE NOISE"
-      lead="We don't chase attention. We build brands, products and stories" emphasis="worth stopping for."
-      stats={[
-        { to: workProjects.length, label: "PROJECTS IN THIS EDIT" },
-        { to: directoryCategories.length - 1, label: "DISCIPLINES" },
-        { text: "MUSCAT", label: "BASED IN OMAN, MADE FOR EVERYWHERE" },
-      ]}/>
-  );
+  return <section className="work-capabilities work-page__gutter" aria-labelledby="work-manifesto-title">
+    <div className="work-capabilities__intro">
+      <div><span className="work-page__eyebrow">BEYOND THE NOISE</span><h2 id="work-manifesto-title">Good-looking is good.<br/><em>Making a difference is better.</em></h2></div>
+      <p>Ideas, craft and engineering belong together. We shape the identity, create the attention and build the experience behind it.</p>
+    </div>
+    <ul className="work-capabilities__list">
+      {pillars.map(({title,Icon,copy})=><li key={title}><Icon size={26} strokeWidth={1.6} aria-hidden="true"/><h3>{title}</h3><p>{copy}</p></li>)}
+    </ul>
+  </section>;
 }

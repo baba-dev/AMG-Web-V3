@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkEnquiryLink } from "@/components/work-enquiry-link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { clients, clientProject } from "@/lib/client-directory";
@@ -41,7 +42,7 @@ export function ClientOutro(){
     <div className="work-ink work-ink--outro" aria-hidden="true"><InkCalligraphy word="innovation" variant="background"/></div>
     <p className="cd-label">04 / THE NEXT GOOD RELATIONSHIP?</p>
     <div className="cd-outro-stage"><h2 id="cd-outro-title"><span>BETTER</span><span>TOGETHER<span className="cd-dot">.</span></span></h2><div className="cd-empty-brand" aria-hidden="true"><svg className="cd-outro-arrow" viewBox="0 0 110 60"><path d="M3 10 Q50 66 103 18 M82 16 L104 18 L98 40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg><span>THE NEXT / 001</span><strong>YOUR<br/>LOGO<br/>HERE<span>.</span></strong><span>GOOD THINGS AHEAD ✳</span></div></div>
-    <div className="cd-outro-end"><p>There’s always room for another good story.</p><Link href="/contact" className="cd-text-link">LET’S MAKE SOME NOISE <ArrowUpRight size={24} aria-hidden="true"/></Link></div>
+    <div className="cd-outro-end"><p>There’s always room for another good story.</p><WorkEnquiryLink context={{origin:"clients"}} placement="client-directory" className="cd-text-link">LET’S MAKE SOME NOISE <ArrowUpRight size={24} aria-hidden="true"/></WorkEnquiryLink></div>
     <nav className="cd-outro-links" aria-label="More from Aiwa"><Link href="/work">Selected Work <ArrowUpRight size={18} aria-hidden="true"/></Link><Link href="/work/case-studies">Case Studies <ArrowUpRight size={18} aria-hidden="true"/></Link><Link href="/about">About Aiwa <ArrowUpRight size={18} aria-hidden="true"/></Link></nav>
   </section>;
 }

@@ -1,3 +1,5 @@
+import { createWorkMedia, type WorkMediaCollection } from "./media";
+
 /**
  * Source-backed, conservative copy for Aiwa's publicly documented work.
  *
@@ -30,6 +32,7 @@ export type WorkProject = Readonly<{
   visualLabel: string;
   /** Set true only for the original editorial art shipped with this site. */
   conceptualArt: true;
+  media: WorkMediaCollection;
   video?: Readonly<{
     /** An optional locally hosted, explicitly approved MP4. Never required. */
     src: `/media/work/${string}.mp4`;
@@ -51,6 +54,13 @@ export const workProjects = [
     href: "https://aiwamediagroup.com/branding/",
     visualLabel: "CONNECTION / IDENTITY",
     conceptualArt: true,
+    media: createWorkMedia({
+      slug: "mymo-express",
+      alt: "Conceptual editorial still life of an amber communication card connecting a network of architectural community forms",
+      focalPoint: { x: 47, y: 52 },
+      caption: "Original conceptual editorial art exploring connection and access; not a MYMO product or campaign photograph.",
+      archive: { alt: "MYMO promotional artwork from Aiwa's published archive", label: "Published Aiwa archive, recovered from the former Aiwa website (2024 snapshot)." },
+    }),
   },
   {
     slug: "casabella-oman",
@@ -65,6 +75,13 @@ export const workProjects = [
     href: "https://aiwamediagroup.com/branding/",
     visualLabel: "DESIGN / RETAIL",
     conceptualArt: true,
+    media: createWorkMedia({
+      slug: "casabella-oman",
+      alt: "Conceptual interiors editorial still life with a sculptural chair, travertine, timber and a restrained vermilion plane",
+      focalPoint: { x: 56, y: 52 },
+      caption: "Original conceptual interiors study; not a Casabella showroom, product photograph or delivered campaign asset.",
+      archive: { alt: "Casabella promotional artwork from Aiwa's published archive", label: "Published Aiwa archive, recovered from the former Aiwa website (2024 snapshot)." },
+    }),
   },
   {
     slug: "best-genetco",
@@ -77,6 +94,12 @@ export const workProjects = [
     href: "https://aiwamediagroup.com/",
     visualLabel: "CULTURE / HOME",
     conceptualArt: true,
+    media: createWorkMedia({
+      slug: "best-genetco",
+      alt: "Conceptual product editorial scene with an unbranded refrigerator-like form and circular ventilation geometry",
+      focalPoint: { x: 60, y: 51 },
+      caption: "Original conceptual product study using fictional unbranded appliances; not BEST product photography or campaign work.",
+    }),
   },
   {
     slug: "aqua-petro",
@@ -89,6 +112,12 @@ export const workProjects = [
     href: "https://aiwamediagroup.com/case-study/",
     visualLabel: "IDEAS / INDUSTRY",
     conceptualArt: true,
+    media: createWorkMedia({
+      slug: "aqua-petro",
+      alt: "Conceptual industrial editorial still life with clear laboratory vessels, steel sample plates and a controlled cyan fluid element",
+      focalPoint: { x: 45, y: 52 },
+      caption: "Original conceptual industrial study; it does not depict AquaPetro facilities, employees, equipment or operations.",
+    }),
   },
   {
     slug: "razmazaan",
@@ -101,6 +130,12 @@ export const workProjects = [
     href: "https://aiwamediagroup.com/branding/",
     visualLabel: "CULTURE / FLAVOUR",
     conceptualArt: true,
+    media: createWorkMedia({
+      slug: "razmazaan",
+      alt: "Conceptual hospitality still life with saffron linen, brass tableware, whole spices and warm natural materials",
+      focalPoint: { x: 50, y: 54 },
+      caption: "Original conceptual hospitality study; not a RazMazaan menu, interior, food photograph or delivered identity application.",
+    }),
   },
   {
     slug: "vitamin-phones",
@@ -113,6 +148,12 @@ export const workProjects = [
     href: "https://aiwamediagroup.com/case-study/",
     visualLabel: "COMMERCE / SYSTEMS",
     conceptualArt: true,
+    media: createWorkMedia({
+      slug: "vitamin-phones",
+      alt: "Conceptual retail technology counter with generic unbranded phone, tablet and point-of-sale devices with blank screens",
+      focalPoint: { x: 50, y: 52 },
+      caption: "Original conceptual device composition with intentionally blank screens; not a Vitamin Phones interface or production environment.",
+    }),
   },
 ] as const satisfies readonly WorkProject[];
 

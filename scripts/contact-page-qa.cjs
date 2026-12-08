@@ -226,5 +226,37 @@ fs.mkdirSync(dir,{recursive:true});
   await fallback.screenshot({path:dir+"/390-no-js.png"});
   await noJs.close();
 
+  // W5: direct links resolve only known public context, and both project
+  // mail links produce the same editable draft without sending anything.
+  const conversion=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  const lead=await conversion.newPage();
+  await mockMap(lead);
+  try{
+    await lead.goto(base+"/contact?from=project&project=mymo-express#enquiries");
+    await lead.locator(".contact-project-context").waitFor();
+    assert.match(await lead.locator(".contact-project-context h3").innerText(),/MYMO EXPRESS/);
+    const readMail=async()=>new URL(await lead.locator(".contact-intro__primary").getAttribute("href"));
+    const draft=await readMail();
+    assert.equal(draft.pathname,"sales@aiwamediagroup.com");
+    assert.match(draft.searchParams.get("body"),/Portfolio reference: MYMO EXPRESS/);
+    assert.equal(await lead.locator('[data-active-enquiry="project"] > a').getAttribute("href"),await lead.locator(".contact-intro__primary").getAttribute("href"));
+    await lead.evaluate(()=>{window.__enquiryEvents=[];window.addEventListener("aiwa:enquiry-intent",e=>window.__enquiryEvents.push(e.detail));document.querySelector(".contact-intro__primary").addEventListener("click",e=>e.preventDefault());});
+    await lead.locator(".contact-intro__primary").click();
+    assert.deepEqual(await lead.evaluate(()=>window.__enquiryEvents),[{action:"email_intent",origin:"project",project:"mymo-express",interest:"brand",placement:"contact-intro"}]);
+    await lead.goto(base+"/contact?from=technology-project&project=aiwa-creators#enquiries");
+    await lead.locator(".contact-project-context").waitFor();
+    assert.match((await readMail()).searchParams.get("body"),/Creators by Aiwa/);
+    await lead.goto(base+"/contact?from=work&interest=production#enquiries");
+    await lead.locator(".contact-project-context").waitFor();
+    assert.match((await readMail()).searchParams.get("body"),/Creative production/);
+    await lead.screenshot({path:dir+"/w5-context-mobile.png"});
+    await lead.locator(".contact-project-context a[href='/contact#enquiries']").click();
+    await lead.waitForURL(url=>!url.search);
+    await lead.locator(".contact-project-context").waitFor({state:"detached"});
+    await lead.goto(base+"/contact?from=project&project=unknown%0d%0aBcc%3Aevil%40example.com#enquiries");
+    await lead.waitForFunction(()=>document.querySelector("[data-contact-page]")?.dataset.contactMotion==="reduced");
+    assert.equal(await lead.locator(".contact-project-context").count(),0);
+    assert.equal((await readMail()).searchParams.has("body"),false);
+  }finally{await conversion.close();}
  }finally{await browser.close();}
 })().catch(e=>{console.error(e.stack||e);process.exit(1)});

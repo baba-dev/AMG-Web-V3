@@ -1,18 +1,25 @@
-import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { FeaturedWorkProject } from "@/lib/work/projects";
 import { workProjects } from "@/lib/work/projects";
 import { getShowcaseChapter } from "@/lib/work/case-study-showcase";
 import type { EditorialStory } from "@/lib/work/case-studies";
+import { WorkEnquiryLink } from "./work-enquiry-link";
+import { WorkMedia } from "@/components/work-media";
+import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
 
-type Props={project:FeaturedWorkProject;story:EditorialStory;index:number};
+type Props={project:FeaturedWorkProject;story:EditorialStory;index:number;testimonial?:ReactNode};
 
-export function WorkCaseStudyArticle({project,story,index}:Props){
+export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
  const previous=workProjects[(index-1+workProjects.length)%workProjects.length];
  const next=workProjects[(index+1)%workProjects.length];
  const showcase=getShowcaseChapter(project.slug);
  const isLimited=story.confidence==="limited";
+ const opening=mediaForRole(project.media,"case-study-opening");
+ const detailA=mediaForRole(project.media,"detail-study-a");
+ const detailB=mediaForRole(project.media,"detail-study-b");
+ const authenticExecution=authenticMediaForRole(project.media,"execution-showcase");
  return <>
   <section className="work-project__hero case-hero work-page__gutter" aria-labelledby="project-heading">
     <div className="work-project__top case-hero__navigation">
@@ -33,14 +40,13 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
   </section>
   <figure className="work-project__visual case-media" aria-labelledby="case-media-description">
     <div className="work-project__art case-media__stage">
-      <Image src={project.artwork} alt={project.alt} width={960} height={740}
-        unoptimized priority sizes="100vw"/>
+      <WorkMedia asset={opening} priority sizes="100vw"/>
       <span className="work-project__art-index">AIWA / ORIGINAL EDITORIAL STUDY / {story.visual.motif}</span>
       <span className="case-media__frame-index" aria-hidden="true">0{index+1} / 0{workProjects.length}</span>
     </div>
     <figcaption id="case-media-description" className="case-media__caption work-page__gutter">
-      <span>VISUAL STUDY / 01</span>
-      <span>{story.visual.caption}</span>
+      <span>CONCEPTUAL ART / 01</span>
+      <span>{opening.caption}</span>
     </figcaption>
   </figure>
   <section id="case-brief" className="work-project__story case-context work-page__gutter"
@@ -60,6 +66,17 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
       </dl>
     </div>
   </section>
+  {authenticExecution && <section className="case-evidence work-page__gutter" aria-labelledby="case-evidence-heading">
+    <div className="case-evidence__copy">
+      <span className="work-page__eyebrow">PUBLISHED AIWA ARCHIVE</span>
+      <h2 id="case-evidence-heading">A PIECE OF THE<br/><em>PUBLIC RECORD.</em></h2>
+      <p>{authenticExecution.caption} It is presented as previously published material, without extending that record into unverified claims.</p>
+    </div>
+    <figure>
+      <WorkMedia asset={authenticExecution} sizes="(max-width:767px) 92vw, 46vw"/>
+      <figcaption>{authenticExecution.sourceAttribution}</figcaption>
+    </figure>
+  </section>}
   <section className="case-idea work-page__gutter" aria-labelledby="case-idea-heading">
     <div className="case-idea__top">
       <span>{story.idea.eyebrow}</span>
@@ -101,9 +118,9 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
     </div>
     <div className="case-visual-study__grid">
       <figure className="case-visual-study__image">
-        <Image src={project.artwork} alt={"Alternate crop of "+project.client+" conceptual illustration"}
-          width={960} height={740} unoptimized loading="lazy" sizes="(max-width:767px) 100vw, 65vw"/>
-        <figcaption>THE EDIT / ORIGINAL CONCEPT ART</figcaption>
+        <WorkMedia asset={detailA} alt={"Portrait detail from the conceptual "+project.client+" editorial study"}
+          sizes="(max-width:767px) 100vw, 60vw"/>
+        <figcaption>DETAIL STUDY A / CONCEPTUAL EDITORIAL ART</figcaption>
       </figure>
       <div className="case-visual-study__type" aria-label="Typographic editorial board">
         <span>AIWA / STUDIO / {String(index+1).padStart(2,"0")}</span>
@@ -112,6 +129,11 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
         <span>CREATIVE EXPLORATION / NOT CLIENT OUTPUT</span>
       </div>
     </div>
+    <figure className="case-visual-study__wide">
+      <WorkMedia asset={detailB} alt={"Landscape detail from the conceptual "+project.client+" editorial study"}
+        sizes="100vw"/>
+      <figcaption>DETAIL STUDY B / {detailB.caption}</figcaption>
+    </figure>
   </section>
   <section className="case-conclusion work-page__gutter" aria-labelledby="case-closing-heading">
     <span className="work-page__eyebrow">05 / THE TAKEAWAY</span>
@@ -121,7 +143,7 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
   <aside className="case-sources work-page__gutter" aria-label="Project sources and editorial disclosure">
     <div>
       <span className="work-page__eyebrow">DOCUMENTATION / SOURCES</span>
-      <p>Project descriptions are based on Aiwa's publicly documented work. Editorial illustrations are original conceptual designs and are not photographs, approved campaign deliverables or performance evidence. Any historical results shown are attributed to Aiwa’s legacy case study, not independent audit evidence.</p>
+      <p>Project descriptions are based on Aiwa’s publicly documented work. Editorial illustrations are original conceptual designs and are not photographs, approved campaign deliverables or performance evidence. Any historical results shown are attributed to Aiwa’s legacy case study, not independent audit evidence.</p>
     </div>
     <div className="case-sources__links">
       {story.sources.map((source,number)=><a key={source.href} href={source.href}
@@ -131,6 +153,7 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
       </a>)}
     </div>
   </aside>
+  {testimonial}
   <nav className="work-project__next case-next work-page__gutter" aria-label="Browse projects">
     <Link href={"/work/"+previous.slug}><ArrowLeft size={22} aria-hidden="true"/> PREVIOUS PROJECT<span>{previous.client}</span></Link>
     <Link href={"/work/"+next.slug}>NEXT PROJECT <ArrowRight size={22} aria-hidden="true"/><span>{next.client}</span></Link>
@@ -138,7 +161,9 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
   <section className="work-page__outro case-cta work-page__gutter" aria-labelledby="case-cta-heading">
     <span className="work-page__eyebrow">GOT SOMETHING OF YOUR OWN IN MIND?</span>
     <h2 id="case-cta-heading">YOUR MOVE.<br/><em>OUR ENERGY.</em></h2>
-    <a href="/contact" className="work-page__contact-link">START A CONVERSATION <ArrowUpRight size={25} aria-hidden="true"/></a>
+    <p className="case-cta__copy">{isLimited ? "Have a brief of your own? Let’s explore the possibilities." : "Inspired by this work? Tell us what you want to achieve, and we’ll discuss the right approach for your own project."}</p>
+    <WorkEnquiryLink context={{origin:"project",project:project.slug}} placement="case-closing" className="work-page__contact-link">DISCUSS YOUR PROJECT <ArrowUpRight size={25} aria-hidden="true"/></WorkEnquiryLink>
+    <Link href="/work#work-index" className="work-proof__link">MORE WORK <ArrowUpRight size={18} aria-hidden="true"/></Link>
   </section>
  </>;
 }
