@@ -48,7 +48,7 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next/static
-          for route in about contact work work/clients work/case-studies work/technology specialisms specialisms/tech specialisms/marketing specialisms/it-support specialisms/events specialisms/branding testimonials downloads saas privacy terms; do
+          for route in about contact shop shop/checkout shop/thanks work work/clients work/case-studies work/technology specialisms specialisms/tech specialisms/marketing specialisms/it-support specialisms/events specialisms/branding testimonials downloads saas privacy terms; do
             test -f "out/$route.html" || test -f "out/$route/index.html" || exit 1
           done
           for file in aiwa-creators-brochure-en-ar bababuilds-erp-sales-brochure menuminute-restaurant-brochure menuminute-user-guide; do

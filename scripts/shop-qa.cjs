@@ -132,7 +132,7 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await c.close();
   }
   // ---- Thanks page (API mocked) ----
-  const thanks=async(statuses,{clear=true}={})=>{
+  const thanks=async statuses=>{
    const c=await browser.newContext({viewport:{width:1280,height:900}});
    await seed(c,[{id:"credits-100",qty:1}]);
    const p=await c.newPage();let n=0;

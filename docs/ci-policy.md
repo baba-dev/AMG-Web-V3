@@ -42,3 +42,7 @@ The last command uses POSIX shell syntax; on PowerShell set `$env:CI_EVENT = "wo
 - Distinguish useful assertions (functional behavior, real hit testing, semantics, static routes, theme readability) from obsolete selectors, duplicate checks and brittle pixel/geometry assumptions. Replace stale expectations when the approved design changes; retain the regression intent.
 - Use job logs and diagnostic artifacts to establish failure cause. Only rerun genuine transient failures; fix deterministic errors. Verify the latest head rather than an earlier green run. Do not bypass branch protection, mark failures ignored, or delete a meaningful gate to accelerate a merge.
 - Docs-only PRs still trigger the existing workflow and always-on smoke; the current policy does not introduce a docs-only bypass. Any future optimization must preserve check-name compatibility and the required release guarantees.
+
+## Shop checks
+
+`scripts/shop-data-check.mjs` is a pure check (catalog, pricing, Paymob HMAC/intention with a fake fetch, order store on real SQLite via `node:sqlite`, email templates, API handlers) and runs in the workflow's pure-checks step. `scripts/shop-qa.cjs` is the browser suite (basket, checkout and result pages with `/api/*` mocked; Paymob is never contacted) and runs when shop, `functions/`, `migrations/`, navigation or shared chrome files change. The export step asserts `shop`, `shop/checkout` and `shop/thanks`; `out/` must contain no `api` folder. Pages Functions are not exercised by the static preview.

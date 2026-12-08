@@ -154,3 +154,13 @@ Design: `docs/superpowers/specs/2026-12-08-customer-testimonials-constellation-d
 - `src/lib/downloads.ts` is the single source; names, sizes and product links come from `src/lib/saas-products.ts`, so the SaaS page and this page cannot drift. A new PDF needs a `saasProducts` doc entry, a `downloads.ts` entry and a cover WebP (page 1 of the PDF, 720px wide) in `public/media/downloads/covers/`.
 - `scripts/downloads-data-check.mjs` (CI pure checks) verifies files, size labels, covers and that the two pages list the same documents; `scripts/downloads-qa.cjs` covers layout, themes, 320px+, links and focus.
 - The footer's "Service Brochure" link is still a placeholder: no service brochure PDF has been supplied.
+
+## Shop (`/shop`, Paymob, OMR)
+
+Owner decision (December 2026): sell Aiwa services, professional email accounts and credits for Aiwa tools online, paid through Paymob in Omani rials. Design: `docs/superpowers/specs/2026-12-08-shop-design.md`; plan: `docs/superpowers/plans/2026-12-08-shop-paymob.md`; setup and launch checklist: [shop-setup.md](shop-setup.md); verified and unverified Paymob facts: [shop-paymob-notes.md](shop-paymob-notes.md).
+
+- **Scope:** payment capture and order booking only. No user accounts, admin panel, inventory or automatic fulfilment; the team does the work manually. Each paid order emails a work order to the Aiwa order address and a receipt to the client.
+- **Architecture exception:** the site stays a static export. Cloudflare Pages Functions in `functions/` (`/api/checkout`, `/api/paymob-webhook`, `/api/order-status`) plus D1 (`migrations/0001_orders.sql`) provide the server side, within free tiers. This is the only permitted server-side code.
+- **Catalog:** `src/lib/shop/catalog.ts`, shared by UI and API; prices are integer baisa and always computed server-side. The seeded items and prices are PLACEHOLDERs until the owner supplies the real catalog.
+- **Email:** one `sendMail()` seam (`functions/_lib/mail.ts`); the owner's SMTP implementation replaces its body. Until then it throws unless `MAIL_STUB=log`.
+- **Open before launch:** sandbox verification of the Paymob Oman base URL, OMR minor-unit factor, checkout URL shape and callback HMAC delivery; real catalog and refund wording; SMTP; D1 binding and secrets in the Pages dashboard. Merge and deployment status must be verified separately.

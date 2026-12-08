@@ -78,6 +78,7 @@ export const megaMenuGroups = [
     items: [
       { label: "Quick Enquiry", href: "/contact#enquiries", description: "Tell us what you are making and where you are stuck." },
       { label: "Book a Meeting", href: `${salesEmailHref}?subject=Meeting%20request%20for%20Aiwa`, description: "Set up a focused conversation with the right team." },
+      { label: "Shop", href: "/shop", description: "Pay online for services, professional email and tool credits." },
       { label: "Resources", href: "https://aiwamediagroup.com/", description: "Brochures, service information and useful reading.", external: true },
     ],
   },

@@ -22,9 +22,19 @@ export default function PrivacyNotes() {
           They are not a replacement for the privacy terms of other websites
           that you choose to visit.</p>
         <h2>THE WEBSITE ITSELF</h2>
-        <p>This statically hosted portfolio has no built-in user accounts,
-          checkout or contact form. To send a project enquiry, the site links to
-          Aiwa&apos;s separate, existing contact website.</p>
+        <p>This portfolio is delivered as a static website with no user accounts
+          and no contact form. To send a project enquiry, the site links to
+          Aiwa&apos;s separate, existing contact website. The shop is the one
+          exception, described below.</p>
+        <h2>SHOP ORDERS AND PAYMENTS</h2>
+        <p>When you buy from the shop we record your name, email address,
+          phone number, any note you add, the items ordered and the payment
+          reference, so our team can carry out the order and email you a
+          receipt. Your basket is kept only in your browser&apos;s local storage.
+          You pay on Paymob&apos;s payment page: card details are entered there
+          and never reach this website. Paymob handles them under its own
+          notices. Order records are used only to fulfil, support and account
+          for your order.</p>
         <h2>THEME PREFERENCE</h2>
         <p>The light/dark theme control may save your preferred appearance in
           your browser&apos;s local storage so it can be restored when you return.</p>

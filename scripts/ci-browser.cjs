@@ -38,6 +38,7 @@ const suites=[
  ["tech-flight-qa.cjs",false,[/^src\/components\/development\//,/^src\/lib\/development/,/^src\/lib\/calligraphy-data\.ts$/,/^public\/media\/calligraphy\//,/^src\/app\/specialisms\//,/^scripts\/tech-flight/]],
  ["about-page-qa.cjs",false,[/^src\/app\/about\//,/^src\/components\/about\//,...shared]],
  ["contact-page-qa.cjs",false,[...contact,...shared]],
+ ["shop-qa.cjs",false,[/^src\/(app|components|lib)\/shop\//,/^functions\//,/^migrations\//,/^scripts\/shop/,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/,...shared]],
  ["aiwa-route-transition-qa.cjs",false,[...shared,...work,...contact,...specialisms]]
 ];
 const failures=[];
