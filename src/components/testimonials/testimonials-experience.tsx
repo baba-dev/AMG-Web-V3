@@ -1,9 +1,13 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useScrollRuntime } from "@/components/widget-kit/scroll-runtime";
+import { ArrowUpRight } from "lucide-react";
 import { remapScroll, type Box } from "@/lib/widget-kit";
 import { testimonialsContent as content } from "@/lib/testimonials";
 import { TestimonialsHero } from "./hero";
+import { Connections } from "./connections";
+import { FeaturedQuote } from "./featured-quote";
+import { TestimonialGrid } from "./testimonial-grid";
 import { useReveal } from "./use-reveal";
 import "./testimonials.css";
 
@@ -41,6 +45,14 @@ export function TestimonialsExperience() {
     <section ref={rootRef} id={content.rootId} className="tm-root" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">{content.headingText}</h1>
       <TestimonialsHero heroRef={heroRef} fly={fly} onFail={onFail} />
+      <FeaturedQuote />
+      <TestimonialGrid />
+      <Connections />
+      <section className="spec-detail__contact spec-pad tm-finale" aria-labelledby="tm-finale-heading">
+        <h2 id="tm-finale-heading" className="tm-finale__line">{content.closingLine}</h2>
+        <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
+        <p className="tm-finale__note">{content.conceptNote}</p>
+      </section>
     </section>
   );
 }
