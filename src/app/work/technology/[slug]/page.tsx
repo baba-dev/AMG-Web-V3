@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ import "../technology.css";
 type Props={params:Promise<{slug:string}>};
 export const dynamicParams=false;
 export function generateStaticParams(){return technologyProjects.map(p=>({slug:p.slug}));}
-const origin="https://next.aiwamediagroup.com";
+const origin = siteOrigin;
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {slug}=await params;const project=getTechnologyProject(slug);
   if(!project)return {title:"Project not found",robots:{index:false}};

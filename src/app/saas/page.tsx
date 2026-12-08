@@ -1,3 +1,4 @@
+import { siteOrigin, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Boxes, LayoutDashboard, ReceiptText } from "lucide-react";
@@ -12,12 +13,12 @@ import { saasProducts, customSaas } from "@/lib/saas-products";
 import "@/components/aiwa-polish.css";
 import "./saas.css";
 
-const origin = "https://next.aiwamediagroup.com";
+const origin = siteOrigin;
 export const metadata: Metadata = {
   title: "SaaS Products | Aiwa Media Group",
   description: "Software products and custom SaaS from Aiwa Media Group in Muscat, Oman, starting with AiwaMail professional email services.",
-  alternates: { canonical: "/saas/" },
-  openGraph: { title: "SaaS Products — Aiwa Media Group", description: "Make work flow. Software products and custom SaaS from Muscat.", type: "website", url: origin + "/saas/" },
+  alternates: { canonical: siteUrl("/saas") },
+  openGraph: { title: "SaaS Products — Aiwa Media Group", description: "Make work flow. Software products and custom SaaS from Muscat.", type: "website", url: siteUrl("/saas") },
 };
 
 const icons = [Boxes, ReceiptText, LayoutDashboard] as const;
@@ -26,8 +27,8 @@ export default function SaasPage() {
   const ticker = [...saasProducts.map((item) => item.name), ...customSaas.deliverables];
   const categories = new Set(saasProducts.map((item) => item.category)).size;
   const structured = {
-    "@context": "https://schema.org", "@type": "CollectionPage", name: "Aiwa SaaS Products", url: origin + "/saas/",
-    publisher: { "@type": "Organization", name: "Aiwa Media Group", url: "https://aiwamediagroup.com/" },
+    "@context": "https://schema.org", "@type": "CollectionPage", name: "Aiwa SaaS Products", url: siteUrl("/saas"),
+    publisher: { "@type": "Organization", name: "Aiwa Media Group", url: siteUrl("/") },
     mainEntity: { "@type": "ItemList", itemListElement: saasProducts.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, ...(item.link.kind === "external" ? { url: item.link.href } : {}) })) },
   };
   return (

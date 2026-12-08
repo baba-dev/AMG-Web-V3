@@ -1,3 +1,4 @@
+import { siteUrl, pageMetadata } from "@/lib/seo";
 import { Fragment, type CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -36,17 +37,16 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const service=getSpecialism(slug);
  if(!service)return {title:"Specialism not found | Aiwa Media Group",robots:{index:false}};
  const description=service.lead;
- if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url="https://next.aiwamediagroup.com/specialisms/tech";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website",images:["https://next.aiwamediagroup.com/media/technology/aiwa-creators/desktop-1600.webp"]},twitter:{card:"summary_large_image",title,description}};}
- if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url="https://next.aiwamediagroup.com/specialisms/branding";return {title,description,alternates:{canonical:url},openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}};}
- if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url="https://next.aiwamediagroup.com/specialisms/events";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
- if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url="https://next.aiwamediagroup.com/specialisms/it-support";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
- return {
+ if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url=siteUrl("/specialisms/tech");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website",images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url=siteUrl("/specialisms/branding");return {title,description,alternates:{canonical:url},openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/specialisms/events");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/specialisms/it-support");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
+ return pageMetadata("/specialisms/"+(slug==="social"?"marketing":slug==="sports"?"events":slug==="global"?"branding":service.slug), {
   title:service.name+" — "+service.title+" | Aiwa Media Group",
   description,
-  alternates:{canonical:"/specialisms/"+(slug==="social"?"marketing":slug==="sports"?"events":slug==="global"?"branding":service.slug)},
   openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website"},
   twitter:{card:"summary_large_image",title:service.name+" | Aiwa Media Group",description},
- };
+ });
 }
 export default async function SpecialismDetail({params}:Props){
  const {slug}=await params;
@@ -70,12 +70,12 @@ export default async function SpecialismDetail({params}:Props){
   "@context":"https://schema.org","@type":"Service",
   name:service.name+" — Aiwa Media Group",
   description:service.lead,
-  provider:{"@type":"Organization",name:"Aiwa Media Group",url:"https://aiwamediagroup.com/"},
+  provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/")},
   areaServed:{"@type":"Place",name:"Oman"},
-  ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"],url:"https://next.aiwamediagroup.com/specialisms/branding"}:{}),
-  ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"],url:"https://next.aiwamediagroup.com/specialisms/events"}:{}),
-  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"],url:"https://next.aiwamediagroup.com/specialisms/it-support"}:{}),
-  ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"],url:"https://next.aiwamediagroup.com/specialisms/tech"}:{}),
+  ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"],url:siteUrl("/specialisms/branding")}:{}),
+  ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"],url:siteUrl("/specialisms/events")}:{}),
+  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"],url:siteUrl("/specialisms/it-support")}:{}),
+  ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"],url:siteUrl("/specialisms/tech")}:{}),
  };
  return <div className={"aiwa-site spec-site spec-detail spec-detail--"+service.slug}
     style={vars} data-specialism={service.slug}>

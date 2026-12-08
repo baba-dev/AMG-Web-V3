@@ -1,3 +1,4 @@
+import { pageMetadata, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
@@ -21,14 +22,13 @@ export async function generateMetadata({params}:ProjectProps):Promise<Metadata>{
  const project=getWorkProject(slug);
  const story=getEditorialStory(slug);
  if(!project || !story)return {title:"Project not found | Aiwa Media Group",robots:{index:false}};
- return {
+ return pageMetadata("/work/"+project.slug, {
   title:project.client+" — "+story.hero.line1+" | Aiwa Media Group",
   description:story.context.slice(0,155),
-  alternates:{canonical:"/work/"+project.slug},
   robots:story.confidence==="limited"?{index:false,follow:true}:undefined,
   twitter:{card:"summary_large_image",title:project.client+" | Aiwa Media Group",description:story.context.slice(0,155)},
   openGraph:{title:project.client+" — Aiwa Media Group",description:story.context.slice(0,155),type:"article"},
- };
+ });
 }
 
 export default async function WorkProjectCaseStudy({params}:ProjectProps){
@@ -45,7 +45,7 @@ export default async function WorkProjectCaseStudy({params}:ProjectProps){
   name:project.client+" — Aiwa Media Group",
   description:story.context,
   about:{"@type":"Thing",name:project.client},
-  publisher:{"@type":"Organization",name:"Aiwa Media Group",url:"https://aiwamediagroup.com/"},
+  publisher:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/")},
  };
  const schemaJson=JSON.stringify(schema).replace(/</g,"\\u003c");
  return <div className={"aiwa-site work-page work-project-page case-study--"+project.slug}

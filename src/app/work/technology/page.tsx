@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Plus, ArrowDownRight } from "lucide-react";
@@ -11,18 +12,18 @@ import "./technology.css";
 
 const title="Technology Portfolio | Web & SaaS Development Oman | Aiwa";
 const description="Explore Aiwa Media Group’s technology portfolio in Oman: responsive websites, AI products, business software, cloud infrastructure and professional email hosting.";
-const url="https://next.aiwamediagroup.com/work/technology";
+const url=siteUrl("/work/technology");
 export const metadata:Metadata={
   title,description,alternates:{canonical:url},
-  openGraph:{title,description,url,type:"website",images:[{url:"https://next.aiwamediagroup.com/media/technology/aiwa-creators/desktop-1600.webp",width:1600,height:883,alt:"Creators by Aiwa public website"}]},
-  twitter:{card:"summary_large_image",title,description,images:["https://next.aiwamediagroup.com/media/technology/aiwa-creators/desktop-1600.webp"]},
+  openGraph:{title,description,url,type:"website",images:[{url:siteUrl("/media/technology/aiwa-creators/desktop-1600.webp"),width:1600,height:883,alt:"Creators by Aiwa public website"}]},
+  twitter:{card:"summary_large_image",title,description,images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},
 };
 
 function Chapter({number,label,title,copy}:{number:string;label:string;title:string;copy?:string}){
   return <div className="tech-chapter"><div><p className="tech-meta">{number} / {label}</p><h2>{title}</h2></div>{copy&&<p className="tech-chapter__copy">{copy}</p>}</div>;
 }
 export default function TechnologyPortfolio(){
-  const schema={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage",name:"Aiwa Technology Portfolio",description,url,publisher:{"@type":"Organization",name:"Aiwa Media Group",url:"https://aiwamediagroup.com/"},mainEntity:{"@type":"ItemList",itemListElement:technologyProjects.map((p,i)=>({"@type":"ListItem",position:i+1,name:p.name,url:url+"/"+p.slug}))}},{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:"https://next.aiwamediagroup.com/"},{"@type":"ListItem",position:2,name:"Work",item:"https://next.aiwamediagroup.com/work"},{"@type":"ListItem",position:3,name:"Technology",item:url}]}]};
+  const schema={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage",name:"Aiwa Technology Portfolio",description,url,publisher:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/")},mainEntity:{"@type":"ItemList",itemListElement:technologyProjects.map((p,i)=>({"@type":"ListItem",position:i+1,name:p.name,url:url+"/"+p.slug}))}},{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:siteUrl("/")},{"@type":"ListItem",position:2,name:"Work",item:siteUrl("/work")},{"@type":"ListItem",position:3,name:"Technology",item:url}]}]};
   return <div className="aiwa-site tech-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
     <AiwaInnerHeader/>
