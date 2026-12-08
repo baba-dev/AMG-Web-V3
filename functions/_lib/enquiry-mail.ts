@@ -18,7 +18,7 @@ export function validateEnquiry(x:unknown):Enquiry|null {
     const agent=bookingAgents.find(a=>a.id===v.agent), day=field(v.dayIso,10), time=field(v.time,5), topic=topics.find(t=>t===v.topic), now=new Date();
     if (!agent || !topic || !nextWorkingDays(now).some(d=>d.iso===day) || !slotsFor(day,now).some(s=>s.time===time)) return null;
     if (!name || /[\r\n\x00]/.test(name) || !mailbox(email) || v.website) return null;
-    const details=["Requested meeting (not confirmed): "+day+" "+time+" Muscat time (UTC+4)","Topic: "+topic,field(v.company,100),field(v.phone,40),field(v.note,500)].filter(Boolean).join("\n");
+    const details=["Requested meeting (not confirmed): "+day+" "+time+" Muscat time (UTC+4)","Topic: "+topic,field(v.company,100)?"Company: "+field(v.company,100):"",field(v.phone,40)?"Phone: "+field(v.phone,40):"",field(v.note,500)?"Note: "+field(v.note,500):""].filter(Boolean).join("\n");
     return {kind,name,email,message:details,agent:agent.id};
   }
   return kind && name && !/[\r\n\x00]/.test(name) && mailbox(email) && message.length>=10 && !message.includes("\0") && !v.website ? {kind,name,email,message} : null;
@@ -46,7 +46,7 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
     if (!row.customer_sent) {
       const text=e.kind==="booking" ? "Aiwa Media Group has received your meeting request. Your appointment is not confirmed until the team replies. Reference: "+id : "Aiwa Media Group has received your enquiry. Our team will be in touch. Reference: "+id;
       await mail(env,{to:e.email,subject:"We received your enquiry",text,html:shell("Great things start with a conversation.", "<p>"+escapeHtml(text)+"</p>"),id:id+"-customer"});
-      await db.prepare("UPDATE enquiry_mail SET customer_sent=1, payload='' WHERE id=?").bind(id).run();
+      await db.prepare("UPDATE enquiry_mail SET customer_sent=1, payload='' WHERE id=? AND lease_until=?").bind(id,lease).run();
     }
     return true;
   } catch {
@@ -54,14 +54,14 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
     await db.prepare("UPDATE enquiry_mail SET next_attempt=? WHERE id=? AND lease_until=?").bind(now+60000,id,lease).run();
     return false;
   } finally {
-    await db.prepare("UPDATE enquiry_mail SET lease_until=0 WHERE id=?").bind(id).run();
+    await db.prepare("UPDATE enquiry_mail SET lease_until=0 WHERE id=? AND lease_until=?").bind(id,lease).run();
   }
 }
 export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof fetch;mail?:SendMail}={}):Promise<Response> {
   const db=env.EMAIL_DB;
   if (env.EMAIL_ENABLED!=="true" || !env.TURNSTILE_SECRET_KEY || !db) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   const origin=env.SITE_ORIGIN?.replace(/\/+$/,"");
-  if (!origin || req.headers.get("origin")!==origin) return json({error:"Forbidden"},403);
+  if (!origin || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin) return json({error:"Forbidden"},403);
   if (!/^application\/json(?:;|$)/i.test(req.headers.get("content-type")??"")) return json({error:"Unsupported content type"},415);
   const reader=req.body?.getReader(); if (!reader) return json({error:"Invalid request"},400);
   let raw="", size=0; const decoder=new TextDecoder();
