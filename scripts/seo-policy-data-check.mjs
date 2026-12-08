@@ -6,6 +6,7 @@ register("./ts-extless-loader.mjs",import.meta.url);
 const {searchPolicy,renderRobots,renderSearchHeaders,trainingBots,discoveryBots}=await import("../src/lib/search-policy.ts");
 const {siteOrigin}=await import("../src/lib/seo.ts");
 const {publishedRoutes}=await import("../src/lib/public-routes.ts");
+const {shopLaunched}=await import("../src/lib/shop/launch.ts");
 const {directoryGroups,searchLabel}=await import("../src/lib/search-catalog.ts");
 const off=searchPolicy({});
 assert.equal(off.enabled,false);
@@ -17,6 +18,18 @@ assert.ok(renderRobots(on).includes("Sitemap: "+siteOrigin+"/sitemap.xml"));
 assert.ok(!renderSearchHeaders(on).includes("\n/*\n"));
 assert.ok(renderSearchHeaders(on).includes("/downloads/brochures/*"));
 assert.ok(renderSearchHeaders(on).includes("https://:version.:project.pages.dev/*"));
+const shop=publishedRoutes.find(route=>route.path==="/shop");
+assert.ok(shop,"shop is statically exported");
+assert.equal(shop.index,shopLaunched,"shop registry must track launch flag");
+assert.equal(shopLaunched,false,"the legacy WooCommerce hold prevents commercial launch until separately reviewed");
+const headers=renderSearchHeaders(on);
+assert.ok(headers.includes("/shop\\n  X-Robots-Tag: noindex, nofollow"),"unlaunched shop must have an HTTP noindex header");
+for(const path of ["/shop/checkout","/shop/thanks"]){
+ assert.equal(publishedRoutes.find(r=>r.path===path)?.index,false,"transactional routes must never index");
+ assert.ok(headers.includes(path+"\\n  X-Robots-Tag: noindex, nofollow"),path+" needs an HTTP noindex header");
+}
+assert.ok(!directoryGroups.flatMap(g=>g.items).some(item=>item.path==="/shop"),"unlaunched shop must not be in search directory");
+
 for(const bot of trainingBots)assert.ok(renderRobots(on).includes("User-agent: "+bot+"\n"));
 for(const bot of discoveryBots)assert.ok(!trainingBots.includes(bot));
 assert.ok(!renderRobots({...on,training:"allow"}).includes("Disallow: /"));
