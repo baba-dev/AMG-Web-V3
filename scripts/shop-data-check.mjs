@@ -141,4 +141,31 @@ const refs = new Set(Array.from({ length: 1000 }, () => newOrderRef()));
 assert.equal(refs.size, 1000);
 for (const r of refs) assert.match(r, /^AIWA-[A-Z2-7]{10}$/);
 
+// ---- Mail ----
+const { buildWorkOrderEmail, buildReceiptEmail, escapeHtml } = await import("../functions/_lib/mail-templates.ts");
+const { sendMail } = await import("../functions/_lib/mail.ts");
+const evil = { ...paid, customer_name: 'A <b>"x"', customer_note: "<img src=x onerror=alert(1)>\nBcc: x@y.z", customer_email: "s@example.com" };
+const wo = buildWorkOrderEmail(evil, "imaad@aiwamediagroup.com");
+assert.equal(wo.to, "imaad@aiwamediagroup.com");
+assert.ok(wo.subject.includes("AIWA-AAAAAAAAAA"));
+assert.ok(!/[\r\n]/.test(wo.subject));
+for (const needle of ["100 tool credits", "2", "OMR 10.000", "OMR 12.500", "+96890000000", "s@example.com"]) assert.ok(wo.text.includes(needle), "work order text has " + needle);
+assert.ok(wo.html.includes("&lt;img src=x onerror=alert(1)&gt;"));
+assert.ok(!wo.html.includes("<img"));
+assert.ok(!wo.html.includes('A <b>'));
+assert.ok(wo.html.includes("A &lt;b&gt;&quot;x&quot;"));
+const rc = buildReceiptEmail(evil);
+assert.equal(rc.to, "s@example.com");
+assert.ok(rc.subject.includes("AIWA-AAAAAAAAAA") && !/[\r\n]/.test(rc.subject));
+for (const needle of ["AIWA-AAAAAAAAAA", "100 tool credits", "OMR 12.500"]) assert.ok(rc.text.includes(needle), "receipt has " + needle);
+assert.ok(!rc.html.includes("<img"));
+const crlf = buildReceiptEmail({ ...evil, ref: "AIWA-X\r\nBcc: a@b.c" });
+assert.ok(!/[\r\n]/.test(crlf.subject));
+assert.equal(escapeHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
+await assert.rejects(() => sendMail({}, { to: "a@b.c", subject: "s", text: "t", html: "h" }), /not configured/);
+const logs = []; const orig = console.log; console.log = (...a) => logs.push(a.join(" "));
+await sendMail({ MAIL_STUB: "log" }, { to: "a@b.c", subject: "s", text: "t", html: "h" });
+console.log = orig;
+assert.ok(logs.some(l => l.includes("a@b.c")));
+
 console.log("SHOP_DATA_PASS");
