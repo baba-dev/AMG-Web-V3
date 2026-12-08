@@ -10,7 +10,7 @@ const {oldSiteRedirectRecords,migrationHoldPaths,launchReviewFamilies}=await imp
 const {publishedRoutes,redirectEntries}=await import("../src/lib/public-routes.ts");
 const {siteOrigin,siteUrl}=await import("../src/lib/seo.ts");
 const mode=process.argv[2]??"--inventory";
-if(!["--inventory","--preview","--live"].includes(mode))throw new Error("Use --inventory, --preview, or --live");
+if(!["--inventory","--archive","--preview","--live"].includes(mode))throw new Error("Use --inventory, --archive, --preview, or --live");
 const output="test-artifacts/migration";mkdirSync(output,{recursive:true});
 const report={mode,observedAt:new Date().toISOString(),canonicalOrigin:siteOrigin,marketing:oldSiteRedirectRecords,holds:migrationHoldPaths,reviewFamilies:launchReviewFamilies,checks:[],errors:[]};
 const persist=()=>writeFileSync(output+"/preflight.json",JSON.stringify(report,null,2)+"\n");
@@ -30,6 +30,44 @@ const robotsTag=(response,body)=>{
  const tags=[...body.matchAll(/<meta\b[^>]*>/gi)].map(m=>attributes(m[0]));
  return [response.headers.get("x-robots-tag")??"",...tags.filter(t=>t.name==="robots"||t.name==="googlebot").map(t=>t.content??"")].join(",");
 };
+// The preserved origin is verified separately before any apex DNS change.
+// Auth pages may require login; their real authenticated workflows remain manual gates.
+async function verifyArchive(){
+ const archivePaths=[...new Set(["/","/about-us/","/branding/","/case-study/","/video-production/","/event-planning/","/product/photography-services/",...migrationHoldPaths.map(r=>r.path)])];
+ if(archive!=="https://legacy.aiwamediagroup.com"){report.errors.push({name:"archive configuration",error:"Set AIWA_LEGACY_ARCHIVE_ORIGIN to approved archive after server configuration"});return;}
+ await batch(archivePaths,path=>check("archive "+path,async()=>{
+  const pdf=path.endsWith(".pdf"),target=archive+path+(path!=="/"&&!pdf&&!path.endsWith("/")?"/":"");
+  let url=target,response;
+  for(let hop=0;hop<4;hop++){
+   response=await request(url);
+   if(![301,302,303,307,308].includes(response.status))break;
+   const location=response.headers.get("location");
+   requireThat(location,"redirect missing Location");
+   const next=new URL(location,url);requireThat(next.origin===archive,"archive escaped to "+next.origin);
+   requireThat(next.href!==url,"archive self-redirect");url=next.href;
+  }
+  requireThat(response.status===200,"archive HTTP "+response.status);
+  if(pdf){
+   requireThat((response.headers.get("content-type")??"").includes("application/pdf"),"expected original PDF, not an HTML placeholder");
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   requireThat(bytes.length>5&&String.fromCharCode(...bytes.slice(0,5))==="%PDF-","invalid PDF signature");
+   return {status:200,bytes:bytes.length};
+  }
+  const body=await response.text();
+  requireThat(/\\bnoindex\\b/i.test(robotsTag(response,body)),"archive must not compete in index");
+  const canon=[...body.matchAll(/<link\\b[^>]*>/gi)].map(m=>attributes(m[0])).filter(a=>a.rel==="canonical");
+  for(const entry of canon)requireThat(new URL(entry.href,url).origin===archive,"stale canonical host on archive");
+  requireThat(!/just a moment\\.\\.\\.|attention required!|web server is down/i.test(body.slice(0,5000)),"archive appears to be a challenge/error page");
+  return {status:200,finalUrl:url};
+ }));
+ report.manualGate="Verify backup/restore, authenticated order/account/staff flows and payment callbacks separately; HTTP checks do not prove transactional continuity.";
+}
+if(mode==="--archive"){
+ await verifyArchive();persist();
+ console.log(JSON.stringify({mode,checks:report.checks.length,errors:report.errors,manualGate:report.manualGate},null,2));
+ if(report.errors.length)process.exitCode=1;
+ process.exit();
+}
 await batch(publishedRoutes,r=>check("page "+r.path,async()=>{
  const response=await request(host+r.path);
  requireThat(response.status===200,"expected 200, got "+response.status);
@@ -74,14 +112,7 @@ if(mode==="--live"){
   requireThat(new URL(r.headers.get("location")??"/",alt).href===apex+"/services/development?utm_source=migration-check","wrong host normalization");
   return {status:r.status};
  }));
- await check("legacy evidence archive",async()=>{
-  requireThat(archive==="https://legacy.aiwamediagroup.com","archive configuration missing");
-  for(const path of ["/","/about-us/","/branding/","/case-study/","/video-production/","/event-planning/","/product/photography-services/"]){
-   const r=await request(archive+path);requireThat(r.status===200,"archived source unavailable: "+path+" "+r.status);
-   const body=await r.text();requireThat(/\bnoindex\b/i.test(robotsTag(r,body)),"archive must not compete in index "+path);
-  }
-  return {status:200};
- });
+ await verifyArchive();
  // These paths need a separately verified continuity/retirement decision.
  // The CLI deliberately cannot authorize checkout, staff or payment migrations.
  report.manualGate="Owner-approved full legacy inventory, hold dispositions and operational smoke required; HTTP checks alone do not clear launch.";

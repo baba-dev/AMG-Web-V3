@@ -1,12 +1,12 @@
 # SEO-11 — Legacy website migration and production cutover
 
-Status: **preparation only, not live cutover approval**. Candidate canonical origin: https://aiwamediagroup.com (apex). Owner must explicitly confirm the final origin and treatment of legacy operational paths before switching DNS or enabling indexing.
+Status: **owner-approved strategy and conditional launch authorization** (8 December 2026). Canonical production origin: https://aiwamediagroup.com. Preserve WordPress at https://legacy.aiwamediagroup.com. Switch production only after all technical and operational acceptance gates pass. Approval does not establish that a backup, archive or commerce workflow works.
 
 ## Discovery evidence (8 December 2026)
 
 - Public homepage, navigation/footer and shop links: https://aiwamediagroup.com/ ; https://aiwamediagroup.com/shop/ . Cached public pages were available for about, team, careers, branding, marketing, development, case study, testimonials, events, contact and staff portal. Some linked targets could not be fetched individually; their URLs were still observed in the published navigation.
 - Direct current crawl of the legacy homepage, shop, robots and common WordPress sitemap endpoints was bot-blocked. A cached search result is not a current 200 response; absence of a sitemap result is not evidence that a sitemap does not exist. Complete the authoritative inventory using WordPress export, Google/Bing coverage and server access logs before launch. Do not change bot/WAF settings merely to make an audit work.
-- Cloudflare read-only inspection: active zone, apex proxied A record to existing origin, www proxied CNAME to apex; next proxied CNAME to amg-web-v3.pages.dev. Pages project `amg-web-v3`, source `baba-dev/AMG-Web-V3`, production branch main, command npm run build, output out, next custom domain active. No apex or legacy custom-domain migration performed. No production/preview environment variables listed at inspection. Existing mail and application subdomains are out of scope. Do not copy sensitive zone configuration or legacy origin IPs into the public repository.
+- Cloudflare read-only inspection: active zone, apex proxied A record to existing origin, www proxied CNAME to apex; next proxied CNAME to amg-web-v3.pages.dev. Pages project `amg-web-v3`, source `baba-dev/AMG-Web-V3`, production branch main, command npm run build, output out, next custom domain active. SEO #92 merged at 4e507cfda14fc3aecd1d4ff1583482ff991a8e1d. No apex or legacy custom-domain migration performed. No production/preview environment variables listed at inspection. Existing mail and application subdomains are out of scope. Do not copy sensitive zone configuration or legacy origin IPs into the public repository.
 
 The exact public-path records live in `src/lib/legacy-site-migration.ts`. Twelve legacy marketing aliases are integrated into the existing route registry and Pages _redirects. This adds 36 exact rules for slashless, trailing slash and .html variants. Original V3 migration aliases remain intact. Use permanent redirects only for relevant successors, not homepage catchalls. The case-study collection consolidates documented work but is not a complete reproduction of the old case study; preserve the original publication separately.
 
@@ -23,6 +23,24 @@ Known unresolved inventory: 24 exact paths (3 editorial, 1 staff portal, 19 comm
 | G5 environment | Approved canonical domain, noindex on preview/legacy, verified source archive, Google/Bing ownership plan, SSL/DNS and redirect inventory reviewed; backup existing DNS and rules |
 | G6 live cutover | Owner-approved window and rollback authority, old origin retained; no DNS changes outside apex website routing; validate exact 301s and 200 targets, sitemap/indexing policy, all retained workflows |
 | G7 postlaunch | Search Console and Bing submission, canonical/index coverage, monitoring and redirects retained for at least one year; no guaranteed ranking/traffic outcomes |
+
+## Server inventory and archive gate
+
+From the existing WordPress server, as the normal site service account (not root), use WP-CLI to run the repository's `scripts/legacy-wordpress-inventory.php`:
+
+```bash
+wp --path=/actual/wordpress/root eval-file /path/to/legacy-wordpress-inventory.php > legacy-public-paths.json
+```
+
+Share only the URL inventory, not SQL backups, WordPress config, secrets, order/customer exports or raw access logs. It enumerates published public content, public taxonomy archives, WooCommerce core page routes and published-parent attachment candidates, without changing WordPress. Reconcile with Search Console, server logs (sanitized URLs only), plugin callback endpoints and sitemap URLs. This is not an authoritative HTTP crawl or a backup.
+
+Before creating or changing DNS, prepare a verified virtual host and TLS certificate on the existing origin, make a tested database/files backup, and rehearse domain-aware WordPress configuration on an isolated clone. Do not run a blind search-replace on production, change payment endpoints or disable authentication. Verify that the archive host serves the real legacy site, not the apex redirect or default virtual host. Once the archive is configured, run:
+
+```bash
+AIWA_LEGACY_ARCHIVE_ORIGIN=https://legacy.aiwamediagroup.com node scripts/migration-preflight.mjs --archive
+```
+
+The read-only archive gate checks known preserved public/operational entry paths, same-host redirects, noindex for HTML, canonical host if emitted, and PDF signature. It does not prove checkout, customer authentication, staff access, original PDF byte identity or webhook continuity. Record those checks separately. The archive hostname is approved but still unconfigured; direct origin connection was unavailable from the current execution environment. Keep the apex website untouched until G1–G7 prerequisites are met.
 
 ## Legacy evidence and continuity
 

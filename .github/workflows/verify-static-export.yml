@@ -108,7 +108,7 @@ jobs:
           retention-days: 7
       - name: Retain W3 portfolio visual review
         uses: actions/upload-artifact@v4
-        if: success() && github.event_name == 'pull_request'
+        if: success() && github.event_name == 'pull_request' && hashFiles('test-artifacts/work-directory/**', 'test-artifacts/work-case-studies/**') != ''
         with:
           name: work-w3-visual-review
           path: |
