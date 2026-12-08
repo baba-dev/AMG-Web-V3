@@ -1,6 +1,6 @@
 # Information Architecture 2.0
 
-Owner-approved 8 December 2026. Target public namespaces: services, portfolio, work, products, about, contact, resources, legal; shop reserved. Service label "Specialisms" may remain in the UI. Six active services: creative-production, marketing, development, it-support, branding, events. Corporate retired with no equivalent redirect; SEO/GEO dormant. Social, Sports, Global and Studio retire as standalone pages; see route contract for proposed equivalents. Products/website (not products/de) is reserved pending actual commercial content.
+Owner-approved 8 December 2026. Target public namespaces: services, portfolio, work, products, about, contact, resources, legal; shop routes built 8 December 2026 (owner decision: Paymob shop, see current-direction.md) and dark until `shopLaunched` in `src/lib/shop/launch.ts` is flipped. Service label "Specialisms" may remain in the UI. Six active services: creative-production, marketing, development, it-support, branding, events. Corporate retired with no equivalent redirect; SEO/GEO dormant. Social, Sports, Global and Studio retire as standalone pages; see route contract for proposed equivalents. Products/website (not products/de) is reserved pending actual commercial content.
 
 ## Integration sequence
 - IA-0: audit main and overlapping work. PR #85 (portfolio) and #89 (booking) both modify route and CI files; do not overwrite or merge unchecked changes.
@@ -23,12 +23,13 @@ Acceptance requires the actual static export and current-head CI, not a source-o
 
 ## IA-12 release and index inventory
 
-The source registry currently contains 49 public HTML routes (19 fixed routes, six services and 24 project details), of which 48 are intended for indexing. BEST by Genetco retains its existing noindex policy pending documented project evidence. There are 37 legacy aliases, each with three explicit Cloudflare 301 variants (clean, slash and .html); Corporate remains a true 404. No empty future service, product or shop pages are published.
+The source registry currently contains 52 public HTML routes (22 fixed routes including the three shop routes, six services and 24 project details), of which 48 are intended for indexing until launch (/shop is noindex until `shopLaunched`; /shop/checkout and /shop/thanks are always transactional noindex). BEST by Genetco retains its existing noindex policy pending documented project evidence. There are 37 legacy aliases, each with three explicit Cloudflare 301 variants (clean, slash and .html); Corporate remains a true 404. No empty future service, product or shop pages are published.
 
 | Category | Canonical locations |
 | --- | --- |
 | Home | / |
 | Services | /services and the six approved service slugs |
+| Shop | /shop, /shop/checkout (noindex), /shop/thanks (noindex); API under /api/* is Pages Functions, not static HTML |
 | Work | /work, /work/case-studies, /work/[slug] |
 | Portfolio | /portfolio, /portfolio/development |
 | Products | /products, /products/saas |

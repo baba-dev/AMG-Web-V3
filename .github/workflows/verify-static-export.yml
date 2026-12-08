@@ -41,6 +41,7 @@ jobs:
           node scripts/branding-data-check.mjs
           node scripts/testimonials-data-check.mjs
           node scripts/downloads-data-check.mjs
+          node scripts/shop-data-check.mjs
           node scripts/booking-data-check.mjs
           node scripts/ia-route-data-check.mjs
           node scripts/seo-policy-data-check.mjs
@@ -51,6 +52,8 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next/static
+          # The checkout API is Pages Functions; the static export must never contain server output.
+          test ! -d out/api
           node scripts/ia-export-check.mjs
           node scripts/seo-export-check.mjs
           node scripts/migration-preflight.mjs --inventory

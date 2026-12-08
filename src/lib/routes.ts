@@ -19,6 +19,9 @@ export const iaRoutes = {
   products: "/products",
   saas: "/products/saas",
   websiteProducts: "/products/website",
+  shop: "/shop",
+  checkout: "/shop/checkout",
+  thanks: "/shop/thanks",
   about: "/about",
   clients: "/about/clients",
   testimonials: "/about/testimonials",
@@ -66,8 +69,8 @@ export const legacyRedirects = {
 
 /** Retired without an equivalent destination; serve a genuine not-found. */
 export const retiredRoutes = ["/specialisms/corporate"] as const;
-/** No generated page, navigation or sitemap entry until approved content exists. */
-export const reservedRoutes = [iaRoutes.websiteProducts, "/shop"] as const;
+/** No generated page, navigation or sitemap entry until approved content exists. /shop was released 8 Dec 2026 with the Paymob shop. */
+export const reservedRoutes = [iaRoutes.websiteProducts] as const;
 
 /** Internal design/content identifiers remain stable while public URL slugs change. */
 export const serviceContentSlugs = {

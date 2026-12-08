@@ -31,7 +31,7 @@ Read this file first. For every task, inspect [current direction](docs/current-d
 
 ## Engineering and release
 
-- Static Cloudflare Pages export is a hard constraint. No runtime server, dynamic route without static params, server action or API assumption. Use `npm ci` and the pinned Node version; no dependency additions without a clear need.
+- Static Cloudflare Pages export is a hard constraint. No runtime server, dynamic route without static params, server action or API assumption. The one owner-approved exception is the shop's checkout API: Cloudflare Pages Functions under `functions/` (checkout, Paymob webhook, order status) backed by D1, deployed beside the unchanged static export; `next.config.ts` stays `output: "export"` and nothing else may add server code. Use `npm ci` and the pinned Node version; no dependency additions without a clear need.
 - Preserve the generated Next.js instructions above. TypeScript, scoped CSS and canonical tokens first; favor small client boundaries and existing patterns. No new global overrides, secret leakage, or broad rewrites for narrow fixes.
 - Read `package.json` and workflow scripts for real commands. Run the smallest relevant local checks, then the required export/CI gate. Reuse targeted suites, add assertions for genuine new risks, and retire only demonstrably redundant or obsolete checks. Never weaken a real failing check merely to get green.
 - Inspect the rendered page in both themes and representative desktop/mobile sizes for visual work. Check actual interaction behavior, not brittle invented geometry. If a browser is unavailable, state that explicitly.

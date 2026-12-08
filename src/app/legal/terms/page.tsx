@@ -33,6 +33,12 @@ export default function SiteTerms() {
           owners. This website links to third-party platforms; those sites
           provide their own content and terms. Contact Aiwa if you find an
           inaccurate description or wish to discuss image rights.</p>
+        <h2>SHOP PAYMENTS</h2>
+        <p>Shop prices are in Omani rials (OMR) and payments are processed by
+          Paymob. An order is confirmed when payment succeeds and you receive a
+          receipt by email. Aiwa then carries out the work manually. Scope,
+          delivery, cancellations and refunds are handled directly with Aiwa;
+          contact the team with your order reference.</p>
         <h2>PROJECT ENQUIRIES</h2>
         <p>Information on this portfolio is an introduction, not a
           quotation, contract or offer of a specific service.

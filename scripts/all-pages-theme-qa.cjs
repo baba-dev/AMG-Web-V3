@@ -32,6 +32,9 @@ const pages = [
     shots: [".case-hero", ".case-context", ".case-deliverables", ".case-conclusion"],
   },
   {id:"downloads",path:"/resources/downloads.html",surfaces:[".dl-hero",".dl-shelf",".dl-closing",".aiwa-footer"],shots:[".dl-hero",".dl-shelf"]},
+  {id:"shop",path:"/shop.html",surfaces:[".shop-hero",".shop-layout",".shop-basket",".aiwa-footer"],shots:[".shop-hero",".shop-layout"]},
+  {id:"shop-checkout",path:"/shop/checkout.html",surfaces:[".shop-hero",".shop-form-wrap",".aiwa-footer"],shots:[".shop-hero"]},
+  {id:"shop-thanks",path:"/shop/thanks.html",surfaces:[".shop-hero",".shop-form-wrap",".aiwa-footer"],shots:[".shop-hero"]},
   {id:"saas",path:"/products/saas.html",surfaces:[".saas-hero",".work-manifesto",".saas-products",".saas-custom",".saas-outro",".aiwa-footer"],shots:[".saas-hero",".saas-products",".saas-custom"]},
   {
     id: "specialisms",

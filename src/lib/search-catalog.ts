@@ -11,6 +11,7 @@ const labels: Record<string,string> = {
   "/contact/office":"Visit our office", "/resources":"Resources", "/resources/downloads":"Brochures and guides",
   "/resources/sitemap":"Site directory", "/legal":"Legal information", "/legal/privacy":"Privacy notes",
   "/legal/terms":"Site terms",
+  "/shop":"Shop", "/shop/checkout":"Checkout", "/shop/thanks":"Your order",
 };
 for(const slug of serviceSlugs) {
   const service=getSpecialismForRoute(slug);
@@ -28,5 +29,6 @@ export const directoryGroups = [
   {name:"Products",test:(p:string)=>p.startsWith("/products")},
   {name:"Contact",test:(p:string)=>p.startsWith("/contact")},
   {name:"Resources",test:(p:string)=>p.startsWith("/resources")&&p!=="/resources/sitemap"},
+  {name:"Shop",test:(p:string)=>p==="/shop"},
   {name:"Legal",test:(p:string)=>p.startsWith("/legal")},
 ].map(group=>({name:group.name,items:publishedRoutes.filter(r=>r.index&&group.test(r.path)).map(r=>({path:r.path,label:searchLabel(r.path)}))}));

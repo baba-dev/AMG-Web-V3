@@ -1,0 +1,57 @@
+# Shop setup and launch checklist
+
+The shop is static pages plus three Cloudflare Pages Functions (`functions/api/*`) and one D1 table. Everything fits the free tiers. No `wrangler.toml` is committed on purpose: a Pages project with one lets the file override dashboard settings. Bindings and secrets are set in the Cloudflare dashboard.
+
+## 1. Create the database
+```bash
+npx wrangler d1 create aiwa-shop
+npx wrangler d1 execute aiwa-shop --remote --file migrations/0001_orders.sql
+```
+Then in Cloudflare: Workers & Pages, the `amg-web-v3` project, Settings, Bindings, add a D1 binding named exactly `DB` for both Production and Preview.
+
+## 2. Secrets and variables (Pages project, Settings, Variables and Secrets)
+| Name | Type | Value |
+| --- | --- | --- |
+| `PAYMOB_SECRET_KEY` | Secret | Paymob Oman secret key |
+| `PAYMOB_PUBLIC_KEY` | Secret or text | Paymob Oman public key |
+| `PAYMOB_HMAC_SECRET` | Secret | HMAC secret from the Paymob dashboard |
+| `PAYMOB_INTEGRATION_IDS` | Text | Comma-separated card integration IDs |
+| `PAYMOB_BASE_URL` | Text (optional) | Defaults to `https://oman.paymob.com` |
+| `SITE_ORIGIN` | Text | Public site origin, e.g. `https://aiwamediagroup.com` (no trailing slash) |
+| `SHOP_ENABLED` | Text | Must be exactly `true` for checkout to accept orders; anything else returns 503. Set on Production only at launch |
+| `SHOP_ORDER_EMAIL` | Text (optional) | Defaults to `imaad@aiwamediagroup.com` |
+| SMTP settings | Secret | Whatever the `sendMail` implementation needs |
+
+Use test keys and test integrations on Preview, live ones on Production. Never commit keys; for local runs put them in `.dev.vars` (git-ignored).
+
+## 3. Paymob dashboard
+Set the transaction processed callback to `https://<site>/api/paymob-webhook`. The intention request also sends `notification_url` and `redirection_url`.
+
+## 4. Email
+Replace the body of `sendMail` in `functions/_lib/mail.ts` with the SMTP implementation (Workers can open outbound SMTP only on ports 465 and 587). Keep the signature. Local development: `MAIL_STUB=log`.
+
+## 5. Run locally
+```bash
+npm run build
+npx wrangler pages dev out --d1 DB
+```
+`wrangler` is run through `npx` and is not a project dependency.
+
+## 6. Verify before launch (see `docs/shop-paymob-notes.md`)
+- [ ] A test payment on Preview marks the order `paid` exactly once and sends both emails.
+- [ ] Oman base URL, OMR amount unit (`OMR_MINOR_UNITS_PER_OMR` in `functions/_lib/paymob.ts`), Unified Checkout URL and the `hmac` delivery location match Paymob's real behaviour.
+- [ ] A declined card then a successful retry ends `paid`.
+- [ ] Replaying the webhook sends no duplicate emails.
+- [ ] Real catalog replaces the PLACEHOLDER items in `src/lib/shop/catalog.ts`; the data check's placeholder assertion is then updated deliberately.
+- [ ] Refund and cancellation wording on `/terms` and the retention note on `/privacy` approved by the owner.
+
+## 7. Launch gate
+The pages and `/api/checkout` always exist, but the shop is dark until launch: `src/lib/shop/launch.ts` (`shopLaunched = false`) hides the mega-menu and footer links and keeps `/shop` noindex, and checkout answers 503 until `SHOP_ENABLED=true`. To launch, in one PR: replace the PLACEHOLDER catalogue, set `shopLaunched = true`, then set `SHOP_ENABLED=true` on Production. Do not launch until every box in section 6 is ticked **and `sendMail` is real** (the stub throws, so a paid order would get no emails).
+
+## 8. Operations
+- **Abuse limits:** checkout refuses a foreign `Origin`, non-JSON and oversize bodies, and returns 429 after 100 pending orders in an hour. For more, add a Cloudflare WAF rate-limiting rule on `/api/checkout` or Turnstile (both free tier).
+- **Paid order with an unsent email** (SMTP was down and Paymob stopped retrying): list them, then resend by hand or re-deliver the webhook from the Paymob dashboard.
+  `SELECT ref, customer_email, work_order_sent_at, receipt_sent_at FROM orders WHERE status = 'paid' AND (work_order_sent_at IS NULL OR receipt_sent_at IS NULL);`
+- **Amount mismatch alert:** a successful payment whose amount or currency differs from the order is NOT booked; the team gets an ATTENTION email. Check Paymob, then book or refund by hand.
+- **Purging stale orders** (personal data minimisation): `DELETE FROM orders WHERE status IN ('pending','failed') AND created_at < datetime('now','-30 days');` run from the D1 console.
+- **SMTP recipient quoting:** the receipt goes to the address the customer typed; the `sendMail` implementation must treat it as a single recipient and never build headers by string concatenation.
