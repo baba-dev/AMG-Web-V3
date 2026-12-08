@@ -91,4 +91,54 @@ assert.equal(seen.body.redirection_url, "https://aiwamediagroup.example/shop/tha
 await assert.rejects(() => createIntention(penv, { orderRef: "X", totalBaisa: 1000, items: priced.lines, customer: { name: "Single", email: "s@example.com", phone: "123456" }, fetchImpl: async () => new Response("denied sk_test_SECRET", { status: 401 }) }), e => !String(e.message).includes("sk_test_SECRET") && /Paymob/.test(e.message));
 await assert.rejects(() => createIntention(penv, { orderRef: "X", totalBaisa: 1000, items: priced.lines, customer: { name: "Single", email: "s@example.com", phone: "123456" }, fetchImpl: async () => new Response(JSON.stringify({}), { status: 201 }) }), /Paymob/);
 
+// ---- Orders (real SQLite via node:sqlite running the real migration) ----
+const { DatabaseSync } = await import("node:sqlite");
+const { readFileSync } = await import("node:fs");
+const { newOrderRef, createOrder, getOrder, markPaid, markFailed, markEmailSent, setIntentionId } = await import("../functions/_lib/orders.ts");
+function makeDb() {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(readFileSync(new URL("../migrations/0001_orders.sql", import.meta.url), "utf8"));
+  const wrap = (stmt, args = []) => ({
+    bind: (...a) => wrap(stmt, a),
+    run: async () => { const r = stmt.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; },
+    first: async () => stmt.get(...args) ?? null,
+    all: async () => ({ results: stmt.all(...args) }),
+  });
+  return { prepare: q => wrap(sql.prepare(q)) };
+}
+globalThis.__makeDb = makeDb;
+const odb = makeDb();
+const base = { ref: "AIWA-AAAAAAAAAA", totalBaisa: 12500, currency: "OMR", customer: { name: "Sara", email: "s@example.com", phone: "+96890000000", note: "hello" }, items: [{ id: "credits-100", title: "100 tool credits", qty: 2, lineBaisa: 10000 }] };
+await createOrder(odb, base);
+const row = await getOrder(odb, base.ref);
+assert.equal(row.status, "pending");
+assert.equal(row.total_baisa, 12500);
+assert.equal(row.customer_email, "s@example.com");
+assert.deepEqual(JSON.parse(row.items_json), base.items);
+assert.equal(row.paid_at, null);
+assert.equal(await getOrder(odb, "AIWA-NOPE"), null);
+assert.deepEqual(await Promise.all([markPaid(odb, base.ref, "t1"), markPaid(odb, base.ref, "t2")]).then(r => r.sort()), [false, true]);
+const paid = await getOrder(odb, base.ref);
+assert.equal(paid.status, "paid");
+assert.ok(paid.paid_at);
+assert.equal(await markPaid(odb, base.ref, "t3"), false);
+await markFailed(odb, base.ref);
+assert.equal((await getOrder(odb, base.ref)).status, "paid", "failed must not undo paid");
+assert.equal(await markPaid(odb, "AIWA-MISSING", "t"), false);
+await markEmailSent(odb, base.ref, "receipt");
+const afterMail = await getOrder(odb, base.ref);
+assert.ok(afterMail.receipt_sent_at);
+assert.equal(afterMail.work_order_sent_at, null);
+await markEmailSent(odb, base.ref, "work_order");
+assert.ok((await getOrder(odb, base.ref)).work_order_sent_at);
+await createOrder(odb, { ...base, ref: "AIWA-BBBBBBBBBB" });
+await markFailed(odb, "AIWA-BBBBBBBBBB");
+assert.equal((await getOrder(odb, "AIWA-BBBBBBBBBB")).status, "failed");
+await setIntentionId(odb, "AIWA-BBBBBBBBBB", "int_9");
+assert.equal((await getOrder(odb, "AIWA-BBBBBBBBBB")).paymob_intention_id, "int_9");
+await assert.rejects(() => createOrder(odb, base), "duplicate ref rejected");
+const refs = new Set(Array.from({ length: 1000 }, () => newOrderRef()));
+assert.equal(refs.size, 1000);
+for (const r of refs) assert.match(r, /^AIWA-[A-Z2-7]{10}$/);
+
 console.log("SHOP_DATA_PASS");
