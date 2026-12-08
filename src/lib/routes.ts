@@ -63,3 +63,17 @@ export const plannedRedirects = {
 export const retiredRoutes = ["/specialisms/corporate"] as const;
 /** No generated page, navigation or sitemap entry until approved content exists. */
 export const reservedRoutes = [iaRoutes.websiteProducts, "/shop"] as const;
+
+/** Internal design/content identifiers remain stable while public URL slugs change. */
+export const serviceContentSlugs = {
+  "creative-production": "creatives", marketing: "marketing", development: "tech",
+  "it-support": "it-support", branding: "branding", events: "events",
+} as const satisfies Record<ServiceSlug, string>;
+export function publicServiceSlug(contentSlug: string): ServiceSlug {
+  const slug = serviceSlugs.find(item => serviceContentSlugs[item] === contentSlug);
+  if (!slug) throw new Error("Retired or unknown service: " + contentSlug);
+  return slug;
+}
+export function servicePathForContent(contentSlug: string) {
+  return servicePath(publicServiceSlug(contentSlug));
+}

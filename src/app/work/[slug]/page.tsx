@@ -1,3 +1,5 @@
+import { projectSlugs, getProjectRecord } from "@/lib/work/project-registry";
+import TechnologyProjectPage, { technologyProjectMetadata } from "@/components/technology/technology-project-page";
 import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -16,10 +18,12 @@ import "./project-page.css";
 
 type ProjectProps={params:Promise<{slug:string}>};
 export const dynamicParams=false;
-export function generateStaticParams(){return workProjects.map(project=>({slug:project.slug}));}
+export function generateStaticParams(){return projectSlugs.map(slug=>({slug}));}
 
 export async function generateMetadata({params}:ProjectProps):Promise<Metadata>{
  const {slug}=await params;
+ const record=getProjectRecord(slug);
+ if(record?.kind==="technology")return technologyProjectMetadata({params});
  const project=getWorkProject(slug);
  const story=getEditorialStory(slug);
  if(!project || !story)return {title:"Project not found | Aiwa Media Group",robots:{index:false}};
@@ -37,6 +41,8 @@ export async function generateMetadata({params}:ProjectProps):Promise<Metadata>{
 
 export default async function WorkProjectCaseStudy({params}:ProjectProps){
  const {slug}=await params;
+ const record=getProjectRecord(slug);
+ if(record?.kind==="technology")return <TechnologyProjectPage params={params}/>;
  const project=getWorkProject(slug);
  const story=getEditorialStory(slug);
  if(!project || !story)notFound();

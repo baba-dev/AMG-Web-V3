@@ -137,7 +137,7 @@ export function AiwaSpecialisms() {
           <li className="aiwa-specialisms__item" key={category.name}>
             <a
               className={"aiwa-specialisms__row aiwa-specialisms__row--" + category.tint}
-              href={category.name === "Creatives" ? "/specialisms/creatives" : category.name === "Development" ? "/specialisms/tech" : category.name === "Marketing" ? "/specialisms/marketing" : category.name === "IT Support" ? "/specialisms/it-support" : category.name === "Events" ? "/specialisms/events" : category.name === "Branding" ? "/specialisms/branding" : "#"}
+              href={category.name === "Creatives" ? "/services/creative-production" : category.name === "Development" ? "/services/development" : category.name === "Marketing" ? "/services/marketing" : category.name === "IT Support" ? "/services/it-support" : category.name === "Events" ? "/services/events" : category.name === "Branding" ? "/services/branding" : "#"}
               aria-label={"Explore " + category.name + " specialism"}
               data-visible="false"
             >
@@ -156,7 +156,7 @@ export function AiwaSpecialisms() {
         <a href="#about" className="aiwa-specialisms__why" onClick={scrollToAbout}>
           THIS IS WHY <ArrowUpRight size={19} strokeWidth={2} aria-hidden="true" />
         </a>
-        <a href="#" className="aiwa-specialisms__all">
+        <a href="/services" className="aiwa-specialisms__all">
           EXPLORE ALL SPECIALISMS <ArrowUpRight size={19} strokeWidth={2} aria-hidden="true"/>
         </a>
       </div>
