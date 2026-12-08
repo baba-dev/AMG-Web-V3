@@ -19,7 +19,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
     { label: "Social Media", href: "/specialisms/social" },
     { label: "I.T Development", href: "/specialisms/tech" },
     { label: "Video Production", href: "/specialisms/creatives" },
-    { label: "Digital Branding", href: "/specialisms/global" },
+    { label: "Digital Branding", href: "/specialisms/branding" },
     { label: "Events Orchestration", href: "/specialisms/events" },
   ] },
   { title: "Learn about Aiwa", links: [

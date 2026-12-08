@@ -137,7 +137,7 @@ export function AiwaSpecialisms() {
           <li className="aiwa-specialisms__item" key={category.name}>
             <a
               className={"aiwa-specialisms__row aiwa-specialisms__row--" + category.tint}
-              href={category.name === "Creatives" ? "/specialisms/creatives" : category.name === "Development" ? "/specialisms/tech" : category.name === "Marketing" ? "/specialisms/marketing" : category.name === "IT Support" ? "/specialisms/it-support" : category.name === "Events" ? "/specialisms/events" : "#"}
+              href={category.name === "Creatives" ? "/specialisms/creatives" : category.name === "Development" ? "/specialisms/tech" : category.name === "Marketing" ? "/specialisms/marketing" : category.name === "IT Support" ? "/specialisms/it-support" : category.name === "Events" ? "/specialisms/events" : category.name === "Branding" ? "/specialisms/branding" : "#"}
               aria-label={"Explore " + category.name + " specialism"}
               data-visible="false"
             >

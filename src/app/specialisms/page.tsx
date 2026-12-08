@@ -54,7 +54,7 @@ export default function SpecialismsDirectory(){
          <div className="spec-directory__card-line"><span>{String(index+1).padStart(2,"0")} / 06</span><span>{service.position}</span></div>
          <h3>{service.name}</h3>
          <p>{service.title}</p>
-         <span className="spec-directory__proof">{service.href==="#"?"SERVICE PAGE COMING SOON":"EXPLORE THE DISCIPLINE"}</span>
+         <span className="spec-directory__proof">EXPLORE THE DISCIPLINE</span>
         </div>
        </Link>
       </li>;
