@@ -18,7 +18,7 @@ export function AiwaTestimonials() {
         <p className="aiwa-voices__eyebrow">Client Voices</p>
         <Link href="/testimonials" className="aiwa-voices__all">READ ALL TESTIMONIALS <ArrowUpRight size={20} aria-hidden="true" /></Link>
       </div>
-      <h2 id="aiwa-voices-heading" className="aiwa-voices__heading">In their own words.</h2>
+      <h2 id="aiwa-voices-heading" className="aiwa-voices__heading">What clients say.</h2>
       <div className="aiwa-voices__stage" aria-live="polite">
         {items.map((t, n) => (
           <figure key={t.id} data-voice={t.id} hidden={n !== i || undefined} className="aiwa-voices__slide">

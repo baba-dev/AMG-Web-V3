@@ -1,5 +1,5 @@
 import { nodeLayout } from "@/lib/testimonials";
-import { bridgePairs, clusterPairs } from "./scene/build";
+import { bridgePairs, clusterPairs } from "./scene/layout";
 
 /** Original poster of the hero: the twelve-node constellation, linked within and between sector clusters. No text; the page supplies it. */
 export function StaticPoster() {

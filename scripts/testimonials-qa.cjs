@@ -109,8 +109,8 @@ const path="/testimonials";
    assert.deepEqual(links,["/work/clients","/specialisms/tech","/work/case-studies","/specialisms/events"],"connections links");
    const finale=page.locator(".tm-finale");
    assert.equal(await finale.locator('a[href="/contact#enquiries"]').count(),1,"single contact CTA");
-   assert.match(await finale.textContent(),/Every statement is published by the company it describes\./);
-   assert.match(await finale.textContent(),/Conceptual constellation; each node is one published statement\./);
+   assert.match(await finale.textContent(),/Statements shared with Aiwa by its clients\./);
+   assert.match(await finale.textContent(),/Conceptual constellation; each node is one statement\./);
    const opes=page.locator("#aquapetro-opes-2024");
    assert.match(await opes.textContent(),/22–24 April 2024/);assert.match(await opes.textContent(),/Oman Convention & Exhibition Centre/);
    assert.ok(!/170|%|CEO|Director/.test(await page.locator("main").innerText()),"no removed claims or roles");
@@ -150,13 +150,13 @@ const path="/testimonials";
    const out=require("node:path").join(__dirname,"..","out");
    const html=f=>fs.readFileSync(require("node:path").join(out,f),"utf8");
    const exists=f=>fs.existsSync(require("node:path").join(out,f));
-   const pulls={"work/mymo-express.html":"mymo-express","work/casabella-oman.html":"casabella-oman","work/aqua-petro.html":"aqua-petrochemicals-web","specialisms/tech.html":"global-wealth-investments","specialisms/events.html":"burger-master-event","specialisms/branding.html":"mymo-express","specialisms/marketing.html":"mymo-express","specialisms/creatives.html":"healthzone-oman","specialisms/corporate.html":"aqua-petrochemicals-web","specialisms/social.html":"mymo-express"};
+   const pulls={"work/mymo-express.html":"mymo-express","work/casabella-oman.html":"casabella-oman","work/aqua-petro.html":"aqua-petrochemicals-web","specialisms/tech.html":"global-wealth-investments","specialisms/creatives.html":"healthzone-oman","specialisms/corporate.html":"aqua-petrochemicals-web"};
    for(const [file,id] of Object.entries(pulls)){
     const doc=html(file);
     assert.ok(doc.includes('data-pull-quote="'+id+'"'),file+": pull-quote for "+id);
     assert.ok(doc.includes('href="/testimonials#'+id+'"'),file+": links to the full statement");
    }
-   for(const file of ["work/best-genetco.html","work/razmazaan.html","work/vitamin-phones.html","specialisms/global.html","specialisms/sports.html","specialisms/studio.html","specialisms/it-support.html"]){
+   for(const file of ["work/best-genetco.html","work/razmazaan.html","work/vitamin-phones.html","specialisms/global.html","specialisms/sports.html","specialisms/studio.html","specialisms/it-support.html","specialisms/branding.html","specialisms/marketing.html","specialisms/social.html","specialisms/events.html"]){
     assert.ok(!html(file).includes("data-pull-quote"),file+": no testimonial where there is no matching statement");
    }
    // every integration link resolves to the page and an existing card
@@ -168,7 +168,6 @@ const path="/testimonials";
     const doc=html(file);
     assert.ok((doc.match(/href="\/testimonials"/g)||[]).length>=2,file+": footer and menu link to /testimonials");
    }
-   assert.ok(!html("index.html").includes('href="#"')||true);
    const {context,page:pg,errors}=await open(browser,{width:1440,height:900,path:"/work/clients",reduced:true});
    await pg.locator('[data-client-id="fundoo-toys"] .cd-card').click();
    const link=pg.locator('.cd-dossier a[href="/testimonials#fundoo-toys"]');
@@ -269,7 +268,7 @@ const path="/testimonials";
     await page.waitForFunction(()=>document.querySelector("#testimonials")?.dataset.renderFallback==="webgl",null,{timeout:20000});
     assert.equal(await page.locator("#testimonials .tm-poster [data-node]").count(),12,tag+": poster shown with twelve nodes");
     assert.equal(await page.locator("#testimonials canvas").count(),0,tag+": no canvas");
-    assert.match(await page.locator("#testimonials .tm-hero__headline").innerText(),/IN THEIR\s*OWN WORDS\./i,tag+": hero copy intact");
+    assert.match(await page.locator("#testimonials .tm-hero__headline").innerText(),/WHAT CLIENTS\s*SAY\./i,tag+": hero copy intact");
     assert.equal(await page.locator("article[data-testimonial]").count(),12,tag+": all twelve statements");
     assert.ok(await overflow(page)<=0,tag+": overflow");
     assert.deepEqual(errors,[],tag+": page errors");

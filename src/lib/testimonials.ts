@@ -20,7 +20,7 @@ export type Testimonial = Readonly<{
   id: string; company: string; sector: SectorId; sectorLine: string; /** Empty when no period was supplied. */ period: string;
   headline: string; body: string; short?: string;
   clientId?: string; workSlug?: string;
-  /** Specialism slugs this statement suits, most relevant first. */
+  /** Specialism pages that show this statement as a pull-quote, most relevant first. Left empty for pages with owner rules against results or named clients/events (branding, marketing, social, events). */
   specialisms: readonly string[];
   seo: readonly string[];
   event?: Readonly<{ dates: string; show: string; venue: string }>;
@@ -105,7 +105,7 @@ export const testimonials: readonly Testimonial[] = [
     headline: "Aiwa turned an ambitious idea into a brand people noticed.",
     body: "Introducing an innovative mobile banking solution requires more than conventional advertising. It requires building awareness, establishing trust and communicating a new concept in a way that connects with people. Aiwa Media Group brought these elements together through strategic brand management, digital marketing and targeted advertising. Their campaigns helped us achieve over 3,000 app downloads within 30 days.",
     short: "Aiwa helped us turn an innovative banking concept into a brand that connects with people. Their integrated digital marketing and advertising campaigns helped generate over 3,000 app downloads within 30 days.",
-    workSlug: "mymo-express", specialisms: ["branding", "marketing", "social"],
+    workSlug: "mymo-express", specialisms: [],
     seo: ["FinTech marketing", "app promotion", "brand management", "Google Ads management"],
   },
   {
@@ -114,7 +114,7 @@ export const testimonials: readonly Testimonial[] = [
     headline: "Creative thinking backed by measurable results.",
     body: "What we value about working with Aiwa Media Group is their ability to combine creative thinking with a commercially focused marketing strategy. Their understanding of consumer behaviour and the Omani retail market helped us strengthen our digital presence and reach new audiences. Our campaign achieved a reach of 105,000 within just seven days, including 35,000 in organic reach.",
     short: "Aiwa combines creative thinking with a strong understanding of retail marketing. A campaign reach of 105,000 in just seven days showed their ability to turn strategy into audience engagement.",
-    workSlug: "casabella-oman", specialisms: ["marketing", "social", "branding"],
+    workSlug: "casabella-oman", specialisms: [],
     seo: ["Retail marketing in Oman", "social media management", "digital advertising"],
   },
   {
@@ -123,7 +123,7 @@ export const testimonials: readonly Testimonial[] = [
     headline: "Creating an experience, not just an event.",
     body: "A successful food event is about more than bringing people together. It is about creating an atmosphere that celebrates food, connects brands with their audiences and leaves people with something memorable. Aiwa Media Group brought a creative and energetic approach to Burger Master in Muscat, understanding the importance of audience experience and brand presence.",
     short: "Aiwa understands that memorable events are built around people and experiences. Their creative approach brought together the energy of food culture, brand presence and audience engagement.",
-    specialisms: ["events"],
+    specialisms: [],
     seo: ["Event management in Muscat", "food festivals in Oman", "experiential marketing"],
   },
   {
@@ -132,7 +132,7 @@ export const testimonials: readonly Testimonial[] = [
     headline: "Making specialist expertise visible on an international stage.",
     body: "Representing a specialist industrial business at a major energy exhibition requires a considered approach to corporate communication. For our presence at the Oman Petroleum & Energy Show, Aiwa Media Group understood the importance of presenting our technical capabilities through clear, professional and engaging visual communication.",
     short: "Aiwa knows how to communicate complex industrial expertise through professional visual storytelling, making them a valuable partner for corporate events and exhibitions.",
-    clientId: "aquapetro-chemicals", specialisms: ["events", "corporate", "creatives"],
+    clientId: "aquapetro-chemicals", specialisms: ["corporate", "creatives"],
     seo: ["Corporate event coverage in Oman", "exhibition marketing", "industrial photography"],
     event: { dates: "22–24 April 2024", show: "Oman Petroleum & Energy Show", venue: "Oman Convention & Exhibition Centre, Muscat" },
   },
@@ -148,12 +148,12 @@ export const homepageShorts = () => testimonials.filter(t => t.short);
 export const testimonialsContent = {
   rootId: "testimonials",
   headingText: "Customer Testimonials",
-  kicker: "CLIENT VOICES / MUSCAT",
-  heroHeadline: ["IN THEIR", "OWN WORDS."],
-  lead: "Twelve clients across web, technology, marketing and events, speaking for themselves.",
+  kicker: "CUSTOMER TESTIMONIALS",
+  heroHeadline: ["WHAT CLIENTS", "SAY."],
+  lead: "Twelve statements from eleven clients across web, technology, marketing and events.",
   featuredLabel: "Featured statement",
-  closingLine: "Every statement is published by the company it describes.",
-  conceptNote: "Conceptual constellation; each node is one published statement.",
+  closingLine: "Statements shared with Aiwa by its clients.",
+  conceptNote: "Conceptual constellation; each node is one statement.",
 } as const;
 
 /**

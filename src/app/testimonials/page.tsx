@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Customer Testimonials | What Clients Say About Aiwa Media Group",
   description: "Statements from Aiwa Media Group clients across web, technology, marketing and events in Oman and the UAE.",
   alternates: { canonical: "/testimonials/" },
-  openGraph: { title: "Customer Testimonials | Aiwa Media Group", description: "Clients across web, technology, marketing and events, in their own words." },
+  openGraph: { title: "Customer Testimonials | Aiwa Media Group", description: "Statements from clients across web, technology, marketing and events." },
 };
 
 const vars = { "--spec-accent": "#e3a35d", "--spec-ink": "#2a1d0e" } as CSSProperties;

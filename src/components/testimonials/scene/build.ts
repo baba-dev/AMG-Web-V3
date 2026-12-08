@@ -4,6 +4,7 @@ import type { Vec3 } from "@/lib/pillar-stage";
 import type { StageConfig, StageScene } from "@/components/pillar-stage/webgl-stage";
 import { rng } from "@/components/pillar-stage/scene-kit";
 import { lineVertex } from "@/components/pillar-stage/stage-shaders";
+import { bridgePairs, clusterPairs } from "./layout";
 import { constellationFragment, constellationVertex, linkFragment } from "./shaders";
 
 const POINTS = 1400;
@@ -11,21 +12,6 @@ const PER_NODE = 40;
 const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-/** Links inside a cluster: each node joins the next in its sector (a chain), and the last closes back to the first when the cluster has three or more. */
-export function clusterPairs(): [number, number][] {
-  const pairs: [number, number][] = [];
-  for (const sector of new Set(nodeLayout.map(n => n.sector))) {
-    const idx = nodeLayout.map((n, i) => (n.sector === sector ? i : -1)).filter(i => i >= 0);
-    for (let k = 0; k < idx.length - 1; k++) pairs.push([idx[k], idx[k + 1]]);
-    if (idx.length >= 3) pairs.push([idx[idx.length - 1], idx[0]]);
-  }
-  return pairs;
-}
-/** Faint bridges between neighbouring clusters, drawn last. */
-export function bridgePairs(): [number, number][] {
-  const first = (s: string) => nodeLayout.findIndex(n => n.sector === s);
-  return [[first("web"), first("marketing")], [first("web"), first("tech")], [first("marketing"), first("events")], [first("tech"), first("events")]];
-}
 
 function segments(pairs: [number, number][]): { position: Float32Array; t: Float32Array } {
   const pts: Vec3[] = [];

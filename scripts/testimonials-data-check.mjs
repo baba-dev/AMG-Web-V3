@@ -47,7 +47,14 @@ assert.equal(forClient("health-zone-padel")[0].id, "healthzone-oman");
 assert.equal(forClient("aquapetro-chemicals").length, 2);
 assert.equal(forWork("mymo-express")[0].id, "mymo-express");
 assert.equal(forClient("nobody").length, 0);
-assert.ok(forSpecialism("events"), "events specialism has a testimonial");
+// Specialism pages that carry owner rules against results or named clients/events get no pull-quote.
+for (const slug of ["branding", "marketing", "social", "events"]) assert.equal(forSpecialism(slug), undefined, slug + " page shows no pull-quote");
+for (const slug of ["tech", "creatives", "corporate"]) assert.ok(forSpecialism(slug), slug + " page has a pull-quote");
+// Page-level copy makes no unconfirmed claims: 12 statements from 11 clients, no "own words" or "published by" wording.
+const pageCopy = [c.kicker, ...c.heroHeadline, c.lead, c.featuredLabel, c.closingLine, c.conceptNote, ...sectors.flatMap(s => [s.label, s.line])].join(" ");
+assert.ok(!/own words|speaking for themselves|published by|published statement/i.test(pageCopy), "no overclaiming page copy: " + pageCopy);
+assert.ok(!/Twelve clients/i.test(pageCopy) && /Twelve statements from eleven clients/.test(c.lead), "lead counts statements and clients correctly");
+assert.equal(new Set(testimonials.map(t => t.clientId ?? t.company.replace(/,.*$/, ""))).size >= 10, true);
 assert.ok(homepageShorts().length >= 8 && homepageShorts().every(t => t.short));
 
 // Photosensitivity and budget.
