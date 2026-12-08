@@ -152,6 +152,16 @@ Design: `docs/superpowers/specs/2026-12-08-customer-testimonials-constellation-d
 - **Tests:** `scripts/testimonials-data-check.mjs` (run in CI before the build) and `scripts/testimonials-qa.cjs` (registered in `scripts/ci-browser.cjs`; `TESTIMONIALS_QA_ONLY=<n>` runs one section).
 - **Open items:** owner copy approval; no WebGL on phones or short screens; no real-device performance measurement; Ace Pack, Global Phone and Burger Master directory entries and logos.
 
+## Book a Meeting (`/contact/book`)
+
+- Static page, a five-step motion-led flow (Agent, Day, Time, Details, Review) with a live "booking pass" card. Design: `docs/superpowers/specs/2026-12-08-book-a-meeting-design.md`.
+- Agents (owner supplied): Mehmoud, Sales Executive (default, mehmoud@aiwamediagroup.com) and Imaad, Project Manager (imaad@aiwamediagroup.com). Availability: Sunday to Thursday, 09:00 to 17:00 Muscat time (UTC+4), 30-minute slots, the next five working days, 60-minute lead time. No conflict checking, no public-holiday calendar; the agent confirms, and the copy says "request" and "draft ready", never "booked" or "confirmed".
+- Logic is pure and CI-checked in `src/lib/booking.ts` (`scripts/booking-data-check.mjs`, fake-clock cases). Dates are computed in the browser at runtime, so the static build never bakes in a date.
+- **Sending is a swap point:** `src/lib/booking-send.ts` exposes `BookingSender` and `bookingSender`. Today it is `mailtoSender`, which opens the visitor's own mail app with the draft addressed to the agent; nothing is transmitted by the site. The later email feature supplies another `BookingSender` (and the Privacy Notes "Booking a meeting" paragraph must then be updated). The contact forms can reuse the same step and field components.
+- Personal details are never stored; only agent, day and time live in `sessionStorage`.
+- Integrations: menu "Start here" item, footer "Get Started", a secondary link on the contact page, a Privacy Notes paragraph (`/legal/privacy`). `scripts/booking-qa.cjs` covers the flow, validation, drafts, injection, motion, reduced motion, GSAP-failure and integrations.
+- **Open items:** owner copy approval; the 60-minute lead time and fixed 30-minute length are defaults; holidays, an `.ics` file and real email sending are later slices; no real-phone or real-mail-client check yet.
+
 ## Downloadables (`/downloads`)
 
 - Static page listing every owner-supplied PDF in `public/downloads/brochures/` (Aiwa Creators brochure, MenuMinute brochure and user guide, BabaBuilds ERP sales brochure) with a cover, kind, page count, size, languages, "Download PDF" / "Read online" and a link to the product. Footer "Downloadables" and an About-menu item point here.
