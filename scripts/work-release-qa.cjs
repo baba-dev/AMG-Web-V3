@@ -3,6 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
 const base=process.env.AIWA_TEST_URL||"http://127.0.0.1:4173";
+const canonicalOrigin=process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com";
 const dir="test-artifacts/work-directory/w6";
 const slugs=["mymo-express","casabella-oman","best-genetco","aqua-petro","razmazaan","vitamin-phones"];
 const technology=require("../docs/technology-portfolio/media-inventory.json").projects;
@@ -20,8 +21,9 @@ async function seo(page,path,collection=false){
       schema:[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(el=>{const parsed=JSON.parse(el.textContent);return parsed["@graph"]||[parsed];})};
   });
   assert.equal(pathOf(meta.canonical),pathOf(base+path),path+": canonical");
+  assert.equal(new URL(meta.canonical).origin,canonicalOrigin,path+": canonical origin");
   assert(meta.title&&meta.description&&meta.og,path+": metadata");
-  assert.equal(new URL(meta.og).origin,"https://next.aiwamediagroup.com",path+": social origin");
+  assert.equal(new URL(meta.og).origin,canonicalOrigin,path+": social origin must match approved build-time canonical origin");
   const response=await page.request.get(base+new URL(meta.og).pathname);
   assert(response.ok(),path+": social image");
   assert(meta.schema.some(x=>x["@type"]==="BreadcrumbList"),path+": breadcrumb");
