@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -11,16 +12,16 @@ import { WorkMotion } from "@/components/work-motion";
 import "@/components/aiwa-polish.css";
 import "./work-directory.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/work", {
   title: "Selected Work | Aiwa Media Group",
   description: "Explore selected Aiwa Media Group identity, digital marketing, content production and commerce projects.",
-  alternates: { canonical: "/work/" },
+
   openGraph: {
     title: "Selected Work — Aiwa Media Group",
     description: "Ideas that make noise. Explore the people, brands and creative projects behind Aiwa's work.",
     type: "website",
   },
-};
+});
 
 export default function WorkDirectory() {
   return (

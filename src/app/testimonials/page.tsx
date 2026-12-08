@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -7,12 +8,12 @@ import "@/components/aiwa-polish.css";
 import "../specialisms/specialisms-directory.css";
 import "../specialisms/[slug]/specialism-detail.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/testimonials", {
   title: "Customer Testimonials | What Clients Say About Aiwa Media Group",
   description: "Statements from Aiwa Media Group clients across web, technology, marketing and events in Oman and the UAE.",
-  alternates: { canonical: "/testimonials/" },
+
   openGraph: { title: "Customer Testimonials | Aiwa Media Group", description: "Statements from clients across web, technology, marketing and events." },
-};
+});
 
 const vars = { "--spec-accent": "#e3a35d", "--spec-ink": "#2a1d0e" } as CSSProperties;
 
