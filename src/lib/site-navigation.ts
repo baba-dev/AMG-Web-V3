@@ -55,7 +55,7 @@ export const megaMenuGroups = [
     caption: "Strategy, identity and content designed to move through culture.",
     items: [
       { label: "Advertising", href: "/specialisms/social", description: "Integrated campaigns across paid and organic channels." },
-      { label: "Brand & Identity", href: "/specialisms/global", description: "Positioning and visual systems with staying power." },
+      { label: "Brand & Identity", href: "/specialisms/branding", description: "Positioning and visual systems with staying power." },
       { label: "Search & Content", href: "/specialisms/corporate", description: "SEO, GEO, SERP strategy and useful publishing." },
     ],
   },
