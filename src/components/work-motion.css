@@ -117,7 +117,7 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
 
 /* Project descriptions: grid only, so list rows keep their rhythm */
 .work-gallery__desc { display:none; }
-.work-gallery[data-view="grid"] .work-gallery__desc { display:block; grid-column:1/-1; color:var(--work-muted); font:400 var(--type-body-size)/1.45 var(--type-body); max-width:46ch; }
+.work-gallery[data-view="grid"] .work-gallery__desc { display:block; grid-column:1/-1; color:var(--work-muted); font:400 var(--type-body-size)/1.45 var(--aiwa-font-body); max-width:46ch; }
 @media(prefers-reduced-motion:reduce) {
   .work-page__outro h2 em { animation:none; }
 }
@@ -182,7 +182,7 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
   .work-gallery[data-view="grid"] .work-gallery__link:is(:hover,:focus-visible) .work-gallery__art { box-shadow:0 34px 70px -30px color-mix(in srgb,var(--project-accent,var(--work-accent)) 80%,transparent); }
 }
 /* Approach step icons: a coloured badge that pops in, then floats */
-.work-process__icon { display:inline-grid; place-items:center; width:42px; height:42px; margin-right:12px; vertical-align:middle; font-style:normal; background:var(--work-accent); color:var(--work-active-ink,#111316); }
+.work-process__icon { display:inline-grid; place-items:center; width:42px; height:42px; margin-right:12px; vertical-align:middle; font-style:normal; background:var(--work-accent); color:var(--work-active-ink); }
 .work-process__bottom li strong { display:flex; align-items:center; }
 @media(prefers-reduced-motion:no-preference){
   html :is(.work-page)[data-motion="on"] .work-process__bottom li[data-revealed="true"] .work-process__icon { animation:work-icon-pop .7s cubic-bezier(.34,1.56,.64,1) both, work-icon-float 4.5s 1s ease-in-out infinite; }
@@ -195,6 +195,4 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
 .work-hero__bottom { justify-content:flex-end; }
 .work-gallery__sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .work-gallery { position:relative; }
-.work-gallery__filterbar { padding-bottom:clamp(32px,4vw,64px); }
-.work-process h2 { margin-top:0; }
-@media(max-width:767px){ .work-gallery__filterbar { padding-bottom:36px; } }
+

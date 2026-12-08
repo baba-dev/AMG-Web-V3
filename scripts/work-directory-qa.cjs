@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const {chromium}=require("playwright");
 const base=process.env.AIWA_TEST_URL||"http://127.0.0.1:4173";
 const folder="test-artifacts/work-directory";
-const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
+const viewports=[[1440,900],[1280,800],[1024,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
 const expected={all:6,brand:3,digital:2,production:1};
 const slugs=["mymo-express","casabella-oman","best-genetco","aqua-petro","razmazaan","vitamin-phones"];
 fs.mkdirSync(folder,{recursive:true});
@@ -38,27 +38,29 @@ async function geometry(page){return page.evaluate(()=>{
       const style=s=>getComputedStyle(document.querySelector(s));
       return {
         display:[".work-hero h1",".work-page__index-header h2",".work-gallery__client",".work-process h2",".work-page__outro h2"].map(s=>style(s).fontFamily),
-        body:[".work-hero__type p",".work-gallery__title",".work-gallery__filters button",".work-page__contact-link"].map(s=>style(s).fontFamily),
+        body:[".work-hero__type p",".work-gallery__title"].map(s=>style(s).fontFamily),
+        ui:[".work-gallery__filters button",".work-page__contact-link"].map(s=>style(s).fontFamily),
         emphasis:style(".work-hero h1 em").fontFamily,
         italic:style(".work-hero h1 em").fontStyle,
         index:style(".work-gallery__number").fontFamily
       };
     });
     check(type.display.every(x=>/anton/i.test(x)),width+": portfolio display typography drift "+JSON.stringify(type));
-    check(type.body.every(x=>/space[_ ]?grotesk/i.test(x)),width+": portfolio body typography drift");
+    check(type.body.every(x=>/space[_ ]?grotesk|aiwa roc grotesk/i.test(x)),width+": portfolio reading typography drift");
+    check(type.ui.every(x=>/space[_ ]?grotesk/i.test(x)&&!/aiwa roc grotesk/i.test(x)),width+": UI typography drift");
     check(/barlow/i.test(type.emphasis)&&type.italic==="italic",width+": italic emphasis drift");
     check(/geist.*mono/i.test(type.index),width+": project index typography drift");
     check(initial.overflow<=2,width+": initial overflow "+initial.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(initial.font),
       width+": Work font stack differs "+initial.font);
-    assert.equal(initial.paper,"rgb(18, 20, 23)",width+": dark Work surface mismatch");
+    assert.equal(initial.paper,"rgb(15, 15, 15)",width+": dark Work surface mismatch");
     const surfaces=await page.evaluate(()=>Object.fromEntries(
       [".work-gallery",".work-process",".aiwa-footer"].map(selector=>[
         selector,getComputedStyle(document.querySelector(selector)).backgroundColor
       ])
     ));
-    assert.equal(surfaces[".work-gallery"],"rgb(18, 20, 23)",width+": dark gallery");
-    assert.equal(surfaces[".work-process"],"rgb(27, 29, 32)",width+": dark process");
+    assert.equal(surfaces[".work-gallery"],"rgb(15, 15, 15)",width+": dark gallery");
+    assert.equal(surfaces[".work-process"],"rgb(23, 23, 22)",width+": dark process");
     assert.equal(surfaces[".aiwa-footer"],"rgb(15, 15, 15)",width+": global dark footer");
     const hrefs=await page.locator(".work-gallery__link").evaluateAll(nodes=>nodes.map(n=>new URL(n.href).pathname));
     assert.deepEqual(hrefs,slugs.map(slug=>"/work/"+slug),width+": local project routes missing");
@@ -204,6 +206,60 @@ async function geometry(page){return page.evaluate(()=>{
   assert.equal(await plainPage.locator("[data-work-project]").count(),6);
   assert.equal(await plainPage.locator("[data-work-gallery]").getAttribute("data-view"),"list","server-rendered default");
   await plain.close();
+  // W0: assert shared roles against the actual homepage, not a second route palette.
+  for(const [width,height] of [[320,700],[390,844],[768,850],[1024,800],[1440,900]]){
+    for(const theme of ["dark","light"]){
+      const context=await browser.newContext({viewport:{width,height},colorScheme:theme,reducedMotion:"reduce"});
+      try{
+        await context.addInitScript(value=>localStorage.setItem("theme",value),theme);
+        const page=await context.newPage();
+        const tokens=()=>page.evaluate(()=>{
+          const css=getComputedStyle(document.querySelector(".aiwa-site"));
+          return Object.fromEntries(["--aiwa-paper","--aiwa-paper-raised","--aiwa-paper-ink","--aiwa-paper-muted","--aiwa-paper-rule","--aiwa-gutter","--type-display","--type-emphasis","--type-body","--type-mono"].map(key=>[key,css.getPropertyValue(key).trim()]));
+        });
+        await page.goto(base+"/",{waitUntil:"domcontentloaded"}); await settle(page);
+        const home=await tokens();
+        await page.screenshot({path:folder+"/w0-"+theme+"-"+width+"-home.png"});
+        await page.goto(base+"/work",{waitUntil:"domcontentloaded"}); await settle(page);
+        assert.deepEqual(await tokens(),home,theme+" "+width+": shared Home/Work tokens");
+        const result=await page.evaluate(async()=>{
+          const root=document.querySelector(".work-page");
+          const style=s=>getComputedStyle(document.querySelector(s));
+          const probe=document.createElement("span");
+          root.append(probe);
+          const resolve=token=>{probe.style.color="var("+token+")";return getComputedStyle(probe).color;};
+          const size=token=>{probe.style.fontSize="var("+token+")";return getComputedStyle(probe).fontSize;};
+          const paper=resolve("--aiwa-paper"),raised=resolve("--aiwa-paper-raised"),ink=resolve("--aiwa-paper-ink"),muted=resolve("--aiwa-paper-muted"),accent=resolve("--aiwa-accent-warm");
+          const chapter=size("--type-portfolio-chapter");
+          const rgb=color=>color.match(/[\d.]+/g).slice(0,3).map(Number);
+          const luminance=color=>rgb(color).map(v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+          const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+          probe.remove();
+          const roc=document.documentElement.dataset.aiwaRoc==="true";
+          const reading=style(".work-hero__type p").fontFamily;
+          const rocLoaded=roc?await document.fonts.load('16px "Aiwa Roc Grotesk Web"').then(faces=>faces.some(face=>face.status==="loaded")):false;
+          return {theme:document.documentElement.classList.contains("light")?"light":"dark",paper,raised,ink,chapter,reading,roc,rocLoaded,
+            ui:style(".work-gallery__filters button").fontFamily,
+            backgrounds:[".work-hero",".work-page__paper",".work-gallery",".work-page__outro"].map(s=>style(s).backgroundColor),
+            raisedBackgrounds:[".work-process",".work-page__tech-callout"].map(s=>style(s).backgroundColor),
+            headings:[".work-page__index-header h2",".work-process h2",".work-page__tech-callout h2"].map(s=>style(s).fontSize),
+            contrast:[contrast(ink,paper),contrast(muted,paper),contrast(muted,raised),contrast(accent,paper),contrast(accent,raised)],
+            overflow:document.documentElement.scrollWidth-innerWidth};
+        });
+        assert.equal(result.theme,theme);
+        assert(result.backgrounds.every(color=>color===result.paper),JSON.stringify(result));
+        assert(result.raisedBackgrounds.every(color=>color===result.raised),JSON.stringify(result));
+        assert(result.headings.every(size=>size===result.chapter),JSON.stringify(result));
+        assert(result.contrast.every(ratio=>ratio>=4.5),JSON.stringify(result));
+        assert(result.overflow<=2,JSON.stringify(result));
+        assert(/space[_ ]?grotesk/i.test(result.ui)&&!/aiwa roc grotesk/i.test(result.ui));
+        assert(result.roc?/aiwa roc grotesk/i.test(result.reading)&&result.rocLoaded:/space[_ ]?grotesk/i.test(result.reading)&&!/aiwa roc grotesk/i.test(result.reading),JSON.stringify(result));
+        await page.screenshot({path:folder+"/w0-"+theme+"-"+width+"-work-hero.png"});
+        await page.locator("#work-index").scrollIntoViewIfNeeded();
+        await page.screenshot({path:folder+"/w0-"+theme+"-"+width+"-work-index.png"});
+      }finally{await context.close();}
+    }
+  }
   // Saved theme control works on desktop and does not break paper contrast.
   const themeContext=await browser.newContext({viewport:{width:1440,height:900}});
   const themePage=await themeContext.newPage();
@@ -217,9 +273,9 @@ async function geometry(page){return page.evaluate(()=>{
   check(afterThemeBg!==initialThemeBg,"light theme must change the Work hero surface");
   check(await themePage.locator(".aiwa-inner-header").evaluate(el=>getComputedStyle(el).color)==="rgb(10, 10, 10)",
     "light theme header must have readable dark text");
-  assert.equal(await themePage.locator(".work-page__paper").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(245, 243, 238)");
-  assert.equal(await themePage.locator(".work-gallery").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(245, 243, 238)");
-  assert.equal(await themePage.locator(".work-process").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(232, 229, 223)");
+  assert.equal(await themePage.locator(".work-page__paper").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(245, 245, 243)");
+  assert.equal(await themePage.locator(".work-gallery").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(245, 245, 243)");
+  assert.equal(await themePage.locator(".work-process").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(233, 231, 223)");
   assert.equal(await themePage.locator(".aiwa-footer").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(245, 245, 243)");
   await themePage.locator('[data-view-button="list"]').click();
   const frameLightList=()=>themePage.evaluate(()=>{

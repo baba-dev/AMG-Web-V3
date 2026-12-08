@@ -1,5 +1,5 @@
 .work-process {
-  padding-block:clamp(85px,9vw,160px) clamp(90px,10vw,180px);
+  padding-block:var(--aiwa-section-cinematic);
   background:var(--work-process-surface); color:var(--work-ink);
 }
 .work-process__top {
@@ -7,7 +7,7 @@
   border-bottom:1px solid var(--work-line-strong);
 }
 .work-process h2 {
-  margin:clamp(65px,9vw,142px) 0 clamp(70px,9vw,140px);
+  margin:0 0 var(--aiwa-chapter-gap);
 }
 .work-process h2 em {; color:var(--work-accent);
 }
@@ -32,9 +32,7 @@
   margin:0; color:var(--work-muted);
 }
 @media(max-width:767px) {
-  .work-process { padding-block:75px 92px; }
   .work-process__top span:last-child { display:none; }
-  .work-process h2 { margin:74px 0; }
   .work-process__bottom { display:block; }
   .work-process__bottom>p { margin:0 0 47px; }
   .work-process__bottom li { grid-template-columns:29px minmax(0,1fr) 25px; row-gap:12px; }
@@ -49,13 +47,11 @@
 
 /* Central editorial roles. */
 .work-process__top{font:600 var(--type-eyebrow-size)/1.3 var(--type-body);letter-spacing:var(--tracking-label);}
-.work-process h2{font:400 var(--type-portfolio-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);}
+.work-process h2{font:400 var(--type-portfolio-chapter)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);}
 .work-process h2 em{font:italic 900 1em/.96 var(--type-emphasis);letter-spacing:-.045em;}
-.work-process__bottom>p{font:400 var(--type-body-large)/var(--leading-body) var(--type-body);letter-spacing:var(--tracking-body);}
+.work-process__bottom>p{font:400 var(--type-body-large)/var(--leading-body) var(--aiwa-font-body);letter-spacing:var(--tracking-body);}
 .work-process__bottom li>span{font:500 var(--type-meta-size)/1.3 var(--type-mono);}
 .work-process__bottom li strong{font:400 var(--type-process-title)/1.1 var(--type-display);letter-spacing:var(--tracking-display);}
-.work-process__bottom li p{font:400 var(--type-body-size)/var(--leading-body) var(--type-body);}
+.work-process__bottom li p{font:400 var(--type-body-size)/var(--leading-body) var(--aiwa-font-body);}
 
-.work-process{padding-block:clamp(65px,8vw,135px)}
-.work-process h2{margin-block:clamp(40px,6vw,95px)}
 @media(min-width:768px) and (max-width:1050px){.work-process__bottom{grid-template-columns:1fr}.work-process__bottom>p{max-width:50ch}}
