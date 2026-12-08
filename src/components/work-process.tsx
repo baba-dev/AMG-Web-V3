@@ -14,7 +14,7 @@ export function WorkProcess(){
   <h2 id="work-process-heading">NOT JUST<br/>PRETTY <em>PICTURES.</em></h2>
   <div className="work-process__bottom">
    <p>A clear process makes ambitious work practical. Here is how we take an idea from the first conversation to something people can actually use.</p>
-   <ol>{phases.map(phase=><li key={phase.number} data-work-reveal>
+   <ol>{phases.map(phase=><li key={phase.number}>
     <span>{phase.number}</span><strong><i className="work-process__icon" aria-hidden="true">{(()=>{const Icon=icons[Number(phase.number)-1];return <Icon size={22} strokeWidth={1.8}/>;})()}</i>{phase.title}</strong><div><p>{phase.copy}</p><span className="work-process__output">{phase.output}</span></div>
    </li>)}</ol>
   </div>

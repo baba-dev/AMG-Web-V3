@@ -8,7 +8,8 @@ import { emitEnquiryIntent } from "@/components/work-enquiry-link";
 
 const subscribe = (notify:()=>void) => {
   window.addEventListener("popstate",notify);
-  return ()=>window.removeEventListener("popstate",notify);
+  window.addEventListener("pageshow",notify);
+  return ()=>{window.removeEventListener("popstate",notify);window.removeEventListener("pageshow",notify);};
 };
 const snapshot = ()=>window.location.search;
 const serverSnapshot = ()=>"";

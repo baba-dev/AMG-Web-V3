@@ -28,8 +28,8 @@ export async function generateMetadata({params}:ProjectProps):Promise<Metadata>{
   description:story.context.slice(0,155),
   alternates:{canonical:"/work/"+project.slug},
   robots:story.confidence==="limited"?{index:false,follow:true}:undefined,
-  twitter:{card:"summary_large_image",title:project.client+" | Aiwa Media Group",description:story.context.slice(0,155)},
-  openGraph:{title:project.client+" — Aiwa Media Group",description:story.context.slice(0,155),type:"article",
+  twitter:{card:"summary_large_image",title:project.client+" | Aiwa Media Group",description:story.context.slice(0,155),images:[social.src]},
+  openGraph:{title:project.client+" — Aiwa Media Group",description:story.context.slice(0,155),type:"article",url:"https://next.aiwamediagroup.com/work/"+project.slug,
     images:[{url:social.src,width:social.width,height:social.height,alt:mediaForRole(project.media,"social-preview").alt}]},
  };
 }
@@ -44,12 +44,16 @@ export default async function WorkProjectCaseStudy({params}:ProjectProps){
  const vars={"--case-accent":palette} as CSSProperties;
  const schema={
   "@context":"https://schema.org",
+  "@graph":[{
   "@type":"WebPage",
+  url:"https://next.aiwamediagroup.com/work/"+project.slug,
   name:project.client+" — Aiwa Media Group",
   description:story.context,
   about:{"@type":"Thing",name:project.client},
   publisher:{"@type":"Organization",name:"Aiwa Media Group",url:"https://aiwamediagroup.com/"},
+  },{"@type":"BreadcrumbList",itemListElement:[["Home","/"],["Work","/work/"],[project.client,"/work/"+project.slug]].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:"https://next.aiwamediagroup.com"+path}))}]
  };
+ const quote=forWork(slug)[0];
  const schemaJson=JSON.stringify(schema).replace(/</g,"\\u003c");
  return <div className={"aiwa-site work-page work-project-page case-study--"+project.slug}
    data-case-study={project.slug} style={vars}>
@@ -57,8 +61,7 @@ export default async function WorkProjectCaseStudy({params}:ProjectProps){
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:schemaJson}}/>
     <AiwaInnerHeader/>
     <main id="main-content">
-      <WorkCaseStudyArticle project={project} story={story} index={index}/>
-      {forWork(slug)[0]&&<PullQuote item={forWork(slug)[0]}/>}
+      <WorkCaseStudyArticle project={project} story={story} index={index} testimonial={quote?<PullQuote item={quote}/>:undefined}/>
     </main>
   </div>;
 }

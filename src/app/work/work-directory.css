@@ -228,3 +228,11 @@
   .case-cta .work-proof__link { margin-inline-start:0; display:table; margin-top:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .work-conversion * { animation:none!important; } }
+
+/* W6: fit the new editorial chapters and keep keyboard focus visible. */
+.work-page__tech-callout h2, .work-conversion h2 { overflow-wrap:anywhere; }
+.work-page :is(.work-proof__link,.work-page__contact-link,.work-conversion__interests a,.work-trust__names a,.work-evidence__metrics a,.work-tech__visual):focus-visible {
+  outline:2px solid var(--work-ink); outline-offset:3px;
+}
+.work-page .work-page__outro h2 em { animation:none; }
+.work-conversion__interests li:last-child { border-bottom:1px solid var(--work-line); }

@@ -27,8 +27,9 @@ export function parseEnquiryContext(search: string): EnquiryContext | null {
     : origin === "technology-project" ? technologyProjects.find(item => item.slug === slug) : undefined;
   if ((origin === "project" || origin === "technology-project") && !project) return null;
   const interest = params.get("interest");
+  const workProject = origin === "project" ? workProjects.find(item => item.slug === slug) : undefined;
   const inferred = origin === "technology" || origin === "technology-project" ? "digital"
-    : origin === "project" ? directoryCapabilities(workProjects.find(item => item.slug === project?.slug)!).find(item => isInterest(item)) : undefined;
+    : workProject ? directoryCapabilities(workProject).find(item => isInterest(item)) : undefined;
   return { origin, ...(project ? {project:project.slug} : {}), ...(isInterest(interest) ? {interest} : inferred && isInterest(inferred) ? {interest:inferred} : {}) };
 }
 

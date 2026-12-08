@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { FeaturedWorkProject } from "@/lib/work/projects";
 import { workProjects } from "@/lib/work/projects";
@@ -8,9 +9,9 @@ import { WorkEnquiryLink } from "./work-enquiry-link";
 import { WorkMedia } from "@/components/work-media";
 import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
 
-type Props={project:FeaturedWorkProject;story:EditorialStory;index:number};
+type Props={project:FeaturedWorkProject;story:EditorialStory;index:number;testimonial?:ReactNode};
 
-export function WorkCaseStudyArticle({project,story,index}:Props){
+export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
  const previous=workProjects[(index-1+workProjects.length)%workProjects.length];
  const next=workProjects[(index+1)%workProjects.length];
  const showcase=getShowcaseChapter(project.slug);
@@ -152,6 +153,7 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
       </a>)}
     </div>
   </aside>
+  {testimonial}
   <nav className="work-project__next case-next work-page__gutter" aria-label="Browse projects">
     <Link href={"/work/"+previous.slug}><ArrowLeft size={22} aria-hidden="true"/> PREVIOUS PROJECT<span>{previous.client}</span></Link>
     <Link href={"/work/"+next.slug}>NEXT PROJECT <ArrowRight size={22} aria-hidden="true"/><span>{next.client}</span></Link>

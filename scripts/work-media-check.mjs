@@ -41,12 +41,15 @@ for (const project of workProjects) {
     ids.add(asset.id);
     assert(asset.alt.length >= 40 && !/\b(image|picture|artwork)\b$/i.test(asset.alt), `${asset.id}: weak alt text`);
     assert(allowedProvenance.has(asset.provenance), `${asset.id}: invalid provenance`);
+    assert.equal(asset.publicationStatus, asset.provenance === "conceptual-editorial-art" ? "approved-conceptual" : "approved-publication", `${asset.id}: inconsistent provenance and approval`);
+    assert(asset.sourceAttribution.trim().length > 15, `${asset.id}: missing attribution`);
     assert(["approved-publication", "approved-conceptual"].includes(asset.publicationStatus), `${asset.id}: unpublished media in public registry`);
     assert(asset.focalPoint.x >= 0 && asset.focalPoint.x <= 100 && asset.focalPoint.y >= 0 && asset.focalPoint.y <= 100, `${asset.id}: invalid focal point`);
     asset.roles.forEach(role => roles.add(role));
     const [ratioW, ratioH] = asset.aspectRatio.split(":").map(Number);
     assert(ratioW > 0 && ratioH > 0, `${asset.id}: invalid ratio`);
     for (const variant of asset.variants) {
+      assert(variant.src.startsWith(`/media/work/${project.slug}/`), `${asset.id}: external or cross-project media`);
       assert(variant.src.endsWith(".webp"), `${asset.id}: unsupported format`);
       const diskPath = join("public", variant.src);
       assert(existsSync(diskPath), `${asset.id}: missing ${diskPath}`);
