@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const {chromium}=require("playwright");
 const base=process.env.AIWA_TEST_URL||"http://127.0.0.1:4173";
 const folder="test-artifacts/work-directory";
-const viewports=[[1440,900],[1280,800],[1024,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
+const viewports=[[1920,1080],[1440,900],[1280,800],[1024,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
 const expected={all:6,brand:3,marketing:2,production:1,digital:2,featured:1};
 const expectedMembers={
   brand:["mymo-express","casabella-oman","razmazaan"],
@@ -82,6 +82,12 @@ async function geometry(page){return page.evaluate(()=>{
     assert.equal(await page.locator("[data-work-gallery]").getAttribute("data-view"),"list",width+": list view");
     assert.equal(new URL(page.url()).searchParams.get("view"),"list",width+": list deep link");
     assert.equal(await page.locator(".work-gallery__link").count(),6,width+": list retains all routes");
+    const mediaIntegrity=await page.locator("[data-work-project] img[data-media-id]").evaluateAll(images=>images.map(image=>({
+      complete:image.complete,naturalWidth:image.naturalWidth,alt:image.alt,srcset:image.getAttribute("srcset"),
+      provenance:image.dataset.mediaProvenance,
+    })));
+    check(mediaIntegrity.length===6 && mediaIntegrity.every(image=>image.complete&&image.naturalWidth>0&&image.alt.length>=40&&image.srcset?.includes("320w")&&image.provenance==="conceptual-editorial-art"),
+      width+": responsive gallery media integrity "+JSON.stringify(mediaIntegrity));
     if(width<=767){
       const mobileType=await page.locator("[data-work-project]").first().evaluate(card=>{
         const title=card.querySelector(".work-gallery__title").getBoundingClientRect();
@@ -295,7 +301,7 @@ async function geometry(page){return page.evaluate(()=>{
       const link=frame.locator(".work-hero__frame-link");
       const pause=frame.getByRole("button",{name:/Pause featured projects|Play featured projects/});
       assert.equal(await frame.locator(".work-hero__slide").count(),3);
-      assert.equal(await active.getAttribute("src"),"/media/archive/mymo-coffee.webp");
+      assert.equal(await active.getAttribute("src"),"/media/work/mymo-express/archive-1080.webp");
       assert.equal(await link.getAttribute("href"),"/work/mymo-express");
       assert(await page.locator(".work-hero__browse").isVisible());
       const geometry=await page.locator(".work-hero").evaluate(el=>{
@@ -311,10 +317,10 @@ async function geometry(page){return page.evaluate(()=>{
         assert.equal(await frame.getAttribute("data-playing"),"false");
       }
       await frame.getByRole("button",{name:"Next project"}).click();
-      assert.equal(await active.getAttribute("src"),"/media/archive/casabella-discount.webp");
+      assert.equal(await active.getAttribute("src"),"/media/work/casabella-oman/archive-1080.webp");
       assert.equal(await link.getAttribute("href"),"/work/casabella-oman");
       await frame.getByRole("button",{name:"Next project"}).click();
-      assert.equal(await active.getAttribute("src"),"/media/work/vitamin-phones.svg");
+      assert.equal(await active.getAttribute("src"),"/media/work/vitamin-phones/cover-1440.webp");
       assert.match(await frame.locator(".work-hero__source").innerText(),/CONCEPTUAL/);
       await frame.getByRole("button",{name:"Next project"}).click();
       assert.equal(await link.getAttribute("href"),"/work/mymo-express");

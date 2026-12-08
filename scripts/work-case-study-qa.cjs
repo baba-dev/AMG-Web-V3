@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const out="test-artifacts/work-case-studies";
-const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
+const viewports=[[1920,1080],[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
 const projects=[
  {slug:"mymo-express",client:"MYMO EXPRESS",deliverables:4,status:"documented"},
  {slug:"casabella-oman",client:"CASABELLA OMAN",deliverables:4,status:"documented"},
@@ -69,6 +69,16 @@ const measure=async page=>page.evaluate(()=>{
         project.slug+": invalid source link");
       const note=await page.locator("#case-media-description").innerText();
       check(/conceptual|editorial|original/i.test(note),project.slug+": art disclosure missing");
+      assert.equal(await page.locator(".case-evidence").count(),index<2?1:0,
+        project.slug+": archive evidence visibility");
+      const media=await page.locator("img[data-media-id]").evaluateAll(images=>images.map(image=>({
+        complete:image.complete,naturalWidth:image.naturalWidth,alt:image.alt,
+        provenance:image.dataset.mediaProvenance,srcset:image.getAttribute("srcset"),
+      })));
+      check(media.length>=(index<2?4:3)&&media.every(image=>image.complete&&image.naturalWidth>0&&image.alt.length>=40&&image.srcset),
+        project.slug+": broken or inaccessible media "+JSON.stringify(media));
+      check(media.some(image=>image.provenance==="conceptual-editorial-art"),project.slug+": conceptual provenance missing");
+      if(index<2)check(media.some(image=>image.provenance==="published-aiwa-archive"),project.slug+": archive provenance missing");
       const values=await measure(page);
       check(values.overflow<=2,project.slug+" at "+width+": page overflow "+values.overflow);
       check(values.headings.every(h=>h.box && h.box.width>0 &&

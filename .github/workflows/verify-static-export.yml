@@ -37,6 +37,7 @@ jobs:
           node scripts/it-support-data-check.mjs
           node scripts/events-data-check.mjs
           node scripts/tech-flight-data-check.mjs
+          node scripts/work-media-check.mjs
       - name: Build static site
         run: npm run build
       - name: Verify public Pages output
@@ -88,6 +89,16 @@ jobs:
           path: test-artifacts/technology-portfolio/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Retain W3 portfolio visual review
+        uses: actions/upload-artifact@v4
+        if: success() && github.event_name == 'pull_request'
+        with:
+          name: work-w3-visual-review
+          path: |
+            test-artifacts/work-directory/
+            test-artifacts/work-case-studies/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure() || github.event_name == 'workflow_dispatch'
         with:
