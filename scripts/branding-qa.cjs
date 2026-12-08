@@ -249,6 +249,127 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
     await context.close();
    }
   }
+
+  // --- Section 5: fallbacks (no WebGL, lost context, failed scene chunk)
+  s5:{
+   if(skip(5))break s5;
+   const fallbackChecks=async(page,errors,tag)=>{
+    await page.waitForFunction(()=>document.querySelector("#branding")?.dataset.renderFallback==="webgl",null,{timeout:20000});
+    assert.equal(await page.locator("#branding .br-poster").count(),1,tag+": poster shown");
+    assert.equal(await page.locator("#branding canvas").count(),0,tag+": no canvas");
+    assert.match(await page.locator("#branding .br-hero__headline").innerText(),/IDENTITY\s*WITH INTENT\./i,tag+": hero copy intact");
+    for(const id of ["idea","casabella","mymo","process"])assert.equal(await page.locator("#"+id).count(),1,tag+": #"+id);
+    assert.equal(await page.locator("#branding li[data-deliverable]").count(),8,tag+": all deliverables");
+    assert.ok(await overflow(page)<=0,tag+": overflow");
+    assert.deepEqual(errors,[],tag+": page errors");
+   };
+   {
+    // WebGL unavailable: the page never enters fly mode
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){return /webgl/.test(type)?null:get.call(this,type,...rest);};});
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+    assert.equal(await page.locator("#branding").getAttribute("data-widget-mode"),"static","no WebGL: static mode");
+    await fallbackChecks(page,errors,"no WebGL");
+    await context.close();
+   }
+   {
+    // context lost in fly mode: static hero, same place on the page
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    await waitMode(page,"fly");
+    await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});
+    await page.waitForTimeout(1500);
+    await page.evaluate(()=>document.querySelector("#casabella").scrollIntoView());await settle(page);
+    const before=(await page.locator("#casabella").boundingBox()).y;
+    await page.evaluate(()=>{const c=document.querySelector("[data-control-room] canvas");const gl=c.getContext("webgl2")||c.getContext("webgl");gl.getExtension("WEBGL_lose_context").loseContext();});
+    await fallbackChecks(page,errors,"context lost");
+    await page.waitForTimeout(600);
+    const after=(await page.locator("#casabella").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=40,"context lost: reader's place kept ("+before+" -> "+after+")");
+    await context.close();
+   }
+   {
+    // the scene chunk fails to load (stale deploy, offline)
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.route("**/_next/static/chunks/**",async route=>{
+     const response=await route.fetch();const body=await response.text();
+     if(body.includes("webglcontextlost"))return route.abort();
+     return route.fulfill({response,body});
+    });
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+    await fallbackChecks(page,errors,"chunk failure");
+    await context.close();
+   }
+  }
+
+  // --- Section 6: theme, place and lifecycle
+  s6:{
+   if(skip(6))break s6;
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});};
+   {
+    // theme toggle mid-scroll recolours the scene without recreating it
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme:"dark",path:path+"?stagedebug"});
+    await ready(page);await page.waitForTimeout(3300);
+    await page.addStyleTag({content:".br-hero__text{visibility:hidden!important}"});
+    await page.evaluate(()=>scrollTo(0,120));await settle(page);await page.waitForTimeout(600);
+    const created=await page.evaluate(()=>window.__stageDebug.created());
+    const dark=await canvasShot(page);
+    await helpers.setTheme(page,"light");await page.waitForTimeout(900);
+    const light=await canvasShot(page);
+    assert.equal(await page.evaluate(()=>window.__stageDebug.created()),created,"theme change keeps the same scene");
+    assert.ok(light.deviant>300,"light theme: scene drawn ("+light.deviant+")");
+    assert.ok(helpers.meanLum(light)>helpers.meanLum(dark)+60,"light theme paints on paper, not on black");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // hash link and reload keep the reader's place
+    const {context,page}=await open(browser,{width:1440,height:900,path:path+"#casabella"});
+    await waitMode(page,"fly");await page.waitForTimeout(2500);
+    const hashTop=(await page.locator("#casabella").boundingBox()).y;
+    assert.ok(hashTop>=-10&&hashTop<=130,"#casabella lands at the top: "+hashTop);
+    await page.evaluate(()=>document.querySelector("#mymo").scrollIntoView());await settle(page);await page.waitForTimeout(600);
+    const before=(await page.locator("#mymo").boundingBox()).y;
+    await page.reload({waitUntil:"domcontentloaded"});await waitMode(page,"fly");await page.waitForTimeout(3000);await settle(page);
+    const after=(await page.locator("#mymo").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=140,"reload keeps the place ("+before+" -> "+after+")");
+    await context.close();
+   }
+   {
+    // reduced motion toggled live, and rotation
+    const {context,page}=await open(browser,{width:1366,height:768,path:path+"?stagedebug"});
+    await ready(page);
+    await page.evaluate(()=>document.querySelector("#casabella").scrollIntoView());await settle(page);
+    const before=(await page.locator("#casabella").boundingBox()).y;
+    await page.emulateMedia({reducedMotion:"reduce"});await waitMode(page,"static");
+    assert.equal(await page.locator("#branding canvas").count(),0,"reduced motion switched on: scene removed");
+    assert.equal(await page.locator("#branding .br-poster").count(),1);
+    await page.emulateMedia({reducedMotion:"no-preference"});await ready(page);
+    await page.setViewportSize({width:768,height:1366});await waitMode(page,"static");
+    await page.setViewportSize({width:1366,height:768});await ready(page);await settle(page);
+    const after=(await page.locator("#casabella").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=160,"rotation and live motion changes keep the place ("+before+" -> "+after+")");
+    await context.close();
+   }
+   {
+    // client navigation away and back leaks no GL contexts
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    await ready(page);
+    for(let i=0;i<3;i++){
+     await page.locator('.spec-detail__pager a[href="/specialisms/events"]').scrollIntoViewIfNeeded();
+     await page.locator('.spec-detail__pager a[href="/specialisms/events"]').click();
+     await page.waitForURL(u=>u.pathname.replace(/\/$/,"")==="/specialisms/events",{timeout:15000});
+     await page.waitForTimeout(800);
+     await page.goBack();
+     await ready(page);
+    }
+    const live=await page.evaluate(()=>window.__stageDebug.created()-window.__stageDebug.disposed());
+    assert.ok(live<=1,"no leaked contexts after client navigation: "+live);
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+  }
   console.log("BRANDING_QA_PASS"+(only?" (section "+only+")":""));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
