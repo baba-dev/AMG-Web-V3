@@ -87,7 +87,7 @@ async function assertGlobalStructure(page, pathname) {
     "Digital Marketing":"#","Social Media":"/specialisms/social","I.T Development":"/specialisms/tech",
     "Video Production":"/specialisms/creatives","Digital Branding":"/specialisms/branding","Events Orchestration":"/specialisms/events",
     "Our Team":"#","Our Clients":"/work/clients","Case Studies":"/work/case-studies",
-    "Customer Testimonials":"/testimonials","Downloadables":"#",
+    "Customer Testimonials":"/testimonials","Downloadables":"/downloads",
   },pathname+": footer links must point to existing pages, with # only for pages that do not exist yet");
   const profiles = [
     ["Facebook","https://www.facebook.com/aiwamediagroup.om/"],

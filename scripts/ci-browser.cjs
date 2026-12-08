@@ -23,6 +23,7 @@ const suites=[
  ["homepage-finale-smoke.cjs",false,[...finale,...shared]],
  ["work-section-smoke.cjs",false,[...work,...home]],
  ["work-directory-qa.cjs",false,[...work,...shared]],
+ ["downloads-qa.cjs",false,[/^src\/app\/downloads\//,/^src\/components\/downloads\//,/^src\/lib\/(downloads|saas-products)\.ts$/,/^public\/(downloads|media\/downloads)\//,/^scripts\/downloads/,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/]],
  ["work-release-qa.cjs",false,[...work,...contact,...shared,/^src\/components\/(case-studies|client-directory|technology)\//]],
  ["technology-portfolio-qa.cjs",false,[/^src\/app\/work\/technology\//,/^src\/components\/technology\//,/^src\/lib\/work\/technology\.ts$/,/^public\/media\/technology\//,/^docs\/technology-portfolio\//,...shared]],
  ["client-directory-qa.cjs",false,[/^src\/app\/work\/clients\//,/^src\/components\/client-directory\//,/^src\/lib\/client-directory\.ts$/,/^public\/media\/client-logos\//,/^docs\/client-logos\//,/^scripts\/client-directory-assets\.mjs$/,...shared]],
