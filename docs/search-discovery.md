@@ -53,3 +53,7 @@ CI retains a bounded local Chromium lab performance report (LCP observation, lay
 5. Check actual Google/Bing ownership and IndexNow responses. Record the result; no external integration is treated as active merely because source support exists.
 
 References: https://developers.openai.com/api/docs/bots ; https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap ; https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps ; https://developers.cloudflare.com/pages/configuration/preview-deployments/ ; https://developers.cloudflare.com/pages/configuration/headers/ ; https://www.indexnow.org/documentation .
+
+## SEO-11 dependency
+
+See [Production migration](production-migration.md) for the legacy route inventory, source-archive requirements, explicit cutover gates and rollback. For apex/www builds, AIWA_LEGACY_ARCHIVE_ORIGIN must be explicitly configured; this does not itself prove archive availability. Do not enable indexing before the full migration acceptance.
