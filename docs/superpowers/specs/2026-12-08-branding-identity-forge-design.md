@@ -1,6 +1,6 @@
 # Branding page: "Identity Forge" (WebGL hero + editorial reader page)
 
-Status: **design for owner approval**. Date: 8 Dec 2026. Route: `/specialisms/branding`.
+Status: **approved by the owner; implemented in the Branding implementation PR** (see `docs/current-direction.md`). One change from this design: the hero is 150svh with a native sticky inner so the mark-to-grid morph is visible, instead of a plain 100vh block. Date: 8 Dec 2026. Route: `/specialisms/branding`.
 
 ## Intent and why
 
