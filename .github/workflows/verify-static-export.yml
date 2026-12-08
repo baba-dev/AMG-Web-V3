@@ -36,6 +36,7 @@ jobs:
           node scripts/pillar-stage-data-check.mjs
           node scripts/it-support-data-check.mjs
           node scripts/events-data-check.mjs
+          node scripts/branding-data-check.mjs
           node scripts/tech-flight-data-check.mjs
       - name: Build static site
         run: npm run build
