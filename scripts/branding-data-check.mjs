@@ -19,9 +19,8 @@ assert.equal(c.process.length, 3);
 
 // Copy rules: no digits or claims; only documented material.
 const texts = [];
-const walk = v => { if (typeof v === "string") texts.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
-const { image: _a, ...casabella } = c.cases[0], { image: _b, ...mymo } = c.cases[1];
-walk({ ...c, cases: [casabella, mymo] });
+const walk = v => { if (typeof v === "string") texts.push(v); else if (v && typeof v === "object") Object.entries(v).filter(([k]) => k !== "image").forEach(([, x]) => walk(x)); };
+walk(c);
 const banned = /[0-9%]|ticket|catering|award|\bbest\b|leading|guarantee|results?\b|revenue|increase|growth|roi\b|rebrand|sales/i;
 for (const t of texts) assert.ok(!banned.test(t.replace(/^\d\d \/ (\d\d)?/, "")), "banned term in: " + t);
 
