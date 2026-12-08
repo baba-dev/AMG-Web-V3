@@ -55,7 +55,7 @@ The archive value above is only a candidate for a local rehearsal. Never interpr
 ```bash
 AIWA_SITE_ORIGIN=https://aiwamediagroup.com AIWA_LEGACY_ARCHIVE_ORIGIN=https://legacy.aiwamediagroup.com node scripts/migration-preflight.mjs --live
 ```
-The command checks all registry pages, old alias redirects and query preservation, robots/sitemap, alternate hosts and archived source HTTP/noindex. It does not validate accounts/payments or approve G1–G7. A blocked crawler or failed check is a blocker, not a successful response. Before cutover use `node scripts/migration-preflight.mjs --preview` against next after SEO-11 is deployed there. Use matching canonical origin; noindex is mandatory. No automatic external submissions.
+The command checks all registry pages, all 147 exact alias variants and query preservation, sitemap child membership, robots, alternate hosts and archived source HTTP/noindex. It does not validate accounts/payments or approve G1–G7. A blocked crawler or failed check is a blocker, not a successful response. Before cutover use `node scripts/migration-preflight.mjs --preview` against next after SEO-11 is deployed there. Use matching canonical origin; noindex is mandatory. No automatic external submissions.
 8. Use the existing Google Search Console property for the apex (same domain replacement), submit the new sitemap, and submit IndexNow changed URLs only after approval. Monitor old/retired URL requests and canonical coverage. SEO-12 is the post-launch operational acceptance.
 
 ## Rollback

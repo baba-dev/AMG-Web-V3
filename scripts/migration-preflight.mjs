@@ -4,7 +4,7 @@
  */
 import { register } from "node:module";
 import { mkdirSync,writeFileSync } from "node:fs";
-import { attributes } from "./lib/search-export.mjs";
+import { attributes, decode } from "./lib/search-export.mjs";
 register("./ts-extless-loader.mjs",import.meta.url);
 const {oldSiteRedirectRecords,migrationHoldPaths,launchReviewFamilies}=await import("../src/lib/legacy-site-migration.ts");
 const {publishedRoutes,redirectEntries}=await import("../src/lib/public-routes.ts");
@@ -40,8 +40,8 @@ await batch(publishedRoutes,r=>check("page "+r.path,async()=>{
  else requireThat(noindex,"preview must remain noindex");
  return {status:response.status,noindex};
 }));
-await batch(redirectEntries,([from,to])=>check("redirect "+from,async()=>{
- const response=await request(host+from+"/?utm_source=migration-check");
+await batch(redirectEntries.flatMap(([from,to])=>[from,from+"/",from+".html"].map(variant=>[variant,to])),([from,to])=>check("redirect "+from,async()=>{
+ const response=await request(host+from+"?utm_source=migration-check");
  requireThat(response.status===301,"expected 301, got "+response.status);
  const location=new URL(response.headers.get("location")??"/",host);
  requireThat(location.origin===host&&location.pathname===to&&location.searchParams.get("utm_source")==="migration-check","wrong direct target or lost query: "+location.href);
@@ -54,7 +54,18 @@ await check("robots and sitemap",async()=>{
  requireThat(xml.includes("<sitemapindex")&&xml.includes(expectedCanonical+"/sitemap-"),"sitemap origin mismatch");
  requireThat(!xml.includes("<loc>https://next.aiwamediagroup.com/")||expectedCanonical===preview,"preview sitemap leak");
  requireThat(mode==="--live"?robots.includes("Sitemap: "+apex+"/sitemap.xml"):!robots.includes("Sitemap:"),"unexpected robots sitemap publication");
- return {status:200};
+ const locs=body=>[...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>decode(m[1]));
+ const children=locs(xml),submitted=[];
+ requireThat(children.length>=5&&new Set(children).size===children.length,"incomplete/duplicate sitemap index");
+ for(const child of children){
+  const u=new URL(child);requireThat(u.origin===expectedCanonical&&/^\/sitemap-[a-z]+\.xml$/.test(u.pathname),"unexpected child "+child);
+  const response=await request(host+u.pathname);requireThat(response.status===200,"missing child "+u.pathname);
+  const body=await response.text();requireThat(body.includes("<urlset"),"invalid child "+u.pathname);
+  if(u.pathname!=="/sitemap-images.xml")submitted.push(...locs(body));
+ }
+ const expected=publishedRoutes.filter(r=>r.index).map(r=>new URL(r.path,expectedCanonical).href).sort();
+ requireThat(JSON.stringify(submitted.sort())===JSON.stringify(expected),"live sitemap membership mismatch");
+ return {status:200,children:children.length,pages:submitted.length};
 });
 if(mode==="--live"){
  await batch(["https://www.aiwamediagroup.com","https://next.aiwamediagroup.com"],alt=>check("alternate "+alt,async()=>{
@@ -76,5 +87,5 @@ if(mode==="--live"){
  report.manualGate="Owner-approved full legacy inventory, hold dispositions and operational smoke required; HTTP checks alone do not clear launch.";
 }
 persist();
-console.log(JSON.stringify({mode,checks:report.checks.length,failures:report.errors.length,unresolvedPaths:migrationHoldPaths.length,report:output+"/preflight.json"},null,2));
+console.log(JSON.stringify({mode,checks:report.checks.length,failures:report.errors.length,unresolvedPaths:migrationHoldPaths.length,manualGate:report.manualGate,report:output+"/preflight.json"},null,2));
 if(report.errors.length)process.exitCode=1;
