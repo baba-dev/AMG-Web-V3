@@ -168,4 +168,128 @@ await sendMail({ MAIL_STUB: "log" }, { to: "a@b.c", subject: "s", text: "t", htm
 console.log = orig;
 assert.ok(logs.some(l => l.includes("a@b.c")));
 
+// ---- Retry after a failed attempt can still be paid ----
+await createOrder(odb, { ...base, ref: "AIWA-CCCCCCCCCC" });
+await markFailed(odb, "AIWA-CCCCCCCCCC");
+assert.equal(await markPaid(odb, "AIWA-CCCCCCCCCC", "t9"), true, "failed attempt then success");
+assert.equal((await getOrder(odb, "AIWA-CCCCCCCCCC")).status, "paid");
+
+// ---- Handlers ----
+const { handleCheckout, handleWebhook, handleOrderStatus } = await import("../functions/_lib/handlers.ts");
+const mkEnv = () => ({ ...penv, DB: makeDb(), SHOP_ORDER_EMAIL: undefined });
+const post = (body, url = "https://x.test/api/checkout") => new Request(url, { method: "POST", headers: { "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) });
+const cust = { name: "Sara Al Balushi", email: "sara@example.com", phone: "+968 9000 0000", note: "hi" };
+const okFetch = async () => new Response(JSON.stringify({ client_secret: "cs1", id: "int1" }), { status: 201 });
+const countRows = async env => (await env.DB.prepare("SELECT COUNT(*) AS n FROM orders").first()).n;
+
+// checkout: happy path ignores client-sent prices
+{
+  const env = mkEnv();
+  const res = await handleCheckout(post({ items: [{ id: "credits-100", qty: 2, price: 1, unitBaisa: 1 }], total: 1, customer: cust }), env, { fetchImpl: okFetch });
+  assert.equal(res.status, 200);
+  const j = await res.json();
+  assert.match(j.ref, /^AIWA-[A-Z2-7]{10}$/);
+  assert.ok(j.checkoutUrl.includes("clientSecret=cs1"));
+  const row = await getOrder(env.DB, j.ref);
+  assert.equal(row.status, "pending");
+  assert.equal(row.total_baisa, 2 * getItem("credits-100").unitBaisa);
+  assert.equal(row.paymob_intention_id, "int1");
+}
+// checkout: invalid inputs -> 400, no row
+for (const bad of [
+  { items: [], customer: cust }, { items: [{ id: "nope", qty: 1 }], customer: cust }, { items: [{ id: "credits-100", qty: 0 }], customer: cust },
+  { items: [{ id: "credits-100", qty: 1.5 }], customer: cust }, { items: [{ id: "credits-100", qty: 999 }], customer: cust },
+  { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, email: "nope" } }, { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, name: "" } },
+  { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, name: "x".repeat(101) } }, { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, phone: "12" } },
+  { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, note: "x".repeat(501) } }, { items: [{ id: "credits-100", qty: 1 }] }, "not json", "[]",
+]) {
+  const env = mkEnv();
+  const res = await handleCheckout(post(bad), env, { fetchImpl: okFetch });
+  assert.equal(res.status, 400, JSON.stringify(bad).slice(0, 80));
+  assert.ok((await res.json()).error);
+  assert.equal(await countRows(env), 0);
+}
+// checkout: Paymob failure -> 502, order failed, no secret leak
+{
+  const env = mkEnv();
+  const res = await handleCheckout(post({ items: [{ id: "credits-100", qty: 1 }], customer: cust }), env, { fetchImpl: async () => new Response("sk_test_SECRET", { status: 500 }) });
+  assert.equal(res.status, 502);
+  assert.ok(!(await res.text()).includes("sk_test_SECRET"));
+  assert.equal((await env.DB.prepare("SELECT status FROM orders").first()).status, "failed");
+}
+
+// webhook helpers
+const sentLog = [];
+const recMail = (failOn) => async (_env, msg) => { if (failOn && failOn(msg)) throw new Error("smtp down"); sentLog.push(msg.to + "|" + msg.subject); };
+const makeCb = (ref, over = {}) => {
+  const c = structuredClone(cb);
+  c.obj.order.merchant_order_id = ref;
+  Object.assign(c.obj, over);
+  return c;
+};
+const signed = (c, secret = hmacSecret) => post(c, "https://x.test/api/paymob-webhook?hmac=" + createHmac("sha512", secret).update(paymobHmacString(c)).digest("hex"));
+async function seedOrder(env, total) {
+  const priced2 = priceBasket([{ id: "credits-100", qty: 1 }]);
+  const ref = newOrderRef();
+  await createOrder(env.DB, { ref, totalBaisa: total ?? priced2.totalBaisa, currency: "OMR", customer: cust, items: [{ id: "credits-100", title: "100 tool credits", qty: 1, lineBaisa: priced2.totalBaisa }] });
+  return ref;
+}
+{
+  const env = mkEnv(); const ref = await seedOrder(env, 12500);
+  const c = makeCb(ref);
+  // bad hmac / missing hmac
+  assert.equal((await handleWebhook(post(c, "https://x.test/api/paymob-webhook?hmac=" + "0".repeat(128)), env, { sendMail: recMail() })).status, 401);
+  assert.equal((await handleWebhook(post(c, "https://x.test/api/paymob-webhook"), env, { sendMail: recMail() })).status, 401);
+  assert.equal((await handleWebhook(post("garbage", "https://x.test/api/paymob-webhook?hmac=abc"), env, { sendMail: recMail() })).status, 401);
+  assert.equal((await getOrder(env.DB, ref)).status, "pending");
+  // valid, replayed three times -> exactly one work order + one receipt
+  sentLog.length = 0;
+  for (let n = 0; n < 3; n++) assert.equal((await handleWebhook(signed(c), env, { sendMail: recMail() })).status, 200);
+  assert.equal((await getOrder(env.DB, ref)).status, "paid");
+  assert.equal(sentLog.length, 2);
+  assert.ok(sentLog.some(l => l.startsWith("imaad@aiwamediagroup.com|")));
+  assert.ok(sentLog.some(l => l.startsWith("sara@example.com|")));
+}
+{ // amount mismatch / currency mismatch / unknown ref -> no state change, no mail
+  const env = mkEnv(); const ref = await seedOrder(env, 5000); sentLog.length = 0;
+  assert.equal((await handleWebhook(signed(makeCb(ref)), env, { sendMail: recMail() })).status, 200);
+  assert.equal((await handleWebhook(signed(makeCb(ref, { amount_cents: 5000, currency: "EGP" })), env, { sendMail: recMail() })).status, 200);
+  assert.equal((await handleWebhook(signed(makeCb("AIWA-NOSUCHORDER")), env, { sendMail: recMail() })).status, 200);
+  assert.equal((await getOrder(env.DB, ref)).status, "pending");
+  assert.equal(sentLog.length, 0);
+}
+{ // receipt send fails -> 500, paid, work order marked sent; retry sends only the receipt
+  const env = mkEnv(); const ref = await seedOrder(env, 5000); sentLog.length = 0;
+  const c = makeCb(ref, { amount_cents: 5000 });
+  const first = await handleWebhook(signed(c), env, { sendMail: recMail(m => m.to === "sara@example.com") });
+  assert.equal(first.status, 500);
+  let row = await getOrder(env.DB, ref);
+  assert.equal(row.status, "paid"); assert.ok(row.work_order_sent_at); assert.equal(row.receipt_sent_at, null);
+  assert.equal(sentLog.length, 1);
+  assert.equal((await handleWebhook(signed(c), env, { sendMail: recMail() })).status, 200);
+  assert.equal(sentLog.length, 2);
+  row = await getOrder(env.DB, ref); assert.ok(row.receipt_sent_at);
+}
+{ // failed attempt then success on the same order
+  const env = mkEnv(); const ref = await seedOrder(env, 5000); sentLog.length = 0;
+  assert.equal((await handleWebhook(signed(makeCb(ref, { amount_cents: 5000, success: false })), env, { sendMail: recMail() })).status, 200);
+  assert.equal((await getOrder(env.DB, ref)).status, "failed");
+  assert.equal(sentLog.length, 0);
+  assert.equal((await handleWebhook(signed(makeCb(ref, { amount_cents: 5000 })), env, { sendMail: recMail() })).status, 200);
+  assert.equal((await getOrder(env.DB, ref)).status, "paid");
+  assert.equal(sentLog.length, 2);
+}
+{ // order status: public fields only, no-store
+  const env = mkEnv(); const ref = await seedOrder(env, 5000);
+  const res = await handleOrderStatus(new Request("https://x.test/api/order-status?ref=" + ref), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  const j = await res.json();
+  assert.deepEqual(Object.keys(j).sort(), ["items", "status", "totalBaisa"]);
+  assert.deepEqual(j.items, [{ title: "100 tool credits", qty: 1 }]);
+  assert.ok(!JSON.stringify(j).includes("sara@example.com"));
+  assert.equal((await handleOrderStatus(new Request("https://x.test/api/order-status?ref=AIWA-NOSUCHORDER"), env)).status, 404);
+  assert.equal((await handleOrderStatus(new Request("https://x.test/api/order-status"), env)).status, 404);
+}
+
 console.log("SHOP_DATA_PASS");

@@ -52,10 +52,10 @@ export async function setIntentionId(db: D1Like, ref: string, intentionId: strin
   await db.prepare("UPDATE orders SET paymob_intention_id = ? WHERE ref = ?").bind(intentionId, ref).run();
 }
 
-/** True only for the one call that moves the order from pending to paid. */
+/** True only for the one call that moves the order to paid (from pending, or from failed after a retried attempt). */
 export async function markPaid(db: D1Like, ref: string, txnId: string): Promise<boolean> {
   const r = await db
-    .prepare("UPDATE orders SET status = 'paid', paymob_txn_id = ?, paid_at = ? WHERE ref = ? AND status = 'pending'")
+    .prepare("UPDATE orders SET status = 'paid', paymob_txn_id = ?, paid_at = ? WHERE ref = ? AND status IN ('pending', 'failed')")
     .bind(txnId, now(), ref)
     .run();
   return r.meta?.changes === 1;
