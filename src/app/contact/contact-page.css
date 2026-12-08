@@ -49,6 +49,8 @@ html.dark .contact-page{
   min-height:54px;padding:10px 0;border-bottom:1px solid currentColor;
   text-decoration:none;color:var(--contact-ink);;
 }
+.contact-intro__secondary{margin-top:14px;opacity:.85;}
+.contact-intro__secondary:hover{opacity:1;}
 .contact-intro__primary svg,.contact-enquiries__panel>a svg{transition:transform .25s;}
 .contact-intro__primary:hover svg,.contact-enquiries__panel>a:hover svg{transform:translate(5px,-5px);}
 .contact-enquiries{

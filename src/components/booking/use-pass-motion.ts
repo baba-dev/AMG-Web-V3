@@ -10,13 +10,15 @@ type Values = { agent: string; day?: string; time?: string; guest?: string };
  */
 export function usePassMotion(ref: RefObject<HTMLElement | null>, values: Values, active: boolean) {
   const prev = useRef<Values | null>(null);
+  const { agent, day, time, guest } = values;
 
   useEffect(() => {
     const before = prev.current;
-    prev.current = values;
+    const current: Values = { agent, day, time, guest };
+    prev.current = current;
     const root = ref.current;
     if (!before || !root || !active) return;
-    const changed = (["agent", "day", "time", "guest"] as const).filter((k) => before[k] !== values[k]);
+    const changed = (["agent", "day", "time", "guest"] as const).filter((k) => before[k] !== current[k]);
     if (!changed.length) return;
     loadGsap().then((gsap) => {
       if (!gsap) return;
@@ -29,7 +31,7 @@ export function usePassMotion(ref: RefObject<HTMLElement | null>, values: Values
         if (stamp) gsap.fromTo(stamp, { rotation: -18, scale: 1.25 }, { rotation: -6, scale: 1, duration: 0.5, ease: "back.out(2)", clearProps: "transform" });
       }
     });
-  }, [ref, values.agent, values.day, values.time, values.guest, active]);
+  }, [ref, agent, day, time, guest, active]);
 
   useEffect(() => {
     const root = ref.current;

@@ -12,6 +12,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
   { title: "Get Started", links: [
     { label: "About Us", href: "/about" },
     { label: "Service Brochure", href: footerPlaceholder },
+    { label: "Book a Meeting", href: "/book" },
     { label: "Contact Us", href: "/contact" },
   ] },
   { title: "Promote your business", links: [

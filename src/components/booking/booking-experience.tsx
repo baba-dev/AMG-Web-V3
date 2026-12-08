@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { bookingAgents, nextWorkingDays, slotsFor, validateBooking, type AgentId, type Topic } from "@/lib/booking";
 import { AgentStep } from "./agent-step";
@@ -20,73 +20,64 @@ export type BookingState = {
 
 const headings = ["Who would you like to meet?", "Which day suits you?", "What time works?", "Tell us about you", "Review your request"] as const;
 const storeKey = "aiwa-booking-v1";
-
 const initial: BookingState = { agent: bookingAgents.find((a) => a.isDefault)!.id, name: "", email: "", company: "", phone: "", note: "" };
 
+// The static build must never bake in a date or timezone: both come from the browser through external-store subscriptions
+// (null on the server and during hydration, real values afterwards). The clock ticks once a minute.
+const subscribeMinute = (notify: () => void) => { const id = setInterval(notify, 60_000); return () => clearInterval(id); };
+const minuteNow = () => Math.floor(Date.now() / 60_000);
+const noSubscribe = () => () => {};
+const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Muscat"; } catch { return "Asia/Muscat"; } };
+const subscribeReduced = (notify: () => void) => { const mq = window.matchMedia("(prefers-reduced-motion: no-preference)"); mq.addEventListener("change", notify); return () => mq.removeEventListener("change", notify); };
+const motionAllowed = () => window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
 export function BookingExperience() {
-  const [now, setNow] = useState<Date | null>(null);
-  const [tz, setTz] = useState("Asia/Muscat");
-  const [step, setStep] = useState(1);
+  const minute = useSyncExternalStore(subscribeMinute, minuteNow, () => null);
+  const tz = useSyncExternalStore(noSubscribe, browserZone, () => "Asia/Muscat");
+  const motionOK = useSyncExternalStore(subscribeReduced, motionAllowed, () => false);
+  const now = useMemo(() => (minute === null ? null : new Date(minute * 60_000)), [minute]);
+
+  const [stepRaw, setStep] = useState(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [state, setState] = useState<BookingState>(initial);
+  const [restored, setRestored] = useState(false);
   const [passOpen, setPassOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   const passRef = useRef<HTMLElement>(null);
-  const [motionOK, setMotionOK] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const update = () => setMotionOK(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
   const days = useMemo(() => (now ? nextWorkingDays(now) : null), [now]);
-  const slots = useMemo(() => (now && state.dayIso ? slotsFor(state.dayIso, now) : []), [now, state.dayIso]);
 
-  // Mount: read the clock and timezone in the browser (the static build must never bake in dates), restore the last choices.
-  useEffect(() => {
-    const t = new Date();
-    try { setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Muscat"); } catch { /* keep Muscat */ }
+  // Restore the last choices once (client only): the clock exists now, so a saved day or time can be checked against it.
+  if (now && !restored) {
+    setRestored(true);
     try {
       const saved = JSON.parse(sessionStorage.getItem(storeKey) ?? "null") as { agent?: AgentId; dayIso?: string; time?: string } | null;
-      if (saved) {
-        const okDay = saved.dayIso && nextWorkingDays(t).some((d) => d.iso === saved.dayIso) ? saved.dayIso : undefined;
-        const okTime = okDay && saved.time && slotsFor(okDay, t).some((s) => s.time === saved.time) ? saved.time : undefined;
-        setState((s) => ({ ...s, agent: bookingAgents.some((a) => a.id === saved.agent) ? saved.agent! : s.agent, dayIso: okDay, time: okTime }));
-      }
+      if (saved) setState((s) => ({ ...s, agent: bookingAgents.some((a) => a.id === saved.agent) ? saved.agent! : s.agent, dayIso: saved.dayIso, time: saved.time }));
     } catch { /* storage unavailable */ }
-    setNow(t);
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  }
+
+  // What is actually selectable right now: a day or time that has dropped out of the offer (time moved on) simply reads as unset,
+  // and the step falls back to the one that needs it, so a stale choice can never reach the draft.
+  const dayIso = state.dayIso && days?.some((d) => d.iso === state.dayIso) ? state.dayIso : undefined;
+  const slots = useMemo(() => (now && dayIso ? slotsFor(dayIso, now) : []), [now, dayIso]);
+  const time = dayIso && state.time && slots.some((s) => s.time === state.time) ? state.time : undefined;
+  const view: BookingState = useMemo(() => ({ ...state, dayIso, time }), [state, dayIso, time]);
+  const step = !now ? stepRaw : !dayIso && stepRaw >= 3 ? 2 : !time && stepRaw >= 4 ? 3 : stepRaw;
 
   // Only the choices that cannot identify anyone are kept for a refresh.
   useEffect(() => {
     if (!now) return;
-    try { sessionStorage.setItem(storeKey, JSON.stringify({ agent: state.agent, dayIso: state.dayIso, time: state.time })); } catch { /* ignore */ }
-  }, [now, state.agent, state.dayIso, state.time]);
+    try { sessionStorage.setItem(storeKey, JSON.stringify({ agent: view.agent, dayIso: view.dayIso, time: view.time })); } catch { /* ignore */ }
+  }, [now, view.agent, view.dayIso, view.time]);
 
-  // Time moves on: drop a day or slot that is no longer offered, and step back if the flow depended on it.
-  useEffect(() => {
-    if (!now || !days) return;
-    let dayIso = state.dayIso, time = state.time;
-    if (dayIso && !days.some((d) => d.iso === dayIso)) { dayIso = undefined; time = undefined; }
-    if (dayIso && time && !slotsFor(dayIso, now).some((s) => s.time === time)) time = undefined;
-    if (dayIso !== state.dayIso || time !== state.time) setState((s) => ({ ...s, dayIso, time }));
-    if (!dayIso && step >= 3) setStep(2);
-    else if (!time && step >= 4) setStep(3);
-  }, [now, days, state.dayIso, state.time, step]);
-
-  // Move focus to the new step's heading (never on first paint).
+  // Move focus to the new step's heading (never on first paint) and keep the rail and heading in view under the fixed header.
   useEffect(() => {
     if (!moved.current) { moved.current = true; return; }
     headingRef.current?.focus({ preventScroll: true });
-    // Keep the progress rail and heading in view under the fixed header (and the sticky pass bar on phones).
     const panel = document.querySelector<HTMLElement>("#booking .bk-panel");
     if (panel && panel.getBoundingClientRect().top < 90) {
       panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -100,11 +91,11 @@ export function BookingExperience() {
   }, []);
   const onDay = (iso: string) => setState((s) => ({ ...s, dayIso: iso, time: now && s.time && slotsFor(iso, now).some((x) => x.time === s.time) ? s.time : undefined }));
 
-  const canNext = step === 1 ? true : step === 2 ? !!state.dayIso : step === 3 ? !!state.time : true;
+  const canNext = step === 1 ? true : step === 2 ? !!dayIso : step === 3 ? !!time : true;
   const advance = () => {
     if (!canNext || step >= 5) return;
     if (step === 4) {
-      const found = validateBooking(state, now ?? undefined);
+      const found = validateBooking(view, now ?? undefined);
       if (found.time || found.dayIso) { go(found.dayIso ? 2 : 3); return; }
       const mine = Object.fromEntries(Object.entries(found).filter(([k]) => ["name", "email", "topic", "note"].includes(k)));
       if (Object.keys(mine).length) { setErrors(mine); setTimeout(() => summaryRef.current?.focus(), 0); return; }
@@ -117,9 +108,9 @@ export function BookingExperience() {
     if (e.key === "Enter" && t instanceof HTMLInputElement && t.type === "radio" && step <= 3) { e.preventDefault(); advance(); }
   };
 
-  const slot = slots.find((s) => s.time === state.time);
+  const slot = slots.find((s) => s.time === time);
   useStepMotion(rootRef, step, direction, motionOK);
-  usePassMotion(passRef, { agent: state.agent, day: state.dayIso, time: state.time, guest: state.name.trim() ? state.name.trim() + "|" + (state.topic ?? "") : state.topic }, motionOK);
+  usePassMotion(passRef, { agent: view.agent, day: dayIso, time, guest: view.name.trim() ? view.name.trim() + "|" + (view.topic ?? "") : view.topic }, motionOK);
   const live = `Step ${step} of ${stepLabels.length}: ${stepLabels[step - 1]}`;
 
   return (
@@ -137,18 +128,18 @@ export function BookingExperience() {
             <h2 id={"bk-h-" + step} className="bk-step-title" tabIndex={-1} ref={headingRef} data-step-heading>
               <span className="bk-step-n" aria-hidden="true">{String(step).padStart(2, "0")}</span>{headings[step - 1]}
             </h2>
-            {step === 1 && <AgentStep agent={state.agent} onAgent={(id) => set("agent", id)} />}
-            {step === 2 && <DayStep days={days} dayIso={state.dayIso} onDay={onDay} />}
-            {step === 3 && state.dayIso && <TimeStep slots={slots} dayIso={state.dayIso} time={state.time} tz={tz} onTime={(t) => set("time", t)} />}
-            {step === 4 && <DetailsStep value={state} errors={errors} summaryRef={summaryRef} onChange={set} />}
-            {step === 5 && slot && <ReviewStep state={state} tz={tz} startsAt={slot.startsAt} onEdit={go} onStale={() => go(3)} />}
+            {step === 1 && <AgentStep agent={view.agent} onAgent={(id) => set("agent", id)} />}
+            {step === 2 && <DayStep days={days} dayIso={dayIso} onDay={onDay} />}
+            {step === 3 && dayIso && <TimeStep slots={slots} dayIso={dayIso} time={time} tz={tz} onTime={(t) => set("time", t)} />}
+            {step === 4 && <DetailsStep value={view} errors={errors} summaryRef={summaryRef} onChange={set} />}
+            {step === 5 && slot && <ReviewStep state={view} tz={tz} startsAt={slot.startsAt} onEdit={go} onStale={() => go(3)} />}
           </div>
           <div className="bk-nav">
             {step > 1 && <button type="button" className="bk-btn" data-bk-back onClick={() => go(step - 1)}><ArrowLeft size={18} aria-hidden="true" /> BACK</button>}
             {step < 5 && <button type="button" className="bk-btn bk-btn--solid" data-bk-next disabled={!canNext} onClick={advance}>{step === 4 ? "REVIEW" : "CONTINUE"} <ArrowRight size={18} aria-hidden="true" /></button>}
           </div>
         </div>
-        <BookingPass passRef={passRef} agent={state.agent} dayIso={state.dayIso} time={state.time} tz={tz} slotStartsAt={slot?.startsAt} name={state.name.trim() || undefined} topic={state.topic} expanded={passOpen} onToggle={() => setPassOpen((o) => !o)} />
+        <BookingPass passRef={passRef} agent={view.agent} dayIso={dayIso} time={time} tz={tz} slotStartsAt={slot?.startsAt} name={view.name.trim() || undefined} topic={view.topic} expanded={passOpen} onToggle={() => setPassOpen((o) => !o)} />
       </div>
     </section>
   );

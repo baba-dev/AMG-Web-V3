@@ -25,6 +25,13 @@ export default function PrivacyNotes() {
         <p>This statically hosted portfolio has no built-in user accounts,
           checkout or contact form. To send a project enquiry, the site links to
           Aiwa&apos;s separate, existing contact website.</p>
+        <h2>BOOKING A MEETING</h2>
+        <p>The Book a Meeting page collects your choices in your browser only. It
+          sends nothing to a server: when you finish, it opens your own email
+          app with a drafted request addressed to the team member you chose, and
+          nothing is sent until you press send there. Only your chosen agent, day
+          and time may be kept for the current browser tab so a refresh does not
+          lose them; your name and contact details are never stored by the site.</p>
         <h2>THEME PREFERENCE</h2>
         <p>The light/dark theme control may save your preferred appearance in
           your browser&apos;s local storage so it can be restored when you return.</p>

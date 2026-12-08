@@ -33,6 +33,7 @@ const suites=[
  ["events-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|events)\//,/^src\/lib\/(widget-kit|pillar-stage|events)\.ts$/,/^src\/app\/specialisms\//,/^scripts\/(events|lib)/]],
  ["branding-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|branding)\//,/^src\/lib\/(widget-kit|pillar-stage|branding)\.ts$/,/^src\/app\/specialisms\//,/^public\/media\/archive\//,/^scripts\/(branding|lib)/]],
  ["testimonials-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|testimonials)\//,/^src\/lib\/(widget-kit|pillar-stage|testimonials)\.ts$/,/^src\/app\/testimonials\//,/^scripts\/(testimonials|lib)/,/^src\/components\/(aiwa-testimonials|aiwa-home-typography|client-directory\/client-dossier)/,/^src\/app\/(work|specialisms)\//,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/]],
+ ["booking-qa.cjs",false,[/^src\/app\/(book|contact|privacy)\//,/^src\/components\/booking\//,/^src\/lib\/(booking|booking-send|site-navigation|footer-navigation)\.ts$/,/^scripts\/booking/]],
  ["tech-flight-qa.cjs",false,[/^src\/components\/development\//,/^src\/lib\/development/,/^src\/lib\/calligraphy-data\.ts$/,/^public\/media\/calligraphy\//,/^src\/app\/specialisms\//,/^scripts\/tech-flight/]],
  ["about-page-qa.cjs",false,[/^src\/app\/about\//,/^src\/components\/about\//,...shared]],
  ["contact-page-qa.cjs",false,[...contact,...shared]],

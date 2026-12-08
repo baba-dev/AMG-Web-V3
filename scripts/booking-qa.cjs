@@ -321,6 +321,31 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     await context.close();
    }
   }
+
+  // --- Section 4: integrations
+  s4:{
+   if(skip(4))break s4;
+   {
+    const {context,page}=await open(browser);
+    assert.equal(await page.locator("#aiwa-mega-panel-start a[href='/book']").count(),1,"menu item points to /book");
+    assert.equal(await page.locator(".aiwa-footer a[href='/book']").count(),1,"footer links to /book");
+    assert.equal(await page.locator("a[href^='mailto:'][href*='Meeting%20request']").count(),0,"no leftover meeting mailto link");
+    await context.close();
+   }
+   {
+    const context=await browser.newContext({viewport:{width:1440,height:900}});
+    const page=await context.newPage();
+    await page.goto(origin+"/contact/",{waitUntil:"domcontentloaded"});
+    const link=page.locator(".contact-intro__secondary");
+    assert.equal(await link.count(),1,"contact page links to the booking page");
+    assert.equal(await link.getAttribute("href"),"/book");
+    assert.ok((await link.boundingBox()).height>=44,"44px target");
+    await page.goto(origin+"/privacy/",{waitUntil:"domcontentloaded"});
+    assert.match(await page.locator(".aiwa-legal").innerText(),/BOOKING A MEETING/i);
+    assert.match(await page.locator(".aiwa-legal").innerText(),/nothing is sent until you press send/i);
+    await context.close();
+   }
+  }
   console.log("BOOKING_QA_PASS");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

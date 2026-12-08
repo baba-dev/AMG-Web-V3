@@ -40,6 +40,7 @@ export default function AiwaContactPage() {
               <p>A new brand. A brave campaign. Something ambitious in digital, production or technology. Whatever it is, we&apos;d love to hear about it.</p>
               <a href={`${salesEmailHref}?subject=New%20project%20enquiry%20for%20Aiwa`}
                 className="contact-intro__primary">LET&apos;S TALK <ArrowUpRight size={27} strokeWidth={1.5} aria-hidden="true" /></a>
+              <Link href="/book" className="contact-intro__primary contact-intro__secondary">BOOK A MEETING <ArrowRight size={27} strokeWidth={1.5} aria-hidden="true" /></Link>
             </div>
           </div>
           <ContactEnquiries />

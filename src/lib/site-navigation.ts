@@ -1,4 +1,3 @@
-import { salesEmailHref } from "./aiwa-presence";
 
 export type MegaMenuItem = Readonly<{
   label: string;
@@ -76,7 +75,7 @@ export const megaMenuGroups = [
     caption: "A quick question, a detailed brief or just the start of an idea.",
     items: [
       { label: "Quick Enquiry", href: "/contact#enquiries", description: "Tell us what you are making and where you are stuck." },
-      { label: "Book a Meeting", href: `${salesEmailHref}?subject=Meeting%20request%20for%20Aiwa`, description: "Set up a focused conversation with the right team." },
+      { label: "Book a Meeting", href: "/book", description: "Set up a focused conversation with the right team." },
       { label: "Resources", href: "https://aiwamediagroup.com/", description: "Brochures, service information and useful reading.", external: true },
     ],
   },

@@ -5,7 +5,7 @@
 .bk :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* intro */
-.bk-intro { padding-block: clamp(32px, 6vw, 96px) clamp(28px, 4vw, 56px); }
+.bk-intro { background: var(--aiwa-paper); color: var(--aiwa-paper-ink); padding-block: clamp(32px, 6vw, 96px) clamp(28px, 4vw, 56px); }
 .bk-kicker, .bk-pass__top, .bk-rail__n, .bk-pass__zone, .bk-pass__local { font: 600 var(--type-eyebrow-size)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .bk-kicker { margin: 0 0 22px; color: var(--aiwa-paper-muted); }
 .bk-intro h1 { margin: 0; font: 400 var(--type-display-l)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }

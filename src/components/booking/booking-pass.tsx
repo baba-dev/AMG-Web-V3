@@ -14,8 +14,9 @@ function strip(seed: string) {
 export function BookingPass({ passRef, agent, dayIso, time, tz, slotStartsAt, name, topic, expanded, onToggle }: Props) {
   const a = bookingAgents.find((x) => x.id === agent)!;
   const local = slotStartsAt && time ? localLabel({ time, startsAt: slotStartsAt }, tz) : null;
-  let x = 0;
-  const bars = strip([agent, dayIso, time, name, topic].join("|")).map((w) => { const bar = { x, w }; x += w + 1.2; return bar; });
+  const widths = strip([agent, dayIso, time, name, topic].join("|"));
+  const bars = widths.map((w, i) => ({ w, x: widths.slice(0, i).reduce((sum, v) => sum + v + 1.2, 0) }));
+  const total = widths.reduce((sum, v) => sum + v + 1.2, 0);
   return (
     <aside className="bk-pass" ref={passRef} aria-hidden="true" data-expanded={expanded} data-agent={agent}>
       <button type="button" className="bk-pass__bar" tabIndex={-1} onClick={onToggle}>
@@ -36,7 +37,7 @@ export function BookingPass({ passRef, agent, dayIso, time, tz, slotStartsAt, na
         {local && !local.sameAsMuscat && <p className="bk-pass__local">YOUR TIME · {local.dateLabel}, {local.time}</p>}
         <div className="bk-pass__perf"><span /><span /></div>
         {(name || topic) && <p className="bk-pass__guest" data-pass-field="guest">{[name, topic].filter(Boolean).join(" · ")}</p>}
-        <svg className="bk-pass__strip" viewBox={`0 0 ${x.toFixed(1)} 28`} preserveAspectRatio="none" focusable="false">
+        <svg className="bk-pass__strip" viewBox={`0 0 ${total.toFixed(1)} 28`} preserveAspectRatio="none" focusable="false">
           {bars.map((b, i) => <rect key={i} x={b.x} y="0" width={b.w} height="28" />)}
         </svg>
       </div>
