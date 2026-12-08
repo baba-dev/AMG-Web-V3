@@ -38,6 +38,7 @@ jobs:
           node scripts/events-data-check.mjs
           node scripts/branding-data-check.mjs
           node scripts/testimonials-data-check.mjs
+          node scripts/booking-data-check.mjs
           node scripts/tech-flight-data-check.mjs
       - name: Build static site
         run: npm run build
