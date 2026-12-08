@@ -35,6 +35,7 @@ export const megaMenuGroups = [
     items: [
       { label: "About Aiwa", href: "/about", description: "Our story, values and way of working." },
       { label: "Customer Testimonials", href: "/testimonials", description: "What clients say about working with Aiwa." },
+      { label: "Downloadables", href: "/downloads", description: "Product brochures and user guides as PDFs." },
       { label: "Our Office", href: "/contact#contact-office", description: "Find our home in Muscat. A dedicated page follows." },
       { label: "Contact Us", href: "/contact", description: "Say hello, share a brief or start something new." },
     ],

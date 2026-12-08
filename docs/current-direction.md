@@ -157,3 +157,9 @@ Design: `docs/superpowers/specs/2026-12-08-customer-testimonials-constellation-d
 - Personal details are never stored; only agent, day and time live in `sessionStorage`.
 - Integrations: menu "Start here" item, footer "Get Started", a secondary link on the contact page, a Privacy Notes paragraph. `scripts/booking-qa.cjs` covers the flow, validation, drafts, injection, motion, reduced motion, GSAP-failure and integrations.
 - **Open items:** owner copy approval; the 60-minute lead time and fixed 30-minute length are defaults; holidays, an `.ics` file and real email sending are later slices; no real-phone or real-mail-client check yet.
+## Downloadables (`/downloads`)
+
+- Static page listing every owner-supplied PDF in `public/downloads/brochures/` (Aiwa Creators brochure, MenuMinute brochure and user guide, BabaBuilds ERP sales brochure) with a cover, kind, page count, size, languages, "Download PDF" / "Read online" and a link to the product. Footer "Downloadables" and an About-menu item point here.
+- `src/lib/downloads.ts` is the single source; names, sizes and product links come from `src/lib/saas-products.ts`, so the SaaS page and this page cannot drift. A new PDF needs a `saasProducts` doc entry, a `downloads.ts` entry and a cover WebP (page 1 of the PDF, 720px wide) in `public/media/downloads/covers/`.
+- `scripts/downloads-data-check.mjs` (CI pure checks) verifies files, size labels, covers and that the two pages list the same documents; `scripts/downloads-qa.cjs` covers layout, themes, 320px+, links and focus.
+- The footer's "Service Brochure" link is still a placeholder: no service brochure PDF has been supplied.

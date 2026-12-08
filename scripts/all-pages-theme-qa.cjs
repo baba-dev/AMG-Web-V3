@@ -28,6 +28,7 @@ const pages = [
     shots: [".case-hero", ".case-context", ".case-deliverables", ".case-conclusion"],
   },
   {id:"book",path:"/book.html",surfaces:[".bk-intro",".bk-panel"],shots:[".bk-panel"]},
+  {id:"downloads",path:"/downloads.html",surfaces:[".dl-hero",".dl-shelf",".dl-closing",".aiwa-footer"],shots:[".dl-hero",".dl-shelf"]},
   {id:"saas",path:"/saas.html",surfaces:[".saas-hero",".work-manifesto",".saas-products",".saas-custom",".saas-outro",".aiwa-footer"],shots:[".saas-hero",".saas-products",".saas-custom"]},
   {
     id: "specialisms",

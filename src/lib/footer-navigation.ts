@@ -5,7 +5,7 @@ export type FooterLink = Readonly<{ label: string; href: string }>;
 
 /**
  * Footer destinations. Every `href` is an existing static route (checked against the export);
- * `footerPlaceholder` marks pages that are planned but not built (team, testimonials, downloads, a Marketing
+ * `footerPlaceholder` marks pages that are planned but not built (team, a Marketing
  * specialism, an Events specialism, a service brochure).
  */
 export const footerGroups: readonly Readonly<{ title: string; links: readonly FooterLink[] }>[] = [
@@ -29,7 +29,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
     { label: "Case Studies", href: "/work/case-studies" },
     { label: "Customer Testimonials", href: "/testimonials" },
     { label: "Contact Us", href: "/contact" },
-    { label: "Downloadables", href: footerPlaceholder },
+    { label: "Downloadables", href: "/downloads" },
   ] },
 ];
 
