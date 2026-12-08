@@ -7,7 +7,7 @@ import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { TechPair } from "@/components/technology/tech-media";
 import { TechnologyViewer } from "@/components/technology/tech-interactions";
-import { technologyProjects, getTechnologyProject, technologyMedia } from "@/lib/portfolio/development";
+import { technologyProjects, getTechnologyProject, technologyMedia } from "@/lib/work/technology";
 import "@/components/aiwa-polish.css";
 import "./technology.css";
 

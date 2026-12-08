@@ -7,7 +7,7 @@ import { getTechnologyProject } from "@/lib/work/technology";
 import { TechPair } from "@/components/technology/tech-media";
 import { InkCalligraphy } from "./ink-calligraphy";
 import { DevelopmentDiagram } from "./development-art";
-import "@/app/work/technology/technology.css";
+import "@/components/technology/technology.css";
 import "./service-scenes.css";
 
 /** Owner-supplied motion illustrations that replace a scene's diagram. Light and dark variants swap with the theme. */

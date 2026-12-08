@@ -5,8 +5,8 @@ import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { StageRuntime } from "@/components/pillar-stage/stage-runtime";
 import { TestimonialsExperience } from "@/components/testimonials/testimonials-experience";
 import "@/components/aiwa-polish.css";
-import "../specialisms/specialisms-directory.css";
-import "../specialisms/[slug]/specialism-detail.css";
+import "@/app/services/specialisms-directory.css";
+import "@/app/services/[slug]/specialism-detail.css";
 
 export const metadata: Metadata = pageMetadata("/about/testimonials", {
   title: "Customer Testimonials | What Clients Say About Aiwa Media Group",

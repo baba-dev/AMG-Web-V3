@@ -7,7 +7,7 @@ import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { TechPair } from "@/components/technology/tech-media";
 import { TechnologyGallery, TechnologyReel, TechnologyCapabilityAnchors } from "@/components/technology/tech-interactions";
 import { EngineeringArt, CapabilityArt } from "@/components/technology/tech-art";
-import { technologyProjects, technologyFeatured, technologyFlagship, technologyCapabilities, technologyEcosystem, technologyExpertise, getTechnologyProject } from "@/lib/portfolio/development";
+import { technologyProjects, technologyFeatured, technologyFlagship, technologyCapabilities, technologyEcosystem, technologyExpertise, getTechnologyProject } from "@/lib/work/technology";
 import "@/components/aiwa-polish.css";
 import "@/components/technology/technology.css";
 
