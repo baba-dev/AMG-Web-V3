@@ -260,6 +260,50 @@ async function geometry(page){return page.evaluate(()=>{
       }finally{await context.close();}
     }
   }
+  // W1: source-backed covers, explicit manual controls and motion preferences.
+  for(const reducedMotion of ["reduce","no-preference"]){
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion});
+    try{
+      const page=await context.newPage();
+      await page.goto(base+"/work",{waitUntil:"domcontentloaded"}); await settle(page);
+      const frame=page.getByRole("region",{name:"Featured projects"});
+      const active=frame.locator('.work-hero__slide[data-active="true"]');
+      const link=frame.locator(".work-hero__frame-link");
+      const pause=frame.getByRole("button",{name:/Pause featured projects|Play featured projects/});
+      assert.equal(await frame.locator(".work-hero__slide").count(),3);
+      assert.equal(await active.getAttribute("src"),"/media/archive/mymo-coffee.webp");
+      assert.equal(await link.getAttribute("href"),"/work/mymo-express");
+      assert(await page.locator(".work-hero__browse").isVisible());
+      const geometry=await page.locator(".work-hero").evaluate(el=>{
+        const h=el.querySelector("h1").getBoundingClientRect(), f=el.querySelector(".work-hero__frame").getBoundingClientRect();
+        return {headingRight:h.right,frameLeft:f.left,overflow:document.documentElement.scrollWidth-innerWidth};
+      });
+      assert(geometry.headingRight<=geometry.frameLeft+1&&geometry.overflow<=2,JSON.stringify(geometry));
+      if(reducedMotion==="reduce"){
+        assert(await pause.isDisabled());
+        assert.equal(await frame.getAttribute("data-playing"),"false");
+      }else{
+        await frame.getByRole("button",{name:"Pause featured projects"}).click();
+        assert.equal(await frame.getAttribute("data-playing"),"false");
+      }
+      await frame.getByRole("button",{name:"Next project"}).click();
+      assert.equal(await active.getAttribute("src"),"/media/archive/casabella-discount.webp");
+      assert.equal(await link.getAttribute("href"),"/work/casabella-oman");
+      await frame.getByRole("button",{name:"Next project"}).click();
+      assert.equal(await active.getAttribute("src"),"/media/work/vitamin-phones.svg");
+      assert.match(await frame.locator(".work-hero__source").innerText(),/CONCEPTUAL/);
+      await frame.getByRole("button",{name:"Next project"}).click();
+      assert.equal(await link.getAttribute("href"),"/work/mymo-express");
+      await frame.getByRole("button",{name:"Previous project"}).click();
+      assert.equal(await link.getAttribute("href"),"/work/vitamin-phones");
+      await frame.getByRole("button",{name:"MYMO EXPRESS",exact:true}).click();
+      assert.equal(await frame.getByRole("button",{name:"MYMO EXPRESS",exact:true}).getAttribute("aria-pressed"),"true");
+      await page.setViewportSize({width:320,height:700});
+      assert((await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=2,"W1 mobile hero overflow");
+      assert(await frame.locator(".work-hero__controls button").evaluateAll(nodes=>nodes.every(node=>node.getBoundingClientRect().width>=44&&node.getBoundingClientRect().height>=44)));
+      await page.screenshot({path:folder+"/w1-"+reducedMotion+"-320.png",fullPage:false});
+    }finally{await context.close();}
+  }
   // Saved theme control works on desktop and does not break paper contrast.
   const themeContext=await browser.newContext({viewport:{width:1440,height:900}});
   const themePage=await themeContext.newPage();

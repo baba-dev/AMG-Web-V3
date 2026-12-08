@@ -90,32 +90,6 @@ export function WorkMotion() {
       cleanups.push(() => io.disconnect());
     }
 
-    // Pointer depth on the hero (fine pointers only).
-    const hero = root.querySelector<HTMLElement>("[data-work-hero]");
-    if (hero && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
-      let frame = 0;
-      let x = 0, y = 0;
-      const apply = () => {
-        frame = 0;
-        hero.style.setProperty("--wx", x.toFixed(3));
-        hero.style.setProperty("--wy", y.toFixed(3));
-      };
-      const move = (event: PointerEvent) => {
-        const rect = hero.getBoundingClientRect();
-        x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-        y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-        if (!frame) frame = requestAnimationFrame(apply);
-      };
-      const leave = () => { x = 0; y = 0; if (!frame) frame = requestAnimationFrame(apply); };
-      hero.addEventListener("pointermove", move);
-      hero.addEventListener("pointerleave", leave);
-      cleanups.push(() => {
-        hero.removeEventListener("pointermove", move);
-        hero.removeEventListener("pointerleave", leave);
-        if (frame) cancelAnimationFrame(frame);
-      });
-    }
-
     // Gallery cards tilt toward the pointer (fine pointers only).
     const list = root.querySelector<HTMLElement>(".work-gallery__list");
     if (list && window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
