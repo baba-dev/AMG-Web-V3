@@ -19,9 +19,9 @@ for(const {path,index} of publishedRoutes){
  const html=readFileSync(files[0],"utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
  const tags=[...html.matchAll(/<(?:meta|link)\b[^>]*>/gi)].map(m=>attrs(m[0]));
  const canon=tags.filter(a=>a.rel==="canonical");
- check(canon.length===1&&canon[0].href===siteUrl(path),path+": canonical mismatch "+JSON.stringify(canon));
+ check(canon.length===1&&(canon[0].href===siteUrl(path)||(path==="/"&&canon[0].href===siteOrigin)),path+": canonical mismatch "+JSON.stringify(canon));
  const og=tags.filter(a=>a.property==="og:url");
- check(og.length===1&&og[0].content===siteUrl(path),path+": og:url mismatch");
+ check(og.length===1&&(og[0].content===siteUrl(path)||(path==="/"&&og[0].content===siteOrigin)),path+": og:url mismatch");
  check(/<title>[^<]+<\/title>/.test(html),path+": missing title");
  check(tags.some(a=>a.name==="description"&&a.content?.trim()),path+": missing description");
  check(tags.some(a=>a.name==="robots"&&/\bnoindex\b/i.test(a.content||""))===!index,path+": indexing policy mismatch");
