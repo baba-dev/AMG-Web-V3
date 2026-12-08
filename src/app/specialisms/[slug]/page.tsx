@@ -17,6 +17,8 @@ import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
 import { ItSupportExperience } from "@/components/it-support/it-support-experience";
 import { StageRuntime } from "@/components/pillar-stage/stage-runtime";
 import { EventsExperience } from "@/components/events/events-experience";
+import { PullQuote } from "@/components/testimonials/pull-quote";
+import { forSpecialism } from "@/lib/testimonials";
 import { BrandingExperience } from "@/components/branding/branding-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import {
@@ -190,6 +192,8 @@ export default async function SpecialismDetail({params}:Props){
       <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa's published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
       <div>{service.sources.map(source=><a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
+
+    {forSpecialism(slug)&&<PullQuote item={forSpecialism(slug)!}/>}
 
     <nav className="spec-detail__pager spec-pad" aria-label="Browse specialisms">
      <Link href={"/specialisms/"+before.slug}><ArrowLeft size={21} aria-hidden="true"/> PREVIOUS SPECIALISM <strong>{before.name}</strong></Link>

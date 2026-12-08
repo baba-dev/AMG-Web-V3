@@ -87,7 +87,7 @@ async function assertGlobalStructure(page, pathname) {
     "Digital Marketing":"#","Social Media":"/specialisms/social","I.T Development":"/specialisms/tech",
     "Video Production":"/specialisms/creatives","Digital Branding":"/specialisms/branding","Events Orchestration":"/specialisms/events",
     "Our Team":"#","Our Clients":"/work/clients","Case Studies":"/work/case-studies",
-    "Customer Testimonials":"#","Downloadables":"#",
+    "Customer Testimonials":"/testimonials","Downloadables":"#",
   },pathname+": footer links must point to existing pages, with # only for pages that do not exist yet");
   const profiles = [
     ["Facebook","https://www.facebook.com/aiwamediagroup.om/"],
@@ -135,11 +135,13 @@ async function checkViewport(browser,w,h) {
   const data=await assertGlobalStructure(page,"/");
   const gaps=await page.evaluate(()=>{
     const work=document.querySelector("#work").getBoundingClientRect();
+    const voices=document.querySelector(".aiwa-voices").getBoundingClientRect();
     const saas=document.querySelector("#saas").getBoundingClientRect();
     const footer=document.querySelector("#site-footer").getBoundingClientRect();
-    return {workToSaas:saas.top-work.bottom,saasToFooter:footer.top-saas.bottom};
+    return {workToVoices:voices.top-work.bottom,voicesToSaas:saas.top-voices.bottom,saasToFooter:footer.top-saas.bottom};
   });
-  assert.ok(near(gaps.workToSaas,0,5),"Homepage Work must flow directly into SaaS: "+gaps.workToSaas);
+  assert.ok(near(gaps.workToVoices,0,5),"Homepage Work must flow directly into Client Voices: "+gaps.workToVoices);
+  assert.ok(near(gaps.voicesToSaas,0,5),"Homepage Client Voices must flow directly into SaaS: "+gaps.voicesToSaas);
   assert.ok(near(gaps.saasToFooter,0,5),"Homepage SaaS must flow directly into footer: "+gaps.saasToFooter);
   await page.locator("#site-footer").scrollIntoViewIfNeeded();
   await page.screenshot({path:OUT+"/"+w+"x"+h+"-footer.png"});
