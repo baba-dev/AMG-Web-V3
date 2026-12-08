@@ -1,13 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import "@/components/aiwa-polish.css";
 import "../legal.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/legal/terms", {
   title: "Website Information & Terms | Aiwa Media Group",
   description: "General information about the Aiwa Media Group V3 portfolio site.",
-};
+});
 
 export default function SiteTerms() {
   return (
@@ -34,7 +35,7 @@ export default function SiteTerms() {
         <p>Information on this portfolio is an introduction, not a
           quotation, contract or offer of a specific service.
           For proposals, formal terms or questions, use
-          {" "}<a href="https://aiwamediagroup.com/contact-us/">Aiwa&apos;s official contact page</a>.
+          {" "}<a href="/contact">Aiwa&apos;s official contact page</a>.
         </p>
       </article>
       </main>

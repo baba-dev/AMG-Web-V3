@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -7,16 +8,16 @@ import { directorySpecialisms } from "@/lib/specialisms-directory";
 import "@/components/aiwa-polish.css";
 import "./specialisms-directory.css";
 
-export const metadata:Metadata={
+export const metadata: Metadata = pageMetadata("/services", {
   title:"Specialisms | Creatives, Marketing, Development, IT Support, Branding & Events | Aiwa Media Group",
   description:"Explore six connected disciplines at Aiwa Media Group: creatives, marketing, development, IT support, branding and events.",
-  alternates:{canonical:"/specialisms"},
+
   openGraph:{
     title:"What we do — Aiwa Media Group",
     description:"Six ways to make a real difference. Creative, social, production and technology from Muscat.",
     type:"website",
   },
-};
+});
 
 export default function SpecialismsDirectory(){
  return <div className="aiwa-site spec-site spec-directory" data-specialisms-directory>

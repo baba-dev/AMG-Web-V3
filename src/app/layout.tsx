@@ -1,3 +1,4 @@
+import { siteOrigin, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Barlow_Condensed, Anton, Space_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -11,8 +12,8 @@ const aiwaOrganization = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Aiwa Media Group",
-  url: "https://next.aiwamediagroup.com/",
-  logo: "https://next.aiwamediagroup.com/branding/aiwa-logo.webp",
+  url: siteUrl("/"),
+  logo: siteUrl("/branding/aiwa-logo.webp"),
   email: salesEmail,
   sameAs: aiwaProfileIdentityUrls,
   contactPoint: { "@type": "ContactPoint", contactType: "sales", email: salesEmail },
@@ -50,7 +51,7 @@ const aiwaPoster = Anton({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://next.aiwamediagroup.com"),
+  metadataBase: new URL(siteOrigin),
   applicationName: "Aiwa Media Group",
   icons: {
     icon: [{ url: "/branding/aiwa-icon.png", sizes: "192x192", type: "image/png" }],

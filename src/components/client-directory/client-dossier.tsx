@@ -38,7 +38,7 @@ export function ClientDossier({client,close,select,previous,next}:{client:Client
             <span className="cd-dossier-website-copy"><span className="cd-label">OFFICIAL WEBSITE</span><strong>{hostname}</strong></span>
             <ArrowUpRight className="cd-dossier-website-arrow" size={22} aria-hidden="true"/>
           </a>}
-          {voices.map(v=><Link key={v.id} className="cd-dossier-testimonial" href={"/testimonials#"+v.id} onClick={close}>Read testimonial{voices.length>1?": "+v.company.replace(/^AquaPetro Chemicals, /,"")+"":""} <ArrowUpRight size={18} aria-hidden="true"/></Link>)}
+          {voices.map(v=><Link key={v.id} className="cd-dossier-testimonial" href={"/about/testimonials#"+v.id} onClick={close}>Read testimonial{voices.length>1?": "+v.company.replace(/^AquaPetro Chemicals, /,"")+"":""} <ArrowUpRight size={18} aria-hidden="true"/></Link>)}
           {project?<><div className="cd-dossier-project"><p className="cd-label">RELATED PORTFOLIO</p><h3>{project.title}</h3><p>{project.shortDescription}</p><Link href={"/work/"+project.slug} onClick={close}>Explore the project <ArrowUpRight size={17} aria-hidden="true"/></Link></div></>:<p className="cd-dossier-note">From Aiwa’s client archive. Explore our selected work for more of the stories behind the agency.</p>}
         </div>
         {related.length>0&&select&&<div className="cd-dossier-related"><p className="cd-label">MORE IN {client.industry?.toUpperCase()}</p><ul>{related.map(c=><li key={c.id}><button type="button" onClick={()=>select(c)}>{c.name} <ArrowUpRight size={14} aria-hidden="true"/></button></li>)}</ul></div>}

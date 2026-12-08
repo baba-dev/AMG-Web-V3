@@ -1,13 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import "@/components/aiwa-polish.css";
 import "../legal.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/legal/privacy", {
   title: "Website Privacy Notes | Aiwa Media Group",
   description: "Aiwa Media Group's current website-specific privacy and external service notes.",
-};
+});
 
 export default function PrivacyNotes() {
   return (
@@ -22,9 +23,8 @@ export default function PrivacyNotes() {
           They are not a replacement for the privacy terms of other websites
           that you choose to visit.</p>
         <h2>THE WEBSITE ITSELF</h2>
-        <p>This statically hosted portfolio has no built-in user accounts,
-          checkout or contact form. To send a project enquiry, the site links to
-          Aiwa&apos;s separate, existing contact website.</p>
+        <p>This statically hosted portfolio has no built-in user accounts
+          or checkout. Project enquiries and meeting requests use links and browser-generated email drafts; the site itself does not transmit the completed enquiry to a server.</p>
         <h2>BOOKING A MEETING</h2>
         <p>The Book a Meeting page collects your choices in your browser only. It
           sends nothing to a server: when you finish, it opens your own email
@@ -43,7 +43,7 @@ export default function PrivacyNotes() {
           security information as part of normal service delivery.</p>
         <h2>QUESTIONS OR REQUESTS</h2>
         <p>For privacy enquiries, contact Aiwa via its
-          {" "}<a href="https://aiwamediagroup.com/contact-us/">official contact page</a>
+          {" "}<a href="/contact">official contact page</a>
           {" "}or telephone <a href="tel:+96896138461">+968 9613 8461</a>.
           Site handling and company-wide practices may differ, so confirm
           applicable terms with Aiwa directly.</p>

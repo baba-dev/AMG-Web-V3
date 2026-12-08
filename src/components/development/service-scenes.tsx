@@ -7,7 +7,7 @@ import { getTechnologyProject } from "@/lib/work/technology";
 import { TechPair } from "@/components/technology/tech-media";
 import { InkCalligraphy } from "./ink-calligraphy";
 import { DevelopmentDiagram } from "./development-art";
-import "@/app/work/technology/technology.css";
+import "@/components/technology/technology.css";
 import "./service-scenes.css";
 
 /** Owner-supplied motion illustrations that replace a scene's diagram. Light and dark variants swap with the theme. */
@@ -53,7 +53,7 @@ export function ServiceScenes() {
                   <img className="tech-scene__art-img tech-scene__art-light" data-theme="light" src={art.light} alt={art.alt} width={1600} height={900} loading="lazy" decoding="async"/>
                 </figure>
               : project
-              ? <Link href={"/work/technology/" + project.slug} aria-label={"Explore " + project.name} className="tech-scene__project"><TechPair project={project} compact/></Link>
+              ? <Link href={"/work/" + project.slug} aria-label={"Explore " + project.name} className="tech-scene__project"><TechPair project={project} compact/></Link>
               : <div className="tech-scene__diagram"><DevelopmentDiagram kind={service.id}/></div>}
           </div>
         </section>;

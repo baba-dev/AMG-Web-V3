@@ -17,7 +17,7 @@ async function setTheme(page,scheme){
   await page.waitForFunction(light=>document.documentElement.classList.contains("light")===light,scheme==="light");
  }
 }
-async function open(browser,{width,height,scheme="dark",reduced=false,path="/specialisms/marketing"}){
+async function open(browser,{width,height,scheme="dark",reduced=false,path="/services/marketing"}){
  const context=await browser.newContext({viewport:{width,height},reducedMotion:reduced?"reduce":"no-preference",colorScheme:scheme});
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
@@ -87,7 +87,7 @@ async function goProgress(page,p){
    if(skip(2))break s2;
    for(const scheme of ["light","dark"]){
     const tag="1440 "+scheme;
-    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:"/specialisms/marketing?widgetdebug"});
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:"/services/marketing?widgetdebug"});
     await waitMode(page,"fly");
     const section=page.locator("#campaign-anatomy");
     assert.equal(await section.locator("[data-widget-stage]").count(),1,tag+": one stage");
@@ -113,7 +113,7 @@ async function goProgress(page,p){
     await context.close();
    }
    {
-    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/marketing?widgetdebug"});
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/services/marketing?widgetdebug"});
     await waitMode(page,"fly");
     await page.waitForFunction(()=>window.__widgetDebug?.triggers()===1);
     await page.setViewportSize({width:600,height:900});
@@ -138,7 +138,7 @@ async function goProgress(page,p){
   // --- Section 3: keyboard, release, duplicates, theme, stuck scroll, reload, hash
   s3:{
    if(skip(3))break s3;
-   const url="/specialisms/marketing?widgetdebug";
+   const url="/services/marketing?widgetdebug";
    const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);};
    {
     const {context,page,errors}=await open(browser,{width:1440,height:900,path:url});
@@ -221,7 +221,7 @@ async function goProgress(page,p){
    }
    {
     // deep link: the stage pins at the header, resting state visible
-    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/marketing?widgetdebug#campaign-anatomy"});
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/services/marketing?widgetdebug#campaign-anatomy"});
     await ready(page);
     await page.waitForTimeout(500);
     const top=await page.locator("[data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
@@ -233,7 +233,7 @@ async function goProgress(page,p){
   // --- Section 4: review fixes (legibility, contrast, type roles, scroll anchoring)
   s4:{
    if(skip(4))break s4;
-   const url="/specialisms/marketing?widgetdebug";
+   const url="/services/marketing?widgetdebug";
    const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);};
    // 4a: the projected planes never reach the heading on laptop-sized screens
    for(const [width,height] of [[1366,768],[1280,720],[1024,768],[900,700],[1440,900]]){
@@ -306,7 +306,7 @@ async function goProgress(page,p){
     await context.close();
    }
    {
-    const {context,page}=await open(browser,{width:1440,height:900,path:"/specialisms/marketing?widgetdebug#service-thinking"});
+    const {context,page}=await open(browser,{width:1440,height:900,path:"/services/marketing?widgetdebug#service-thinking"});
     await ready(page);
     await page.waitForTimeout(800);
     const top=await page.locator("#service-thinking").evaluate(el=>el.getBoundingClientRect().top);

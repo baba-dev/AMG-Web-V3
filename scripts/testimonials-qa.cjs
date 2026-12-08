@@ -8,7 +8,7 @@ const createStageQaHelpers=require("./lib/stage-qa-helpers.cjs");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const output="test-artifacts/testimonials",only=process.env.TESTIMONIALS_QA_ONLY;
 const skip=n=>only&&only!==String(n);
-const path="/testimonials";
+const path="/about/testimonials";
 
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
@@ -106,7 +106,7 @@ const path="/testimonials";
    assert.match(await featured.locator(".tm-featured__count").textContent(),/\d+ of 12/);
    // connections and finale
    const links=await page.locator(".tm-connect a").evaluateAll(a=>a.map(x=>x.getAttribute("href")));
-   assert.deepEqual(links,["/work/clients","/specialisms/tech","/work/case-studies","/specialisms/events"],"connections links");
+   assert.deepEqual(links,["/about/clients","/services/development","/work/case-studies","/services/events"],"connections links");
    const finale=page.locator(".tm-finale");
    assert.equal(await finale.locator('a[href="/contact#enquiries"]').count(),1,"single contact CTA");
    assert.match(await finale.textContent(),/Statements shared with Aiwa by its clients\./);
@@ -150,38 +150,38 @@ const path="/testimonials";
    const out=require("node:path").join(__dirname,"..","out");
    const html=f=>fs.readFileSync(require("node:path").join(out,f),"utf8");
    const exists=f=>fs.existsSync(require("node:path").join(out,f));
-   const pulls={"work/mymo-express.html":"mymo-express","work/casabella-oman.html":"casabella-oman","work/aqua-petro.html":"aqua-petrochemicals-web","specialisms/tech.html":"global-wealth-investments","specialisms/creatives.html":"healthzone-oman","specialisms/corporate.html":"aqua-petrochemicals-web"};
+   const pulls={"work/mymo-express.html":"mymo-express","work/casabella-oman.html":"casabella-oman","work/aqua-petro.html":"aqua-petrochemicals-web","services/development.html":"global-wealth-investments","services/creative-production.html":"healthzone-oman"};
    for(const [file,id] of Object.entries(pulls)){
     const doc=html(file);
     assert.ok(doc.includes('data-pull-quote="'+id+'"'),file+": pull-quote for "+id);
-    assert.ok(doc.includes('href="/testimonials#'+id+'"'),file+": links to the full statement");
+    assert.ok(doc.includes('href="/about/testimonials#'+id+'"'),file+": links to the full statement");
    }
-   for(const file of ["work/best-genetco.html","work/razmazaan.html","work/vitamin-phones.html","specialisms/global.html","specialisms/sports.html","specialisms/studio.html","specialisms/it-support.html","specialisms/branding.html","specialisms/marketing.html","specialisms/social.html","specialisms/events.html"]){
+   for(const file of ["work/best-genetco.html","work/razmazaan.html","work/vitamin-phones.html","services/it-support.html","services/branding.html","services/marketing.html","services/events.html"]){
     assert.ok(!html(file).includes("data-pull-quote"),file+": no testimonial where there is no matching statement");
    }
    // every integration link resolves to the page and an existing card
-   const page=html("testimonials.html");
+   const page=html("about/testimonials.html");
    for(const file of Object.keys(pulls)){
-    for(const m of html(file).matchAll(/href="\/testimonials#([a-z0-9-]+)"/g))assert.ok(page.includes('id="'+m[1]+'"'),file+": fragment exists "+m[1]);
+    for(const m of html(file).matchAll(/href="\/about\/testimonials#([a-z0-9-]+)"/g))assert.ok(page.includes('id="'+m[1]+'"'),file+": fragment exists "+m[1]);
    }
-   for(const file of ["index.html","about.html","work/clients.html"]){
+   for(const file of ["index.html","about.html","about/clients.html"]){
     const doc=html(file);
-    assert.ok((doc.match(/href="\/testimonials"/g)||[]).length>=2,file+": footer and menu link to /testimonials");
+    assert.ok((doc.match(/href="\/about\/testimonials"/g)||[]).length>=2,file+": footer and menu link to /about/testimonials");
    }
-   const {context,page:pg,errors}=await open(browser,{width:1440,height:900,path:"/work/clients",reduced:true});
+   const {context,page:pg,errors}=await open(browser,{width:1440,height:900,path:"/about/clients",reduced:true});
    await pg.locator('[data-client-id="fundoo-toys"] .cd-card').click();
-   const link=pg.locator('.cd-dossier a[href="/testimonials#fundoo-toys"]');
+   const link=pg.locator('.cd-dossier a[href="/about/testimonials#fundoo-toys"]');
    assert.equal(await link.count(),1,"dossier links Fundoo Toys to its testimonial");
    assert.match(await link.textContent(),/read testimonial/i);
    await pg.keyboard.press("Escape");
    await pg.locator('[data-client-id="genetco"] .cd-card').click();
-   assert.equal(await pg.locator('.cd-dossier a[href^="/testimonials"]').count(),0,"no testimonial link for a client without one");
+   assert.equal(await pg.locator('.cd-dossier a[href^="/about/testimonials"]').count(),0,"no testimonial link for a client without one");
    assert.deepEqual(errors,[],"page errors");
    await context.close();
    // the footer link navigates
    const {context:c2,page:p2}=await open(browser,{width:1440,height:900,path:"/about",reduced:true});
-   await p2.locator('footer a[href="/testimonials"]').first().click();
-   await p2.waitForURL(/\/testimonials\/?$/);
+   await p2.locator('footer a[href="/about/testimonials"]').first().click();
+   await p2.waitForURL(/\/about\/testimonials\/?$/);
    assert.equal(await p2.locator("#testimonials").count(),1,"footer link opens the page");
    await c2.close();
   }
@@ -210,7 +210,7 @@ const path="/testimonials";
     const dots=root.locator(".aiwa-voices__dots button");
     assert.ok(await dots.count()>=8,tag+": dots");
     await dots.nth(3).click();assert.equal(await dots.nth(3).getAttribute("aria-current"),"true");
-    assert.equal(await root.locator('a[href="/testimonials"]').count(),1,tag+": link to all testimonials");
+    assert.equal(await root.locator('a[href="/about/testimonials"]').count(),1,tag+": link to all testimonials");
     const font=await root.locator("[data-voice]:not([hidden]) blockquote").evaluate(e=>getComputedStyle(e).fontFamily);
     assert.match(font,/Anton/,tag+": quote in the display role");
     const small=await root.locator("button").evaluateAll(b=>b.filter(x=>x.getBoundingClientRect().height<44).length);
@@ -355,9 +355,9 @@ const path="/testimonials";
     const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
     await ready(page);
     for(let i=0;i<3;i++){
-     const link=page.locator('.tm-connect a[href="/specialisms/events"]');
+     const link=page.locator('.tm-connect a[href="/services/events"]');
      await link.scrollIntoViewIfNeeded();await link.click();
-     await page.waitForURL(u=>u.pathname.replace(/\/$/,"")==="/specialisms/events",{timeout:15000});
+     await page.waitForURL(u=>u.pathname.replace(/\/$/,"")==="/services/events",{timeout:15000});
      await page.waitForTimeout(800);
      await page.goBack();
      await ready(page);

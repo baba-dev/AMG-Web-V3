@@ -2,22 +2,24 @@
 
 import { useEffect, useRef, type MouseEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { servicePath, type ServiceSlug } from "@/lib/routes";
 import "./aiwa-specialisms.css";
 
 type Specialism = {
   name: string;
+  slug: ServiceSlug;
   side: "left" | "right";
   tint: string;
   image?: string;
 };
 
 const categories: Specialism[] = [
-  { name: "Creatives", side: "right", tint: "studio", image: "/media/specialisms/creatives.svg" },
-  { name: "Marketing", side: "left", tint: "social", image: "/media/specialisms/social.svg" },
-  { name: "Development", side: "right", tint: "tech", image: "/media/specialisms/tech.svg" },
-  { name: "IT Support", side: "left", tint: "global", image: "/media/specialisms/global.svg" },
-  { name: "Branding", side: "right", tint: "consumer", image: "/media/specialisms/consumer.svg" },
-  { name: "Events", side: "left", tint: "sports", image: "/media/specialisms/sports.svg" },
+  { name: "Creatives", slug: "creative-production", side: "right", tint: "studio", image: "/media/specialisms/creatives.svg" },
+  { name: "Marketing", slug: "marketing", side: "left", tint: "social", image: "/media/specialisms/social.svg" },
+  { name: "Development", slug: "development", side: "right", tint: "tech", image: "/media/specialisms/tech.svg" },
+  { name: "IT Support", slug: "it-support", side: "left", tint: "global", image: "/media/specialisms/global.svg" },
+  { name: "Branding", slug: "branding", side: "right", tint: "consumer", image: "/media/specialisms/consumer.svg" },
+  { name: "Events", slug: "events", side: "left", tint: "sports", image: "/media/specialisms/sports.svg" },
 ];
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -137,7 +139,7 @@ export function AiwaSpecialisms() {
           <li className="aiwa-specialisms__item" key={category.name}>
             <a
               className={"aiwa-specialisms__row aiwa-specialisms__row--" + category.tint}
-              href={category.name === "Creatives" ? "/specialisms/creatives" : category.name === "Development" ? "/specialisms/tech" : category.name === "Marketing" ? "/specialisms/marketing" : category.name === "IT Support" ? "/specialisms/it-support" : category.name === "Events" ? "/specialisms/events" : category.name === "Branding" ? "/specialisms/branding" : "#"}
+              href={servicePath(category.slug)}
               aria-label={"Explore " + category.name + " specialism"}
               data-visible="false"
             >
@@ -156,7 +158,7 @@ export function AiwaSpecialisms() {
         <a href="#about" className="aiwa-specialisms__why" onClick={scrollToAbout}>
           THIS IS WHY <ArrowUpRight size={19} strokeWidth={2} aria-hidden="true" />
         </a>
-        <a href="#" className="aiwa-specialisms__all">
+        <a href="/services" className="aiwa-specialisms__all">
           EXPLORE ALL SPECIALISMS <ArrowUpRight size={19} strokeWidth={2} aria-hidden="true"/>
         </a>
       </div>

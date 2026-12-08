@@ -10,7 +10,7 @@ const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/
    const context=await browser.newContext({viewport:{width,height},colorScheme:scheme});
    const page=await context.newPage();const errors=[];
    page.on("pageerror",e=>errors.push(String(e)));
-   await page.goto(origin+"/downloads/",{waitUntil:"load"});
+   await page.goto(origin+"/resources/downloads",{waitUntil:"load"});
    if(scheme==="light")await page.evaluate(()=>{try{localStorage.setItem("aiwa-theme","light")}catch{}});
    assert.equal(await page.locator("h1").count(),1,tag+": one h1");
    assert.equal((await page.locator("h1").innerText()).replace(/\s+/g," ").trim(),"TAKE IT WITH YOU.",tag+": h1");
@@ -37,7 +37,7 @@ const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/
     await page.waitForTimeout(300);
     assert.ok(await page.locator(".dl-item__cover img").evaluateAll(a=>a.every(i=>i.complete&&i.naturalWidth>0)),"covers load");
     // footer and menu link here
-    assert.equal(await page.locator('.aiwa-footer a[href="/downloads"]').count(),1,"footer links to Downloadables");
+    assert.equal(await page.locator('.aiwa-footer a[href="/resources/downloads"]').count(),1,"footer links to Downloadables");
    }
    await context.close();
   }

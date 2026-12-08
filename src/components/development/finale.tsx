@@ -11,7 +11,7 @@ export function Finale() {
     <h2 id="dev-finale-title">READY FOR<br/><em>THE NEXT MOVE?</em></h2>
     <div className="tech-finale__actions">
       <MagneticLink href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true"/></MagneticLink>
-      <Link href="/work/technology" className="tech-link">Explore all technology work <ArrowUpRight size={22} aria-hidden="true"/></Link>
+      <Link href="/portfolio/development" className="tech-link">Explore all technology work <ArrowUpRight size={22} aria-hidden="true"/></Link>
     </div>
   </section>;
 }

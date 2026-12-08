@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ClientHero } from "@/components/client-directory/client-hero";
@@ -8,12 +9,12 @@ import { WorkMotion } from "@/components/work-motion";
 import "@/components/aiwa-polish.css";
 import "./client-directory.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/about/clients", {
   title: "Good Company — Client Directory | Aiwa Media Group",
   description: "Explore the Aiwa Media Group client archive and selected published work, across industries and disciplines.",
-  alternates: { canonical: "/work/clients/" },
+
   openGraph: { title: "Good Company — The Aiwa Client Archive", description: "Different ambitions. Different industries. One shared appetite for doing things differently.", type: "website" },
-};
+});
 
 export default function ClientDirectoryPage(){
   return <div className="aiwa-site cd-page"><AiwaInnerHeader/><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/><main id="main-content"><ClientHero/><ClientTicker/><ClientStatement/><ClientIndex/><ClientConnections/><ClientOutro/></main></div>;
