@@ -41,6 +41,7 @@ jobs:
           node scripts/branding-data-check.mjs
           node scripts/testimonials-data-check.mjs
           node scripts/downloads-data-check.mjs
+          node scripts/shop-data-check.mjs
       - name: Build static site
         run: npm run build
       - name: Verify public Pages output
