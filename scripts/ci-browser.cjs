@@ -9,7 +9,7 @@ if(!full){
 }
 const matches=patterns=>changed.some(path=>patterns.some(p=>p.test(path)));
 full ||= matches([/^\.github\/workflows\//,/^scripts\/ci-browser\.cjs$/,/^scripts\/work-static-preview\.cjs$/,/^(package(-lock)?\.json|next\.config\..*|\.node-version|tsconfig\.json)$/]);
-const shared=[/^src\/app\/(layout\.tsx|globals\.css)$/, /^src\/styles\//, /^src\/components\/aiwa-(polish|mega-menu|inner-header|footer|global-ending|theme|route-transition)/, /^src\/lib\/(site-navigation|footer-navigation|aiwa-route-motion|routes|public-routes|seo)\.ts$/];
+const shared=[/^src\/app\/(layout\.tsx|globals\.css)$/, /^src\/styles\//, /^src\/components\/aiwa-(polish|mega-menu|inner-header|footer|global-ending|theme|route-transition)/, /^src\/lib\/(site-navigation|footer-navigation|aiwa-route-motion|routes|public-routes|seo|search-policy|search-catalog|organization-schema)\.ts$/];
 const home=[/^src\/app\/page\.tsx$/, /^src\/components\/aiwa-(hero|about|specialisms|work|film-player)/, /^public\/media\/(hero|specialisms|work|about)\//];
 const work=[/^src\/app\/work\//, /^src\/components\/work-/, /^src\/lib\/work\//, /^public\/media\/work\//];
 const specialisms=[/^src\/app\/services\//, /^src\/lib\/specialisms/, /^src\/components\/aiwa-(specialisms|creatives-motion)/, /^src\/components\/development\//, /^src\/lib\/development\.ts$/, /^public\/media\/specialisms\//];
@@ -17,6 +17,7 @@ const contact=[/^src\/app\/contact\//, /^src\/components\/(contact|aiwa-contact|
 const finale=[/^src\/components\/aiwa-(contact|office|footer|global-ending)/, /^src\/app\/legal/, /^public\/media\/finale\//];
 const suites=[
  ["ia-route-qa.cjs",true,[]],
+ ["seo-qa.cjs",true,[]],
  ["booking-qa.cjs",false,[...contact,...shared,/^src\/components\/booking\//,/^src\/lib\/booking/]],
  ["hero-visual-smoke.cjs",true,[]],
  ["all-pages-theme-qa.cjs",true,[]],
