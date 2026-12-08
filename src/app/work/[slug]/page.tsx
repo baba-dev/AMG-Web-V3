@@ -6,6 +6,8 @@ import { WorkCaseStudyArticle } from "@/components/work-case-study-article";
 import { workProjects, getWorkProject } from "@/lib/work/projects";
 import { workVisuals } from "@/lib/work/directory";
 import { getEditorialStory } from "@/lib/work/case-studies";
+import { PullQuote } from "@/components/testimonials/pull-quote";
+import { forWork } from "@/lib/testimonials";
 import "@/components/aiwa-polish.css";
 import "../work-directory.css";
 import "./project-page.css";
@@ -53,6 +55,7 @@ export default async function WorkProjectCaseStudy({params}:ProjectProps){
     <AiwaInnerHeader/>
     <main id="main-content">
       <WorkCaseStudyArticle project={project} story={story} index={index}/>
+      {forWork(slug)[0]&&<PullQuote item={forWork(slug)[0]}/>}
     </main>
   </div>;
 }

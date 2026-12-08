@@ -35,6 +35,7 @@ export const megaMenuGroups = [
     caption: "An independent creative and technology agency built in Oman.",
     items: [
       { label: "About Aiwa", href: "/about", description: "Our story, values and way of working." },
+      { label: "Customer Testimonials", href: "/testimonials", description: "What clients say, in their own words." },
       { label: "Our Office", href: "/contact#contact-office", description: "Find our home in Muscat. A dedicated page follows." },
       { label: "Contact Us", href: "/contact", description: "Say hello, share a brief or start something new." },
     ],

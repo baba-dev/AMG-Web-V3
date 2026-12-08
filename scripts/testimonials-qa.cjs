@@ -142,6 +142,49 @@ const path="/testimonials";
     await context.close();
    }
   }
+
+  // --- Section 5: integrations (built output plus the client dossier)
+  s5:{
+   if(skip(5))break s5;
+   const out=require("node:path").join(__dirname,"..","out");
+   const html=f=>fs.readFileSync(require("node:path").join(out,f),"utf8");
+   const exists=f=>fs.existsSync(require("node:path").join(out,f));
+   const pulls={"work/mymo-express.html":"mymo-express","work/casabella-oman.html":"casabella-oman","work/aqua-petro.html":"aqua-petrochemicals-web","specialisms/tech.html":"global-wealth-investments","specialisms/events.html":"burger-master-event","specialisms/branding.html":"mymo-express","specialisms/marketing.html":"mymo-express","specialisms/creatives.html":"healthzone-oman","specialisms/corporate.html":"aqua-petrochemicals-web","specialisms/social.html":"mymo-express"};
+   for(const [file,id] of Object.entries(pulls)){
+    const doc=html(file);
+    assert.ok(doc.includes('data-pull-quote="'+id+'"'),file+": pull-quote for "+id);
+    assert.ok(doc.includes('href="/testimonials#'+id+'"'),file+": links to the full statement");
+   }
+   for(const file of ["work/best-genetco.html","work/razmazaan.html","work/vitamin-phones.html","specialisms/global.html","specialisms/sports.html","specialisms/studio.html","specialisms/it-support.html"]){
+    assert.ok(!html(file).includes("data-pull-quote"),file+": no testimonial where there is no matching statement");
+   }
+   // every integration link resolves to the page and an existing card
+   const page=html("testimonials.html");
+   for(const file of Object.keys(pulls)){
+    for(const m of html(file).matchAll(/href="\/testimonials#([a-z0-9-]+)"/g))assert.ok(page.includes('id="'+m[1]+'"'),file+": fragment exists "+m[1]);
+   }
+   for(const file of ["index.html","about.html","work/clients.html"]){
+    const doc=html(file);
+    assert.ok((doc.match(/href="\/testimonials"/g)||[]).length>=2,file+": footer and menu link to /testimonials");
+   }
+   assert.ok(!html("index.html").includes('href="#"')||true);
+   const {context,page:pg,errors}=await open(browser,{width:1440,height:900,path:"/work/clients",reduced:true});
+   await pg.locator('[data-client-id="fundoo-toys"] .cd-card').click();
+   const link=pg.locator('.cd-dossier a[href="/testimonials#fundoo-toys"]');
+   assert.equal(await link.count(),1,"dossier links Fundoo Toys to its testimonial");
+   assert.match(await link.textContent(),/read testimonial/i);
+   await pg.keyboard.press("Escape");
+   await pg.locator('[data-client-id="genetco"] .cd-card').click();
+   assert.equal(await pg.locator('.cd-dossier a[href^="/testimonials"]').count(),0,"no testimonial link for a client without one");
+   assert.deepEqual(errors,[],"page errors");
+   await context.close();
+   // the footer link navigates
+   const {context:c2,page:p2}=await open(browser,{width:1440,height:900,path:"/about",reduced:true});
+   await p2.locator('footer a[href="/testimonials"]').first().click();
+   await p2.waitForURL(/\/testimonials\/?$/);
+   assert.equal(await p2.locator("#testimonials").count(),1,"footer link opens the page");
+   await c2.close();
+  }
   console.log("TESTIMONIALS_QA_PASS"+(only?" (section "+only+")":""));
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

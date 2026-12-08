@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Globe, X } from "lucide-react";
 import { clients, clientNumber, clientProject, type Client } from "@/lib/client-directory";
 import { ClientLogo } from "./client-logo";
+import { forClient } from "@/lib/testimonials";
 
 export function ClientDossier({client,close,select,previous,next}:{client:Client|null;close:()=>void;select?:(c:Client)=>void;previous?:()=>void;next?:()=>void}){
   const ref=useRef<HTMLDialogElement>(null);
@@ -23,6 +24,7 @@ export function ClientDossier({client,close,select,previous,next}:{client:Client
   const project=client?clientProject(client):undefined;
   const website=client?.website;
   const related=client?.industry?clients.filter(c=>c.industry===client.industry&&c.id!==client.id).slice(0,4):[];
+  const voices=client?forClient(client.id):[];
   const hostname=website?new URL(website).hostname:undefined;
   return <dialog ref={ref} className="cd-dossier" aria-labelledby="cd-dossier-title" onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
     {client&&<article className="cd-dossier-inner">
@@ -36,6 +38,7 @@ export function ClientDossier({client,close,select,previous,next}:{client:Client
             <span className="cd-dossier-website-copy"><span className="cd-label">OFFICIAL WEBSITE</span><strong>{hostname}</strong></span>
             <ArrowUpRight className="cd-dossier-website-arrow" size={22} aria-hidden="true"/>
           </a>}
+          {voices.map(v=><Link key={v.id} className="cd-dossier-testimonial" href={"/testimonials#"+v.id} onClick={close}>Read testimonial{voices.length>1?": "+v.company.replace(/^AquaPetro Chemicals, /,"")+"":""} <ArrowUpRight size={18} aria-hidden="true"/></Link>)}
           {project?<><div className="cd-dossier-project"><p className="cd-label">RELATED PORTFOLIO</p><h3>{project.title}</h3><p>{project.shortDescription}</p><Link href={"/work/"+project.slug} onClick={close}>Explore the project <ArrowUpRight size={17} aria-hidden="true"/></Link></div></>:<p className="cd-dossier-note">From Aiwa’s client archive. Explore our selected work for more of the stories behind the agency.</p>}
         </div>
         {related.length>0&&select&&<div className="cd-dossier-related"><p className="cd-label">MORE IN {client.industry?.toUpperCase()}</p><ul>{related.map(c=><li key={c.id}><button type="button" onClick={()=>select(c)}>{c.name} <ArrowUpRight size={14} aria-hidden="true"/></button></li>)}</ul></div>}

@@ -26,7 +26,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
     { label: "Our Team", href: footerPlaceholder },
     { label: "Our Clients", href: "/work/clients" },
     { label: "Case Studies", href: "/work/case-studies" },
-    { label: "Customer Testimonials", href: footerPlaceholder },
+    { label: "Customer Testimonials", href: "/testimonials" },
     { label: "Contact Us", href: "/contact" },
     { label: "Downloadables", href: footerPlaceholder },
   ] },
