@@ -18,14 +18,14 @@ export function AiwaSaas() {
         <div className="aiwa-saas__copy">
           <h2 id="aiwa-saas-heading"><span>MAKE WORK</span><span><em>FLOW.</em></span></h2>
           <p>Software and services from Aiwa Media Group, from professional email and AI creative tools to menus, point of sale, hosting and business software.</p>
-          <Link href="/saas/" className="aiwa-saas__cta">EXPLORE ALL OFFERINGS <ArrowUpRight size={22} aria-hidden="true"/></Link>
+          <Link href="/products/saas" className="aiwa-saas__cta">EXPLORE ALL OFFERINGS <ArrowUpRight size={22} aria-hidden="true"/></Link>
         </div>
         <div className="aiwa-saas__art"><SaasArt/></div>
       </div>
       <ol className="aiwa-saas__grid" aria-label="SaaS offerings">
         {saasProducts.map((product, index) => (
           <li key={product.id} className="aiwa-saas__card" style={{ "--p": product.accent, "--i": index } as React.CSSProperties}>
-            <Link href={"/saas/?offering=" + product.id + "#saas-products"} aria-label={product.name + ": " + product.lead + " Explore this offering."}>
+            <Link href={"/products/saas?offering=" + product.id + "#saas-products"} aria-label={product.name + ": " + product.lead + " Explore this offering."}>
               <span className="aiwa-saas__panel">
                 <svg viewBox="0 0 800 450" aria-hidden="true" focusable="false"><SaasScene id={product.id}/></svg>
                 <span className="aiwa-saas__badge">{product.category.toUpperCase()}</span>

@@ -199,8 +199,8 @@ async function geometry(page){return page.evaluate(()=>{
       check(await page.locator(".aiwa-mega--inner .aiwa-mega__triggers").isVisible(),width+": desktop nav missing");
     }
     const footerLinks=page.locator(".aiwa-footer__links a");
-    assert.equal(await footerLinks.count(),15,width+": legacy footer links missing");
-    assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>/^(#|\/[a-z])/.test(link.getAttribute("href")||""))),width+": footer links must be existing routes or the # placeholder");
+    assert.equal(await footerLinks.count(),17,width+": public footer links missing");
+    assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>/^\/[a-z]/.test(link.getAttribute("href")||""))),width+": footer links must be published routes");
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:folder+"/"+width+"x"+height+"-hero.png"});
     await page.evaluate(()=>document.getElementById("work-index").scrollIntoView({behavior:"instant",block:"start"}));
@@ -290,7 +290,7 @@ async function geometry(page){return page.evaluate(()=>{
         // W4: public trust/evidence and own-product media remain legible and
         // interactive in both themes, including at 320px.
         const trust=page.locator(".work-trust");
-        assert.equal(await trust.locator('a[href="/work/clients"]').count(),1);
+        assert.equal(await trust.locator('a[href="/about/clients"]').count(),1);
         assert.equal(await trust.locator(".work-trust__names a").count(),5);
         assert.equal(await trust.locator("img").count(),0,"directory-only marks must not leak into Work");
         assert.equal(await page.locator(".work-page .work-ticker").count(),0);
@@ -302,8 +302,8 @@ async function geometry(page){return page.evaluate(()=>{
         assert.equal(await evidence.locator('a[href="/work/case-studies"]').count(),1);
         assert.equal(await page.locator(".work-capabilities__list li").count(),3);
         const technology=page.locator(".work-page__tech-callout");
-        assert.equal(await technology.locator('a[href="/work/technology"]').count(),1);
-        assert.equal(await technology.locator('a[href="/work/technology/aiwa-creators"]').count(),2);
+        assert.equal(await technology.locator('a[href="/portfolio/development"]').count(),1);
+        assert.equal(await technology.locator('a[href="/work/aiwa-creators"]').count(),2);
         await technology.scrollIntoViewIfNeeded();
         const images=await technology.locator("img").evaluateAll(async nodes=>Promise.all(nodes.map(async node=>{
           node.loading="eager"; await node.decode(); return {src:node.currentSrc,width:node.naturalWidth};

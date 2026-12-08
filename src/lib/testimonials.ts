@@ -10,10 +10,10 @@ export type SectorId = "web" | "tech" | "marketing" | "events";
 
 export type Sector = Readonly<{ id: SectorId; label: string; line: string; href: string; cta: string }>;
 export const sectors: readonly Sector[] = [
-  { id: "web", label: "Web and corporate", line: "Websites that carry the credibility of the business behind them.", href: "/work/clients", cta: "VIEW OUR CLIENTS" },
-  { id: "tech", label: "Technology and infrastructure", line: "Custom systems, hosting and secure business technology.", href: "/specialisms/tech", cta: "SEE DEVELOPMENT" },
+  { id: "web", label: "Web and corporate", line: "Websites that carry the credibility of the business behind them.", href: "/about/clients", cta: "VIEW OUR CLIENTS" },
+  { id: "tech", label: "Technology and infrastructure", line: "Custom systems, hosting and secure business technology.", href: "/services/development", cta: "SEE DEVELOPMENT" },
   { id: "marketing", label: "Marketing and brand", line: "Campaigns and identities built to be noticed.", href: "/work/case-studies", cta: "READ THE CASE STUDIES" },
-  { id: "events", label: "Events", line: "Experiences and presence at live moments.", href: "/specialisms/events", cta: "SEE OUR EVENTS WORK" },
+  { id: "events", label: "Events", line: "Experiences and presence at live moments.", href: "/services/events", cta: "SEE OUR EVENTS WORK" },
 ];
 
 export type Testimonial = Readonly<{

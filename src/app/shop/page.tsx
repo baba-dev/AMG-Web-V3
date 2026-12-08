@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { BasketSummary } from "@/components/shop/basket-summary";
 import { ShopCatalog } from "@/components/shop/shop-catalog";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/shop", {
   title: "Shop | Aiwa Media Group",
   description: "Pay online for Aiwa Media Group services, professional email accounts and credits for Aiwa tools.",
-  alternates: { canonical: "/shop/" },
-};
+});
 
 export default function ShopPage() {
   return (

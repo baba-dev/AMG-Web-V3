@@ -2,6 +2,10 @@
 
 **Baseline: 24 November 2026**, main commit `e9ac47468305cd86710d7337a588a4fda091f6e2`. This records current product decisions and verified repository state, not a claim that every change has been deployed or visually approved. Refresh route and PR status from main when starting a new task.
 
+## IA 2.0 route policy — 8 December 2026
+
+Owner-approved route structure is recorded in [IA 2.0 route contract](ia2-route-contract.md) and implemented in PR #90. This supersedes historical route names below after merge. The public registry is `src/lib/public-routes.ts`; the canonical origin is `src/lib/seo.ts`. Six services live under `/services`, all individual projects under `/work/[slug]`, development collection under `/portfolio/development`, SaaS under `/products/saas`, and booking under `/contact/book`. Corporate is retired without redirect; SEO/GEO remains dormant. `/products/website` and `/shop` are reserved, not published. Do not publish new paths without meaningful content and route checks. The main domain migration and sitemap/robots are subsequent phases. Deployment is not claimed by this document.
+
 ## Creative direction
 
 Aiwa should feel like a bold, finished, Muscat-rooted creative agency: confident editorial typography, vivid accents, tactile artwork, cinematic but intentional motion, real client evidence and equally polished light/dark presentations. Beyond the Noise is the identity. Benchmark The Romans for editorial pacing, grid, proportion and motion quality; exceed it through Aiwa's own stories, illustration, Arabic identity and accessible interactions. Avoid generic SaaS cards, oversized competing text, stock filler and unnecessary animation.

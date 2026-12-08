@@ -1,23 +1,13 @@
-/* P2-C — eight service stories plus directory, source evidence and routing. */
+/* P2-C — six public service stories plus directory, source evidence and routing. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const output="test-artifacts/specialisms-p2c";
 const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
-const records=[
- ["global","GLOBAL",2],
- ["creatives","CREATIVES",1],
- ["corporate","CORPORATE",1],
- ["sports","SPORTS",0],
- ["social","SOCIAL",2],
- ["studio","STUDIO",1],
- ["tech","DEVELOPMENT",2],
- ["marketing","MARKETING",2],
- ["it-support","IT SUPPORT",0],
- ["events","EVENTS",0],
- ["branding","BRANDING",0],
-];
+const records=[["creatives","CREATIVES",1],["marketing","MARKETING",2],["tech","DEVELOPMENT",2],["it-support","IT SUPPORT",0],["branding","BRANDING",0],["events","EVENTS",0]];
+const publicSlug=slug=>({creatives:"creative-production",tech:"development"})[slug]||slug;
+const canonicalOrigin=(process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com").replace(/\/+$/,"");
 fs.mkdirSync(output,{recursive:true});
 const check=(v,message)=>assert.ok(v,message);
 const pause=async page=>{await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(120);};
@@ -53,14 +43,14 @@ const sample=async page=>page.evaluate(()=>{
    const page=await context.newPage();
    const errors=[];page.on("pageerror",e=>errors.push(e.message));
    try{
-    const dir=await page.goto(origin+"/specialisms",{waitUntil:"domcontentloaded",timeout:45000});
+    const dir=await page.goto(origin+"/services",{waitUntil:"domcontentloaded",timeout:45000});
     assert.equal(dir?.status(),200,width+": directory failed to load");
     await pause(page);
     assert.equal(await page.locator("[data-specialisms-directory]").count(),1);
     assert.equal(await page.locator("[data-specialism-card]").count(),6,width+": cards");
     assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "/specialisms/branding", "/specialisms/events"],width+": wrong project href order");
+      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
@@ -76,14 +66,14 @@ const sample=async page=>page.evaluate(()=>{
       await page.screenshot({path:output+"/"+width+"x"+height+"-directory-cards.png"});
     }
     for(const [slug,name,relatedCount] of records){
-      const response=await page.goto(origin+"/specialisms/"+slug,{waitUntil:"domcontentloaded",timeout:45000});
+      const response=await page.goto(origin+"/services/"+publicSlug(slug),{waitUntil:"domcontentloaded",timeout:45000});
       assert.equal(response?.status(),200,width+"/"+slug+": missing static detail page");
       await pause(page);
       assert.equal(await page.locator("[data-specialism]").getAttribute("data-specialism"),slug);
       assert.equal((await page.locator("#specialism-heading").textContent()).trim().toUpperCase(),name);
       if(slug==="tech"){
         const menuLinks=await page.locator("#aiwa-mega-panel-development a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
-        assert.deepEqual(menuLinks,["/specialisms/tech","/saas","/work/technology"],"Desktop Development menu");
+        assert.deepEqual(menuLinks,["/services/development","/services/it-support","/products","/portfolio/development"],"Desktop Development menu");
         assert.deepEqual(await page.locator("#aiwa-mobile-group-development a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),menuLinks,"Mobile Development menu");
         assert.deepEqual(await developmentSurfaces(page),[],width+": canonical dark section surfaces");
         assert.equal(await page.locator("#dev-services .tech-scene").count(),6);
@@ -102,7 +92,7 @@ const sample=async page=>page.evaluate(()=>{
         const schema=schemas.find(item=>item["@type"]==="Service");
         assert.ok(schema,"tech: Service schema missing");
         check(schema.name.toLowerCase().includes("development"),"tech: schema incorrect");
-        assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://next.aiwamediagroup.com/specialisms/tech");
+        assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),canonicalOrigin+"/services/development");
         assert.equal(await page.locator(".spec-detail__pager a").count(),2);
         const hero=await page.locator(".tech-hero").evaluate(n=>{const r=n.getBoundingClientRect(),h=document.querySelector(".tech-hero__headline").getBoundingClientRect();return {height:r.height,left:h.left,right:h.right};});
         check(hero.height>=200,width+"/tech: hero collapsed");
@@ -120,7 +110,7 @@ const sample=async page=>page.evaluate(()=>{
         const schema=schemas.find(item=>item["@type"]==="Service");
         assert.ok(schema,slug+": Service schema present");
         check(schema.name.toLowerCase().includes(bespoke),slug+": schema incorrect");
-        assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),new RegExp("/specialisms/"+slug+"/?$"),slug+" canonical");
+        assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),new RegExp("/services/"+publicSlug(slug)+"$"),slug+" canonical");
         assert.equal(await page.locator(".spec-detail__pager a").count(),2);
         check((await sample(page)).overflow<=2,width+"/"+slug+": horizontal overflow");
         continue;
@@ -128,13 +118,7 @@ const sample=async page=>page.evaluate(()=>{
       assert.equal(await page.locator(".spec-detail__approach li").count(),3,width+"/"+slug+": three approach phases");
       check(await page.locator(".spec-detail__capabilities li").count()>=3,width+"/"+slug+": capability evidence absent");
       assert.equal(await page.locator("[data-related-work]").count(),relatedCount,width+"/"+slug+": wrongly associated work");
-      if(slug==="sports"){
-       assert.equal(await page.locator("[data-no-verified-case-study]").count(),1);
-       check(/no (published|verified).*sports/i.test((await page.locator("[data-no-verified-case-study]").innerText()).toLowerCase().replace(/\s+/g," ")),
-          "Sports honesty disclosure missing");
-      }else{
-       assert.equal(await page.locator("[data-no-verified-case-study]").count(),0);
-      }
+      assert.equal(await page.locator("[data-no-verified-case-study]").count(),0);
       if(slug==="creatives") {
         const type=await page.evaluate(()=>{const s=q=>getComputedStyle(document.querySelector(q));return {display:[".spec-detail__hero-headline",".spec-detail__thinking h2",".spec-detail__capabilities li h3",".creative-lab h2",".creative-lab__scene strong"].map(q=>s(q).fontFamily),body:[".spec-detail__thinking-text",".spec-detail__hero-bottom>a",".creative-lab__controls button",".creative-lab__caption p"].map(q=>s(q).fontFamily),emphasis:[".spec-detail__hero-headline em",".creative-lab h2 em"].map(q=>({family:s(q).fontFamily,weight:s(q).fontWeight,style:s(q).fontStyle})),mono:s(".creative-lab__controls small").fontFamily};});
         check(type.display.every(f=>/anton/i.test(f)),JSON.stringify(type));
@@ -176,9 +160,6 @@ const sample=async page=>page.evaluate(()=>{
       check(schema.name.toLowerCase().includes(slug==="tech"?"development":slug),slug+": schema incorrect");
       check((await page.title()).toLowerCase().includes(slug),slug+": page title missing");
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href")!==null,true);
-      if(slug==="sports")assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/events\/?$/,"sports canonical must point to events");
-      if(slug==="global")assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/branding\/?$/,"global canonical must point to branding");
-      if(slug==="social")assert.match(await page.locator('link[rel="canonical"]').getAttribute("href"),/\/specialisms\/marketing\/?$/,"social canonical must point to marketing");
       const state=await sample(page);
       check(state.overflow<=2,width+"/"+slug+": horizontal overflow "+state.overflow);
       check(state.hero.height>=200,width+"/"+slug+": hero collapsed");
@@ -225,8 +206,8 @@ const sample=async page=>page.evaluate(()=>{
     }
     assert.deepEqual(errors,[],width+": browser page errors");
     // The new IA exposes service routes through the Creatives mega-menu group.
-    const nav=page.locator('#aiwa-mega-panel-creatives a[href="/specialisms/creatives"]').first();
-    assert.equal(await nav.getAttribute("href"),"/specialisms/creatives");
+    const nav=page.locator('#aiwa-mega-panel-creatives a[href="/services/creative-production"]').first();
+    assert.equal(await nav.getAttribute("href"),"/services/creative-production");
     if(width<=1120){
       const menu=page.locator(".aiwa-inner-header__menu");
       await menu.click();
@@ -241,14 +222,14 @@ const sample=async page=>page.evaluate(()=>{
   const homePage=await home.newPage();
   await homePage.goto(origin+"/",{waitUntil:"domcontentloaded"});
   assert.deepEqual(await homePage.locator(".aiwa-specialisms__row").evaluateAll(nodes=>nodes.map(x=>x.getAttribute("href"))),
-    ["/specialisms/creatives", "/specialisms/marketing", "/specialisms/tech", "/specialisms/it-support", "/specialisms/branding", "/specialisms/events"],"Homepage must link completed Creatives and Development pages");
-  assert.equal(await homePage.locator(".aiwa-specialisms__all").getAttribute("href"),"#");
-  assert.equal(await homePage.locator('#aiwa-mega-panel-creatives a[href="/specialisms/creatives"]').first().getAttribute("href"),"/specialisms/creatives");
+    ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events"],"Homepage must link completed Creatives and Development pages");
+  assert.equal(await homePage.locator(".aiwa-specialisms__all").getAttribute("href"),"/services");
+  assert.equal(await homePage.locator('#aiwa-mega-panel-creatives a[href="/services/creative-production"]').first().getAttribute("href"),"/services/creative-production");
   await home.close();
   // Both themes change actual surfaces; no opaque overlay or token regression.
   const themeCtx=await browser.newContext({viewport:{width:390,height:844},colorScheme:"dark"});
   const theme=await themeCtx.newPage();
-  await theme.goto(origin+"/specialisms/tech",{waitUntil:"domcontentloaded"});
+  await theme.goto(origin+"/services/development",{waitUntil:"domcontentloaded"});
   await pause(theme);
   assert.equal(await theme.locator(".tech-hero").evaluate(x=>getComputedStyle(x).backgroundColor),"rgb(15, 15, 15)");
   assert.deepEqual(await developmentSurfaces(theme),[],"Development dark theme surfaces");
@@ -258,7 +239,7 @@ const sample=async page=>page.evaluate(()=>{
   assert.equal(await theme.locator(".tech-hero").evaluate(x=>getComputedStyle(x).backgroundColor),"rgb(245, 245, 243)");
   assert.equal(await theme.locator(".aiwa-inner-header").evaluate(x=>getComputedStyle(x).backgroundColor),"rgb(245, 245, 243)");
   await theme.screenshot({path:output+"/390x844-tech-light.png"});
-  await theme.goto(origin+"/specialisms/tech#dev-email",{waitUntil:"domcontentloaded"});
+  await theme.goto(origin+"/services/development#dev-email",{waitUntil:"domcontentloaded"});
   await theme.waitForFunction(()=>document.querySelector("#dev-email")!==null);
   check((await sample(theme)).overflow<=2,"Development deep-link layout overflow");
   await theme.locator("#dev-connected").scrollIntoViewIfNeeded();
@@ -274,30 +255,30 @@ const sample=async page=>page.evaluate(()=>{
   await theme.setViewportSize({width:844,height:390});
   check((await sample(theme)).overflow<=2,"Landscape Development overflow");
   await theme.setViewportSize({width:390,height:844});
-  await theme.goto(origin+"/specialisms",{waitUntil:"domcontentloaded"});
+  await theme.goto(origin+"/services",{waitUntil:"domcontentloaded"});
   await pause(theme);
   assert.equal(await theme.locator(".spec-directory__hero").evaluate(x=>getComputedStyle(x).backgroundColor),"rgb(245, 245, 243)");
   await themeCtx.close();
   const motionContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
   const motionPage=await motionContext.newPage();
-  await motionPage.goto(origin+"/specialisms/tech",{waitUntil:"domcontentloaded"});
+  await motionPage.goto(origin+"/services/development",{waitUntil:"domcontentloaded"});
   assert.equal(await motionPage.locator(".tech-hero__line>span").first().evaluate(el=>getComputedStyle(el).animationName),"tech-rise","Hero entrance runs when motion is allowed");
   await motionContext.close();
   // No JavaScript still yields every service card and full narrative content.
   const noJs=await browser.newContext({viewport:{width:360,height:800},javascriptEnabled:false});
   const noJsPage=await noJs.newPage();
-  await noJsPage.goto(origin+"/specialisms",{waitUntil:"domcontentloaded"});
+  await noJsPage.goto(origin+"/services",{waitUntil:"domcontentloaded"});
   assert.equal(await noJsPage.locator(".spec-directory__card").count(),6);
-  await noJsPage.goto(origin+"/specialisms/tech",{waitUntil:"domcontentloaded"});
+  await noJsPage.goto(origin+"/services/development",{waitUntil:"domcontentloaded"});
   assert.equal(await noJsPage.locator("#dev-services .tech-scene").count(),6);
   assert.equal(await noJsPage.locator(".tech-wall__tile").count(),18);
   assert.equal(await noJsPage.locator(".dev-iot-card").count(),4);
   assert.equal(await noJsPage.locator(".dev-faq details").count(),6);
-  await noJsPage.goto(origin+"/specialisms/sports",{waitUntil:"domcontentloaded"});
-  assert.equal(await noJsPage.locator(".spec-detail__capabilities li").count(),4);
-  assert.equal(await noJsPage.locator("[data-no-verified-case-study]").count(),1);
+  await noJsPage.goto(origin+"/services/creative-production",{waitUntil:"domcontentloaded"});
+  assert.ok(await noJsPage.locator(".spec-detail__capabilities li").count()>=3);
+  assert.equal(await noJsPage.locator("[data-specialism]").getAttribute("data-specialism"),"creatives");
   await noJs.close();
   fs.writeFileSync(output+"/measurements.json",JSON.stringify(measurements,null,2));
-  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:12,viewports:viewports.length,serviceChecks:measurements.length}));
+  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:7,viewports:viewports.length,serviceChecks:measurements.length}));
  }finally{await browser.close();}
 })().catch(err=>{console.error("AIWA_SPECIALISMS_P2C_FAIL",err);process.exitCode=1;});

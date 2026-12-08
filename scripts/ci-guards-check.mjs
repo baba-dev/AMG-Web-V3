@@ -25,7 +25,9 @@ for (const path of ["docs/current-direction.md", "src/components/pillar-stage/we
   assert.ok(!/__itDebug|itdebug/.test(read(path)), path + " has no reference to the old debug hook");
 }
 // 4. The shop: its routes are verified in the export, its browser suite is registered, secrets stay out of git, and D1 is bound.
-assert.ok(/for route in [^;]*\bshop shop\/checkout shop\/thanks\b/.test(workflow), "the workflow checks the shop routes in the export");
+const publicRoutes = read("src/lib/public-routes.ts");
+for (const key of ["r.shop", "r.checkout", "r.thanks"]) assert.ok(publicRoutes.includes(key), "the IA registry publishes " + key + " (verified in the export by ia-export-check)");
+assert.ok(!read("src/lib/routes.ts").includes('reservedRoutes = [iaRoutes.websiteProducts, "/shop"]'), "/shop is no longer reserved");
 assert.ok(ci.includes('"shop-qa.cjs"'), "shop-qa.cjs is registered in ci-browser");
 assert.ok(/^\.dev\.vars$/m.test(read(".gitignore")), ".dev.vars is git-ignored");
 const setup = read("docs/shop-setup.md");

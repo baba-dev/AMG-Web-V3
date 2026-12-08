@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { OrderStatus } from "@/components/shop/order-status";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/shop/thanks", {
   title: "Your order | Aiwa Media Group",
+  description: "The status of your Aiwa Media Group order.",
   robots: { index: false, follow: false },
-  alternates: { canonical: "/shop/thanks/" },
-};
+});
 
 export default function ThanksPage() {
   return (

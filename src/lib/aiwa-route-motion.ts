@@ -21,13 +21,13 @@ export function motionDestinationLabel(pathname: string, projects: ReadonlyArray
   if (pathname === "/") return "AIWA.";
   if (pathname === "/about") return "BEYOND THE NOISE.";
   if (pathname === "/work") return "THE WORK.";
-  if (pathname === "/work/technology") return "BEAUTIFULLY ENGINEERED.";
+  if (pathname === "/portfolio/development") return "BEAUTIFULLY ENGINEERED.";
   if (pathname === "/work/case-studies") return "PROOF IN MOTION.";
-  if (pathname === "/work/clients") return "GOOD COMPANY.";
-  if (pathname === "/specialisms/tech") return "GOOD IDEAS. GREAT ENGINEERING.";
-  if (pathname === "/specialisms") return "WHAT WE DO.";
+  if (pathname === "/about/clients") return "GOOD COMPANY.";
+  if (pathname === "/services/development") return "GOOD IDEAS. GREAT ENGINEERING.";
+  if (pathname === "/services") return "WHAT WE DO.";
   const project = projects.find((item) => pathname === "/work/" + item.slug);
   if (project) return project.client.toUpperCase() + ".";
-  if (pathname.startsWith("/specialisms/")) return pathname.split("/").filter(Boolean).at(-1)!.replace(/-/g, " ").toUpperCase() + ".";
+  if (pathname.startsWith("/services/")) return pathname.split("/").filter(Boolean).at(-1)!.replace(/-/g, " ").toUpperCase() + ".";
   return pathname.split("/").filter(Boolean).at(-1)?.replace(/-/g, " ").toUpperCase() + "." || "AIWA.";
 }

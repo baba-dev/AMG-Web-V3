@@ -1,0 +1,217 @@
+import { serviceSlugs, servicePathForContent } from "@/lib/routes";
+import { siteUrl, pageMetadata } from "@/lib/seo";
+import { Fragment, type CSSProperties } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { AiwaCreativesMotion } from "@/components/aiwa-creatives-motion";
+import { WorkMotion } from "@/components/work-motion";
+import { WorkTicker } from "@/components/work-ticker";
+import { ScrubStatement } from "@/components/work-manifesto";
+import { InkCalligraphy } from "@/components/development/ink-calligraphy";
+import { specialismPolish } from "@/lib/specialism-polish";
+import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
+import { DevelopmentExperience } from "@/components/development/development-experience";
+import { FlightRuntime } from "@/components/development/flight-runtime";
+import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
+import { ItSupportExperience } from "@/components/it-support/it-support-experience";
+import { StageRuntime } from "@/components/pillar-stage/stage-runtime";
+import { EventsExperience } from "@/components/events/events-experience";
+import { PullQuote } from "@/components/testimonials/pull-quote";
+import { forSpecialism } from "@/lib/testimonials";
+import { BrandingExperience } from "@/components/branding/branding-experience";
+import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
+import {
+ specialisms, getSpecialismForRoute, getRelatedProjects, nextSpecialism, previousSpecialism,
+} from "@/lib/specialisms";
+import "@/components/aiwa-polish.css";
+import "../specialisms-directory.css";
+import "./specialism-detail.css";
+
+type Props={params:Promise<{slug:string}>};
+export const dynamicParams=false;
+export function generateStaticParams(){return serviceSlugs.map(slug=>({slug}));}
+export async function generateMetadata({params}:Props):Promise<Metadata>{
+ const {slug:routeSlug}=await params;
+ const service=getSpecialismForRoute(routeSlug);
+ if(!service)return {title:"Specialism not found | Aiwa Media Group",robots:{index:false}};
+ const slug=service.slug;
+ const description=service.lead;
+ if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url=siteUrl("/services/development");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website",images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url=siteUrl("/services/branding");return {title,description,alternates:{canonical:url},openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/services/events");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
+ return pageMetadata(servicePathForContent(slug), {
+  title:service.name+" — "+service.title+" | Aiwa Media Group",
+  description,
+  openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website"},
+  twitter:{card:"summary_large_image",title:service.name+" | Aiwa Media Group",description},
+ });
+}
+export default async function SpecialismDetail({params}:Props){
+ const {slug:routeSlug}=await params;
+ const service=getSpecialismForRoute(routeSlug);
+ if(!service)notFound();
+ const slug=service.slug;
+ const isDevelopment=slug==="tech";
+ const isItSupport=slug==="it-support";
+ const isEvents=slug==="events";
+ const isBranding=slug==="branding";
+ const isBespoke=isDevelopment||isItSupport||isEvents||isBranding;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding)?StageRuntime:Fragment;
+ const related=getRelatedProjects(service);
+ const before=previousSpecialism(service),after=nextSpecialism(service);
+ const polish=isBespoke?undefined:specialismPolish[slug];
+ const isEnhanced=Boolean(polish);
+ const isCreatives=slug==="creatives";
+ const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
+ const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
+ const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
+ const structured={
+  "@context":"https://schema.org","@type":"Service",
+  name:service.name+" — Aiwa Media Group",
+  description:service.lead,
+  url:siteUrl(servicePathForContent(slug)),
+  provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/")},
+  areaServed:{"@type":"Place",name:"Oman"},
+  ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
+  ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),
+  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"]}:{}),
+  ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"]}:{}),
+ };
+ return <div className={"aiwa-site spec-site spec-detail spec-detail--"+service.slug}
+    style={vars} data-specialism={service.slug}>
+   <script type="application/ld+json" dangerouslySetInnerHTML={{
+    __html:JSON.stringify(structured).replace(/</g,"\\u003c"),
+   }}/>
+   <script type="application/ld+json" dangerouslySetInnerHTML={{
+    __html:JSON.stringify({"@context":"https://schema.org",...{"@type":"BreadcrumbList",itemListElement:[["Home","/"],["Services","/services"],[service.name,servicePathForContent(slug)]].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:siteUrl(path)}))}}).replace(/</g,"\\u003c"),
+   }}/>
+   <AiwaInnerHeader/>
+   {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
+   <Runtime><main id="main-content">
+    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:<>
+    <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
+     {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
+     <div className="spec-detail__hero-nav">
+      <Link href="/services"><ArrowLeft size={19} aria-hidden="true"/> ALL SPECIALISMS</Link>
+      {!isEnhanced&&<span>AIWA / {String(service.index).padStart(2,"0")} OF {String(specialisms.length).padStart(2,"0")}</span>}
+     </div>
+     <div className="spec-detail__hero-main">
+      {!isEnhanced&&<span className="spec-kicker">{service.kicker}</span>}
+      <h1 id="specialism-heading" className={isEnhanced?"spec-detail__sr-only":undefined}>{service.name}</h1>
+      <p className="spec-detail__hero-headline"><span>{service.headline[0]}</span><span><em>{service.headline[1]}</em></span></p>
+      <div className="spec-detail__hero-bottom">
+       <p>{service.lead}</p>
+       <a href="#service-thinking">GET INTO IT <ArrowDown size={22} aria-hidden="true"/></a>
+      </div>
+     </div>
+     {!isEnhanced&&<div className="spec-detail__hero-foot"><span>{service.position}</span><span>CREATIVE / MUSCAT</span></div>}
+    </section>
+
+    {isEnhanced&&<WorkTicker words={tickerWords.map(word=>word.toUpperCase())}/>}
+
+    <figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
+     <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
+     <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
+    </figure>
+
+    {polish&&<ScrubStatement id="specialism-statement-title" ink={polish.ink} gutterClass="spec-pad" eyebrowClass="spec-kicker"
+      eyebrow={polish.eyebrow} lead={polish.lead} emphasis={polish.emphasis}
+      stats={[
+        {to:tickerWords.length,label:polish.countLabel},
+        {to:service.approach.length,label:"STAGES FROM IDEA TO DELIVERY"},
+        {text:"MUSCAT",label:"MADE IN OMAN, SEEN EVERYWHERE"},
+      ]}/>}
+    {service.slug==="creatives" && <AiwaCreativesMotion/>}
+    {slug==="marketing" && <CampaignAnatomy/>}
+
+    <section id="service-thinking" className="spec-detail__thinking spec-pad" aria-labelledby="service-thinking-heading">
+     <div className="spec-detail__thinking-rail">
+      <span className="spec-kicker">01 / THE POINT OF VIEW</span>
+      <span>WHAT MAKES THIS SPECIALISM MATTER</span>
+     </div>
+     <div>
+      <h2 id="service-thinking-heading">{service.question}</h2>
+      <p className="spec-detail__thinking-lead">{service.title}</p>
+      <p className="spec-detail__thinking-text">{service.answer}</p>
+     </div>
+    </section>
+
+    <section className="spec-detail__approach spec-pad" aria-labelledby="service-approach-heading">
+     <div className="spec-detail__approach-top">
+      <span className="spec-kicker">02 / THE APPROACH</span>
+      <span>THINK / MAKE / MOVE</span>
+     </div>
+     <h2 id="service-approach-heading" {...reveal()}>HOW WE<br/><em>MAKE IT MATTER.</em></h2>
+     <ol>
+      {service.approach.map((phase,i)=><li key={phase.name} {...reveal(i)}>
+       <span>0{i+1} / 03</span><h3>{phase.name}</h3><p>{phase.copy}</p><ArrowUpRight size={22} aria-hidden="true"/>
+      </li>)}
+     </ol>
+    </section>
+
+    <section className="spec-detail__capabilities spec-pad" aria-labelledby="service-capabilities-heading">
+     <header>
+      <span className="spec-kicker">03 / CAPABILITIES</span>
+      <h2 id="service-capabilities-heading" {...reveal()}>THE RIGHT<br/><em>TOOLS FOR IT.</em></h2>
+      <p>Capabilities are drawn from Aiwa’s publicly described services; specific scope is agreed per project.</p>
+     </header>
+     <ol>
+      {service.capabilities.map((item,i)=><li key={item.name} {...reveal(i%2)}>
+       <span>{String(i+1).padStart(2,"0")}</span>
+       <h3>{item.name}</h3>
+       <p>{item.copy}</p>
+      </li>)}
+     </ol>
+    </section>
+
+    <section className="spec-detail__related spec-pad" aria-labelledby="service-related-heading">
+     <header>
+      <span className="spec-kicker">04 / RELATED WORK</span>
+      <h2 id="service-related-heading" {...reveal()}>SEE IT<br/><em>IN PRACTICE.</em></h2>
+      <p>{service.evidenceNote}</p>
+     </header>
+     {related.length>0?
+       <div className="spec-detail__work-list">
+        {related.map((project,i)=><Link href={"/work/"+project.slug} key={project.slug} className="spec-detail__work-card" data-related-work={project.slug} {...reveal(i)}>
+         <div className="spec-detail__work-art">
+          <Image src={project.artwork} alt={project.alt} width={960} height={740}
+           unoptimized loading="lazy" sizes="(max-width:767px) 100vw, 50vw"/>
+          <span>ORIGINAL CONCEPTUAL ART</span>
+          <span className="spec-detail__work-arrow" aria-hidden="true"><ArrowUpRight size={24}/></span>
+         </div>
+         <div className="spec-detail__work-info"><span>0{i+1} / 0{related.length}</span><strong>{project.client}</strong><p>{project.title}</p><span>{project.discipline}</span></div>
+        </Link>)}
+       </div>:
+       <div className="spec-detail__no-proof" data-no-verified-case-study>
+        <span>NO VERIFIED SPORTS-SPECIFIC PROJECT ON THIS SITE</span>
+        <p>We are not passing off an unrelated brand campaign as sports work. Explore the broader portfolio for documented identity, media and technology experience.</p>
+        <Link href="/work">EXPLORE ALL WORK <ArrowUpRight size={20} aria-hidden="true"/></Link>
+       </div>}
+    </section>
+
+    </>}
+
+    {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
+      <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa’s published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
+      <div>{service.sources.map(source=><a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
+    </aside>}
+
+    {forSpecialism(slug)&&<PullQuote item={forSpecialism(slug)!}/>}
+
+    <nav className="spec-detail__pager spec-pad" aria-label="Browse specialisms">
+     <Link href={servicePathForContent(before.slug)}><ArrowLeft size={21} aria-hidden="true"/> PREVIOUS SPECIALISM <strong>{before.name}</strong></Link>
+     <Link href={servicePathForContent(after.slug)}>NEXT SPECIALISM <ArrowRight size={21} aria-hidden="true"/><strong>{after.name}</strong></Link>
+    </nav>
+
+    {!isBespoke&&<section className="spec-detail__contact spec-pad" aria-labelledby="specialism-contact-heading">
+     <span className="spec-kicker">LET’S TALK ABOUT YOUR IDEA.</span>
+     <h2 id="specialism-contact-heading">READY FOR<br/><em>THE NEXT MOVE?</em></h2>
+     <Link href="/contact">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true"/></Link>
+    </section>}
+   </main></Runtime>
+  </div>;
+}

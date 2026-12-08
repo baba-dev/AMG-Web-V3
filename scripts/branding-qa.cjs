@@ -8,7 +8,7 @@ const createStageQaHelpers=require("./lib/stage-qa-helpers.cjs");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const output="test-artifacts/branding",only=process.env.BRANDING_QA_ONLY;
 const skip=n=>only&&only!==String(n);
-const path="/specialisms/branding";
+const path="/services/branding";
 const bannedText=/ticket|award|guarantee|\brevenue\b|\brebrand/i;
 const deliverables={casabella:["Logo design","Brand identity","Theme design","Business cards"],mymo:["Brand guidelines","Digital marketing","Advertising management","Signage and print"]};
 
@@ -22,7 +22,7 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
   s1:{
    if(skip(1))break s1;
    {const html=require("fs").readFileSync(require("path").join(__dirname,"..","out","index.html"),"utf8");
-    assert.ok(/href="\/specialisms\/branding"[^>]*>[\s\S]{0,400}?Brand &amp; Identity|Brand &amp; Identity[\s\S]{0,600}?href="\/specialisms\/branding"|href="\/specialisms\/branding"[\s\S]{0,600}?Brand &amp; Identity/.test(html),"mega-menu Brand & Identity entry links to Branding");}
+    assert.ok(/href="\/services\/branding"[^>]*>[\s\S]{0,400}?Brand &amp; Identity|Brand &amp; Identity[\s\S]{0,600}?href="\/services\/branding"|href="\/services\/branding"[\s\S]{0,600}?Brand &amp; Identity/.test(html),"mega-menu Brand & Identity entry links to Branding");}
    for(const [width,height] of [[390,844],[320,700]]) for(const scheme of ["light","dark"]){
     const tag=width+" "+scheme;
     const {context,page,errors}=await open(browser,{width,height,scheme,reduced:true});
@@ -63,7 +63,7 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
    const {context,page}=await open(browser,{width:1440,height:900,reduced:true});
    assert.equal(await page.locator("#branding").getAttribute("data-widget-mode"),"static","reduced motion forces static");
    const pager=await page.locator(".spec-detail__pager a").evaluateAll(a=>a.map(x=>x.getAttribute("href")));
-   assert.deepEqual(pager,["/specialisms/events","/specialisms/global"],"pager neighbours");
+   assert.deepEqual(pager,["/services/it-support","/services/events"],"pager neighbours");
    await context.close();
   }
 
@@ -363,9 +363,9 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
     const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
     await ready(page);
     for(let i=0;i<3;i++){
-     await page.locator('.spec-detail__pager a[href="/specialisms/events"]').scrollIntoViewIfNeeded();
-     await page.locator('.spec-detail__pager a[href="/specialisms/events"]').click();
-     await page.waitForURL(u=>u.pathname.replace(/\/$/,"")==="/specialisms/events",{timeout:15000});
+     await page.locator('.spec-detail__pager a[href="/services/events"]').scrollIntoViewIfNeeded();
+     await page.locator('.spec-detail__pager a[href="/services/events"]').click();
+     await page.waitForURL(u=>u.pathname.replace(/\/$/,"")==="/services/events",{timeout:15000});
      await page.waitForTimeout(800);
      await page.goBack();
      await ready(page);

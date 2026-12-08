@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ShowcaseHero } from "@/components/case-studies/showcase-hero";
@@ -9,12 +10,12 @@ import { showcaseChapters } from "@/lib/work/case-study-showcase";
 import "@/components/aiwa-polish.css";
 import "./case-studies.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/work/case-studies", {
   title: "Case Studies — Proof in Motion | Aiwa Media Group",
   description: "Explore Aiwa’s selected client stories, documented marketing work and historical campaign results.",
-  alternates: {canonical: "/work/case-studies/"},
+
   openGraph: {title: "Less Talk. More Impact. | Aiwa Media Group", description: "Real brands, real challenges and meaningful results.", type: "website"}
-};
+});
 export default function CaseStudyShowcasePage() {
   return <div className="aiwa-site cs-page"><AiwaInnerHeader/><main id="main-content">
     <ShowcaseHero/><ShowcaseMotion/>

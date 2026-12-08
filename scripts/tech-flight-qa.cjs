@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 const origin = (process.env.AIWA_TEST_URL || "http://127.0.0.1:4173").replace(/\/+$/, "");
 const output = "test-artifacts/tech-flight";
-const route = "/specialisms/tech";
+const route = "/services/development";
 const viewports = [[1440, 900], [1024, 768], [390, 844], [320, 700]];
 fs.mkdirSync(output, { recursive: true });
 
@@ -82,7 +82,7 @@ const skip = n => only && only !== String(n);
       const ld = schemas.find(item => item["@type"] === "Service");
       assert.ok(ld, "JSON-LD Service present");
       assert.equal(ld.serviceType.length, 6, "JSON-LD service types");
-      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://next.aiwamediagroup.com/specialisms/tech");
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), (process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com").replace(/\/+$/,"")+"/services/development");
       const clipped = await hero.locator(".tech-hero__headline").evaluate(n => n.scrollWidth > n.clientWidth + 1);
       assert.equal(clipped, false, `${width} ${scheme}: headline clipped`);
       if (scheme === "dark") await page.screenshot({ path: `${output}/hero-${width}-${scheme}.png` });
@@ -104,7 +104,7 @@ const skip = n => only && only !== String(n);
       assert.equal(await tiles.count(), 18, "18 wall tiles");
       assert.deepEqual((await tiles.evaluateAll(n => n.map(x => x.dataset.slug))).sort(), expectedSlugs, "tile slugs");
       for (const label of await tiles.evaluateAll(n => n.map(x => x.getAttribute("aria-label")))) assert.ok(label && label.length > 3, "tile accessible name");
-      assert.equal(await tiles.first().getAttribute("href"), "/work/technology/aiwa-creators");
+      assert.equal(await tiles.first().getAttribute("href"), "/work/aiwa-creators");
       await page.locator("#dev-flight").scrollIntoViewIfNeeded();
       await page.waitForFunction(() => [...document.querySelectorAll(".tech-wall__tile img")].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15000 }).catch(async () => {
         // lazy images outside the viewport in static mode: walk the gallery
@@ -195,7 +195,7 @@ const skip = n => only && only !== String(n);
       assert.match(await dialog.locator("h2").innerText(), /Global Wealth Investments/i);
       assert.equal(await dialog.evaluate(d => d.contains(document.activeElement)), true, "focus moves into popup");
       for (let i = 0; i < 10; i++) { await page.keyboard.press("Tab"); assert.equal(await dialog.evaluate(d => d.contains(document.activeElement)), true, "focus stays in popup"); }
-      assert.equal(await dialog.locator('a[href="/work/technology/gwi"]').count(), 1, "view project link");
+      assert.equal(await dialog.locator('a[href="/work/gwi"]').count(), 1, "view project link");
       assert.equal(await dialog.locator('a[href="https://gwi-me.com/"]').count(), 1, "visit site link when website exists");
       if (reduced) assert.equal(await dialog.evaluate(d => d.getAnimations({ subtree: true }).length), 0, "no animation under reduced motion");
       if (!reduced) await page.screenshot({ path: `${output}/popup-${width}.png` });
@@ -277,7 +277,7 @@ const skip = n => only && only !== String(n);
       else assert.equal(await marquee.evaluate(n => getComputedStyle(n).animationPlayState), "running", "marquee runs when visible");
       const cta = page.locator('[data-tech-section="finale"] a[href="/contact#enquiries"]');
       assert.equal(await cta.count(), 1, "finale CTA");
-      assert.equal(await page.locator('[data-tech-section="finale"] a[href="/work/technology"]').count(), 1, "all technology work link");
+      assert.equal(await page.locator('[data-tech-section="finale"] a[href="/portfolio/development"]').count(), 1, "all technology work link");
       assert.equal(await page.locator(".tech-finale__ink").count(), 1, "finale ink slot");
       const [ctaColor, ctaBg] = await cta.evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]);
       assert.notEqual(ctaColor, ctaBg, `${scheme}: finale CTA text must differ from its pill`);

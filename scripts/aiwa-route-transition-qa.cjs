@@ -123,15 +123,15 @@ async function assertEditorialType(page, context) {
         await page.locator(".aiwa-mega--inner .aiwa-mega__trigger").filter({hasText:"CREATIVES"}).click();
       }
       const nav = width <= 1120
-        ? page.locator('#aiwa-mega-mobile-inner a[href="/specialisms/creatives"]').first()
-        : page.locator('#aiwa-mega-panel-creatives a[href="/specialisms/creatives"]').first();
+        ? page.locator('#aiwa-mega-mobile-inner a[href="/services/creative-production"]').first()
+        : page.locator('#aiwa-mega-panel-creatives a[href="/services/creative-production"]').first();
       await nav.click();
       await stage.waitFor({ state:"visible", timeout:2500 });
       assert.equal(await stage.getAttribute("data-kind"), "signal");
       await assertEditorialType(page, width + " signal type");
       await page.waitForTimeout(375);
       await page.screenshot({ path:out+"/signal-"+width+".png" });
-      await page.waitForURL(pathIs("/specialisms/creatives"), { timeout:12000 });
+      await page.waitForURL(pathIs("/services/creative-production"), { timeout:12000 });
       await settle(page);
       await overflow(page, width + " specialisms");
       await context.close();

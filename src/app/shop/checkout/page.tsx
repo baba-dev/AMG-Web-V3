@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { CheckoutForm } from "@/components/shop/checkout-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/shop/checkout", {
   title: "Checkout | Aiwa Media Group",
+  description: "Complete your Aiwa Media Group order and pay securely with Paymob.",
   robots: { index: false, follow: false },
-  alternates: { canonical: "/shop/checkout/" },
-};
+});
 
 export default function CheckoutPage() {
   return (

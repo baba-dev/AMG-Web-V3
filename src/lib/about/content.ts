@@ -17,8 +17,8 @@ export const principles = [
   ["Always Evolving", "Learning is part of the work."],
 ] as const;
 export const capabilities = [
-  ["Web Development","tech"],["App Development","tech"],["Cloud Operations","tech"],
-  ["BI Dashboards","tech"],["Performance Tuning","tech"],["Branding","consumer"],
-  ["Copywriting","social"],["Social Media","social"],["Production","studio"],
-  ["Analytics","tech"],["Email Marketing","social"],["SEO","tech"],
+  ["Web Development","development"],["App Development","development"],["Cloud Operations","development"],
+  ["BI Dashboards","development"],["Performance Tuning","development"],["Branding","branding"],
+  ["Copywriting","marketing"],["Social Media","marketing"],["Production","creative-production"],
+  ["Analytics","development"],["Email Marketing","marketing"],["Event Production","events"],
 ] as const;

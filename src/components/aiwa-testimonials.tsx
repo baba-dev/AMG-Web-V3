@@ -16,7 +16,7 @@ export function AiwaTestimonials() {
     <section className="aiwa-voices" id="client-voices" aria-labelledby="aiwa-voices-heading">
       <div className="aiwa-voices__top">
         <p className="aiwa-voices__eyebrow">Client Voices</p>
-        <Link href="/testimonials" className="aiwa-voices__all">READ ALL TESTIMONIALS <ArrowUpRight size={20} aria-hidden="true" /></Link>
+        <Link href="/about/testimonials" className="aiwa-voices__all">READ ALL TESTIMONIALS <ArrowUpRight size={20} aria-hidden="true" /></Link>
       </div>
       <h2 id="aiwa-voices-heading" className="aiwa-voices__heading">What clients say.</h2>
       <div className="aiwa-voices__stage" aria-live="polite">
