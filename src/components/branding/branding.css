@@ -39,8 +39,6 @@
 .br-case__figure { margin: 0; }
 .br-case__frame { position: relative; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--spec-accent) 10%, transparent); }
 .br-case__frame img { display: block; width: 100%; height: auto; }
-.br-case__marker { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--aiwa-paper); color: var(--aiwa-paper-ink); border: 2px solid var(--spec-accent); font: 500 12px/1 var(--type-mono); transition: transform .25s ease, background .25s ease; }
-.br-case__marker[data-active] { transform: translate(-50%, -50%) scale(1.25); background: var(--spec-accent); }
 .br-case figcaption { margin-top: 10px; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.4 var(--type-mono); letter-spacing: var(--tracking-label); }
 .br-case__text p { margin: 16px 0 0; color: var(--aiwa-paper-muted); font: 500 var(--type-body-large)/1.5 var(--type-body); }
 .br-case__list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 4px; }

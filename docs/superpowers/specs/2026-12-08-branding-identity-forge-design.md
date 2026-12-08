@@ -66,7 +66,7 @@ Slug `"branding"` (index 11) in `specialisms.ts` and `SpecialismSlug`, bespoke b
 
 1. **Hero (about 100vh, not pinned).** `ogl` scene on the right, headline and one line on the left, scroll cue. The scene responds to pointer on fine pointers and to scroll progress through the hero.
 2. **The idea.** One statement, the identity-system diagram animating in on reveal.
-3. **Casabella.** Archive image beside a short story; callout markers (logo, identity, theme, business cards) that highlight on hover or focus and are plain list items for everyone.
+3. **Casabella.** Archive image beside a short story; a deliverables list (logo, identity, theme, business cards) whose rows are toggle buttons; no markers are drawn on the archive artwork, so it is never read as new work.
 4. **MYMO.** Mirror layout: brand guidelines at the centre with channel spokes (digital, advertising, signage, print), plus the archive image.
 5. **Process strip.** Three panels with looping SVG motion (pause control).
 6. **Finale.** The single contact CTA, the concept note and the specialism pager.

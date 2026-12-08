@@ -21,6 +21,8 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
   // --- Section 1: static tree
   s1:{
    if(skip(1))break s1;
+   {const html=require("fs").readFileSync(require("path").join(__dirname,"..","out","index.html"),"utf8");
+    assert.ok(/href="\/specialisms\/branding"[^>]*>[\s\S]{0,400}?Brand &amp; Identity|Brand &amp; Identity[\s\S]{0,600}?href="\/specialisms\/branding"|href="\/specialisms\/branding"[\s\S]{0,600}?Brand &amp; Identity/.test(html),"mega-menu Brand & Identity entry links to Branding");}
    for(const [width,height] of [[390,844],[320,700]]) for(const scheme of ["light","dark"]){
     const tag=width+" "+scheme;
     const {context,page,errors}=await open(browser,{width,height,scheme,reduced:true});
@@ -213,14 +215,18 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
     await page.keyboard.press("Space");
     assert.equal(await toggle.getAttribute("aria-pressed"),"false","Space resumes");
     assert.ok(await loops(page)>0,"resumed: loops run");
-    // callouts: keyboard and pointer highlight the matching marker
+    // deliverables: keyboard and pointer highlight the matching row
     const first=page.locator("#casabella .br-case__item").first();
     await first.scrollIntoViewIfNeeded();await first.focus();
     await page.keyboard.press("Enter");
-    assert.ok(await page.locator('#casabella [data-marker="logo"][data-active]').count()===1,"Enter highlights the marker");
+    assert.ok(await page.locator('#casabella [data-deliverable="logo"][data-active]').count()===1,"Enter highlights the row");
     assert.equal(await first.getAttribute("aria-pressed"),"true");
     await page.keyboard.press("Enter");
-    assert.equal(await page.locator("#casabella [data-marker][data-active]").count(),0,"pressing again clears it");
+    assert.equal(await page.locator("#casabella [data-deliverable][data-active]").count(),0,"pressing again clears it");
+    assert.equal(await page.locator("#casabella [data-marker]").count(),0,"no markers are drawn on the archive artwork");
+    await first.hover();await first.click();await page.mouse.move(5,5);
+    assert.equal(await first.getAttribute("aria-pressed"),"true","a click stays pressed after the pointer leaves");
+    await first.click();
     for(let i=0;i<4;i++)await page.keyboard.press("Tab");
     assert.match(await page.evaluate(()=>document.activeElement.textContent.trim()),/READ THE CASE STUDY/i,"Tab order: four deliverables, then the case-study link");
     const second=page.locator("#mymo .br-case__item").nth(1);
