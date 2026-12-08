@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,7 +24,7 @@ export const metadata: Metadata = pageMetadata("/services", {
 export default function SpecialismsDirectory(){
  return <div className="aiwa-site spec-site spec-directory" data-specialisms-directory>
   <AiwaInnerHeader/>
-  <main id="main-content">
+  <main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Services","/services"]])}/>
    <section className="spec-directory__hero spec-pad" aria-labelledby="spec-directory-title">
     <div className="spec-directory__top"><span>AIWA / WHAT WE DO</span><span>SIX WAYS TO MAKE NOISE / MUSCAT</span></div>
     <div className="spec-directory__hero-center">

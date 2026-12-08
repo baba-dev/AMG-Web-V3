@@ -1,3 +1,4 @@
+import { searchPolicy } from "@/lib/search-policy";
 import { siteOrigin, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Barlow_Condensed, Anton, Space_Grotesk } from "next/font/google";
@@ -43,6 +44,10 @@ const aiwaPoster = Anton({
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   applicationName: "Aiwa Media Group",
+  verification: searchPolicy().enabled ? {
+    ...(process.env.AIWA_GOOGLE_SITE_VERIFICATION ? { google: process.env.AIWA_GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.AIWA_BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.AIWA_BING_SITE_VERIFICATION } } : {}),
+  } : undefined,
   icons: {
     icon: [{ url: "/branding/aiwa-icon.png", sizes: "192x192", type: "image/png" }],
     shortcut: "/branding/aiwa-icon.png",

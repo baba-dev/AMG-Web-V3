@@ -20,7 +20,7 @@ export default function SiteDirectory(){
       <header className="ia-directory__hero">
         <p className="ia-directory__meta">AIWA / SITE DIRECTORY</p>
         <h1>FIND YOUR<br/><em>WAY.</em></h1>
-        <p className="ia-directory__lead">Explore Aiwa's services, published project stories, software offerings and useful information.</p>
+        <p className="ia-directory__lead">Explore Aiwa&apos;s services, published project stories, software offerings and useful information.</p>
       </header>
       <nav aria-label="Site directory" className="search-directory__groups">
         {directoryGroups.map(group=><section key={group.name} aria-label={group.name}>

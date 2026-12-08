@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -14,7 +16,7 @@ export default function SiteTerms() {
   return (
     <div className="aiwa-site aiwa-legal-page">
       <AiwaInnerHeader />
-      <main className="aiwa-legal" id="main-content">
+      <main className="aiwa-legal" id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Legal","/legal"],["Terms","/legal/terms"]])}/>
       <article className="aiwa-legal__main">
         <Link href="/" className="aiwa-legal__back">← BACK TO THE SITE</Link>
         <span className="aiwa-legal__date">WEBSITE INFORMATION / 21 NOV 2026</span>

@@ -37,6 +37,7 @@ export function pageMetadata(path: string, metadata: Metadata): Metadata {
       ...metadata.twitter,
     },
     openGraph: {
+      type: "website",
       ...(typeof metadata.title === "string" ? { title: metadata.title } : {}),
       ...(metadata.description ? { description: metadata.description } : {}),
       siteName: "Aiwa Media Group",

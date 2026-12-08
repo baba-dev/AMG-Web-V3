@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -21,7 +23,7 @@ export default function TestimonialsPage() {
   return (
     <div className="aiwa-site spec-site spec-detail spec-detail--testimonials" style={vars}>
       <AiwaInnerHeader />
-      <StageRuntime><main id="main-content"><TestimonialsExperience /></main></StageRuntime>
+      <StageRuntime><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["About","/about"],["Testimonials","/about/testimonials"]])}/><TestimonialsExperience /></main></StageRuntime>
     </div>
   );
 }
