@@ -68,7 +68,7 @@ export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof 
     const existing=await env.DB.prepare("SELECT * FROM enquiry_mail WHERE id=?").bind(id).first<Row>();
     if(existing && existing.fingerprint!==fingerprint)return json({error:"Reference conflict"},409);
     if(!existing){
-      const rate=await env.DB.prepare("INSERT INTO enquiry_rate(rate_key,hits) VALUES(?,1) ON CONFLICT(rate_key) DO UPDATE SET hits=hits+1 WHERE hits<5").bind(rateKey).run();
+      const rate=await env.DB.prepare("INSERT INTO enquiry_rate(rate_key,hits,created_at) VALUES(?,1,?) ON CONFLICT(rate_key) DO UPDATE SET hits=hits+1 WHERE hits<5").bind(rateKey,now).run();
       if(rate.meta?.changes!==1)return json({error:"Too many enquiries. Try again later."},429);
       await env.DB.prepare("INSERT OR IGNORE INTO enquiry_mail(id,fingerprint,rate_key,created_at,payload) VALUES(?,?,?,?,?)").bind(id,fingerprint,rateKey,now,JSON.stringify(e)).run();
       const stored=await env.DB.prepare("SELECT fingerprint FROM enquiry_mail WHERE id=?").bind(id).first<{fingerprint:string}>();

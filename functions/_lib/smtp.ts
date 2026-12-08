@@ -13,13 +13,14 @@ function b64(s: string): string {
 const fold = (s: string) => b64(s).match(/.{1,76}/g)?.join("\r\n") ?? "";
 export function mime(from: string, m: MailMessage): string {
   if (![from,m.to,...(m.replyTo ? [m.replyTo] : [])].every(mailbox)) throw new Error("email_address");
-  if (!m.subject || /[\r\n]/.test(m.subject) || encoder.encode(m.subject).length > 45) throw new Error("email_subject");
+  if (!m.subject || /[\r\n]/.test(m.subject) || encoder.encode(m.subject).length > 200) throw new Error("email_subject");
   if (encoder.encode(m.text).length + encoder.encode(m.html).length > 250000) throw new Error("email_size");
   const id = m.id ?? crypto.randomUUID();
   if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new Error("email_id");
+  const words: string[] = []; let part = ""; for (const c of m.subject) { if (encoder.encode(part+c).length>42) { words.push("=?UTF-8?B?"+b64(part)+"?="); part=""; } part+=c; } if(part) words.push("=?UTF-8?B?"+b64(part)+"?=");
   const boundary = "aiwa-" + crypto.randomUUID();
   return [`From: Aiwa Media Group <${from}>`, `To: <${m.to}>`, ...(m.replyTo ? [`Reply-To: <${m.replyTo}>`] : []),
-    `Subject: =?UTF-8?B?${b64(m.subject)}?=`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@${from.split("@")[1]}>`,
+    `Subject: ${words.join("\r\n ")}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@${from.split("@")[1]}>`,
     "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "",
     "--"+boundary, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", fold(m.text),
     "--"+boundary, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", fold(m.html),

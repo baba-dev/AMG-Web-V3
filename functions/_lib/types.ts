@@ -30,6 +30,7 @@ export type Env = {
   EMAIL_COLLABORATION_TO?: string;
   TURNSTILE_SECRET_KEY?: string;
   EMAIL_TEST_TO?: string;
+  EMAIL_RETRY_SECRET?: string;
   /** Checkout refuses payments unless this is exactly "true" (set per environment). */
   SHOP_ENABLED?: string;
 };

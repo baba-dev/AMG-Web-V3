@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { register } from "node:module";
+register("./ts-extless-loader.mjs", import.meta.url);
+const {mime,mailbox,deliverSmtp}=await import("../functions/_lib/smtp.ts");
+const {validateEnquiry,handleEnquiry}=await import("../functions/_lib/enquiry-mail.ts");
+const message={to:"user@example.com",subject:"مرحبا — Aiwa enquiry",text:"hello",html:"<p>hello</p>",replyTo:"visitor@example.com"};
+const wire=mime("website@aiwamediagroup.com",message);
+assert.match(wire,/Reply-To: <visitor@example.com>/);
+assert.match(wire,/multipart\/alternative/);
+assert.match(wire,/aGVsbG8=/);
+for(const to of ["a@example.com,b@example.com","a@example.com\r\nBcc: x@y.z","<x@y.z>"]) {assert.equal(mailbox(to),false);assert.throws(()=>mime("website@aiwamediagroup.com",{...message,to}));}
+assert.throws(()=>mime("website@aiwamediagroup.com",{...message,subject:"a\r\nBcc: x@y.z"}));
+const commands=[];let controller;
+const encoder=new TextEncoder();
+const emit=s=>controller.enqueue(encoder.encode(s));
+const socket={readable:new ReadableStream({start(c){controller=c;emit("220 hello\r\n");}}),writable:new WritableStream({write(bytes){const s=new TextDecoder().decode(bytes);commands.push(s);if(s.startsWith("EHLO")){emit("250-example\r\n250 AUTH PLAIN\r\n");}else if(s.startsWith("AUTH"))emit("235 ok\r\n");else if(s==="DATA\r\n")emit("354 go\r\n");else emit("250 ok\r\n");}}),closed:Promise.resolve(),close:async()=>{}};
+await deliverSmtp(()=>socket,{user:"website@aiwamediagroup.com",password:"fixture",from:"website@aiwamediagroup.com",message});
+assert.equal(commands.length,6);assert.match(commands[3],/^RCPT TO:<user@example.com>/);assert.ok(commands[5].endsWith("\r\n.\r\n"));
+assert.ok(validateEnquiry({kind:"project",name:"Visitor",email:"a@example.com",message:"A valid enquiry"}));
+assert.equal(validateEnquiry({kind:"unknown",name:"Visitor",email:"a@example.com",message:"A valid enquiry"}),null);
+assert.equal(validateEnquiry({kind:"project",name:"Visitor",email:"a@example.com",message:"A valid enquiry",website:"bot"}),null);
+assert.equal((await handleEnquiry(new Request("https://example.com/api/enquiry",{method:"POST"}),{})).status,503);
+console.log("Mail transport and validation checks passed");

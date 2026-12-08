@@ -5,4 +5,4 @@ CREATE TABLE IF NOT EXISTS enquiry_mail (
 );
 CREATE INDEX IF NOT EXISTS enquiry_mail_rate ON enquiry_mail(rate_key, created_at);
 CREATE INDEX IF NOT EXISTS enquiry_mail_pending ON enquiry_mail(next_attempt, lease_until);
-CREATE TABLE IF NOT EXISTS enquiry_rate (rate_key TEXT PRIMARY KEY, hits INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS enquiry_rate (rate_key TEXT PRIMARY KEY, hits INTEGER NOT NULL, created_at INTEGER NOT NULL);
