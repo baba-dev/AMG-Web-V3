@@ -49,7 +49,7 @@ export function imageLocations(page,root,origin) {
     let u;try{u=new URL(img.src,origin)}catch{continue;}
     if(u.origin!==origin||u.search||u.hash)continue;
     // Only local, descriptive editorial/project media and published brochure covers.
-    if(!/^\/media\/(?:work|technology|downloads\/covers|case-studies)\//.test(u.pathname)||! /\.(?:webp|png|jpe?g|avif)$/i.test(u.pathname)||!localAsset(root,u.pathname))continue;
+    if(!/^\/media\/(?:work|technology|downloads\/covers|case-studies|specialisms)\//.test(u.pathname)||! /\.(?:webp|png|jpe?g|avif)$/i.test(u.pathname)||!localAsset(root,u.pathname))continue;
     urls.add(u.href);
   }
   return [...urls].sort().slice(0,1000);

@@ -16,6 +16,7 @@ assert.equal(on.enabled,true);
 assert.ok(renderRobots(on).includes("Sitemap: "+siteOrigin+"/sitemap.xml"));
 assert.ok(!renderSearchHeaders(on).includes("\n/*\n"));
 assert.ok(renderSearchHeaders(on).includes("/downloads/brochures/*"));
+assert.ok(renderSearchHeaders(on).includes("https://:version.:project.pages.dev/*"));
 for(const bot of trainingBots)assert.ok(renderRobots(on).includes("User-agent: "+bot+"\n"));
 for(const bot of discoveryBots)assert.ok(!trainingBots.includes(bot));
 assert.ok(!renderRobots({...on,training:"allow"}).includes("Disallow: /"));

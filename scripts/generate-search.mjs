@@ -10,7 +10,13 @@ const { searchPolicy,renderRobots,renderSearchHeaders }=await import("../src/lib
 const root=resolve(process.env.AIWA_EXPORT_DIR??"out"), policy=searchPolicy();
 const entries=publishedRoutes.filter(r=>r.index).map(r=>({...r,url:siteUrl(r.path),group:section(r.path),page:loadPage(root,r.path)}));
 const files=[];
-const write=(name,content)=>writeFileSync(resolve(root,name),content,"utf8");
+const write=(name,content)=>{
+  // Sitemap protocol limits apply to uncompressed bytes and entries.
+  if(name.endsWith(".xml")&&(Buffer.byteLength(content,"utf8")>52_428_800||[...content.matchAll(/<(?:url|sitemap)>/g)].length>50_000)){
+    throw new Error(name+" exceeds sitemap limits; split this group before release");
+  }
+  writeFileSync(resolve(root,name),content,"utf8");
+};
 for(const group of ["pages","services","portfolio","products","resources"]){
   const list=entries.filter(e=>e.group===group);
   if(!list.length)continue;
