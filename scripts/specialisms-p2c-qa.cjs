@@ -8,6 +8,13 @@ const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[
 const records=[["creatives","CREATIVES",1],["marketing","MARKETING",2],["tech","DEVELOPMENT",2],["it-support","IT SUPPORT",0],["branding","BRANDING",0],["events","EVENTS",0]];
 const publicSlug=slug=>({creatives:"creative-production",tech:"development"})[slug]||slug;
 const canonicalOrigin=(process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com").replace(/\/+$/,"");
+const apexOrigin="https://aiwamediagroup.com";
+const archiveOrigin=process.env.AIWA_LEGACY_ARCHIVE_ORIGIN;
+const legacySourceHost=canonicalOrigin===apexOrigin
+  ? new URL(archiveOrigin||"https://not-configured.invalid").hostname
+  : new URL(apexOrigin).hostname;
+if(canonicalOrigin===apexOrigin&&archiveOrigin!=="https://legacy.aiwamediagroup.com")
+ throw new Error("Apex specialisms QA needs the verified, configured legacy evidence archive");
 fs.mkdirSync(output,{recursive:true});
 const check=(v,message)=>assert.ok(v,message);
 const pause=async page=>{await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(120);};
@@ -145,7 +152,7 @@ const sample=async page=>page.evaluate(()=>{
        href:x.href,protocol:new URL(x.href).protocol,domain:new URL(x.href).hostname,
        target:x.target,rel:x.rel
       })));
-      check(references.length>=1 && references.every(x=>x.protocol==="https:"&&x.domain==="aiwamediagroup.com"&&x.target==="_blank"&&x.rel.includes("noopener")),
+      check(references.length>=1 && references.every(x=>x.protocol==="https:"&&x.domain===legacySourceHost&&x.target==="_blank"&&x.rel.includes("noopener")),
         slug+": unsupported source URL");
       check(/conceptual/i.test(await page.locator("#specialism-art-caption").innerText()),
         slug+": original conceptual media not disclosed");

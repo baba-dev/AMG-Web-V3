@@ -17,13 +17,13 @@ Owner-approved 8 December 2026. Target public namespaces: services, portfolio, w
 - IA-11: exported HTML/link/redirect/route validation and browser/CI regression.
 - IA-12: release evidence and final route/indexing inventory for subsequent sitemap/robots PR.
 
-Target route definitions are not a claim that target pages are live. Avoid making unpublished directories indexable. The existing main domain cutover and its old website URL audit are separate. Set AIWA_SITE_ORIGIN to the approved production origin at deployment. The preview indexing policy is not changed by this foundation.
+The registry describes static output, not proof of a deployed or operational commerce product. Avoid making unlaunched directories indexable. The apex cutover occurred separately from the outstanding historical WordPress/commerce inventory. Set AIWA_SITE_ORIGIN to the approved production origin at deployment. The preview indexing policy is not changed by this foundation.
 
 Acceptance requires the actual static export and current-head CI, not a source-only review.
 
 ## IA-12 release and index inventory
 
-The source registry currently contains 52 public HTML routes (22 fixed routes including the three shop routes, six services and 24 project details), of which 48 are intended for indexing until launch (/shop is noindex until `shopLaunched`; /shop/checkout and /shop/thanks are always transactional noindex). BEST by Genetco retains its existing noindex policy pending documented project evidence. There are 37 legacy aliases, each with three explicit Cloudflare 301 variants (clean, slash and .html); Corporate remains a true 404. No empty future service, product or shop pages are published.
+The 8 December integrated registry contains 53 public HTML routes, including three shop routes; indexability is computed from `src/lib/public-routes.ts` and asserted against the exported metadata and sitemaps. `/shop` is statically published but noindex while `shopLaunched=false`; `/shop/checkout` and `/shop/thanks` are never indexed. BEST by Genetco retains its evidence-based noindex rule. There are 49 legacy aliases (147 explicit Cloudflare 301 variants: clean, slash and .html); Corporate remains a true 404. `/products/website` remains reserved. The historical WooCommerce `/shop` is a separate unresolved migration hold, not an unregistered V3 route. Do not clear this hold by deleting an assertion.
 
 | Category | Canonical locations |
 | --- | --- |

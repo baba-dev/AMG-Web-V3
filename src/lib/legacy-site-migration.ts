@@ -91,7 +91,7 @@ export const migrationHoldPaths = [
   {
     "path": "/shop",
     "kind": "commerce",
-    "reason": "V3 shop reserved; preserve existing WooCommerce flow until commerce migration is approved."
+    "reason": "Legacy WooCommerce /shop still needs an explicit continuity/retirement decision. The replacement V3 /shop is statically exported but unlaunched/noindex; it does not preserve old orders, accounts, or checkout."
   },
   {
     "path": "/my-account/edit-account",

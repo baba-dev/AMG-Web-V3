@@ -46,7 +46,9 @@ npx wrangler pages dev out --d1 DB
 - [ ] Refund and cancellation wording on `/terms` and the retention note on `/privacy` approved by the owner.
 
 ## 7. Launch gate
-The pages and `/api/checkout` always exist, but the shop is dark until launch: `src/lib/shop/launch.ts` (`shopLaunched = false`) hides the mega-menu and footer links and keeps `/shop` noindex, and checkout answers 503 until `SHOP_ENABLED=true`. To launch, in one PR: replace the PLACEHOLDER catalogue, set `shopLaunched = true`, then set `SHOP_ENABLED=true` on Production. Do not launch until every box in section 6 is ticked **and `sendMail` is real** (the stub throws, so a paid order would get no emails).
+The pages and `/api/checkout` always exist, but the shop is dark until launch: `src/lib/shop/launch.ts` (`shopLaunched = false`) hides the mega-menu and footer links and keeps `/shop` noindex, and checkout answers 503 until `SHOP_ENABLED=true`. **Legacy commerce hold is a hard prerequisite.** The old WooCommerce site previously used the same `/shop` pathname. Its unresolved migration hold in `src/lib/legacy-site-migration.ts` must not be dropped to silence CI. Before launch, independently verify preservation, migration or explicit approved retirement of the old store, customer orders/accounts and payment callbacks. Record that disposition in a reviewed change to the migration inventory and tests.
+
+To launch, in one reviewed PR: complete the historical `/shop` hold disposition, replace the PLACEHOLDER catalogue, set `shopLaunched = true`, and validate the resulting production sitemap, shop page robots metadata and `_headers`. Only then set `SHOP_ENABLED=true` on Production, with the real D1 binding in place. Do not launch until every box in section 6 is ticked **and `sendMail` is real** (the stub throws, so a paid order would get no emails).
 
 ## 8. Operations
 - **Abuse limits:** checkout refuses a foreign `Origin`, non-JSON and oversize bodies, and returns 429 after 100 pending orders in an hour. For more, add a Cloudflare WAF rate-limiting rule on `/api/checkout` or Turnstile (both free tier).
