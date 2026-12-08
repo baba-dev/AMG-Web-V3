@@ -1,0 +1,10 @@
+.search-directory{background:var(--aiwa-paper);color:var(--aiwa-paper-ink)}
+.search-directory__groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--aiwa-gutter);align-items:start}
+.search-directory__groups section{border-top:1px solid var(--aiwa-paper-rule);padding-top:24px;min-width:0}
+.search-directory__groups h2{font:700 var(--type-body-large)/var(--leading-body) var(--type-body);margin:0 0 16px}
+.search-directory__groups ul{margin:0;padding:0;list-style:none}
+.search-directory__groups li{border-bottom:1px solid var(--aiwa-paper-rule)}
+.search-directory__groups a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:10px 0;color:inherit;text-decoration:none;font-family:var(--type-body)}
+.search-directory__groups a:hover{text-decoration:underline;text-underline-offset:4px}
+.search-directory__groups a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.search-directory__groups a svg{flex:none}

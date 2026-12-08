@@ -1,4 +1,6 @@
-import { siteUrl } from "@/lib/seo";
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema, organizationId } from "@/lib/organization-schema";
+import { siteUrl, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Boxes, LayoutDashboard, ReceiptText } from "lucide-react";
@@ -13,12 +15,12 @@ import { saasProducts, customSaas } from "@/lib/saas-products";
 import "@/components/aiwa-polish.css";
 import "./saas.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/products/saas", {
   title: "SaaS Products | Aiwa Media Group",
-  description: "Software products and custom SaaS from Aiwa Media Group in Muscat, Oman, starting with AiwaMail professional email services.",
+  description: "Explore professional email, AI creative tools, restaurant software, retail POS, hosting and business software available through Aiwa in Muscat, Oman.",
   alternates: { canonical: siteUrl("/products/saas") },
   openGraph: { title: "SaaS Products — Aiwa Media Group", description: "Make work flow. Software products and custom SaaS from Muscat.", type: "website", url: siteUrl("/products/saas") },
-};
+});
 
 const icons = [Boxes, ReceiptText, LayoutDashboard] as const;
 
@@ -27,12 +29,13 @@ export default function SaasPage() {
   const categories = new Set(saasProducts.map((item) => item.category)).size;
   const structured = {
     "@context": "https://schema.org", "@type": "CollectionPage", name: "Aiwa SaaS Products", url: siteUrl("/products/saas"),
-    publisher: { "@type": "Organization", name: "Aiwa Media Group", url: siteUrl("/") },
-    mainEntity: { "@type": "ItemList", itemListElement: saasProducts.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, ...(item.link.kind === "external" ? { url: item.link.href } : {}) })) },
+    publisher: { "@id": organizationId },
+    mainEntity: { "@type": "ItemList", itemListElement: saasProducts.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: {"@type":item.id==="web-hosting"?"Service":"SoftwareApplication",name:item.name,description:item.copy,...(item.link.kind==="external"?{url:item.link.href}:{}),...(item.id==="web-hosting"?{provider:{"@id":organizationId}}:{applicationCategory:item.category})} })) },
   };
   return (
     <div className="aiwa-site saas-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }}/>
+      <SearchJsonLd data={breadcrumbSchema([["Home","/"],["Products","/products"],["SaaS","/products/saas"]])}/>
       <AiwaInnerHeader/>
       <WorkMotion/>
       <div className="work-progress" aria-hidden="true" data-work-progress/>

@@ -6,6 +6,10 @@
 
 Owner-approved route structure is recorded in [IA 2.0 route contract](ia2-route-contract.md) and implemented in PR #90. This supersedes historical route names below after merge. The public registry is `src/lib/public-routes.ts`; the canonical origin is `src/lib/seo.ts`. Six services live under `/services`, all individual projects under `/work/[slug]`, development collection under `/portfolio/development`, SaaS under `/products/saas`, and booking under `/contact/book`. Corporate is retired without redirect; SEO/GEO remains dormant. `/products/website` and `/shop` are reserved, not published. Do not publish new paths without meaningful content and route checks. The main domain migration and sitemap/robots are subsequent phases. Deployment is not claimed by this document.
 
+## SEO 2.0 search publication policy
+
+The SEO-1–10 implementation is described in [Search discovery](search-discovery.md). Build-generated sitemap index, XML children, robots.txt, llms.txt and search headers consume the published route registry. The HTML directory is `/resources/sitemap`. Production indexing is opt-in; identifiable AI training crawler blocking is the reversible default. Do not publish dormant SEO services or placeholders. Confirm owner-approved production origin and console ownership before enabling indexing or submitting URLs. The live domain migration is separate.
+
 ## Creative direction
 
 Aiwa should feel like a bold, finished, Muscat-rooted creative agency: confident editorial typography, vivid accents, tactile artwork, cinematic but intentional motion, real client evidence and equally polished light/dark presentations. Beyond the Noise is the identity. Benchmark The Romans for editorial pacing, grid, proportion and motion quality; exceed it through Aiwa's own stories, illustration, Arabic identity and accessible interactions. Avoid generic SaaS cards, oversized competing text, stock filler and unnecessary animation.
@@ -151,6 +155,16 @@ Design: `docs/superpowers/specs/2026-12-08-customer-testimonials-constellation-d
 - **Ambient motion:** the hero scene drifts at 0.5 Hz or less (each rate is a named constant in `testimonialsRates`, at most 3 Hz) and has no pause control, ruled exempt as with Events, IT Support and Branding.
 - **Tests:** `scripts/testimonials-data-check.mjs` (run in CI before the build) and `scripts/testimonials-qa.cjs` (registered in `scripts/ci-browser.cjs`; `TESTIMONIALS_QA_ONLY=<n>` runs one section).
 - **Open items:** owner copy approval; no WebGL on phones or short screens; no real-device performance measurement; Ace Pack, Global Phone and Burger Master directory entries and logos.
+
+## Book a Meeting (`/contact/book`)
+
+- Static page, a five-step motion-led flow (Agent, Day, Time, Details, Review) with a live "booking pass" card. Design: `docs/superpowers/specs/2026-12-08-book-a-meeting-design.md`.
+- Agents (owner supplied): Mehmoud, Sales Executive (default, mehmoud@aiwamediagroup.com) and Imaad, Project Manager (imaad@aiwamediagroup.com). Availability: Sunday to Thursday, 09:00 to 17:00 Muscat time (UTC+4), 30-minute slots, the next five working days, 60-minute lead time. No conflict checking, no public-holiday calendar; the agent confirms, and the copy says "request" and "draft ready", never "booked" or "confirmed".
+- Logic is pure and CI-checked in `src/lib/booking.ts` (`scripts/booking-data-check.mjs`, fake-clock cases). Dates are computed in the browser at runtime, so the static build never bakes in a date.
+- **Sending is a swap point:** `src/lib/booking-send.ts` exposes `BookingSender` and `bookingSender`. Today it is `mailtoSender`, which opens the visitor's own mail app with the draft addressed to the agent; nothing is transmitted by the site. The later email feature supplies another `BookingSender` (and the Privacy Notes "Booking a meeting" paragraph must then be updated). The contact forms can reuse the same step and field components.
+- Personal details are never stored; only agent, day and time live in `sessionStorage`.
+- Integrations: menu "Start here" item, footer "Get Started", a secondary link on the contact page, a Privacy Notes paragraph (`/legal/privacy`). `scripts/booking-qa.cjs` covers the flow, validation, drafts, injection, motion, reduced motion, GSAP-failure and integrations.
+- **Open items:** owner copy approval; the 60-minute lead time and fixed 30-minute length are defaults; holidays, an `.ics` file and real email sending are later slices; no real-phone or real-mail-client check yet.
 
 ## Downloadables (`/downloads`)
 

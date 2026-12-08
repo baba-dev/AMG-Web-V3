@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { siteUrl } from "@/lib/seo";
 import "@/components/aiwa-polish.css";
 import "./ia-directory.css";
@@ -22,6 +24,7 @@ export function IaDirectory({ path, label, headline, emphasis, description, item
     <AiwaInnerHeader/>
     <main id="main-content" className="ia-directory__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
+      <SearchJsonLd data={breadcrumbSchema([["Home","/"],[label,path]])}/>
       <header className="ia-directory__hero">
         <p className="ia-directory__meta">AIWA / {label.toUpperCase()} / MUSCAT</p>
         <h1>{headline}<br/><em>{emphasis}</em></h1>

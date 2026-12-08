@@ -1,5 +1,7 @@
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { OfficeLocation } from "@/components/contact/office-location";
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { officeId, officeSchema, breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import "@/components/aiwa-polish.css";
 import "../contact-page.css";
@@ -15,14 +17,12 @@ export default function OfficePage() {
     "@type": "ContactPage",
     name: "Aiwa Media Group office",
     url: siteUrl("/contact/office"),
-    mainEntity: {
-      "@type": "Organization", name: "Aiwa Media Group", url: siteUrl("/"),
-      address: { "@type": "PostalAddress", streetAddress: "HGRW+VMV, 3711 Way", addressLocality: "Muscat", addressCountry: "OM" },
-      telephone: "+96896138461",
-    },
+    mainEntity: {"@id": officeId},
   };
   return <div className="aiwa-site contact-page"><AiwaInnerHeader/><main id="main-content">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
+    <SearchJsonLd data={officeSchema}/>
+    <SearchJsonLd data={breadcrumbSchema([["Home","/"],["Contact","/contact"],["Office","/contact/office"]])}/>
     <OfficeLocation standalone/>
   </main></div>;
 }

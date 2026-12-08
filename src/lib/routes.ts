@@ -28,6 +28,7 @@ export const iaRoutes = {
   office: "/contact/office",
   resources: "/resources",
   downloads: "/resources/downloads",
+  sitemap: "/resources/sitemap",
   legal: "/legal",
   privacy: "/legal/privacy",
   terms: "/legal/terms",

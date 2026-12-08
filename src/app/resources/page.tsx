@@ -7,5 +7,5 @@ export const metadata = pageMetadata("/resources", {
   openGraph: { title: "Resources | Aiwa Media Group", description, type: "website" },
 });
 export default function Page() {
-  return <IaDirectory path="/resources" label="Resources" headline="KNOW MORE." emphasis="DO MORE." description={description} items={[{"href":"/resources/downloads","label":"Downloadables","description":"Access available product brochures and user guides in PDF format."}]}/>;
+  return <IaDirectory path="/resources" label="Resources" headline="KNOW MORE." emphasis="DO MORE." description={description} items={[{"href":"/resources/downloads","label":"Downloadables","description":"Access available product brochures and user guides in PDF format."},{"href":"/resources/sitemap","label":"Site directory","description":"Browse all published services, projects, products and company information."}]}/>;
 }

@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -20,4 +22,4 @@ export const metadata: Metadata = pageMetadata("/about", {
 
  openGraph:{title:"Beyond the Noise — Aiwa Media Group",description:"Creative, digital and technology from Muscat, Oman."},
 });
-export default function AboutPage(){return <div className="aiwa-site about-page"><AiwaInnerHeader/><main id="main-content"><AboutMotion/><AboutHero/><AboutIntroduction/><AboutManifesto/><AboutValues/><AboutCapabilities/><AboutCulture/><AboutClosing/></main></div>}
+export default function AboutPage(){return <div className="aiwa-site about-page"><AiwaInnerHeader/><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["About","/about"]])}/><AboutMotion/><AboutHero/><AboutIntroduction/><AboutManifesto/><AboutValues/><AboutCapabilities/><AboutCulture/><AboutClosing/></main></div>}
