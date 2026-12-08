@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { ThanksHeroField } from "@/components/shop/hero-field-loader";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { OrderStatus } from "@/components/shop/order-status";
 
@@ -15,6 +16,7 @@ export default function ThanksPage() {
       <AiwaInnerHeader />
       <main id="main-content">
         <section className="shop-hero" aria-labelledby="shop-thanks-title">
+          <ThanksHeroField />
           <p className="shop-kicker">SHOP / ORDER</p>
           <h1 id="shop-thanks-title">YOUR ORDER.</h1>
         </section>

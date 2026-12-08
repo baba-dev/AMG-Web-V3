@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { shopLaunched } from "@/lib/shop/launch";
+import { ShopHeroField } from "@/components/shop/hero-field-loader";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { BasketSummary } from "@/components/shop/basket-summary";
 import { ShopCatalog } from "@/components/shop/shop-catalog";
@@ -17,6 +18,7 @@ export default function ShopPage() {
       <AiwaInnerHeader />
       <main id="main-content">
         <section className="shop-hero" aria-labelledby="shop-title">
+          <ShopHeroField variant="shop" />
           <p className="shop-kicker">SHOP / MUSCAT</p>
           <h1 id="shop-title">THE SHOP.</h1>
           <p className="shop-lead">Pay online for Aiwa services, professional email and tool credits. Payments are processed by Paymob in Omani rials; our team receives your order as soon as payment clears and gets in touch.</p>

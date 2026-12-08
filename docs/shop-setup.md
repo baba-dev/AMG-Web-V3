@@ -18,6 +18,7 @@ Then in Cloudflare: Workers & Pages, the `amg-web-v3` project, Settings, Binding
 | `PAYMOB_INTEGRATION_IDS` | Text | Comma-separated card integration IDs |
 | `PAYMOB_BASE_URL` | Text (optional) | Defaults to `https://oman.paymob.com` |
 | `SITE_ORIGIN` | Text | Public site origin, e.g. `https://aiwamediagroup.com` (no trailing slash) |
+| `SHOP_ENABLED` | Text | Must be exactly `true` for checkout to accept orders; anything else returns 503. Set on Production only at launch |
 | `SHOP_ORDER_EMAIL` | Text (optional) | Defaults to `imaad@aiwamediagroup.com` |
 | SMTP settings | Secret | Whatever the `sendMail` implementation needs |
 
@@ -43,3 +44,14 @@ npx wrangler pages dev out --d1 DB
 - [ ] Replaying the webhook sends no duplicate emails.
 - [ ] Real catalog replaces the PLACEHOLDER items in `src/lib/shop/catalog.ts`; the data check's placeholder assertion is then updated deliberately.
 - [ ] Refund and cancellation wording on `/terms` and the retention note on `/privacy` approved by the owner.
+
+## 7. Launch gate
+The pages and `/api/checkout` always exist, but the shop is dark until launch: `src/lib/shop/launch.ts` (`shopLaunched = false`) hides the mega-menu and footer links and keeps `/shop` noindex, and checkout answers 503 until `SHOP_ENABLED=true`. To launch, in one PR: replace the PLACEHOLDER catalogue, set `shopLaunched = true`, then set `SHOP_ENABLED=true` on Production. Do not launch until every box in section 6 is ticked **and `sendMail` is real** (the stub throws, so a paid order would get no emails).
+
+## 8. Operations
+- **Abuse limits:** checkout refuses a foreign `Origin`, non-JSON and oversize bodies, and returns 429 after 100 pending orders in an hour. For more, add a Cloudflare WAF rate-limiting rule on `/api/checkout` or Turnstile (both free tier).
+- **Paid order with an unsent email** (SMTP was down and Paymob stopped retrying): list them, then resend by hand or re-deliver the webhook from the Paymob dashboard.
+  `SELECT ref, customer_email, work_order_sent_at, receipt_sent_at FROM orders WHERE status = 'paid' AND (work_order_sent_at IS NULL OR receipt_sent_at IS NULL);`
+- **Amount mismatch alert:** a successful payment whose amount or currency differs from the order is NOT booked; the team gets an ATTENTION email. Check Paymob, then book or refund by hand.
+- **Purging stale orders** (personal data minimisation): `DELETE FROM orders WHERE status IN ('pending','failed') AND created_at < datetime('now','-30 days');` run from the D1 console.
+- **SMTP recipient quoting:** the receipt goes to the address the customer typed; the `sendMail` implementation must treat it as a single recipient and never build headers by string concatenation.

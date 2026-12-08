@@ -10,6 +10,8 @@ type Status = "pending" | "paid" | "failed";
 type OrderInfo = { status: Status; totalBaisa: number; items: { title: string; qty: number }[] };
 type View = { kind: "no-ref" } | { kind: "loading" } | { kind: "info"; ref: string; info: OrderInfo } | { kind: "stalled"; ref: string };
 
+const REF_PATTERN = /^AIWA-[A-Z2-7]{10}$/;
+export const PAID_EVENT = "aiwa-shop-paid";
 const POLL_MS = 3000;
 const MAX_POLLS = 20;
 
@@ -19,9 +21,12 @@ export function OrderStatus() {
   const { clear } = basket;
 
   useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("ref");
-    let ref = fromUrl ?? "";
-    if (!ref) { try { ref = sessionStorage.getItem(LAST_REF_KEY) ?? ""; } catch { ref = ""; } }
+    const params = new URLSearchParams(window.location.search);
+    let stored = "";
+    try { stored = sessionStorage.getItem(LAST_REF_KEY) ?? ""; } catch { stored = ""; }
+    // Paymob's redirect carries our reference as merchant_order_id; ours as ref. Only well-formed references are used.
+    const candidates = [params.get("ref"), params.get("merchant_order_id"), stored];
+    const ref = candidates.find((c): c is string => typeof c === "string" && REF_PATTERN.test(c)) ?? "";
     // Reading the URL needs the browser, so the no-reference state is set after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!ref) { setView({ kind: "no-ref" }); return; }
@@ -39,10 +44,15 @@ export function OrderStatus() {
       if (cancelled) return;
       if (info) {
         setView({ kind: "info", ref, info });
-        if (info.status === "paid") { clear(); return; }
+        if (info.status === "paid") {
+          // Only the order just placed in this tab empties the basket; opening an old receipt link must not.
+          if (stored === ref) { clear(); try { sessionStorage.removeItem(LAST_REF_KEY); } catch { /* ignore */ } }
+          window.dispatchEvent(new CustomEvent(PAID_EVENT));
+          return;
+        }
         if (info.status === "failed") return;
       }
-      if (polls >= MAX_POLLS) { setView(v => (v.kind === "info" && v.info.status === "pending" ? v : { kind: "stalled", ref })); return; }
+      if (polls >= MAX_POLLS) { setView({ kind: "stalled", ref }); return; }
       timer = setTimeout(poll, POLL_MS);
     };
     poll();

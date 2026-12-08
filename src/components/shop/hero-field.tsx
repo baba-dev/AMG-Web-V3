@@ -6,9 +6,9 @@ export type HeroFieldVariant = "shop" | "checkout" | "thanks";
 
 /** Per-page character. Shop is the open banknote rosette; checkout is calmer so the form stays the focus; thanks pulses once when paid. */
 const looks: Record<HeroFieldVariant, { freq: number; amp: number; opacity: number; seed: number }> = {
-  shop: { freq: 34, amp: 1, opacity: 0.26, seed: 0 },
-  checkout: { freq: 44, amp: 0.45, opacity: 0.16, seed: 2.1 },
-  thanks: { freq: 30, amp: 0.8, opacity: 0.24, seed: 4.2 },
+  shop: { freq: 34, amp: 1, opacity: 0.34, seed: 0 },
+  checkout: { freq: 44, amp: 0.45, opacity: 0.22, seed: 2.1 },
+  thanks: { freq: 30, amp: 0.8, opacity: 0.32, seed: 4.2 },
 };
 
 const vertex = `attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}`;
@@ -22,7 +22,7 @@ varying vec2 vUv;
 uniform float uTime,uFreq,uAmp,uOpacity,uSeed,uPulse;
 uniform vec2 uRes,uCenter,uPointer;
 uniform vec3 uColor;
-float hair(float w){float d=abs(fract(w)-.5);return smoothstep(.40,.5,d);}
+float hair(float w){float d=abs(fract(w)-.5);return smoothstep(.36,.47,d);}
 void main(){
   vec2 p=(vUv-uCenter)*vec2(uRes.x/uRes.y,1.)+uPointer*.05;
   float r=length(p),a=atan(p.y,p.x),t=uTime*.1+uSeed;
@@ -35,9 +35,16 @@ void main(){
   gl_FragColor=vec4(uColor,alpha);
 }`;
 
+/** Resolves any computed CSS colour (rgb, oklch, color()) to 0..1 sRGB by letting a 1px 2D canvas convert it. */
 function readColor(node: HTMLElement): [number, number, number] {
-  const m = getComputedStyle(node).color.match(/[\d.]+/g);
-  return m && m.length >= 3 ? [Number(m[0]) / 255, Number(m[1]) / 255, Number(m[2]) / 255] : [0.5, 0.5, 0.5];
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!ctx) return [0.5, 0.5, 0.5];
+  ctx.clearRect(0, 0, 1, 1);
+  ctx.fillStyle = "#808080";
+  ctx.fillStyle = getComputedStyle(node).color;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r / 255, g / 255, b / 255];
 }
 
 /**
@@ -88,7 +95,10 @@ export default function HeroField({ variant = "shop", celebrate = false }: { var
       if (!w || !h) return;
       renderer.setSize(w, h);
       program.uniforms.uRes.value = [w, h];
-      program.uniforms.uCenter.value = w < h * 1.1 ? [0.5, 0.8] : [0.76, 0.5];
+      const narrow = w < h * 1.1;
+      program.uniforms.uCenter.value = narrow ? [0.5, 0.8] : [0.76, 0.5];
+      // Behind the copy on narrow screens the lines stay quieter so text keeps its contrast.
+      program.uniforms.uOpacity.value = look.opacity * (narrow ? 0.55 : 1);
       draw(performance.now());
     };
     resize();

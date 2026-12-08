@@ -50,6 +50,8 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next/static
+          # The checkout API is Pages Functions; the static export must never contain server output.
+          test ! -d out/api
           node scripts/ia-export-check.mjs
           for file in aiwa-creators-brochure-en-ar bababuilds-erp-sales-brochure menuminute-restaurant-brochure menuminute-user-guide; do
             test -f "out/downloads/brochures/$file.pdf" || exit 1

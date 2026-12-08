@@ -4,7 +4,19 @@
 .shop-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .shop-kicker { margin: 0 0 24px; color: var(--aiwa-paper-muted); font: 600 var(--type-eyebrow-size)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.shop-hero { padding-block: clamp(32px, 6vw, 96px); border-bottom: 1px solid var(--aiwa-paper-rule); }
+.shop-hero, .shop-layout, .shop-form-wrap { background: var(--aiwa-paper); color: var(--aiwa-paper-ink); }
+.shop-hero { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(40px, 7vw, 112px); border-bottom: 1px solid var(--aiwa-paper-rule); }
+/* OGL artwork sits behind the copy; the hero is complete without it. */
+.shop-hero__field { position: absolute; inset: 0; z-index: -1; pointer-events: none; color: var(--aiwa-paper-ink); }
+.shop-hero__canvas { position: absolute; inset: 0; }
+.shop-hero__field canvas { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .shop-hero > :not(.shop-hero__field) { animation: shop-rise 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .shop-hero > h1 { animation-delay: 80ms; }
+  .shop-hero > .shop-lead { animation-delay: 160ms; }
+  .shop-hero > .shop-hero__jump { animation-delay: 240ms; }
+}
+@keyframes shop-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .shop-hero h1, .shop-page h1 { margin: 0; font: 400 var(--type-display-l)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
 .shop-lead { max-width: 46ch; margin: clamp(20px, 2.4vw, 36px) 0 0; color: var(--aiwa-paper-muted); font: 400 var(--type-body-large)/var(--leading-body) var(--type-body); letter-spacing: var(--tracking-body); }
 .shop-hero__jump, .shop-checkout-link, .shop-back { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: clamp(20px, 3vw, 40px); padding: 0 22px; border: 1px solid currentColor; border-radius: 999px; color: inherit; text-decoration: none; font: 600 var(--type-ui-size)/1 var(--type-body); letter-spacing: var(--tracking-label); }

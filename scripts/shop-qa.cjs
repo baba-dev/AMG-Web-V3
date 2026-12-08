@@ -132,21 +132,59 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await c.close();
   }
   // ---- Thanks page (API mocked) ----
-  const thanks=async statuses=>{
+  const thanks=async (statuses,own=false,query="?ref=AIWA-ABCDEFGHIJ")=>{
    const c=await browser.newContext({viewport:{width:1280,height:900}});
    await seed(c,[{id:"credits-100",qty:1}]);
+   if(own) await c.addInitScript(()=>{sessionStorage.setItem("aiwa-shop-last-ref","AIWA-ABCDEFGHIJ");});
    const p=await c.newPage();let n=0;
    await p.route("**/api/order-status*",route=>{const st=statuses[Math.min(n++,statuses.length-1)];route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({status:st,totalBaisa:5000,items:[{title:"100 tool credits",qty:1}]})});});
-   await p.goto(origin+"/shop/thanks/?ref=AIWA-ABCDEFGHIJ",{waitUntil:"load"});
+   await p.goto(origin+"/shop/thanks/"+query,{waitUntil:"load"});
    return {c,p};
   };
   {
-   const {c,p}=await thanks(["pending","paid"]);
+   const {c,p}=await thanks(["pending","paid"],true);
    await p.getByText(/confirming your payment/i).waitFor();
    await p.getByText(/payment received/i).waitFor({timeout:10000});
    assert.ok((await p.locator("main").innerText()).includes("AIWA-ABCDEFGHIJ"),"reference shown");
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),KEY),"[]","basket cleared once paid");
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,"no overflow");
+   assert.equal(await p.locator('.shop-hero__field[aria-hidden="true"]').count(),1,"decorative hero field present and hidden from AT");
+   await c.close();
+  }
+  {
+   // An old receipt link (no matching session reference) must not empty the basket.
+   const {c,p}=await thanks(["paid"]);
+   await p.getByText(/payment received/i).waitFor();
+   assert.notEqual(await p.evaluate(k=>localStorage.getItem(k),KEY),"[]","basket kept when opening an old receipt link");
+   await c.close();
+  }
+  {
+   // Paymob's redirect carries our reference as merchant_order_id.
+   const {c,p}=await thanks(["paid"],false,"?merchant_order_id=AIWA-ABCDEFGHIJ&success=true");
+   await p.getByText(/payment received/i).waitFor();
+   await c.close();
+  }
+  {
+   // Malformed references are ignored, not sent to the API.
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   const p=await c.newPage();let hit=0;
+   await p.route("**/api/order-status*",route=>{hit++;route.fulfill({status:404,body:"{}"});});
+   await p.goto(origin+"/shop/thanks/?ref=%3Cscript%3E",{waitUntil:"load"});
+   await p.getByText(/could not find an order reference/i).waitFor();
+   assert.equal(hit,0,"no API call for a malformed ref");
+   await c.close();
+  }
+  {
+   // Still pending after all polls: tell the customer, do not spin forever.
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   await c.addInitScript(()=>{sessionStorage.setItem("aiwa-shop-last-ref","AIWA-ABCDEFGHIJ");});
+   const p=await c.newPage();
+   await p.route("**/api/order-status*",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({status:"pending",totalBaisa:5000,items:[{title:"100 tool credits",qty:1}]})}));
+   await p.clock.install();
+   await p.goto(origin+"/shop/thanks/?ref=AIWA-ABCDEFGHIJ",{waitUntil:"load"});
+   await p.getByText(/confirming your payment/i).waitFor();
+   for(let i=0;i<25;i++) await p.clock.runFor(3100);
+   await p.getByText(/still confirming your payment/i).waitFor({timeout:5000});
    await c.close();
   }
   {

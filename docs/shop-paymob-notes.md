@@ -15,3 +15,8 @@ Sources: developers.paymob.com — [Create Intention](https://developers.paymob.
 4. HMAC for POST callbacks arrives in the `hmac` query parameter (the page describes the query form; the POST sample JSON has no hmac field). The handler also accepts `hmac` in the JSON body as a fallback.
 5. Null values in the HMAC string: treated as empty string.
 6. HMAC output encoding: lowercase hex.
+
+## Added by the final review
+- Verified in docs, still to confirm on a test payment: the intention response carries `intention_order_id`, and the processed callback signs `order.id` with that same value. The webhook refuses any callback whose `order.id` does not match the stored one (merchant_order_id is NOT signed, so it alone cannot bind a payment to an order).
+- Unverified: Paymob's retry behaviour on a non-2xx webhook response (we return 500 on email failure so it redelivers; if it does not, use the resend query in `docs/shop-setup.md`).
+- Unverified: the redirect query format after payment (`merchant_order_id` is accepted as well as `ref`; both must match `AIWA-[A-Z2-7]{10}`).

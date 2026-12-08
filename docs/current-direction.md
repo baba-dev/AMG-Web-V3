@@ -161,7 +161,7 @@ Design: `docs/superpowers/specs/2026-12-08-customer-testimonials-constellation-d
 
 ## Shop (`/shop`, Paymob, OMR)
 
-Owner decision (December 2026): sell Aiwa services, professional email accounts and credits for Aiwa tools online, paid through Paymob in Omani rials. Design: `docs/superpowers/specs/2026-12-08-shop-design.md`; plan: `docs/superpowers/plans/2026-12-08-shop-paymob.md`; setup and launch checklist: [shop-setup.md](shop-setup.md); verified and unverified Paymob facts: [shop-paymob-notes.md](shop-paymob-notes.md).
+Owner decision (December 2026): sell Aiwa services, professional email accounts and credits for Aiwa tools online, paid through Paymob in Omani rials. Design: `docs/superpowers/specs/2026-12-08-shop-design.md`; plan: `docs/superpowers/plans/2026-12-08-shop-paymob.md`; setup and launch checklist: [shop-setup.md](shop-setup.md); verified and unverified Paymob facts: [shop-paymob-notes.md](shop-paymob-notes.md). The shop is dark until launch: `src/lib/shop/launch.ts` (`shopLaunched`) gates the menu/footer links and `/shop` indexing, and `SHOP_ENABLED=true` gates checkout (setup doc, section 7).
 
 - **Scope:** payment capture and order booking only. No user accounts, admin panel, inventory or automatic fulfilment; the team does the work manually. Each paid order emails a work order to the Aiwa order address and a receipt to the client.
 - **Architecture exception:** the site stays a static export. Cloudflare Pages Functions in `functions/` (`/api/checkout`, `/api/paymob-webhook`, `/api/order-status`) plus D1 (`migrations/0001_orders.sql`) provide the server side, within free tiers. This is the only permitted server-side code.

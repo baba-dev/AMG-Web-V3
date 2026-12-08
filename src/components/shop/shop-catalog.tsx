@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { shopItems, type ShopKind } from "@/lib/shop/catalog";
 import { formatOmr } from "@/lib/shop/pricing";
@@ -13,8 +14,10 @@ const groups: readonly { kind: ShopKind; title: string; lead: string }[] = [
 
 export function ShopCatalog() {
   const basket = useBasket();
+  const [announce, setAnnounce] = useState("");
   return (
     <div className="shop-catalog">
+      <p className="shop-sr" role="status" aria-live="polite">{announce}</p>
       {groups.map(group => (
         <section key={group.kind} className="shop-group" data-kind={group.kind} aria-labelledby={`shop-${group.kind}-title`}>
           <header className="shop-group__head">
@@ -32,7 +35,7 @@ export function ShopCatalog() {
                     <p className="shop-item__summary">{item.summary}</p>
                     <p className="shop-item__price"><span>{formatOmr(item.unitBaisa)}</span> / {item.unitLabel}</p>
                   </div>
-                  <button type="button" className="shop-add" disabled={atMax} onClick={() => basket.add(item.id)}>
+                  <button type="button" className="shop-add" disabled={atMax} onClick={() => { basket.add(item.id); setAnnounce(`${item.title} added to basket.`); }}>
                     {atMax ? "MAXIMUM IN BASKET" : <><Plus size={18} aria-hidden="true" />{inBasket ? "ADD ANOTHER" : "ADD TO BASKET"}</>}
                     <span className="shop-sr"> — {item.title}</span>
                   </button>
