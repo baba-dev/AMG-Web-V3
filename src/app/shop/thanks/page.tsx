@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { ThanksHeroField } from "@/components/shop/hero-field-loader";
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { OrderStatus } from "@/components/shop/order-status";
 
@@ -15,6 +17,7 @@ export default function ThanksPage() {
     <div className="aiwa-site shop-page">
       <AiwaInnerHeader />
       <main id="main-content">
+        <SearchJsonLd data={breadcrumbSchema([["Home","/"],["Shop","/shop"],["Your order","/shop/thanks"]])} />
         <section className="shop-hero" aria-labelledby="shop-thanks-title">
           <ThanksHeroField />
           <p className="shop-kicker">SHOP / ORDER</p>

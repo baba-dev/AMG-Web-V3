@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { ShopHeroField } from "@/components/shop/hero-field-loader";
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { CheckoutForm } from "@/components/shop/checkout-form";
 
@@ -15,6 +17,7 @@ export default function CheckoutPage() {
     <div className="aiwa-site shop-page">
       <AiwaInnerHeader />
       <main id="main-content">
+        <SearchJsonLd data={breadcrumbSchema([["Home","/"],["Shop","/shop"],["Checkout","/shop/checkout"]])} />
         <section className="shop-hero" aria-labelledby="shop-checkout-title">
           <ShopHeroField variant="checkout" />
           <p className="shop-kicker">SHOP / CHECKOUT</p>
