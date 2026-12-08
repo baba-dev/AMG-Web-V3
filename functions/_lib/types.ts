@@ -18,7 +18,18 @@ export type Env = {
   PAYMOB_BASE_URL?: string;
   SHOP_ORDER_EMAIL?: string;
   SITE_ORIGIN: string;
-  MAIL_STUB?: string;
+  EMAIL_ENABLED?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_SECURE?: string;
+  SMTP_USER?: string;
+  SMTP_PASSWORD?: string;
+  EMAIL_FROM?: string;
+  EMAIL_CONTACT_TO?: string;
+  EMAIL_CAREERS_TO?: string;
+  EMAIL_COLLABORATION_TO?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  EMAIL_TEST_TO?: string;
   /** Checkout refuses payments unless this is exactly "true" (set per environment). */
   SHOP_ENABLED?: string;
 };

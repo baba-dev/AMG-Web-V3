@@ -1,17 +1,14 @@
 import type { Env } from "./types";
+import { deliverSmtp, type SmtpSocket } from "./smtp";
 
-export type MailMessage = { to: string; subject: string; text: string; html: string };
+export type MailMessage = { to: string; subject: string; text: string; html: string; replyTo?: string; id?: string };
 export type SendMail = (env: Env | Partial<Env>, msg: MailMessage) => Promise<void>;
 
-/**
- * Single mail seam. The owner's SMTP implementation replaces this body (Workers can open outbound
- * SMTP only on ports 465/587; credentials come from Cloudflare secrets). Until then it throws, so a
- * paid order is never silently treated as emailed. Set MAIL_STUB=log for local development.
- */
 export const sendMail: SendMail = async (env, msg) => {
-  if (env.MAIL_STUB === "log") {
-    console.log(`[mail stub] to=${msg.to} subject=${msg.subject}\n${msg.text}`);
-    return;
-  }
-  throw new Error("sendMail not configured");
+  if (env.EMAIL_ENABLED !== "true") throw new Error("email_disabled");
+  if (env.SMTP_HOST !== "aiwamail.com" || env.SMTP_PORT !== "465" || env.SMTP_SECURE !== "true" ||
+      !env.SMTP_USER || !env.SMTP_PASSWORD || env.EMAIL_FROM !== env.SMTP_USER) throw new Error("email_configuration");
+  const { connect } = await import("cloudflare:sockets");
+  await deliverSmtp(() => connect({ hostname: "aiwamail.com", port: 465 }, { secureTransport: "on" }) as SmtpSocket,
+    { user: env.SMTP_USER, password: env.SMTP_PASSWORD, from: env.EMAIL_FROM, message: env.EMAIL_TEST_TO ? { ...msg, to: env.EMAIL_TEST_TO, replyTo: undefined } : msg });
 };
