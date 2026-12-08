@@ -263,6 +263,64 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     await context.close();
    }
   }
+
+  // --- Section 3: motion and resilience
+  s3:{
+   if(skip(3))break s3;
+   const inlineMotion=(page,sel)=>page.evaluate(q=>[...document.querySelectorAll(q)].filter(e=>/transform|opacity|translate|scale|rotate/.test(e.getAttribute("style")||"")).length,sel);
+   {
+    // Reduced motion: instant, nothing left inline, no tilt.
+    const {context,page,errors}=await open(browser,{reduced:true});
+    await next(page);
+    assert.equal(await page.locator("#booking").getAttribute("data-motion"),"idle","reduced motion never runs");
+    assert.equal(await inlineMotion(page,".bk-stage,.bk-stage *,.bk-pass *"),0,"no inline motion styles under reduced motion");
+    await page.locator(".bk-day").nth(1).click();
+    const box=await page.locator(".bk-pass__card").boundingBox();
+    await page.mouse.move(box.x+box.width*0.9,box.y+box.height*0.1);await page.waitForTimeout(300);
+    assert.equal(await page.locator(".bk-pass__card").evaluate(e=>getComputedStyle(e).transform),"none","no tilt under reduced motion");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // Motion allowed: runs, settles to a clean resting state, never blocks interaction, never loops.
+    const {context,page,errors}=await open(browser);
+    await next(page);
+    await page.locator(".bk-day").nth(1).click();      // interactive immediately, mid-transition
+    assert.equal(await page.locator("input[name='bk-day']:checked").count(),1,"clickable while transitioning");
+    await settle(page);
+    await page.waitForTimeout(800);
+    assert.equal(await inlineMotion(page,".bk-stage,.bk-stage *,.bk-pass *"),0,"resting state is clean after the transition");
+    const opacities=await page.evaluate(()=>[...document.querySelectorAll(".bk-stage [data-stagger-item]")].map(e=>getComputedStyle(e).opacity));
+    assert.ok(opacities.length>0&&opacities.every(o=>o==="1"),"staggered items rest fully visible");
+    await next(page);await page.locator(".bk-slot").nth(2).click();await settle(page);await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(()=>document.getAnimations({subtree:true}).filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest("#booking")&&a.effect.getTiming().iterations===Infinity).length),0,"no endless animations");
+    // Pass tilt on a fine pointer, and it returns to rest.
+    const box=await page.locator(".bk-pass__card").boundingBox();
+    await page.mouse.move(box.x+box.width*0.85,box.y+box.height*0.15);await page.waitForTimeout(500);
+    const tilted=await page.locator(".bk-pass__card").evaluate(e=>getComputedStyle(e).transform);
+    assert.notEqual(tilted,"none","pass tilts toward the pointer");
+    await page.mouse.move(5,5);await page.waitForTimeout(900);
+    const rest=await page.locator(".bk-pass__card").evaluate(e=>getComputedStyle(e).transform);
+    assert.ok(rest==="none"||/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(rest)||/matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1\)/.test(rest),"tilt returns to rest: "+rest);
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // If the animation library cannot load, the whole flow still works.
+    const {context,page,errors}=await open(browser);
+    await context.route(/\/_next\/static\/.*\.js/,route=>route.abort());
+    await next(page);
+    assert.equal(await step(page),"2","steps still change without GSAP");
+    await page.locator(".bk-day").nth(1).click();await next(page);
+    await page.locator(".bk-slot").nth(1).click();await next(page);
+    await page.locator("#bk-f-name").fill("Ann Lee");await page.locator("#bk-f-email").fill("ann@example.com");await page.locator(".bk-topic").nth(0).click();await next(page);
+    assert.equal(await step(page),"5","the full flow completes without GSAP");
+    assert.equal(await page.locator("#booking").getAttribute("data-motion"),"idle");
+    assert.equal(await inlineMotion(page,".bk-stage,.bk-stage *,.bk-pass *"),0,"no stuck inline styles");
+    assert.deepEqual(errors,[],"a failed chunk is handled, not thrown");
+    await context.close();
+   }
+  }
   console.log("BOOKING_QA_PASS");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

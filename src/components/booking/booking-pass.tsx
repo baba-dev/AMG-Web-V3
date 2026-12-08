@@ -1,6 +1,7 @@
+import type { Ref } from "react";
 import { bookingAgents, formatDay, localLabel, type AgentId } from "@/lib/booking";
 
-type Props = { agent: AgentId; dayIso?: string; time?: string; tz: string; slotStartsAt?: number; name?: string; topic?: string; expanded: boolean; onToggle: () => void };
+type Props = { passRef?: Ref<HTMLElement>; agent: AgentId; dayIso?: string; time?: string; tz: string; slotStartsAt?: number; name?: string; topic?: string; expanded: boolean; onToggle: () => void };
 
 /** A deterministic decorative strip derived from the choices (no meaning, purely visual). */
 function strip(seed: string) {
@@ -10,13 +11,13 @@ function strip(seed: string) {
   return bars;
 }
 
-export function BookingPass({ agent, dayIso, time, tz, slotStartsAt, name, topic, expanded, onToggle }: Props) {
+export function BookingPass({ passRef, agent, dayIso, time, tz, slotStartsAt, name, topic, expanded, onToggle }: Props) {
   const a = bookingAgents.find((x) => x.id === agent)!;
   const local = slotStartsAt && time ? localLabel({ time, startsAt: slotStartsAt }, tz) : null;
   let x = 0;
   const bars = strip([agent, dayIso, time, name, topic].join("|")).map((w) => { const bar = { x, w }; x += w + 1.2; return bar; });
   return (
-    <aside className="bk-pass" aria-hidden="true" data-expanded={expanded} data-agent={agent}>
+    <aside className="bk-pass" ref={passRef} aria-hidden="true" data-expanded={expanded} data-agent={agent}>
       <button type="button" className="bk-pass__bar" tabIndex={-1} onClick={onToggle}>
         <span>{a.name}</span><span>{dayIso ? formatDay(dayIso) : "Pick a day"}</span><span>{time ?? "--:--"}</span>
         <span className="bk-pass__chev">{expanded ? "−" : "+"}</span>

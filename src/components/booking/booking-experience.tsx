@@ -10,6 +10,8 @@ import { DetailsStep } from "./details-step";
 import { ReviewStep } from "./review-step";
 import { BookingPass } from "./booking-pass";
 import { ProgressRail, stepLabels } from "./progress-rail";
+import { useStepMotion } from "./use-step-motion";
+import { usePassMotion } from "./use-pass-motion";
 
 export type BookingState = {
   agent: AgentId; dayIso?: string; time?: string;
@@ -30,6 +32,16 @@ export function BookingExperience() {
   const [passOpen, setPassOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const summaryRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const passRef = useRef<HTMLElement>(null);
+  const [motionOK, setMotionOK] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const update = () => setMotionOK(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -106,10 +118,12 @@ export function BookingExperience() {
   };
 
   const slot = slots.find((s) => s.time === state.time);
+  useStepMotion(rootRef, step, direction, motionOK);
+  usePassMotion(passRef, { agent: state.agent, day: state.dayIso, time: state.time, guest: state.name.trim() ? state.name.trim() + "|" + (state.topic ?? "") : state.topic }, motionOK);
   const live = `Step ${step} of ${stepLabels.length}: ${stepLabels[step - 1]}`;
 
   return (
-    <section id="booking" className="bk" data-step={step} data-direction={direction} data-ready={now ? "true" : "false"} data-motion="idle" aria-labelledby="bk-title">
+    <section id="booking" ref={rootRef} className="bk" data-step={step} data-direction={direction} data-ready={now ? "true" : "false"} data-motion="idle" aria-labelledby="bk-title">
       <header className="bk-intro">
         <p className="bk-kicker">BOOK A MEETING</p>
         <h1 id="bk-title"><span>LET&apos;S</span><span>TALK.</span></h1>
@@ -134,7 +148,7 @@ export function BookingExperience() {
             {step < 5 && <button type="button" className="bk-btn bk-btn--solid" data-bk-next disabled={!canNext} onClick={advance}>{step === 4 ? "REVIEW" : "CONTINUE"} <ArrowRight size={18} aria-hidden="true" /></button>}
           </div>
         </div>
-        <BookingPass agent={state.agent} dayIso={state.dayIso} time={state.time} tz={tz} slotStartsAt={slot?.startsAt} name={state.name.trim() || undefined} topic={state.topic} expanded={passOpen} onToggle={() => setPassOpen((o) => !o)} />
+        <BookingPass passRef={passRef} agent={state.agent} dayIso={state.dayIso} time={state.time} tz={tz} slotStartsAt={slot?.startsAt} name={state.name.trim() || undefined} topic={state.topic} expanded={passOpen} onToggle={() => setPassOpen((o) => !o)} />
       </div>
     </section>
   );
