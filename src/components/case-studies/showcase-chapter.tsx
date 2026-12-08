@@ -1,3 +1,4 @@
+import { legacyEvidenceHref } from "@/lib/legacy-evidence";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { legacyCaseSource, type ShowcaseChapter as Chapter } from "@/lib/work/case-study-showcase";
@@ -23,6 +24,6 @@ export function ShowcaseChapter({chapter,index}: {chapter:Chapter;index:number})
       <Link className="cs-text-link" href={"/work/"+chapter.slug}>EXPLORE THE FULL STORY <ArrowUpRight size={22} aria-hidden="true"/></Link></div>
       <div className="cs-evidence"><ShowcaseMetrics chapter={chapter}/><ShowcaseGallery chapter={chapter}/>{isBrand && <p className="cs-brand-note">Featured in Aiwa’s portfolio. Specific campaign deliverables and results are not attributed to this brand.</p>}</div>
     </div>
-    <div className="cs-chapter-foot cs-gutter"><span className="cs-label">AIWA / MUSCAT, OMAN</span><a href={isBrand?"https://aiwamediagroup.com/":legacyCaseSource} target="_blank" rel="noopener noreferrer" className="cs-text-link">PUBLISHED SOURCE <ArrowUpRight size={16} aria-hidden="true"/></a></div>
+    <div className="cs-chapter-foot cs-gutter"><span className="cs-label">AIWA / MUSCAT, OMAN</span><a href={legacyEvidenceHref(isBrand?"https://aiwamediagroup.com/":legacyCaseSource)} target="_blank" rel="noopener noreferrer" className="cs-text-link">PUBLISHED SOURCE <ArrowUpRight size={16} aria-hidden="true"/></a></div>
   </article>;
 }

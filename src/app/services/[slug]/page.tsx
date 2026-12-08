@@ -1,3 +1,4 @@
+import { legacyEvidenceHref } from "@/lib/legacy-evidence";
 import { serviceSlugs, servicePathForContent } from "@/lib/routes";
 import { siteUrl, pageMetadata } from "@/lib/seo";
 import { Fragment, type CSSProperties } from "react";
@@ -197,7 +198,7 @@ export default async function SpecialismDetail({params}:Props){
 
     {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
       <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa’s published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
-      <div>{service.sources.map(source=><a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
+      <div>{service.sources.map(source=><a key={source.href} href={legacyEvidenceHref(source.href)} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
 
     {forSpecialism(slug)&&<PullQuote item={forSpecialism(slug)!}/>}

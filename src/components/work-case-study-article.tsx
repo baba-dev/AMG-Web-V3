@@ -1,3 +1,4 @@
+import { legacyEvidenceHref } from "@/lib/legacy-evidence";
 import Link from "next/link";
 import { specialisms } from "@/lib/specialisms";
 import { servicePathForContent } from "@/lib/routes";
@@ -149,7 +150,7 @@ export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
       <p>Project descriptions are based on Aiwa’s publicly documented work. Editorial illustrations are original conceptual designs and are not photographs, approved campaign deliverables or performance evidence. Any historical results shown are attributed to Aiwa’s legacy case study, not independent audit evidence.</p>
     </div>
     <div className="case-sources__links">
-      {story.sources.map((source,number)=><a key={source.href} href={source.href}
+      {story.sources.map((source,number)=><a key={source.href} href={legacyEvidenceHref(source.href)}
         className={number===0?"work-project__source":"case-sources__link"}
         target="_blank" rel="noopener noreferrer">
         <span>{source.label}</span><ArrowUpRight size={20} aria-hidden="true"/>

@@ -1,3 +1,5 @@
+import { oldSiteRedirects } from "./legacy-site-migration";
+
 /**
  * IA 2.0 URL contract. Reserved paths are not published until their App Router
  * pages, content and export checks exist. Keep canonical URL policy separate
@@ -40,6 +42,7 @@ export function projectPath(slug: string) {
 
 /** Exact legacy aliases; corresponding targets are verified after export. */
 export const legacyRedirects = {
+  ...oldSiteRedirects,
   "/specialisms": iaRoutes.services,
   "/specialisms/creatives": servicePath("creative-production"),
   "/specialisms/marketing": servicePath("marketing"),
