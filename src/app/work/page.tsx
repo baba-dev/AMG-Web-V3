@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { WorkGallery } from "@/components/work-gallery";
 import { WorkProcess } from "@/components/work-process";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { WorkHero } from "@/components/work-hero";
-import { WorkTicker } from "@/components/work-ticker";
+import { WorkTrust, WorkEvidence, WorkTechnology } from "@/components/work-proof";
 import { WorkManifesto } from "@/components/work-manifesto";
 import { WorkMotion } from "@/components/work-motion";
 import "@/components/aiwa-polish.css";
@@ -31,8 +30,7 @@ export default function WorkDirectory() {
       <div className="work-progress" aria-hidden="true" data-work-progress />
       <main id="main-content">
         <WorkHero />
-        <WorkTicker />
-        <WorkManifesto />
+        <WorkTrust />
         <section className="work-page__paper" aria-labelledby="work-index-title" id="work-index">
           <div className="work-page__index-header work-page__gutter" data-work-reveal>
             <div>
@@ -43,10 +41,9 @@ export default function WorkDirectory() {
           </div>
           <WorkGallery />
         </section>
-        <section className="work-page__tech-callout work-page__gutter" aria-labelledby="work-tech-title" data-work-reveal>
-          <div><span className="work-page__eyebrow">DEVELOPMENT / PRODUCTS / SYSTEMS</span><h2 id="work-tech-title">Beautifully<br/><em>engineered.</em></h2></div>
-          <div><p>Explore responsive websites, AI products, business software and the technology behind them.</p><Link className="work-page__contact-link" href="/work/technology">TECHNOLOGY PORTFOLIO <ArrowUpRight size={23} aria-hidden="true"/></Link></div>
-        </section>
+        <WorkEvidence />
+        <WorkManifesto />
+        <WorkTechnology />
         <WorkProcess />
         <section className="work-page__outro work-page__gutter" aria-labelledby="work-outro-title" data-work-reveal>
           <div className="work-ink work-ink--outro" aria-hidden="true"><InkCalligraphy word="oman" variant="background"/></div>

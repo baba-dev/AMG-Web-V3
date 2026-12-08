@@ -84,14 +84,8 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
   .work-ink--outro { bottom:auto; top:24px; width:56vw; }
 }
 
-/* Approach step icons: a coloured badge that pops in, then floats */
-.work-process__icon { display:inline-grid; place-items:center; width:42px; height:42px; margin-right:12px; vertical-align:middle; font-style:normal; background:var(--work-accent); color:var(--work-active-ink); }
+/* Process icons are static, not perpetual decorative badges. */
+.work-process__icon { display:inline-grid; place-items:center; vertical-align:middle; font-style:normal; }
 .work-process__bottom li strong { display:flex; align-items:center; }
-@media(prefers-reduced-motion:no-preference){
-  html :is(.work-page)[data-motion="on"] .work-process__bottom li[data-revealed="true"] .work-process__icon { animation:work-icon-pop .7s cubic-bezier(.34,1.56,.64,1) both, work-icon-float 4.5s 1s ease-in-out infinite; }
-  .work-process__bottom li:hover .work-process__icon { rotate:-8deg; transition:rotate .4s cubic-bezier(.22,1,.36,1); }
-}
-@keyframes work-icon-pop { from { transform:scale(.4) rotate(-20deg); opacity:0; } to { transform:none; opacity:1; } }
-@keyframes work-icon-float { 50% { transform:translateY(-5px); } }
 
 

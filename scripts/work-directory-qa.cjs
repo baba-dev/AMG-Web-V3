@@ -287,6 +287,40 @@ async function geometry(page){return page.evaluate(()=>{
         await page.screenshot({path:folder+"/w0-"+theme+"-"+width+"-work-hero.png"});
         await page.locator("#work-index").scrollIntoViewIfNeeded();
         await page.screenshot({path:folder+"/w0-"+theme+"-"+width+"-work-index.png"});
+        // W4: public trust/evidence and own-product media remain legible and
+        // interactive in both themes, including at 320px.
+        const trust=page.locator(".work-trust");
+        assert.equal(await trust.locator('a[href="/work/clients"]').count(),1);
+        assert.equal(await trust.locator(".work-trust__names a").count(),5);
+        assert.equal(await trust.locator("img").count(),0,"directory-only marks must not leak into Work");
+        assert.equal(await page.locator(".work-page .work-ticker").count(),0);
+        const evidence=page.locator(".work-evidence");
+        assert.equal(await evidence.locator("[data-work-evidence]").count(),2);
+        assert.match(await evidence.locator('[data-work-evidence="mymo-express"]').innerText(),/3,000[\s\S]*30 days/i);
+        assert.match(await evidence.locator('[data-work-evidence="casabella-oman"]').innerText(),/105K[\s\S]*seven days/i);
+        assert.match(await evidence.locator(".work-evidence__source").innerText(),/historical reported/i);
+        assert.equal(await evidence.locator('a[href="/work/case-studies"]').count(),1);
+        assert.equal(await page.locator(".work-capabilities__list li").count(),3);
+        const technology=page.locator(".work-page__tech-callout");
+        assert.equal(await technology.locator('a[href="/work/technology"]').count(),1);
+        assert.equal(await technology.locator('a[href="/work/technology/aiwa-creators"]').count(),2);
+        await technology.scrollIntoViewIfNeeded();
+        const images=await technology.locator("img").evaluateAll(async nodes=>Promise.all(nodes.map(async node=>{
+          node.loading="eager"; await node.decode(); return {src:node.currentSrc,width:node.naturalWidth};
+        })));
+        assert.equal(images.length,2);
+        assert(images.every(img=>img.width>0&&img.src.includes("/media/technology/aiwa-creators/")),JSON.stringify(images));
+        assert.equal(await page.locator(".work-process__output").count(),3);
+        for(const section of [trust,evidence,page.locator(".work-capabilities"),technology,page.locator(".work-process")]){
+          assert(await section.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            return r.left>=-1&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+2;
+          }),theme+" "+width+": W4 section overflow");
+        }
+        await page.screenshot({path:folder+"/w4-"+theme+"-"+width+"-technology.png"});
+        await evidence.scrollIntoViewIfNeeded();
+        await page.screenshot({path:folder+"/w4-"+theme+"-"+width+"-evidence.png"});
+
       }finally{await context.close();}
     }
   }
