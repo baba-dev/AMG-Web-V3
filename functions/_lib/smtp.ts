@@ -2,7 +2,7 @@ import type { MailMessage } from "./mail";
 export type SmtpSocket = { readable: ReadableStream<Uint8Array>; writable: WritableStream<Uint8Array>; close(): Promise<void>; closed: Promise<void> };
 const encoder = new TextEncoder();
 export function mailbox(s: string): boolean {
-  return s.length <= 254 && /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s) && s.split("@")[0].length <= 64;
+  return !/[\x00-\x20\x7f]/.test(s) && s.length <= 254 && /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s) && s.split("@")[0].length <= 64;
 }
 function b64(s: string): string {
   const bytes = encoder.encode(s);
@@ -13,7 +13,7 @@ function b64(s: string): string {
 const fold = (s: string) => b64(s).match(/.{1,76}/g)?.join("\r\n") ?? "";
 export function mime(from: string, m: MailMessage): string {
   if (![from,m.to,...(m.replyTo ? [m.replyTo] : [])].every(mailbox)) throw new Error("email_address");
-  if (!m.subject || /[\r\n]/.test(m.subject) || encoder.encode(m.subject).length > 200) throw new Error("email_subject");
+  if (!m.subject || /[\x00-\x1f\x7f]/.test(m.subject) || encoder.encode(m.subject).length > 200) throw new Error("email_subject");
   if (encoder.encode(m.text).length + encoder.encode(m.html).length > 250000) throw new Error("email_size");
   const id = m.id ?? crypto.randomUUID();
   if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new Error("email_id");

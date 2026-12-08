@@ -2,6 +2,9 @@
 
 The site remains a Next.js static export on Pages. The existing shop mail seam now uses authenticated implicit TLS to aiwamail.com:465. No changes to MX, DNS, WordPress or Paymob launch gates are required.
 
+## Provisioning record (2026-12-08)
+Production and preview D1 databases are created, migrated and bound as EMAIL_DB. Separate Turnstile widgets are configured. Production retry Worker aiwa-v3-email-retry is deployed with a one-minute cron and shared secret; ENABLED=false. All Pages sending flags remain false. Remaining owner inputs: dedicated SMTP mailbox/password, approved destination addresses, preview test recipient. Confirm with dashboard before enabling.
+
 ## Provision
 1. In MIAB create a dedicated non-admin mailbox website@aiwamediagroup.com. Confirm SMTP AUTH PLAIN over TLS, DNS-only hostname, trusted certificate, authorized sender, SPF/DKIM/DMARC.
 2. Apply migrations/0002_enquiry_mail.sql to the dedicated EMAIL_DB binding separately in preview and production. Never use production data in preview.
@@ -15,9 +18,9 @@ The site remains a Next.js static export on Pages. The existing shop mail seam n
 - Test both shop messages on a signed test payment, retry after a failed send, replay, and preserve shop launch gates.
 - Verify pending rows drain on schedule, alert on exhausted jobs, and document manual recovery. SMTP cannot guarantee exactly-once across a crash between remote acceptance and D1 commit; stable Message-ID helps reconciliation but is not a deduplication guarantee.
 - Verify contact form keyboard, mobile, both themes, fallback mailto, and production CSP. Booking now supports online meeting requests with server-validated agent and slot, retaining mailto fallback; never represents the appointment as confirmed.
-- Check privacy retention and approval before activation. Successful enquiry payload is cleared immediately; metadata purged after 30 days by retry drain. Failed payloads require operator review and deletion under the approved policy.
+- Check privacy retention and approval before activation. Successful enquiry payload is cleared immediately; metadata purged after 30 days by retry drain. Exhausted payloads are cleared after 30 days; operators must review and reconcile within that window.
 - Production EMAIL_ENABLED=true and individual feature flags true only after owner approves addresses, live acceptance and scheduler. Remove EMAIL_TEST_TO only in production. Roll back by setting EMAIL_ENABLED=false; do not drop the queue tables.
 
 ## Recovery
 Inspect counts without printing payloads: SELECT team_sent,customer_sent,attempts,COUNT(*) FROM enquiry_mail GROUP BY 1,2,3;
-After investigating exhausted records, reset attempts and next_attempt for the specific reference only if the unsent message has not already arrived. SMTP logs contain status categories, not credentials or message bodies.
+After investigating exhausted records, reset attempts and next_attempt for the specific reference only if the payload remains present and the unsent message has not already arrived. SMTP logs contain status categories, not credentials or message bodies.

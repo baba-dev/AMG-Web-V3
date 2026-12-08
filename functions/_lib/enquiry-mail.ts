@@ -1,7 +1,7 @@
 import { bookingAgents, nextWorkingDays, slotsFor, topics } from "../../src/lib/booking";
 import type { Env } from "./types";
 import { mailbox } from "./smtp";
-import { sendMail, type SendMail } from "./mail";
+import { sendMail, mailReady, type SendMail } from "./mail";
 import { escapeHtml, shell } from "./mail-templates";
 
 const kinds = ["project","general","collaboration","careers","product","booking"] as const;
@@ -57,9 +57,9 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
     await db.prepare("UPDATE enquiry_mail SET lease_until=0 WHERE id=? AND lease_until=?").bind(id,lease).run();
   }
 }
-export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof fetch;mail?:SendMail}={}):Promise<Response> {
+export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof fetch}={}):Promise<Response> {
   const db=env.EMAIL_DB;
-  if (env.EMAIL_ENABLED!=="true" || !env.TURNSTILE_SECRET_KEY || !db) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
+  if (!mailReady(env) || !env.TURNSTILE_SECRET_KEY || !db) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   const origin=env.SITE_ORIGIN?.replace(/\/+$/,"");
   if (!origin || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin) return json({error:"Forbidden"},403);
   if (!/^application\/json(?:;|$)/i.test(req.headers.get("content-type")??"")) return json({error:"Unsupported content type"},415);
@@ -81,8 +81,13 @@ export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof 
     const existing=await db.prepare("SELECT * FROM enquiry_mail WHERE id=?").bind(id).first<Row>();
     if(existing && existing.fingerprint!==fingerprint)return json({error:"Reference conflict"},409);
     if(!existing){
-      const rate=await db.prepare("INSERT INTO enquiry_rate(rate_key,hits,created_at) VALUES(?,1,?) ON CONFLICT(rate_key) DO UPDATE SET hits=hits+1 WHERE hits<5").bind(rateKey,now).run();
-      if(rate.meta?.changes!==1)return json({error:"Too many enquiries. Try again later."},429);
+      // Global budget limits distributed abuse; per-recipient budget prevents mail bombing.
+      const globalKey=await hash("global|"+Math.floor(now/3600000));
+      const recipientKey=await hash(env.TURNSTILE_SECRET_KEY+"|recipient|"+e.email.toLowerCase()+"|"+Math.floor(now/86400000));
+      for(const [key,limit] of [[rateKey,5],[recipientKey,3],[globalKey,100]] as const){
+        const rate=await db.prepare("INSERT INTO enquiry_rate(rate_key,hits,created_at) VALUES(?,1,?) ON CONFLICT(rate_key) DO UPDATE SET hits=hits+1 WHERE hits<?").bind(key,now,limit).run();
+        if(rate.meta?.changes!==1)return json({error:"Too many enquiries. Try again later."},429);
+      }
       await db.prepare("INSERT OR IGNORE INTO enquiry_mail(id,fingerprint,rate_key,created_at,payload) VALUES(?,?,?,?,?)").bind(id,fingerprint,rateKey,now,JSON.stringify(e)).run();
       const stored=await db.prepare("SELECT fingerprint FROM enquiry_mail WHERE id=?").bind(id).first<{fingerprint:string}>();
       if(stored?.fingerprint!==fingerprint)return json({error:"Reference conflict"},409);
