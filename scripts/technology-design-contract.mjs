@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const css = readFileSync('src/app/work/technology/technology.css','utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+const css = readFileSync('src/components/technology/technology.css','utf8').replace(/\/\*[\s\S]*?\*\//g,'');
 const aliases = {
   '--tech-paper':'--aiwa-paper','--tech-raised':'--aiwa-paper-raised',
   '--tech-ink':'--aiwa-paper-ink','--tech-muted':'--aiwa-paper-muted',

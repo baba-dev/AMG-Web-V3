@@ -21,8 +21,8 @@ async function open(browser,{width=1440,height=900,scheme="dark",reduced=false,t
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.clock.install({time:new Date(time)});
- const response=await page.goto(origin+"/book/",{waitUntil:"domcontentloaded",timeout:45000});
- assert.equal(response?.status(),200,"/book/ failed to load");
+ const response=await page.goto(origin+"/contact/book",{waitUntil:"domcontentloaded",timeout:45000});
+ assert.equal(response?.status(),200,"/contact/book/ failed to load");
  await page.evaluate(()=>document.fonts.ready);
  await setTheme(page,scheme);
  await page.waitForSelector("#booking[data-ready='true']",{timeout:15000});
@@ -327,8 +327,8 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
    if(skip(4))break s4;
    {
     const {context,page}=await open(browser);
-    assert.equal(await page.locator("#aiwa-mega-panel-start a[href='/book']").count(),1,"menu item points to /book");
-    assert.equal(await page.locator(".aiwa-footer a[href='/book']").count(),1,"footer links to /book");
+    assert.equal(await page.locator("#aiwa-mega-panel-start a[href='/contact/book']").count(),1,"menu item points to /contact/book");
+    assert.equal(await page.locator(".aiwa-footer a[href='/contact/book']").count(),1,"footer links to /contact/book");
     assert.equal(await page.locator("a[href^='mailto:'][href*='Meeting%20request']").count(),0,"no leftover meeting mailto link");
     await context.close();
    }
@@ -338,9 +338,9 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     await page.goto(origin+"/contact/",{waitUntil:"domcontentloaded"});
     const link=page.locator(".contact-intro__secondary");
     assert.equal(await link.count(),1,"contact page links to the booking page");
-    assert.equal(await link.getAttribute("href"),"/book");
+    assert.equal(await link.getAttribute("href"),"/contact/book");
     assert.ok((await link.boundingBox()).height>=44,"44px target");
-    await page.goto(origin+"/privacy/",{waitUntil:"domcontentloaded"});
+    await page.goto(origin+"/legal/privacy",{waitUntil:"domcontentloaded"});
     assert.match(await page.locator(".aiwa-legal").innerText(),/BOOKING A MEETING/i);
     assert.match(await page.locator(".aiwa-legal").innerText(),/nothing is sent until you press send/i);
     await context.close();
@@ -444,7 +444,7 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     const p2=await stale.newPage();
     await p2.addInitScript(()=>{sessionStorage.setItem("aiwa-booking-v1",JSON.stringify({agent:"imaad",dayIso:"2026-12-04",time:"09:00"}));});
     await p2.clock.install({time:new Date(SUNDAY)});
-    await p2.goto(origin+"/book/");await p2.waitForSelector("#booking[data-ready='true']");
+    await p2.goto(origin+"/contact/book");await p2.waitForSelector("#booking[data-ready='true']");
     assert.equal(await p2.locator("input[name='bk-agent']:checked").getAttribute("value"),"imaad","agent restored");
     await next(p2);
     assert.equal(await p2.locator("input[name='bk-day']:checked").count(),0,"a past saved day is ignored");
@@ -453,7 +453,7 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     const p3=await good.newPage();
     await p3.addInitScript(()=>{sessionStorage.setItem("aiwa-booking-v1",JSON.stringify({agent:"mehmoud",dayIso:"2026-12-08",time:"11:00"}));});
     await p3.clock.install({time:new Date(SUNDAY)});
-    await p3.goto(origin+"/book/");await p3.waitForSelector("#booking[data-ready='true']");
+    await p3.goto(origin+"/contact/book");await p3.waitForSelector("#booking[data-ready='true']");
     await next(p3);
     assert.equal(await p3.locator("input[name='bk-day']:checked").getAttribute("value"),"2026-12-08","a valid saved day is restored");
     await good.close();
