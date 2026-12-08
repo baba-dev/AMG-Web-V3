@@ -35,4 +35,60 @@ const bad = [
   Array.from({ length: 21 }, (_, n) => ({ id: "id" + n, qty: 1 })),
 ];
 for (const b of bad) { const r = priceBasket(b); assert.equal(r.ok, false, JSON.stringify(b)); assert.ok(r.error); }
+
+// ---- Paymob ----
+const { createHmac } = await import("node:crypto");
+const { createIntention, verifyCallbackHmac, parseCallback, paymobHmacString } = await import("../functions/_lib/paymob.ts");
+const hmacSecret = "test-hmac-secret";
+const cb = {
+  type: "TRANSACTION",
+  obj: {
+    id: 217503754, pending: false, amount_cents: 12500, success: true, is_auth: false, is_capture: false,
+    is_standalone_payment: true, is_voided: false, is_refunded: false, is_3d_secure: true, integration_id: 4001,
+    has_parent_transaction: false, created_at: "2026-12-08T11:33:44.592345", currency: "OMR", error_occured: false,
+    owner: 2346, order: { id: 9876, merchant_order_id: "AIWA-ABCDEFGHIJ" },
+    source_data: { pan: "2346", sub_type: "MasterCard", type: "card" },
+  },
+};
+// Independent fixture: built by hand in the documented order, not via the code under test.
+const manual = "12500" + "2026-12-08T11:33:44.592345" + "OMR" + "false" + "false" + "217503754" + "4001" + "true" + "false" + "false" + "false" + "true" + "false" + "9876" + "2346" + "false" + "2346" + "MasterCard" + "card" + "true";
+assert.equal(paymobHmacString(cb), manual);
+const good = createHmac("sha512", hmacSecret).update(manual).digest("hex");
+const henv = { PAYMOB_HMAC_SECRET: hmacSecret };
+assert.equal(await verifyCallbackHmac(henv, cb, good), true);
+assert.equal(await verifyCallbackHmac(henv, cb, good.toUpperCase()), true);
+assert.equal(await verifyCallbackHmac(henv, cb, good.slice(0, -1) + (good.endsWith("0") ? "1" : "0")), false);
+assert.equal(await verifyCallbackHmac(henv, cb, ""), false);
+assert.equal(await verifyCallbackHmac(henv, cb, "abc"), false);
+assert.equal(await verifyCallbackHmac(henv, null, good), false);
+const tampered = structuredClone(cb); tampered.obj.amount_cents = 100;
+assert.equal(await verifyCallbackHmac(henv, tampered, good), false);
+assert.deepEqual(parseCallback(cb), { orderRef: "AIWA-ABCDEFGHIJ", success: true, amountBaisa: 12500, currency: "OMR", paymobTxnId: "217503754" });
+assert.equal(parseCallback({ obj: { ...cb.obj, success: false } }).success, false);
+assert.equal(parseCallback({ obj: { ...cb.obj, pending: true } }).success, false);
+assert.equal(parseCallback({ obj: { ...cb.obj, is_refunded: true } }).success, false);
+for (const m of [null, {}, { obj: null }, { obj: { order: {} } }, "x"]) assert.equal(parseCallback(m), null);
+
+const penv = { PAYMOB_SECRET_KEY: "sk_test_SECRET", PAYMOB_PUBLIC_KEY: "pk_test_PUB", PAYMOB_HMAC_SECRET: hmacSecret, PAYMOB_INTEGRATION_IDS: "4001, 4002", SITE_ORIGIN: "https://aiwamediagroup.example", DB: null };
+const priced = priceBasket([{ id: "credits-100", qty: 2 }, { id: "email-domain-setup", qty: 1 }]);
+let seen;
+const fakeFetch = async (url, init) => { seen = { url, init, body: JSON.parse(init.body) }; return new Response(JSON.stringify({ client_secret: "cs_abc", id: "int_1" }), { status: 201 }); };
+const out = await createIntention(penv, { orderRef: "AIWA-ABCDEFGHIJ", totalBaisa: priced.totalBaisa, items: priced.lines, customer: { name: "Sara Al Balushi", email: "s@example.com", phone: "+96890000000" }, fetchImpl: fakeFetch });
+assert.equal(out.checkoutUrl, "https://oman.paymob.com/unifiedcheckout/?publicKey=pk_test_PUB&clientSecret=cs_abc");
+assert.equal(out.paymobIntentionId, "int_1");
+assert.equal(seen.url, "https://oman.paymob.com/v1/intention/");
+assert.equal(seen.init.method, "POST");
+assert.equal(seen.init.headers.Authorization, "Token sk_test_SECRET");
+assert.equal(seen.body.amount, priced.totalBaisa);
+assert.equal(seen.body.currency, "OMR");
+assert.deepEqual(seen.body.payment_methods, [4001, 4002]);
+assert.equal(seen.body.special_reference, "AIWA-ABCDEFGHIJ");
+assert.equal(seen.body.items.reduce((n, i) => n + i.amount, 0), seen.body.amount);
+assert.equal(seen.body.billing_data.first_name, "Sara");
+assert.equal(seen.body.billing_data.last_name, "Al Balushi");
+assert.equal(seen.body.notification_url, "https://aiwamediagroup.example/api/paymob-webhook");
+assert.equal(seen.body.redirection_url, "https://aiwamediagroup.example/shop/thanks?ref=AIWA-ABCDEFGHIJ");
+await assert.rejects(() => createIntention(penv, { orderRef: "X", totalBaisa: 1000, items: priced.lines, customer: { name: "Single", email: "s@example.com", phone: "123456" }, fetchImpl: async () => new Response("denied sk_test_SECRET", { status: 401 }) }), e => !String(e.message).includes("sk_test_SECRET") && /Paymob/.test(e.message));
+await assert.rejects(() => createIntention(penv, { orderRef: "X", totalBaisa: 1000, items: priced.lines, customer: { name: "Single", email: "s@example.com", phone: "123456" }, fetchImpl: async () => new Response(JSON.stringify({}), { status: 201 }) }), /Paymob/);
+
 console.log("SHOP_DATA_PASS");
