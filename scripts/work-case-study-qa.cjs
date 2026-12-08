@@ -71,7 +71,12 @@ const measure=async page=>page.evaluate(()=>{
       check(/conceptual|editorial|original/i.test(note),project.slug+": art disclosure missing");
       assert.equal(await page.locator(".case-evidence").count(),index<2?1:0,
         project.slug+": archive evidence visibility");
-      const media=await page.locator("img[data-media-id]").evaluateAll(images=>images.map(image=>({
+      const mediaNodes=page.locator("img[data-media-id]");
+      for(const image of await mediaNodes.all()){
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(node=>node.decode());
+      }
+      const media=await mediaNodes.evaluateAll(images=>images.map(image=>({
         complete:image.complete,naturalWidth:image.naturalWidth,alt:image.alt,
         provenance:image.dataset.mediaProvenance,srcset:image.getAttribute("srcset"),
       })));
