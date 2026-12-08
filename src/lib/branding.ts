@@ -25,7 +25,7 @@ export const brandingContent: BrandingContent = {
   heroHeadline: ["IDENTITY", "WITH INTENT."],
   lead: "Distinctive visual identities and consistent brand expression.",
   idea: {
-    kicker: "01 / THE IDEA",
+    kicker: "THE IDEA",
     title: "A brand is a promise kept everywhere.",
     body: [
       "Identity is more than a logo. It is the shared look, voice and system that keeps a business recognizable wherever people meet it.",
@@ -41,7 +41,7 @@ export const brandingContent: BrandingContent = {
   },
   cases: [
     {
-      id: "casabella", kicker: "02 / CASABELLA", title: "A recognizable retail world.",
+      id: "casabella", kicker: "CASABELLA", title: "A recognizable retail world.",
       body: "Casabella is presented in Aiwa's portfolio as a wholesale and retail business. Aiwa's documented branding work gave it a cohesive identity: related brand materials under one visual language.",
       image: {
         src: "/media/archive/casabella-discount.webp", width: 1080, height: 1080,
@@ -57,7 +57,7 @@ export const brandingContent: BrandingContent = {
       href: "/work/casabella-oman",
     },
     {
-      id: "mymo", kicker: "03 / MYMO", title: "One identity. Many touchpoints.",
+      id: "mymo", kicker: "MYMO", title: "One identity. Many touchpoints.",
       body: "Aiwa's documented involvement with MYMO covers brand guidelines and a wider communications mix, not just a standalone logo: identity guidance for consistent use across channels.",
       image: {
         src: "/media/archive/mymo-coffee.webp", width: 1080, height: 1080,

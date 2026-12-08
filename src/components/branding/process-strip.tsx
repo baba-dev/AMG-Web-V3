@@ -11,7 +11,7 @@ const panels = [
 export function ProcessStrip({ steps }: { steps: BrandingContent["process"] }) {
   return (
     <section id="process" className="br-process spec-pad" aria-labelledby="process-heading">
-      <span className="spec-kicker">04 / THE PROCESS</span>
+      <span className="spec-kicker">THE PROCESS</span>
       <div className="br-process__head">
         <h2 id="process-heading">Understand. Connect. Adapt.</h2>
         <MotionControl targetId="process-loops" />
