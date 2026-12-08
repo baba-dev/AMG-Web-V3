@@ -3,6 +3,15 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
+const canonicalOrigin=process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com";
+const apexOrigin="https://aiwamediagroup.com";
+const archiveOrigin=process.env.AIWA_LEGACY_ARCHIVE_ORIGIN;
+const legacySourceHost=canonicalOrigin===apexOrigin
+  ? new URL(archiveOrigin||"https://not-configured.invalid").hostname
+  : new URL(apexOrigin).hostname;
+// An apex publication must never cite itself as historical evidence.
+if(canonicalOrigin===apexOrigin&&archiveOrigin!=="https://legacy.aiwamediagroup.com")
+ throw new Error("Apex case-study browser QA needs the verified, configured legacy evidence archive");
 const out="test-artifacts/work-case-studies";
 const viewports=[[1920,1080],[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
 const projects=[
@@ -64,7 +73,7 @@ const measure=async page=>page.evaluate(()=>{
         target:x.target,rel:x.rel,
       })));
       check(links.every(x=>x.protocol==="https:" &&
-        ["aiwamediagroup.com","aquapetrochemicals.com"].includes(x.hostname) &&
+        [legacySourceHost,"aquapetrochemicals.com"].includes(x.hostname) &&
         x.target==="_blank" && x.rel.includes("noopener")),
         project.slug+": invalid source link");
       const note=await page.locator("#case-media-description").innerText();
@@ -122,13 +131,13 @@ const measure=async page=>page.evaluate(()=>{
       assert.equal(pages.length,1,project.slug+": expected exactly one WebPage schema");
       const schema=pages[0];
       check(schema.name.includes(project.client),project.slug+": schema lacks client");
-      const projectUrl="https://next.aiwamediagroup.com/work/"+project.slug;
+      const projectUrl=canonicalOrigin+"/work/"+project.slug;
       assert.equal(schema.url,projectUrl,project.slug+": schema URL");
       const breadcrumbs=structuredData.filter(item=>item["@type"]==="BreadcrumbList");
       assert.equal(breadcrumbs.length,1,project.slug+": expected exactly one BreadcrumbList");
       assert.deepEqual(breadcrumbs[0].itemListElement,[
-        {"@type":"ListItem",position:1,name:"Home",item:"https://next.aiwamediagroup.com/"},
-        {"@type":"ListItem",position:2,name:"Work",item:"https://next.aiwamediagroup.com/work"},
+        {"@type":"ListItem",position:1,name:"Home",item:canonicalOrigin+"/"},
+        {"@type":"ListItem",position:2,name:"Work",item:canonicalOrigin+"/work"},
         {"@type":"ListItem",position:3,name:project.client,item:projectUrl},
       ],project.slug+": breadcrumb structure and destinations");
       if(project.status==="limited"){
