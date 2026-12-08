@@ -29,6 +29,13 @@ export function pageMetadata(path: string, metadata: Metadata): Metadata {
   return {
     ...metadata,
     alternates: { ...metadata.alternates, canonical: url },
+    twitter: {
+      card: "summary_large_image", site: "@aiwamediagroup",
+      ...(typeof metadata.title === "string" ? { title: metadata.title } : {}),
+      ...(metadata.description ? { description: metadata.description } : {}),
+      images: [siteUrl("/branding/aiwa-logo.webp")],
+      ...metadata.twitter,
+    },
     openGraph: {
       ...(typeof metadata.title === "string" ? { title: metadata.title } : {}),
       ...(metadata.description ? { description: metadata.description } : {}),

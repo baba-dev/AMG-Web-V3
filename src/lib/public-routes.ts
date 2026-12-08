@@ -6,7 +6,7 @@ import { getEditorialStory } from "./work/case-studies";
 const staticRoutes = [
   r.home, r.services, r.work, r.caseStudies, r.portfolio, portfolioPath("development"),
   r.products, r.saas, r.about, r.clients, r.testimonials, r.contact, r.book, r.office,
-  r.resources, r.downloads, r.legal, r.privacy, r.terms,
+  r.resources, r.downloads, r.sitemap, r.legal, r.privacy, r.terms,
 ] as const;
 export const publishedRoutes = [
   ...staticRoutes.map(path => ({ path, index: true })),

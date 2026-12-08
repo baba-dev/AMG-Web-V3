@@ -6,18 +6,8 @@ import "@/styles/typography.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AiwaRouteTransition } from "@/components/aiwa-route-transition";
 import { AiwaGlobalEnding } from "@/components/aiwa-global-ending";
-import { aiwaProfileIdentityUrls, salesEmail } from "@/lib/aiwa-presence";
+import { organizationSchema as aiwaOrganization } from "@/lib/organization-schema";
 
-const aiwaOrganization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Aiwa Media Group",
-  url: siteUrl("/"),
-  logo: siteUrl("/branding/aiwa-logo.webp"),
-  email: salesEmail,
-  sameAs: aiwaProfileIdentityUrls,
-  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: salesEmail },
-};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
