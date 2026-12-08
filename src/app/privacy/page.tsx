@@ -1,13 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import "@/components/aiwa-polish.css";
 import "../legal.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/privacy", {
   title: "Website Privacy Notes | Aiwa Media Group",
   description: "Aiwa Media Group's current website-specific privacy and external service notes.",
-};
+});
 
 export default function PrivacyNotes() {
   return (

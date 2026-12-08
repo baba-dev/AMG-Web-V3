@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
@@ -13,16 +14,16 @@ const officeMapQuery = encodeURIComponent("HGRW+VMV, 3711 Way, Muscat, Oman");
 const officeMapEmbed = "https://www.google.com/maps?q=" + officeMapQuery + "&z=17&output=embed";
 const officeMapDirections = "https://www.google.com/maps/dir/?api=1&destination=" + officeMapQuery;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/contact", {
   title: "Contact Aiwa | Let's Make Some Noise | Aiwa Media Group",
   description: "Start a project, collaborate or visit Aiwa Media Group in Muscat, Oman. Reach our team for creative, digital, production and technology enquiries.",
-  alternates: { canonical: "/contact" },
+
   openGraph: {
     title: "Say Hello — Aiwa Media Group",
     description: "Something to say? We'd love to hear it. Start a conversation with Aiwa Media Group in Muscat, Oman.",
     type: "website",
   },
-};
+});
 
 export default function AiwaContactPage() {
   return (

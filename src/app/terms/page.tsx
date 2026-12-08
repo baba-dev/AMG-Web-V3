@@ -1,13 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import "@/components/aiwa-polish.css";
 import "../legal.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/terms", {
   title: "Website Information & Terms | Aiwa Media Group",
   description: "General information about the Aiwa Media Group V3 portfolio site.",
-};
+});
 
 export default function SiteTerms() {
   return (

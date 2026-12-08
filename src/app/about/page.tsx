@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { AboutHero } from "@/components/about/about-hero";
@@ -13,10 +14,10 @@ import "@/components/about/about-story.css";
 import "./about-editorial.css";
 import "./about-finish.css";
 import { AboutMotion } from "@/components/about/about-motion";
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/about", {
  title:"About Aiwa Media Group | Beyond the Noise",
  description:"Meet the Muscat-based media group connecting creative production, marketing, events and digital technology.",
- alternates:{canonical:"/about/"},
+
  openGraph:{title:"Beyond the Noise — Aiwa Media Group",description:"Creative, digital and technology from Muscat, Oman."},
-};
+});
 export default function AboutPage(){return <div className="aiwa-site about-page"><AiwaInnerHeader/><main id="main-content"><AboutMotion/><AboutHero/><AboutIntroduction/><AboutManifesto/><AboutValues/><AboutCapabilities/><AboutCulture/><AboutClosing/></main></div>}
