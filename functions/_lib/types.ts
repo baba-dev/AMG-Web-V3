@@ -10,6 +10,9 @@ export interface D1Like { prepare(sql: string): D1PreparedLike }
 
 export type Env = {
   DB: D1Like;
+  EMAIL_DB?: D1Like;
+  EMAIL_ENQUIRY_ENABLED?: string;
+  EMAIL_BOOKING_ENABLED?: string;
   PAYMOB_SECRET_KEY: string;
   PAYMOB_PUBLIC_KEY: string;
   PAYMOB_HMAC_SECRET: string;

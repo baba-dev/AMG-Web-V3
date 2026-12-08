@@ -62,9 +62,9 @@ export async function deliverSmtp(open: () => SmtpSocket, config: {user:string; 
     await command("MAIL FROM:<"+config.from+">",[250]);
     await command("RCPT TO:<"+config.message.to+">",[250,251]);
     await command("DATA",[354]);
-    await command(data+"\r\n.",[250]);
+    await command(data+".",[250]);
     // Acceptance is authoritative; QUIT failure must not trigger another delivery.
   };
   try { await Promise.race([session(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error("smtp_timeout")),timeoutMs);})]); }
-  finally { clearTimeout(timer); void socket.close().catch(()=>{}); }
+  finally { clearTimeout(timer); void reader.cancel().catch(()=>{}); void writer.abort().catch(()=>{}); void socket.close().catch(()=>{}); }
 }
