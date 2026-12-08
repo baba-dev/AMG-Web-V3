@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 /**
- * Static export uses a build-time origin. Until production cutover is approved,
- * default to the current V3 host. Set AIWA_SITE_ORIGIN explicitly for production.
+ * Static export uses a build-time origin. The default is the V3 preview host
+ * for local builds; production must explicitly set AIWA_SITE_ORIGIN to the apex.
  * No runtime request/host dependence (Cloudflare Pages static output).
  */
 const configured = process.env.AIWA_SITE_ORIGIN || "https://next.aiwamediagroup.com";
