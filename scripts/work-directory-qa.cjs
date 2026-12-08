@@ -5,7 +5,14 @@ const {chromium}=require("playwright");
 const base=process.env.AIWA_TEST_URL||"http://127.0.0.1:4173";
 const folder="test-artifacts/work-directory";
 const viewports=[[1440,900],[1280,800],[1024,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
-const expected={all:6,brand:3,digital:2,production:1};
+const expected={all:6,brand:3,marketing:2,production:1,digital:2,featured:1};
+const expectedMembers={
+  brand:["mymo-express","casabella-oman","razmazaan"],
+  marketing:["mymo-express","casabella-oman"],
+  production:["aqua-petro"],
+  digital:["aqua-petro","vitamin-phones"],
+  featured:["best-genetco"]
+};
 const slugs=["mymo-express","casabella-oman","best-genetco","aqua-petro","razmazaan","vitamin-phones"];
 fs.mkdirSync(folder,{recursive:true});
 function check(value,message){assert.ok(value,message);}
@@ -38,7 +45,7 @@ async function geometry(page){return page.evaluate(()=>{
       const style=s=>getComputedStyle(document.querySelector(s));
       return {
         display:[".work-hero h1",".work-page__index-header h2",".work-gallery__client",".work-process h2",".work-page__outro h2"].map(s=>style(s).fontFamily),
-        body:[".work-hero__type p",".work-gallery__title"].map(s=>style(s).fontFamily),
+        body:[".work-hero__type p",".work-gallery__desc"].map(s=>style(s).fontFamily),
         ui:[".work-gallery__filters button",".work-page__contact-link"].map(s=>style(s).fontFamily),
         emphasis:style(".work-hero h1 em").fontFamily,
         italic:style(".work-hero h1 em").fontStyle,
@@ -92,12 +99,11 @@ async function geometry(page){return page.evaluate(()=>{
           return {left:r.left,right:r.right,top:r.top,height:r.height};
         })
       );
-      check(filters.length===4 && filters.every(r=>r.left>=0 && r.right<=width+1),
+      check(filters.length===6 && filters.every(r=>r.left>=0 && r.right<=width+1 && r.height>=44),
         width+": filter category clipped "+JSON.stringify(filters));
-      check(Math.abs(filters[0].top-filters[1].top)<=1 &&
-            Math.abs(filters[2].top-filters[3].top)<=1 &&
-            filters[2].top>filters[0].top,
-        width+": expected a stable two-row filter layout");
+      check([0,2,4].every(i=>Math.abs(filters[i].top-filters[i+1].top)<=1) &&
+            filters[2].top>filters[0].top && filters[4].top>filters[2].top,
+        width+": expected three complete two-column filter rows");
     }
     await page.locator('[data-filter-button="brand"]').click();
     assert.equal(await page.locator("[data-work-project]").count(),3,width+": list filter works");
@@ -113,17 +119,26 @@ async function geometry(page){return page.evaluate(()=>{
       window.scrollTo({top:Math.max(0,top),behavior:"instant"});
     });
     await page.screenshot({path:folder+"/"+width+"x"+height+"-list.png"});
+    // List media, descriptions and metadata must be present before hover.
+    const firstLink=page.locator(".work-gallery__link").first();
+    const inspectRow=()=>firstLink.evaluate(link=>{
+      const art=link.querySelector(".work-gallery__art");
+      const desc=link.querySelector(".work-gallery__desc");
+      const label=link.querySelector(".work-gallery__discipline");
+      const image=art.querySelector("img");
+      const a=art.getBoundingClientRect(), d=desc.getBoundingClientRect();
+      const visible=el=>{const c=getComputedStyle(el);return c.display!=="none"&&c.visibility==="visible"&&Number(c.opacity)>.9&&el.getBoundingClientRect().height>0;};
+      return {art:visible(art),desc:visible(desc),label:visible(label),overlap:a.right>d.left+1&&a.left<d.right-1&&a.bottom>d.top+1&&a.top<d.bottom-1,src:image.getAttribute("src")};
+    });
+    const resting=await inspectRow();
+    check(resting.art&&resting.desc&&resting.label&&!resting.overlap,width+": list resting content "+JSON.stringify(resting));
     if(width>=950){
-      const firstLink=page.locator(".work-gallery__link").first();
       await firstLink.hover();
-      const artRevealed=await firstLink.locator(".work-gallery__art").evaluate(el=>{
-        const css=getComputedStyle(el);
-        return css.visibility==="visible" && Number(css.opacity)>.85;
-      });
-      check(artRevealed,width+": mouse-hover image preview should reveal");
-      const disciplineOpacity=await firstLink.locator(".work-gallery__discipline")
-        .evaluate(el=>Number(getComputedStyle(el).opacity));
-      check(disciplineOpacity<=.1,width+": image preview must not obscure the discipline label");
+      const hover=await inspectRow();
+      check(hover.art&&hover.desc&&hover.label&&!hover.overlap,width+": hover must not obscure content "+JSON.stringify(hover));
+      await firstLink.focus();
+      const focus=await inspectRow();
+      check(focus.art&&focus.desc&&focus.label&&!focus.overlap,width+": keyboard focus must retain content "+JSON.stringify(focus));
       await page.screenshot({path:folder+"/"+width+"x"+height+"-list-hover.png"});
     }
     await page.goto(base+"/work",{waitUntil:"domcontentloaded"});
@@ -143,12 +158,21 @@ async function geometry(page){return page.evaluate(()=>{
        width+": filtered "+name+" count");
      assert.equal(await page.locator('[data-filter-button="'+name+'"]').getAttribute("aria-pressed"),"true",
        width+": filter not announced");
+     if(name!=="all") assert.deepEqual(await page.locator("[data-work-project]").evaluateAll(nodes=>nodes.map(n=>n.dataset.workProject)),expectedMembers[name],width+": exact capability membership "+name);
+     check(await page.locator(".work-gallery__desc").evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).display!=="none"&&n.getBoundingClientRect().height>0)),width+": grid summaries visible");
+     check((await geometry(page)).overflow<=2,width+": filtered grid overflow");
      const search=new URL(page.url()).searchParams.get("category");
      assert.equal(search,name==="all"?null:name,width+": filter URL mismatch");
     }
-    await page.goBack({waitUntil:"domcontentloaded"}).catch(()=>{});
-    await page.waitForTimeout(120);
-    // Explicitly restore all, no matter which browser history path was used.
+    await page.goBack({waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>document.querySelector("[data-work-gallery]").dataset.filter==="digital");
+    assert.deepEqual(await page.locator("[data-work-project]").evaluateAll(nodes=>nodes.map(n=>n.dataset.workProject)),expectedMembers.digital,width+": Back restores capability");
+    await page.goForward({waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>document.querySelector("[data-work-gallery]").dataset.filter==="featured");
+    await page.reload({waitUntil:"domcontentloaded"}); await settle(page);
+    assert.equal(await page.locator("[data-work-gallery]").getAttribute("data-filter"),"featured",width+": deep link reload");
+    assert.equal(await page.locator("[data-work-gallery]").getAttribute("data-view"),"grid",width+": deep link grid");
+    // Explicitly restore all.
     await page.locator('[data-filter-button="all"]').click();
     assert.equal(await page.locator("[data-work-project]").count(),6);
     const menu=page.locator(".aiwa-inner-header__menu");

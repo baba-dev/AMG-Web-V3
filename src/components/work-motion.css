@@ -1,4 +1,4 @@
-/* /work pizzazz: ticker, hero depth, staged reveals, row sweep. Motion is progressive. */
+/* Shared editorial motion: ticker, staged reveals, statements and process. */
 
 /* Ticker band */
 .work-ticker {
@@ -34,28 +34,6 @@
   html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-motion="on"] .work-process__bottom li[data-work-reveal][data-revealed="true"] { transform:none; }
 }
 
-/* Grid art unmasks as it arrives */
-@media(min-width:768px) and (prefers-reduced-motion:no-preference) {
-  .work-gallery[data-view="grid"] .work-gallery__list[data-enhanced="true"] .work-gallery__art {
-    transition:clip-path .9s cubic-bezier(.22,1,.36,1);
-  }
-  .work-gallery[data-view="grid"] .work-gallery__list[data-enhanced="true"] .work-gallery__item:not([data-entered="true"]) .work-gallery__art {
-    clip-path:inset(0 0 100% 0);
-  }
-  .work-gallery[data-view="grid"] .work-gallery__list[data-enhanced="true"] .work-gallery__item[data-entered="true"] .work-gallery__art { clip-path:inset(0); }
-}
-
-/* List row: an accent wash sweeps in from the left on hover/focus. */
-.work-gallery[data-view="list"] .work-gallery__link::after {
-  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--work-accent) 16%,transparent),transparent 72%);
-  transform:scaleX(0); transform-origin:left; opacity:0;
-  transition:transform .6s cubic-bezier(.22,1,.36,1), opacity .3s;
-}
-.work-gallery[data-view="list"] .work-gallery__link:is(:hover,:focus-visible)::after { transform:scaleX(1); opacity:1; }
-.work-gallery[data-view="list"] .work-gallery__number { transition:transform .45s cubic-bezier(.22,1,.36,1); }
-.work-gallery[data-view="list"] .work-gallery__link:is(:hover,:focus-visible) .work-gallery__number { transform:translateX(6px); }
-
 /* Closing CTA underline draws and arrow lifts. */
 .work-page__contact-link { position:relative; border-bottom-color:transparent; background:linear-gradient(currentColor,currentColor) left bottom/100% 1px no-repeat; transition:background-size .5s cubic-bezier(.22,1,.36,1); }
 .work-page__contact-link:hover { background-size:100% 3px; }
@@ -85,9 +63,6 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
 html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-process h2 { translate:calc((1 - var(--p,0)) * -5%) 0; }
 .work-process { overflow:clip; }
 
-/* Project descriptions: grid only, so list rows keep their rhythm */
-.work-gallery__desc { display:none; }
-.work-gallery[data-view="grid"] .work-gallery__desc { display:block; grid-column:1/-1; color:var(--work-muted); font:400 var(--type-body-size)/1.45 var(--aiwa-font-body); max-width:46ch; }
 @media(prefers-reduced-motion:reduce) {
   .work-page__outro h2 em { animation:none; }
 }
@@ -109,14 +84,6 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
   .work-ink--outro { bottom:auto; top:24px; width:56vw; }
 }
 
-/* Vibrant, per-project colour: row wash, number, card glow and tilt use each project's own accent */
-.work-gallery[data-view="list"] .work-gallery__link::after { background:linear-gradient(90deg,color-mix(in srgb,var(--project-accent,var(--work-accent)) 24%,transparent),transparent 72%); }
-.work-gallery[data-view="list"] .work-gallery__link::before { background:var(--project-accent,var(--work-accent)); }
-.work-gallery[data-view="list"] .work-gallery__link:is(:hover,:focus-visible) .work-gallery__number { color:var(--project-accent,var(--work-accent)); }
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .work-gallery[data-view="grid"] .work-gallery__art { transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s; }
-  .work-gallery[data-view="grid"] .work-gallery__link:is(:hover,:focus-visible) .work-gallery__art { box-shadow:0 34px 70px -30px color-mix(in srgb,var(--project-accent,var(--work-accent)) 80%,transparent); }
-}
 /* Approach step icons: a coloured badge that pops in, then floats */
 .work-process__icon { display:inline-grid; place-items:center; width:42px; height:42px; margin-right:12px; vertical-align:middle; font-style:normal; background:var(--work-accent); color:var(--work-active-ink); }
 .work-process__bottom li strong { display:flex; align-items:center; }
@@ -127,7 +94,4 @@ html :is(.work-page,.cd-page,.spec-detail,.saas-page)[data-scrub="on"] .work-pro
 @keyframes work-icon-pop { from { transform:scale(.4) rotate(-20deg); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes work-icon-float { 50% { transform:translateY(-5px); } }
 
-/* Text removed per owner: keep spacing tidy and the filter result count for assistive tech only */
-.work-gallery__sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-.work-gallery { position:relative; }
 
