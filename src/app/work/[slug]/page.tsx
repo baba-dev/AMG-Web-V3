@@ -6,6 +6,7 @@ import { WorkCaseStudyArticle } from "@/components/work-case-study-article";
 import { workProjects, getWorkProject } from "@/lib/work/projects";
 import { workVisuals } from "@/lib/work/directory";
 import { getEditorialStory } from "@/lib/work/case-studies";
+import { mediaForRole } from "@/lib/work/media";
 import "@/components/aiwa-polish.css";
 import "../work-directory.css";
 import "./project-page.css";
@@ -19,13 +20,15 @@ export async function generateMetadata({params}:ProjectProps):Promise<Metadata>{
  const project=getWorkProject(slug);
  const story=getEditorialStory(slug);
  if(!project || !story)return {title:"Project not found | Aiwa Media Group",robots:{index:false}};
+ const social=mediaForRole(project.media,"social-preview").variants.at(-1)!;
  return {
   title:project.client+" — "+story.hero.line1+" | Aiwa Media Group",
   description:story.context.slice(0,155),
   alternates:{canonical:"/work/"+project.slug},
   robots:story.confidence==="limited"?{index:false,follow:true}:undefined,
   twitter:{card:"summary_large_image",title:project.client+" | Aiwa Media Group",description:story.context.slice(0,155)},
-  openGraph:{title:project.client+" — Aiwa Media Group",description:story.context.slice(0,155),type:"article"},
+  openGraph:{title:project.client+" — Aiwa Media Group",description:story.context.slice(0,155),type:"article",
+    images:[{url:social.src,width:social.width,height:social.height,alt:mediaForRole(project.media,"social-preview").alt}]},
  };
 }
 
