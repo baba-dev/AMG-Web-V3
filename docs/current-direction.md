@@ -182,3 +182,10 @@ Owner decision (December 2026): sell Aiwa services, professional email accounts 
 - **Catalog:** `src/lib/shop/catalog.ts`, shared by UI and API; prices are integer baisa and always computed server-side. The seeded items and prices are PLACEHOLDERs until the owner supplies the real catalog.
 - **Email:** one `sendMail()` seam (`functions/_lib/mail.ts`); the owner's SMTP implementation replaces its body. Until then it throws unless `MAIL_STUB=log`.
 - **Open before launch:** sandbox verification of the Paymob Oman base URL, OMR minor-unit factor, checkout URL shape and callback HMAC delivery; real catalog and refund wording; SMTP; D1 binding and secrets in the Pages dashboard. Merge and deployment status must be verified separately.
+
+## Development portfolio hero (`/portfolio/development`)
+
+- The hero sits over an ogl "circuit field" (`src/components/technology/hero-field.tsx`, lazy-loaded by `hero-field-loader.tsx`): orthogonal traces and pads with travelling signal pulses and a pointer glow. Original shader art, ink colour read from the page token in both themes, no new dependency.
+- Fallback: a server-rendered CSS dot lattice (`.tech-hero__field`) stays until the first WebGL frame draws and remains when WebGL is unavailable or the context is lost. Reduced motion draws one still frame. The loop pauses offscreen and when the tab is hidden.
+- The right-hand copy sits on a soft paper halo for legibility. `scripts/technology-portfolio-qa.cjs` covers the mounted field, the no-WebGL fallback, reduced motion and headline legibility.
+- Open items: no real-device GPU measurement; the shared header is unchanged by design (global chrome is a single source of truth).
