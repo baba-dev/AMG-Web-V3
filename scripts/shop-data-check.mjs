@@ -292,4 +292,23 @@ async function seedOrder(env, total) {
   assert.equal((await handleOrderStatus(new Request("https://x.test/api/order-status"), env)).status, 404);
 }
 
+// ---- Basket helpers ----
+const { sanitizeBasket, addToBasket, setQty, removeLine, basketCount, basketTotalBaisa } = await import("../src/lib/shop/basket.ts");
+const s1 = sanitizeBasket([{ id: "gone", qty: 1 }, { id: "credits-100", qty: 2 }, { id: "credits-100", qty: 1 }, { id: "credits-500", qty: -4 }, null, { id: "credits-1000", qty: 1.5 }, { id: "email-domain-setup", qty: 99 }]);
+assert.deepEqual(s1.lines, [{ id: "credits-100", qty: 3 }, { id: "email-domain-setup", qty: 1 }]);
+assert.equal(s1.dropped, 4);
+assert.deepEqual(sanitizeBasket("junk"), { lines: [], dropped: 1 });
+assert.deepEqual(sanitizeBasket(null), { lines: [], dropped: 0 });
+let b = addToBasket([], "credits-100", 2);
+b = addToBasket(b, "credits-100");
+assert.deepEqual(b, [{ id: "credits-100", qty: 3 }]);
+assert.deepEqual(addToBasket(b, "nope"), b);
+assert.deepEqual(addToBasket([], "email-domain-setup", 5), [{ id: "email-domain-setup", qty: 1 }]);
+assert.deepEqual(setQty(b, "credits-100", 999), [{ id: "credits-100", qty: 20 }]);
+assert.deepEqual(setQty(b, "credits-100", 0), [{ id: "credits-100", qty: 1 }]);
+assert.deepEqual(setQty(b, "credits-100", NaN), b);
+assert.equal(basketCount(b), 3);
+assert.equal(basketTotalBaisa(b), 3 * getItem("credits-100").unitBaisa);
+assert.deepEqual(removeLine(b, "credits-100"), []);
+
 console.log("SHOP_DATA_PASS");
