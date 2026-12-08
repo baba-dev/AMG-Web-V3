@@ -62,3 +62,21 @@
   .shop-item { flex-direction: column; align-items: stretch; }
   .shop-add { width: 100%; }
 }
+
+/* checkout + result */
+.shop-checkout { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
+.shop-form h2 { margin: 0 0 20px; font: 400 var(--type-display-s)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); }
+.shop-field { margin-bottom: 20px; }
+.shop-field label { display: block; margin-bottom: 8px; font: 600 var(--type-meta-size)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.shop-field input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--aiwa-paper-rule-strong); border-radius: 8px; background: transparent; color: inherit; font: 400 16px/1.2 var(--type-body); }
+.shop-field input[aria-invalid="true"] { border-color: var(--aiwa-accent-warm); }
+.shop-field__hint { margin: 8px 0 0; color: var(--aiwa-paper-muted); font: 400 var(--type-meta-size)/var(--leading-body) var(--type-body); }
+.shop-field__error, .shop-form-error { margin: 8px 0 0; color: var(--aiwa-accent-warm); font: 600 var(--type-body-size)/var(--leading-body) var(--type-body); }
+.shop-submit { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 0 22px; border: 1px solid var(--aiwa-paper-ink); border-radius: 999px; cursor: pointer; font: 600 var(--type-ui-size)/1 var(--type-body); letter-spacing: var(--tracking-label); }
+.shop-submit:disabled { opacity: .6; cursor: progress; }
+.shop-form-wrap { padding-block: clamp(32px, 5vw, 80px); }
+.shop-empty { max-width: 52ch; margin: 0 0 16px; color: var(--aiwa-paper-muted); font: 400 var(--type-body-large)/var(--leading-body) var(--type-body); }
+.shop-result h2 { margin: 0 0 12px; font: 400 var(--type-display-m)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
+.shop-result__items { margin: 16px 0; padding: 0; list-style: none; font: 500 var(--type-ui-size)/1.6 var(--type-mono); }
+.shop-result .shop-basket__total { max-width: 420px; }
+@media (max-width: 899px) { .shop-checkout { grid-template-columns: minmax(0, 1fr); } }

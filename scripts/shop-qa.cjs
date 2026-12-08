@@ -71,6 +71,99 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
   assert.equal(await p2.locator(".shop-basket__line").count(),1,"stale lines dropped");
   assert.match(await p2.locator(".shop-notice").innerText(),/no longer available|removed/i,"notice shown");
   await ctx2.close();
+  // ---- Checkout (API mocked) ----
+  const seed=(ctx,lines)=>ctx.addInitScript(([k,v])=>{ if(!sessionStorage.getItem("seeded")){localStorage.setItem(k,v);sessionStorage.setItem("seeded","1");} },[KEY,JSON.stringify(lines)]);
+  const fillValid=async page=>{
+   await page.getByLabel("Full name",{exact:true}).fill("Sara Al Balushi");
+   await page.getByLabel("Email",{exact:true}).fill("sara@example.com");
+   await page.getByLabel("Phone",{exact:true}).fill("+968 9000 0000");
+   await page.getByLabel(/note for our team/i).fill("Please call after 5pm");
+  };
+  { // empty basket -> empty state, no form
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   const p=await c.newPage();
+   await p.goto(origin+"/shop/checkout/",{waitUntil:"load"});
+   await p.getByText(/basket is empty/i).waitFor();
+   assert.equal(await p.locator("form").count(),0,"no form when basket empty");
+   assert.equal(await p.locator('a[href="/shop"]').count()>=1,true,"link back to shop");
+   await c.close();
+  }
+  { // validation blocks submit; success sends only ids/qty; double click sends one request
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   await seed(c,[{id:"credits-100",qty:2},{id:"email-domain-setup",qty:1}]);
+   const p=await c.newPage();const requests=[];
+   await p.route("**/api/checkout",async route=>{requests.push(route.request().postDataJSON());await new Promise(r=>setTimeout(r,400));await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({checkoutUrl:origin+"/__paymob_mock?cs=1",ref:"AIWA-ABCDEFGHIJ"})});});
+   await p.route("**/__paymob_mock*",route=>route.fulfill({status:200,contentType:"text/html",body:"<h1>PAYMOB MOCK</h1>"}));
+   await p.goto(origin+"/shop/checkout/",{waitUntil:"load"});
+   await p.locator("form").waitFor();
+   assert.equal(await p.locator(".shop-basket__line").count(),2,"summary shows basket");
+   await p.getByLabel("Full name",{exact:true}).fill("Sara");
+   await p.getByLabel("Email",{exact:true}).fill("not-an-email");
+   await p.getByLabel("Phone",{exact:true}).fill("+968 9000 0000");
+   await p.getByRole("button",{name:/pay/i}).click();
+   assert.equal(requests.length,0,"invalid form sends nothing");
+   assert.equal(await p.getByLabel("Email",{exact:true}).getAttribute("aria-invalid"),"true");
+   const ids=(await p.getByLabel("Email",{exact:true}).getAttribute("aria-describedby")||"").split(" ").filter(Boolean);
+   const described=await Promise.all(ids.map(id=>p.locator("#"+id).innerText()));
+   assert.ok(described.some(t=>/valid email/i.test(t)),"error linked with aria-describedby");
+   await fillValid(p);
+   const pay=p.getByRole("button",{name:/pay/i});
+   await pay.dblclick();
+   await p.waitForURL(/__paymob_mock/);
+   assert.equal(requests.length,1,"double submit sends one request");
+   assert.deepEqual(Object.keys(requests[0]).sort(),["customer","items"]);
+   assert.deepEqual(requests[0].items,[{id:"credits-100",qty:2},{id:"email-domain-setup",qty:1}],"only ids and quantities");
+   assert.equal(requests[0].customer.email,"sara@example.com");
+   assert.equal(JSON.stringify(requests[0]).includes("Baisa"),false,"no prices sent");
+   await c.close();
+  }
+  { // server error is shown and the form stays usable
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   await seed(c,[{id:"credits-100",qty:1}]);
+   const p=await c.newPage();
+   await p.route("**/api/checkout",route=>route.fulfill({status:502,contentType:"application/json",body:JSON.stringify({error:"We could not start the payment. Please try again in a moment."})}));
+   await p.goto(origin+"/shop/checkout/",{waitUntil:"load"});
+   await p.locator("form").waitFor();
+   await fillValid(p);
+   await p.getByRole("button",{name:/pay/i}).click();
+   await p.locator('.shop-form-error[role="alert"]').waitFor();
+   assert.match(await p.locator('.shop-form-error[role="alert"]').innerText(),/could not start the payment/);
+   assert.equal(await p.getByRole("button",{name:/pay/i}).isDisabled(),false,"retry possible");
+   await c.close();
+  }
+  // ---- Thanks page (API mocked) ----
+  const thanks=async(statuses,{clear=true}={})=>{
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   await seed(c,[{id:"credits-100",qty:1}]);
+   const p=await c.newPage();let n=0;
+   await p.route("**/api/order-status*",route=>{const st=statuses[Math.min(n++,statuses.length-1)];route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({status:st,totalBaisa:5000,items:[{title:"100 tool credits",qty:1}]})});});
+   await p.goto(origin+"/shop/thanks/?ref=AIWA-ABCDEFGHIJ",{waitUntil:"load"});
+   return {c,p};
+  };
+  {
+   const {c,p}=await thanks(["pending","paid"]);
+   await p.getByText(/confirming your payment/i).waitFor();
+   await p.getByText(/payment received/i).waitFor({timeout:10000});
+   assert.ok((await p.locator("main").innerText()).includes("AIWA-ABCDEFGHIJ"),"reference shown");
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),KEY),"[]","basket cleared once paid");
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,"no overflow");
+   await c.close();
+  }
+  {
+   const {c,p}=await thanks(["failed"]);
+   await p.getByText(/payment was not completed/i).waitFor();
+   assert.notEqual(await p.evaluate(k=>localStorage.getItem(k),KEY),"[]","basket kept when payment failed");
+   assert.equal(await p.locator('a[href="/shop/checkout"]').count()>=1,true,"retry link");
+   await c.close();
+  }
+  {
+   const c=await browser.newContext({viewport:{width:1280,height:900}});
+   const p=await c.newPage();
+   await p.goto(origin+"/shop/thanks/",{waitUntil:"load"});
+   await p.getByText(/order reference/i).first().waitFor();
+   assert.equal(await p.locator('a[href="/shop"]').count()>=1,true,"link to shop without ref");
+   await c.close();
+  }
   console.log("SHOP_QA_PASS");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

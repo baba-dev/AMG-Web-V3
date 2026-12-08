@@ -1,3 +1,4 @@
+import { validateCustomer } from "../../src/lib/shop/customer";
 import { priceBasket } from "../../src/lib/shop/pricing";
 import { sendMail as defaultSendMail, type SendMail } from "./mail";
 import { buildReceiptEmail, buildWorkOrderEmail } from "./mail-templates";
@@ -15,21 +16,6 @@ async function readJson(req: Request): Promise<unknown> {
   const text = await req.text();
   if (text.length > MAX_BODY) return undefined;
   try { return JSON.parse(text); } catch { return undefined; }
-}
-
-type Customer = { name: string; email: string; phone: string; note: string };
-
-function validateCustomer(raw: unknown): { ok: true; customer: Customer } | { ok: false; error: string } {
-  const c = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
-  if (!c) return { ok: false, error: "Please enter your details." };
-  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-  const name = str(c.name), email = str(c.email), phone = str(c.phone);
-  const note = typeof c.note === "string" ? c.note.trim() : "";
-  if (name.length < 1 || name.length > 100) return { ok: false, error: "Please enter your name (up to 100 characters)." };
-  if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return { ok: false, error: "Please enter a valid email address." };
-  if (!/^[0-9+\-() ]{6,20}$/.test(phone)) return { ok: false, error: "Please enter a valid phone number." };
-  if (note.length > 500) return { ok: false, error: "Your note is too long (500 characters maximum)." };
-  return { ok: true, customer: { name, email, phone, note } };
 }
 
 export async function handleCheckout(req: Request, env: Env, deps: Deps = {}): Promise<Response> {
