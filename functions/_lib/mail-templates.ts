@@ -67,3 +67,20 @@ export function buildReceiptEmail(o: OrderRow): MailMessage {
   );
   return { to: o.customer_email ?? "", subject: oneLine(`Receipt for order ${o.ref}`), text, html };
 }
+
+/** Sent to the team when Paymob reports a successful payment that does not match the stored order. The order is NOT booked. */
+export function buildAlertEmail(to: string, o: OrderRow, txnId: string, got: { amountBaisa: number; currency: string }): MailMessage {
+  const text = [
+    `ATTENTION: a successful Paymob payment does not match order ${o.ref}.`,
+    "The order was NOT booked and no receipt was sent.",
+    "",
+    `Order expects: ${formatOmr(o.total_baisa)} (${o.currency})`,
+    `Paymob reports: ${got.amountBaisa} minor units, currency ${got.currency}`,
+    `Paymob transaction: ${txnId}`,
+    `Customer: ${oneLine(o.customer_name ?? "")} / ${oneLine(o.customer_email ?? "")} / ${oneLine(o.customer_phone ?? "")}`,
+    "",
+    "Check the Paymob dashboard, then book or refund by hand. If every payment shows this, the OMR amount unit is wrong (docs/shop-paymob-notes.md).",
+  ].join("\n");
+  const html = shell(`ATTENTION: payment mismatch for ${o.ref}`, `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>`);
+  return { to, subject: oneLine(`ATTENTION: payment mismatch for ${o.ref}`), text, html };
+}

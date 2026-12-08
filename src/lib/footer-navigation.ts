@@ -1,3 +1,4 @@
+import { shopLaunched } from "./shop/launch";
 import { iaRoutes as r, servicePath } from "./routes";
 
 export type FooterLink = Readonly<{ label: string; href: string }>;
@@ -6,7 +7,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
   { title: "Get Started", links: [
     { label: "About Us", href: r.about },
     { label: "Brochures & Guides", href: r.downloads },
-    { label: "Shop", href: r.shop },
+    ...(shopLaunched ? [{ label: "Shop", href: r.shop }] : []),
     { label: "Contact Us", href: r.contact },
     { label: "Book a Meeting", href: r.book },
   ] },

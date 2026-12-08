@@ -21,7 +21,7 @@ export type IntentionInput = {
 export async function createIntention(
   env: Pick<Env, "PAYMOB_SECRET_KEY" | "PAYMOB_PUBLIC_KEY" | "PAYMOB_INTEGRATION_IDS" | "PAYMOB_BASE_URL" | "SITE_ORIGIN">,
   input: IntentionInput,
-): Promise<{ checkoutUrl: string; paymobIntentionId: string }> {
+): Promise<{ checkoutUrl: string; paymobIntentionId: string; paymobOrderId: string }> {
   const doFetch = input.fetchImpl ?? fetch;
   const [first, ...rest] = input.customer.name.trim().split(/\s+/);
   const origin = env.SITE_ORIGIN.replace(/\/+$/, "");
@@ -53,11 +53,14 @@ export async function createIntention(
     throw new Error("Paymob request failed");
   }
   if (!res.ok) throw new Error(`Paymob rejected the payment request (HTTP ${res.status})`);
-  const data = (await res.json().catch(() => null)) as { client_secret?: unknown; id?: unknown } | null;
+  const data = (await res.json().catch(() => null)) as { client_secret?: unknown; id?: unknown; intention_order_id?: unknown } | null;
   if (!data || typeof data.client_secret !== "string" || !data.client_secret) throw new Error("Paymob returned no client secret");
+  // The signed callback carries Paymob's order id, not our reference: it is what binds a payment to this order.
+  if (data.intention_order_id === undefined || data.intention_order_id === null || data.intention_order_id === "") throw new Error("Paymob returned no order id");
   return {
     checkoutUrl: `${baseUrl(env)}/unifiedcheckout/?publicKey=${encodeURIComponent(env.PAYMOB_PUBLIC_KEY)}&clientSecret=${encodeURIComponent(data.client_secret)}`,
     paymobIntentionId: String(data.id ?? ""),
+    paymobOrderId: String(data.intention_order_id),
   };
 }
 
@@ -65,7 +68,7 @@ type Json = Record<string, unknown>;
 const asObj = (v: unknown): Json | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : null);
 const pick = (obj: Json, path: string): unknown => path.split(".").reduce<unknown>((cur, k) => asObj(cur)?.[k], obj);
 
-/** Documented key order for the Processed (POST) transaction callback, read from `obj`. */
+/** Documented key order (the signed fields include Paymob's order id but NOT merchant_order_id, so the id must be checked against the stored one) for the Processed (POST) transaction callback, read from `obj`. */
 const HMAC_KEYS = [
   "amount_cents", "created_at", "currency", "error_occured", "has_parent_transaction", "id", "integration_id",
   "is_3d_secure", "is_auth", "is_capture", "is_refunded", "is_standalone_payment", "is_voided", "order.id", "owner",
@@ -94,17 +97,19 @@ export async function verifyCallbackHmac(env: Pick<Env, "PAYMOB_HMAC_SECRET">, p
   return diff === 0;
 }
 
-export function parseCallback(payload: unknown): { orderRef: string; success: boolean; amountBaisa: number; currency: string; paymobTxnId: string } | null {
+export function parseCallback(payload: unknown): { orderRef: string; success: boolean; amountBaisa: number; currency: string; paymobTxnId: string; paymobOrderId: string } | null {
   const obj = asObj(asObj(payload)?.obj);
   if (!obj) return null;
   const ref = pick(obj, "order.merchant_order_id");
+  const paymobOrderId = pick(obj, "order.id");
   const amount = obj.amount_cents;
-  if (typeof ref !== "string" || !ref || typeof amount !== "number" || typeof obj.currency !== "string" || obj.id === undefined || obj.id === null) return null;
+  if (typeof ref !== "string" || !ref || typeof amount !== "number" || typeof obj.currency !== "string" || obj.id === undefined || obj.id === null || paymobOrderId === undefined || paymobOrderId === null) return null;
   return {
     orderRef: ref,
     success: obj.success === true && obj.pending !== true && obj.is_voided !== true && obj.is_refunded !== true,
     amountBaisa: fromMinor(amount),
     currency: obj.currency,
     paymobTxnId: String(obj.id),
+    paymobOrderId: String(paymobOrderId),
   };
 }

@@ -43,3 +43,6 @@ next-env.d.ts
 # Cloudflare local secrets (Pages Functions)
 .dev.vars
 .wrangler/
+
+# QA screenshots are CI artifacts, never committed
+test-artifacts/

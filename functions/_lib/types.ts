@@ -19,4 +19,6 @@ export type Env = {
   SHOP_ORDER_EMAIL?: string;
   SITE_ORIGIN: string;
   MAIL_STUB?: string;
+  /** Checkout refuses payments unless this is exactly "true" (set per environment). */
+  SHOP_ENABLED?: string;
 };

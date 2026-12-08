@@ -1,3 +1,4 @@
+import { shopLaunched } from "./shop/launch";
 import { iaRoutes as r, legacyRedirects, portfolioPath, projectPath, servicePath, serviceSlugs } from "./routes";
 import { projectRegistry } from "./work/project-registry";
 import { getEditorialStory } from "./work/case-studies";
@@ -10,7 +11,7 @@ const staticRoutes = [
 ] as const;
 export const publishedRoutes = [
   ...staticRoutes.map(path => ({ path, index: true })),
-  { path: r.shop, index: true },
+  { path: r.shop, index: shopLaunched },
   // Transactional pages: published for users, never indexed.
   { path: r.checkout, index: false },
   { path: r.thanks, index: false },
