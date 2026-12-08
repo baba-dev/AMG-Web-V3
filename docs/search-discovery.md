@@ -56,4 +56,4 @@ References: https://developers.openai.com/api/docs/bots ; https://developers.goo
 
 ## SEO-11 dependency
 
-See [Production migration](production-migration.md) for the legacy route inventory, source-archive requirements, explicit cutover gates and rollback. For apex/www builds, AIWA_LEGACY_ARCHIVE_ORIGIN must be explicitly configured; this does not itself prove archive availability. Do not enable indexing before the full migration acceptance.
+See [Production migration](production-migration.md) for the legacy route inventory, source-archive requirements, explicit cutover gates and rollback. For apex/www builds, AIWA_LEGACY_ARCHIVE_ORIGIN must be explicitly configured; this does not itself prove archive availability. The 8 December apex cutover and production indexing were carried out before legacy archive/commerce continuity was accepted. This is an open operational risk, not an approved waiver of the migration gates. The newly exported `/shop` is noindex while `shopLaunched=false`; `/shop/checkout` and `/shop/thanks` must always be excluded from sitemaps and search.
