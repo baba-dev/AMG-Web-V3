@@ -4,6 +4,7 @@ import type { FeaturedWorkProject } from "@/lib/work/projects";
 import { workProjects } from "@/lib/work/projects";
 import { getShowcaseChapter } from "@/lib/work/case-study-showcase";
 import type { EditorialStory } from "@/lib/work/case-studies";
+import { WorkEnquiryLink } from "./work-enquiry-link";
 import { WorkMedia } from "@/components/work-media";
 import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
 
@@ -158,7 +159,9 @@ export function WorkCaseStudyArticle({project,story,index}:Props){
   <section className="work-page__outro case-cta work-page__gutter" aria-labelledby="case-cta-heading">
     <span className="work-page__eyebrow">GOT SOMETHING OF YOUR OWN IN MIND?</span>
     <h2 id="case-cta-heading">YOUR MOVE.<br/><em>OUR ENERGY.</em></h2>
-    <a href="/contact" className="work-page__contact-link">START A CONVERSATION <ArrowUpRight size={25} aria-hidden="true"/></a>
+    <p className="case-cta__copy">{isLimited ? "Have a brief of your own? Let’s explore the possibilities." : "Inspired by this work? Tell us what you want to achieve, and we’ll discuss the right approach for your own project."}</p>
+    <WorkEnquiryLink context={{origin:"project",project:project.slug}} placement="case-closing" className="work-page__contact-link">DISCUSS YOUR PROJECT <ArrowUpRight size={25} aria-hidden="true"/></WorkEnquiryLink>
+    <Link href="/work#work-index" className="work-proof__link">MORE WORK <ArrowUpRight size={18} aria-hidden="true"/></Link>
   </section>
  </>;
 }

@@ -324,6 +324,25 @@ async function geometry(page){return page.evaluate(()=>{
       }finally{await context.close();}
     }
   }
+  // W5: real project-to-contact journey, including route transition.
+  const enquiryContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  try{
+    const page=await enquiryContext.newPage();
+    await page.goto(base+"/work",{waitUntil:"domcontentloaded"}); await settle(page);
+    assert.equal(await page.locator(".work-conversion__interests a").count(),4);
+    assert.equal(await page.locator('[data-enquiry-placement="work-hero"]').count(),1);
+    const link=page.locator('.work-conversion__interests a[href*="interest=brand"]');
+    await link.click();
+    await page.waitForURL(url=>url.pathname.replace(/\/$/,"")==="/contact"&&url.searchParams.get("interest")==="brand"&&url.hash==="#enquiries");
+    await page.locator(".contact-project-context").waitFor();
+    assert.match(await page.locator(".contact-project-context h3").innerText(),/Brand identity/);
+    await page.goto(base+"/work/mymo-express",{waitUntil:"domcontentloaded"});
+    const projectLink=page.locator('[data-enquiry-placement="case-closing"]');
+    await projectLink.click();
+    await page.waitForURL(url=>url.pathname.replace(/\/$/,"")==="/contact"&&url.searchParams.get("project")==="mymo-express");
+    await page.locator(".contact-project-context").waitFor();
+    assert.match(await page.locator(".contact-project-context h3").innerText(),/MYMO EXPRESS/);
+  }finally{await enquiryContext.close();}
   // W1: source-backed covers, explicit manual controls and motion preferences.
   for(const reducedMotion of ["reduce","no-preference"]){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion});

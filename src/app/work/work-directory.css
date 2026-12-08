@@ -202,3 +202,29 @@
   .work-evidence__metrics svg { position:static; }
 }
 @media(prefers-reduced-motion:reduce) { .work-proof__link svg { transition:none; } }
+
+/* W5: a compact route-specific invitation, not a second global footer. */
+.work-conversion { padding-block:var(--aiwa-section-standard); border-top:1px solid var(--work-line); }
+.work-conversion__intro { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:end; gap:var(--aiwa-chapter-gap); }
+.work-conversion h2 { margin:12px 0 0; font-size:var(--type-portfolio-chapter); overflow-wrap:anywhere; }
+.work-conversion h2 em { color:var(--work-accent); }
+.work-conversion__intro p, .work-conversion__interests p, .case-cta__copy {
+  max-width:46ch; color:var(--work-muted); font:400 var(--type-body-size)/var(--leading-body) var(--aiwa-font-body);
+}
+.work-conversion__intro p { margin:0 0 12px; }
+.work-conversion__interests { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--aiwa-chapter-gap); margin:var(--aiwa-chapter-gap) 0 20px; padding:0; list-style:none; }
+.work-conversion__interests li { min-width:0; border-block-start:1px solid var(--work-line-strong); }
+.work-conversion__interests a { display:flex; align-items:start; justify-content:space-between; gap:12px; color:inherit; text-decoration:none; min-height:72px; padding:16px 0; }
+.work-conversion__interests strong { font:600 var(--type-portfolio-media-title)/1.2 var(--type-body); }
+.work-conversion__interests p { margin:5px 0 0; }
+.work-conversion__interests svg { flex:none; }
+.work-conversion__interests a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:4px; }
+.work-hero__actions { display:flex; flex-wrap:wrap; gap:0 24px; align-items:center; margin-top:20px; }
+.work-hero__actions .work-hero__browse { margin-top:0; }
+.case-cta__copy { margin:0 0 16px; }
+.case-cta .work-proof__link { margin-inline-start:24px; }
+@media(max-width:767px) {
+  .work-conversion__intro, .work-conversion__interests { grid-template-columns:minmax(0,1fr); }
+  .case-cta .work-proof__link { margin-inline-start:0; display:table; margin-top:8px; }
+}
+@media(prefers-reduced-motion:reduce) { .work-conversion * { animation:none!important; } }

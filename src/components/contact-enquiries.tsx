@@ -2,6 +2,9 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { useProjectEnquiry } from "./contact-project-context";
+import { enquiryEmailHref } from "@/lib/work/enquiry";
+import { emitEnquiryIntent } from "./work-enquiry-link";
 import { salesEmailHref } from "@/lib/aiwa-presence";
 
 const enquiries = [
@@ -50,6 +53,7 @@ const enquiries = [
 export function ContactEnquiries() {
   const [selected, setSelected] = useState(0);
   const current = enquiries[selected];
+  const context = useProjectEnquiry();
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
@@ -80,7 +84,8 @@ export function ContactEnquiries() {
         <span className="contact-enquiries__kicker">{current.kicker}</span>
         <h3>{current.heading}</h3>
         <p>{current.description}</p>
-        <a href={current.href} target={current.id === "careers" ? "_blank" : undefined}
+        <a href={current.id === "project" ? enquiryEmailHref(context) : current.href}
+          onClick={current.id === "project" ? ()=>emitEnquiryIntent("email_intent",context,"contact-new-business") : undefined} target={current.id === "careers" ? "_blank" : undefined}
           rel={current.id === "careers" ? "noopener noreferrer" : undefined}>
           {current.action} <ArrowUpRight size={22} strokeWidth={1.6} aria-hidden="true" />
         </a>

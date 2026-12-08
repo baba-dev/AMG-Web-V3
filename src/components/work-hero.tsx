@@ -1,8 +1,9 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { getWorkProject } from "@/lib/work/projects";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { WorkHeroFrame, type WorkHeroItem } from "@/components/work-hero-frame";
 import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
+import { WorkEnquiryLink } from "./work-enquiry-link";
 import "./work-hero.css";
 
 /** Curated examples, not a second project registry. Archive images are
@@ -35,7 +36,10 @@ export function WorkHero() {
             <span className="work-hero__last"><em>NOISE.</em></span>
           </h1>
           <p>From identities that stand out to digital experiences that move businesses forward. Made in Muscat, built to be remembered.</p>
-          <a className="work-hero__browse" href="#work-index">EXPLORE THE WORK <ArrowDown size={20} aria-hidden="true"/></a>
+          <div className="work-hero__actions">
+            <a className="work-hero__browse" href="#work-index">EXPLORE THE WORK <ArrowDown size={20} aria-hidden="true"/></a>
+            <WorkEnquiryLink context={{origin:"work"}} placement="work-hero" className="work-proof__link">START A PROJECT <ArrowUpRight size={18} aria-hidden="true"/></WorkEnquiryLink>
+          </div>
         </div>
         <WorkHeroFrame items={items}/>
       </div>
