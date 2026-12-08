@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -17,5 +19,5 @@ export const metadata: Metadata = pageMetadata("/about/clients", {
 });
 
 export default function ClientDirectoryPage(){
-  return <div className="aiwa-site cd-page"><AiwaInnerHeader/><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/><main id="main-content"><ClientHero/><ClientTicker/><ClientStatement/><ClientIndex/><ClientConnections/><ClientOutro/></main></div>;
+  return <div className="aiwa-site cd-page"><AiwaInnerHeader/><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["About","/about"],["Clients","/about/clients"]])}/><ClientHero/><ClientTicker/><ClientStatement/><ClientIndex/><ClientConnections/><ClientOutro/></main></div>;
 }

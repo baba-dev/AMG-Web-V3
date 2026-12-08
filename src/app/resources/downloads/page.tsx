@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -16,7 +18,7 @@ export default function DownloadsPage() {
   return (
     <div className="aiwa-site dl-page">
       <AiwaInnerHeader />
-      <main id="main-content"><DownloadsExperience /></main>
+      <main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Resources","/resources"],["Downloads","/resources/downloads"]])}/><DownloadsExperience /></main>
     </div>
   );
 }

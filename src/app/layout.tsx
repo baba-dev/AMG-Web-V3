@@ -1,3 +1,4 @@
+import { searchPolicy } from "@/lib/search-policy";
 import { siteOrigin, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Barlow_Condensed, Anton, Space_Grotesk } from "next/font/google";
@@ -6,18 +7,8 @@ import "@/styles/typography.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AiwaRouteTransition } from "@/components/aiwa-route-transition";
 import { AiwaGlobalEnding } from "@/components/aiwa-global-ending";
-import { aiwaProfileIdentityUrls, salesEmail } from "@/lib/aiwa-presence";
+import { organizationSchema as aiwaOrganization } from "@/lib/organization-schema";
 
-const aiwaOrganization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Aiwa Media Group",
-  url: siteUrl("/"),
-  logo: siteUrl("/branding/aiwa-logo.webp"),
-  email: salesEmail,
-  sameAs: aiwaProfileIdentityUrls,
-  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: salesEmail },
-};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -53,6 +44,10 @@ const aiwaPoster = Anton({
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   applicationName: "Aiwa Media Group",
+  verification: searchPolicy().enabled ? {
+    ...(process.env.AIWA_GOOGLE_SITE_VERIFICATION ? { google: process.env.AIWA_GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.AIWA_BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.AIWA_BING_SITE_VERIFICATION } } : {}),
+  } : undefined,
   icons: {
     icon: [{ url: "/branding/aiwa-icon.png", sizes: "192x192", type: "image/png" }],
     shortcut: "/branding/aiwa-icon.png",

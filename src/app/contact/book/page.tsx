@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -15,7 +17,7 @@ export default function BookPage() {
   return (
     <div className="aiwa-site bk-page">
       <AiwaInnerHeader />
-      <main id="main-content"><BookingExperience /></main>
+      <main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Contact","/contact"],["Book a meeting","/contact/book"]])}/><BookingExperience /></main>
     </div>
   );
 }

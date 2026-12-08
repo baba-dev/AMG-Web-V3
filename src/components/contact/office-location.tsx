@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { officeIdentity } from "@/lib/organization-schema";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { salesEmail, salesEmailHref, aiwaWhatsAppHref } from "@/lib/aiwa-presence";
 
-const officeMapQuery = encodeURIComponent("HGRW+VMV, 3711 Way, Muscat, Oman");
+const officeMapQuery = encodeURIComponent(officeIdentity.streetAddress+", Muscat, Oman");
 const officeMapEmbed = "https://www.google.com/maps?q=" + officeMapQuery + "&z=17&output=embed";
 const officeMapDirections = "https://www.google.com/maps/dir/?api=1&destination=" + officeMapQuery;
 
@@ -35,11 +36,11 @@ export function OfficeLocation({ standalone = false }: { standalone?: boolean })
               <p>Where our ideas begin. Reach out, come say hello, or find us in the heart of Oman.</p>
               <div className="contact-office__address">
                 <span>FIND US AT</span>
-                <address>HGRW+VMV, 3711 Way<br />Muscat, Sultanate of Oman</address>
+                <address>{officeIdentity.streetAddress}<br />Muscat, Sultanate of Oman</address>
               </div>
               <div className="contact-office__links">
-                <a href="tel:+96896138461">+968 9613 8461 <ArrowUpRight size={20} aria-hidden="true" /></a>
-                <a href="mailto:info@aiwamediagroup.com">INFO@AIWAMEDIAGROUP.COM <ArrowUpRight size={20} aria-hidden="true" /></a>
+                <a href={"tel:"+officeIdentity.telephone}>{officeIdentity.displayPhone} <ArrowUpRight size={20} aria-hidden="true" /></a>
+                <a href={"mailto:"+officeIdentity.infoEmail}>{officeIdentity.infoEmail.toUpperCase()} <ArrowUpRight size={20} aria-hidden="true" /></a>
                 <a href={salesEmailHref}>{salesEmail.toUpperCase()} <ArrowUpRight size={20} aria-hidden="true" /></a>
                 <a href={aiwaWhatsAppHref} target="_blank" rel="noopener noreferrer"
                   aria-label="Chat with Aiwa on WhatsApp (opens in a new tab)">

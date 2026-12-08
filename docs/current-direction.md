@@ -6,6 +6,10 @@
 
 Owner-approved route structure is recorded in [IA 2.0 route contract](ia2-route-contract.md) and implemented in PR #90. This supersedes historical route names below after merge. The public registry is `src/lib/public-routes.ts`; the canonical origin is `src/lib/seo.ts`. Six services live under `/services`, all individual projects under `/work/[slug]`, development collection under `/portfolio/development`, SaaS under `/products/saas`, and booking under `/contact/book`. Corporate is retired without redirect; SEO/GEO remains dormant. `/products/website` and `/shop` are reserved, not published. Do not publish new paths without meaningful content and route checks. The main domain migration and sitemap/robots are subsequent phases. Deployment is not claimed by this document.
 
+## SEO 2.0 search publication policy
+
+The SEO-1–10 implementation is described in [Search discovery](search-discovery.md). Build-generated sitemap index, XML children, robots.txt, llms.txt and search headers consume the published route registry. The HTML directory is `/resources/sitemap`. Production indexing is opt-in; identifiable AI training crawler blocking is the reversible default. Do not publish dormant SEO services or placeholders. Confirm owner-approved production origin and console ownership before enabling indexing or submitting URLs. The live domain migration is separate.
+
 ## Creative direction
 
 Aiwa should feel like a bold, finished, Muscat-rooted creative agency: confident editorial typography, vivid accents, tactile artwork, cinematic but intentional motion, real client evidence and equally polished light/dark presentations. Beyond the Noise is the identity. Benchmark The Romans for editorial pacing, grid, proportion and motion quality; exceed it through Aiwa's own stories, illustration, Arabic identity and accessible interactions. Avoid generic SaaS cards, oversized competing text, stock filler and unnecessary animation.

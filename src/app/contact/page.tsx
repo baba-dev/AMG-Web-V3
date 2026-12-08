@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,7 +29,7 @@ export default function AiwaContactPage() {
     <div className="aiwa-site contact-page" data-contact-page>
       <AiwaInnerHeader />
       <ContactMotion />
-      <main id="main-content">
+      <main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Contact","/contact"]])}/>
         <ContactHeroV2 />
 
         <section className="contact-intro contact-pad" id="enquiries" data-contact-reveal aria-labelledby="contact-intro-title">

@@ -39,14 +39,14 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!service)return {title:"Specialism not found | Aiwa Media Group",robots:{index:false}};
  const slug=service.slug;
  const description=service.lead;
- if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url=siteUrl("/services/development");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website",images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},twitter:{card:"summary_large_image",title,description}};}
- if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url=siteUrl("/services/branding");return {title,description,alternates:{canonical:url},openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}};}
- if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/services/events");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
- if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}};}
+ if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url=siteUrl("/services/development");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website",images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url=siteUrl("/services/branding");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/services/events");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
  return pageMetadata(servicePathForContent(slug), {
-  title:service.name+" — "+service.title+" | Aiwa Media Group",
+  title:service.name+" in Oman | "+service.title+" | Aiwa Media Group",
   description,
-  openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website"},
+  openGraph:{title:service.name+" | Aiwa Media Group Specialisms",description,type:"website",images:[{url:siteUrl(service.art),alt:service.alt}]},
   twitter:{card:"summary_large_image",title:service.name+" | Aiwa Media Group",description},
  });
 }
@@ -74,7 +74,7 @@ export default async function SpecialismDetail({params}:Props){
   name:service.name+" — Aiwa Media Group",
   description:service.lead,
   url:siteUrl(servicePathForContent(slug)),
-  provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/")},
+  provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/"),"@id":siteUrl("/")+"#organization"},
   areaServed:{"@type":"Place",name:"Oman"},
   ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
   ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),

@@ -1,3 +1,5 @@
+import { SearchJsonLd } from "@/components/search-jsonld";
+import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -17,7 +19,7 @@ export const metadata: Metadata = pageMetadata("/work/case-studies", {
   openGraph: {title: "Less Talk. More Impact. | Aiwa Media Group", description: "Real brands, real challenges and meaningful results.", type: "website"}
 });
 export default function CaseStudyShowcasePage() {
-  return <div className="aiwa-site cs-page"><AiwaInnerHeader/><main id="main-content">
+  return <div className="aiwa-site cs-page"><AiwaInnerHeader/><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Work","/work"],["Case studies","/work/case-studies"]])}/>
     <ShowcaseHero/><ShowcaseMotion/>
     <ShowcaseIndex/>
     {showcaseChapters.map((chapter, index) => <ShowcaseChapter key={chapter.slug} chapter={chapter} index={index}/>)}

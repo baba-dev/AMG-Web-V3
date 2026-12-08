@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFileSync,existsSync,writeFileSync } from "node:fs";
+import { register } from "node:module";
+import { loadPage,localAsset,section,decode,imageLocations } from "./lib/search-export.mjs";
+register("./ts-extless-loader.mjs",import.meta.url);
+const {publishedRoutes}=await import("../src/lib/public-routes.ts");
+const {siteUrl,siteOrigin}=await import("../src/lib/seo.ts");
+const {searchPolicy,renderRobots,renderSearchHeaders}=await import("../src/lib/search-policy.ts");
+const root="out",policy=searchPolicy();
+const read=name=>readFileSync(root+"/"+name,"utf8");
+const locs=xml=>[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>decode(m[1]));
+const all=publishedRoutes.map(r=>({...r,page:loadPage(root,r.path)})),indexable=all.filter(r=>r.index);
+const errors=[],warnings=[],check=(ok,msg)=>{if(!ok)errors.push(msg);};
+const titleMap=new Map(),descriptionMap=new Map();
+function unique(map,value,path,field){const v=value.trim().toLowerCase().replace(/\s+/g," ");check(v.length>0,path+" missing "+field);if(map.has(v))errors.push(path+" duplicate "+field+" with "+map.get(v));map.set(v,path);}
+for(const {path,page,index} of all){
+ unique(titleMap,page.title,path,"title");unique(descriptionMap,page.description,path,"description");
+ if(page.title.length>80||page.description.length>180)warnings.push({path,titleLength:page.title.length,descriptionLength:page.description.length});
+ check(page.ogTitle.trim()&&page.ogDescription.trim(),path+" missing social metadata");
+ check(page.ogImages.length>0,path+" missing social image");
+ for(const image of page.ogImages){const u=new URL(image,siteOrigin);check(u.origin===siteOrigin&&localAsset(root,u.pathname),path+" social image missing "+image);}
+ check(page.schemas.some(s=>s["@type"]==="Organization"&&s["@id"]===siteUrl("/")+"#organization"),path+" missing stable organization");
+ if(path!=="/"){
+  const crumbs=page.schemas.filter(s=>s["@type"]==="BreadcrumbList");
+  check(crumbs.length===1,path+" expected one breadcrumb schema");
+  if(crumbs.length===1){const items=crumbs[0].itemListElement??[];check(items.length>=2&&items.at(-1)?.item===siteUrl(path)&&items.every((item,i)=>item.position===i+1&&publishedRoutes.some(r=>siteUrl(r.path)===item.item)),path+" invalid breadcrumb destinations");}
+ }
+ check(index!==/\bnoindex\b/i.test(page.robots),path+" unexpected indexability");
+}
+const expectedFiles=["pages","services","portfolio","products","resources"].map(g=>"sitemap-"+g+".xml");
+const indexXml=read("sitemap.xml"),children=locs(indexXml);
+const imageFile="sitemap-images.xml";
+check(children.every(u=>u.startsWith(siteOrigin+"/sitemap-")), "foreign sitemap location");
+check(new Set(children).size===children.length,"duplicate sitemap children");
+check(JSON.stringify([...children].sort())===JSON.stringify([...expectedFiles,imageFile].map(f=>siteOrigin+"/"+f).sort()),"unexpected sitemap children");
+const submitted=[];
+for(const name of expectedFiles){
+ const group=name.slice(8,-4),actual=locs(read(name));
+ const expected=indexable.filter(r=>section(r.path)===group).map(r=>siteUrl(r.path));
+ check(JSON.stringify(actual.sort())===JSON.stringify(expected.sort()),name+" mismatch");
+ submitted.push(...actual);
+}
+check(new Set(submitted).size===submitted.length,"page duplicated in primary sitemap");
+check(submitted.length===indexable.length,"incomplete primary sitemap");
+const imageXml=read(imageFile),expectedImages=indexable.flatMap(r=>{
+ const images=imageLocations(r.page,root,siteOrigin);
+ return images.length?[{url:siteUrl(r.path),images}]:[];
+});
+check(expectedImages.length>0,"no published media discovered");
+check(JSON.stringify(locs(imageXml))===JSON.stringify(expectedImages.map(r=>r.url)),"image sitemap page mismatch");
+const images=[...imageXml.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>decode(m[1]));
+check(JSON.stringify(images)===JSON.stringify(expectedImages.flatMap(r=>r.images)),"image sitemap asset mismatch");
+check(!/<(?:lastmod|priority|changefreq)>/.test(indexXml+expectedFiles.map(read).join("")),"unsupported fabricated sitemap fields");
+check(read("robots.txt")===renderRobots(policy),"robots mismatch");
+check(read("_headers")===renderSearchHeaders(policy),"headers mismatch");
+check(read("llms.txt").includes("# Aiwa Media Group"),"missing llms summary");
+for(const {path} of indexable)check(read("llms.txt").includes("("+siteUrl(path)+")"),"llms missing "+path);
+const key=process.env.AIWA_INDEXNOW_KEY;
+if(key)check(existsSync(root+"/"+key+".txt")===policy.enabled,"IndexNow key exposure mismatch");
+const byPath=new Map(all.map(r=>[r.path,r.page]));
+const visited=new Set(["/"]),queue=["/"];
+while(queue.length){for(const href of byPath.get(queue.shift()).links){
+ let u;try{u=new URL(href,siteOrigin);}catch{continue;}
+ const p=u.pathname.replace(/\/+$/,"")||"/";
+ if(u.origin===siteOrigin&&byPath.has(p)&&!visited.has(p)){visited.add(p);queue.push(p);}
+}}
+for(const {path} of indexable)check(visited.has(path),path+" orphaned from homepage");
+const directory=byPath.get("/resources/sitemap");
+for(const {path} of indexable.filter(r=>r.path!=="/resources/sitemap"))check(directory.links.includes(path),"directory missing "+path);
+const report={pages:all.length,indexable:indexable.length,reachable:visited.size,sitemapPages:submitted.length,imagePages:expectedImages.length,images:images.length,metadataLengthWarnings:warnings,errors};
+writeFileSync("test-artifacts/seo/export-audit.json",JSON.stringify(report,null,2)+"\n");
+assert.equal(errors.length,0,errors.join("\n"));
+console.log("SEO_EXPORT_PASS",JSON.stringify(report));
