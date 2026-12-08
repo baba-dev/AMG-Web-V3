@@ -1,6 +1,6 @@
 # Customer Testimonials "Constellation" design
 
-Status: approved approach (A) and title by the owner, 8 Dec 2026; this document is the design for review before planning.
+Status: implemented on branch `claude/testimonials-design` (8 Dec 2026); owner approved approach A and the title.
 
 ## Intent
 A top-level page, **Customer Testimonials**, at `/testimonials`: an `ogl` hero followed by normal, readable editorial content, the same pattern as `/specialisms/branding`. It turns 12 supplied client statements into proof that is easy to read and easy to find from the rest of the site.

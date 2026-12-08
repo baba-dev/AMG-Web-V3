@@ -2,6 +2,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
+const {PNG}=require("pngjs");
 const createStageQaHelpers=require("./lib/stage-qa-helpers.cjs");
 
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
@@ -218,6 +219,153 @@ const path="/testimonials";
     if(reduced)assert.equal(await root.locator("[data-voice]:not([hidden])").evaluate(e=>getComputedStyle(e).animationName),"none","reduced motion: no slide animation");
     assert.ok(await overflow(page)<=0,tag+": no overflow");
     assert.deepEqual(errors,[],tag+": page errors");
+    await context.close();
+   }
+  }
+
+  // --- Section 7: contrast, fallbacks, theme, place and lifecycle
+  s7:{
+   if(skip(7))break s7;
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});};
+   const travel=page=>page.evaluate(()=>{const h=document.querySelector(".tm-hero--fly");return h.offsetHeight-(innerHeight-84);});
+   const contrast=async(page,selector)=>{
+    const handle=page.locator(selector);
+    const rect=await handle.boundingBox();
+    const textRgb=await handle.evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).slice(0,3).map(Number));
+    const style=await page.addStyleTag({content:".tm-hero__text{visibility:hidden!important}"});
+    const png=PNG.sync.read(await page.screenshot({clip:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}}));
+    await style.evaluate(n=>n.remove());
+    const lum=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+    const L=(r,g,b)=>.2126*lum(r)+.7152*lum(g)+.0722*lum(b);
+    const textL=L(...textRgb),pix=[];
+    for(let k=0;k<png.data.length;k+=4)pix.push(L(png.data[k],png.data[k+1],png.data[k+2]));
+    pix.sort((a,b)=>a-b);
+    const worst=textL>.5?pix[Math.floor(pix.length*.97)]:pix[Math.floor(pix.length*.03)];
+    return (Math.max(textL,worst)+.05)/(Math.min(textL,worst)+.05);
+   };
+   for(const scheme of ["dark","light"]){
+    // hero text stays legible over the scene at the start and end of the hero, and the nodes stay inside the frame
+    const {context,page}=await open(browser,{width:1440,height:900,scheme,path:path+"?stagedebug"});
+    await ready(page);await page.waitForTimeout(3600);
+    for(const p of [0,1]){
+     await page.evaluate(y=>scrollTo(0,y),Math.round(p*await travel(page)));await settle(page);await page.waitForTimeout(1200);
+     for(const selector of [".tm-hero__headline em",".tm-hero__lead"]){
+      const ratio=await contrast(page,selector);
+      assert.ok(ratio>=4.5,scheme+": "+selector+" contrast "+ratio.toFixed(2)+" at p="+p);
+     }
+    }
+    await context.close();
+   }
+   for(const [width,height] of [[2560,1300],[1366,768]]){
+    const {context,page}=await open(browser,{width,height,path:path+"?stagedebug"});
+    await ready(page);await page.waitForTimeout(3600);
+    await page.addStyleTag({content:".tm-hero__text{visibility:hidden!important}"});
+    const shot=await canvasShot(page);
+    assert.ok(shot.deviant>400,width+": constellation drawn");
+    assert.equal(await page.evaluate(()=>window.__stageDebug.glErrors()),0,width+": no GL errors");
+    await context.close();
+   }
+   const fallbackChecks=async(page,errors,tag)=>{
+    await page.waitForFunction(()=>document.querySelector("#testimonials")?.dataset.renderFallback==="webgl",null,{timeout:20000});
+    assert.equal(await page.locator("#testimonials .tm-poster [data-node]").count(),12,tag+": poster shown with twelve nodes");
+    assert.equal(await page.locator("#testimonials canvas").count(),0,tag+": no canvas");
+    assert.match(await page.locator("#testimonials .tm-hero__headline").innerText(),/IN THEIR\s*OWN WORDS\./i,tag+": hero copy intact");
+    assert.equal(await page.locator("article[data-testimonial]").count(),12,tag+": all twelve statements");
+    assert.ok(await overflow(page)<=0,tag+": overflow");
+    assert.deepEqual(errors,[],tag+": page errors");
+   };
+   {
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){return /webgl/.test(type)?null:get.call(this,type,...rest);};});
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+    assert.equal(await page.locator("#testimonials").getAttribute("data-widget-mode"),"static","no WebGL: static mode");
+    await fallbackChecks(page,errors,"no WebGL");
+    await context.close();
+   }
+   {
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    await ready(page);await page.waitForTimeout(1500);
+    await page.evaluate(()=>document.querySelector("#all-testimonials").scrollIntoView());await settle(page);
+    const before=(await page.locator("#all-testimonials").boundingBox()).y;
+    await page.evaluate(()=>{const c=document.querySelector("[data-control-room] canvas");const gl=c.getContext("webgl2")||c.getContext("webgl");gl.getExtension("WEBGL_lose_context").loseContext();});
+    await fallbackChecks(page,errors,"context lost");
+    await page.waitForTimeout(600);
+    const after=(await page.locator("#all-testimonials").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=40,"context lost: reader's place kept ("+before+" -> "+after+")");
+    await context.close();
+   }
+   {
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+    await context.route("**/_next/static/chunks/**",async route=>{
+     const response=await route.fetch();const body=await response.text();
+     if(body.includes("webglcontextlost"))return route.abort();
+     return route.fulfill({response,body});
+    });
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+    await fallbackChecks(page,errors,"chunk failure");
+    await context.close();
+   }
+   {
+    // theme toggle recolours the same scene
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme:"dark",path:path+"?stagedebug"});
+    await ready(page);await page.waitForTimeout(3300);
+    await page.addStyleTag({content:".tm-hero__text{visibility:hidden!important}"});
+    await page.evaluate(()=>scrollTo(0,120));await settle(page);await page.waitForTimeout(600);
+    const created=await page.evaluate(()=>window.__stageDebug.created());
+    const dark=await canvasShot(page);
+    await helpers.setTheme(page,"light");await page.waitForTimeout(900);
+    const light=await canvasShot(page);
+    assert.equal(await page.evaluate(()=>window.__stageDebug.created()),created,"theme change keeps the same scene");
+    assert.ok(light.deviant>300,"light theme: scene drawn ("+light.deviant+")");
+    assert.ok(helpers.meanLum(light)>helpers.meanLum(dark)+60,"light theme paints on paper");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // hash link and reload keep the reader's place
+    const {context,page}=await open(browser,{width:1440,height:900,path:path+"#mymo-express"});
+    await waitMode(page,"fly");await page.waitForTimeout(2500);
+    const hashTop=(await page.locator("#mymo-express").boundingBox()).y;
+    assert.ok(hashTop>=-10&&hashTop<=300,"#mymo-express lands near the top: "+hashTop);
+    await page.evaluate(()=>document.querySelector("#connections").scrollIntoView());await settle(page);await page.waitForTimeout(600);
+    const before=(await page.locator("#connections").boundingBox()).y;
+    await page.reload({waitUntil:"domcontentloaded"});await waitMode(page,"fly");await page.waitForTimeout(3000);await settle(page);
+    const after=(await page.locator("#connections").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=200,"reload keeps the place ("+before+" -> "+after+")");
+    await context.close();
+   }
+   {
+    // reduced motion toggled live and rotation keep the place
+    const {context,page}=await open(browser,{width:1366,height:768,path:path+"?stagedebug"});
+    await ready(page);
+    await page.evaluate(()=>document.querySelector("#all-testimonials").scrollIntoView());await settle(page);
+    const before=(await page.locator("#all-testimonials").boundingBox()).y;
+    await page.emulateMedia({reducedMotion:"reduce"});await waitMode(page,"static");
+    assert.equal(await page.locator("#testimonials canvas").count(),0,"reduced motion on: scene removed");
+    await page.emulateMedia({reducedMotion:"no-preference"});await ready(page);
+    await page.setViewportSize({width:768,height:1366});await waitMode(page,"static");
+    await page.setViewportSize({width:1366,height:768});await ready(page);await settle(page);
+    const after=(await page.locator("#all-testimonials").boundingBox()).y;
+    assert.ok(Math.abs(after-before)<=200,"rotation and live motion changes keep the place ("+before+" -> "+after+")");
+    await context.close();
+   }
+   {
+    // client navigation away and back leaks no GL contexts
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    await ready(page);
+    for(let i=0;i<3;i++){
+     const link=page.locator('.tm-connect a[href="/specialisms/events"]');
+     await link.scrollIntoViewIfNeeded();await link.click();
+     await page.waitForURL(u=>u.pathname.replace(/\/$/,"")==="/specialisms/events",{timeout:15000});
+     await page.waitForTimeout(800);
+     await page.goBack();
+     await ready(page);
+    }
+    const live=await page.evaluate(()=>window.__stageDebug.created()-window.__stageDebug.disposed());
+    assert.ok(live<=1,"no leaked contexts after client navigation: "+live);
+    assert.deepEqual(errors,[]);
     await context.close();
    }
   }
