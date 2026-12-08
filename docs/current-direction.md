@@ -147,3 +147,10 @@ Design: `docs/superpowers/specs/2026-12-08-customer-testimonials-constellation-d
 - **Ambient motion:** the hero scene drifts at 0.5 Hz or less (each rate is a named constant in `testimonialsRates`, at most 3 Hz) and has no pause control, ruled exempt as with Events, IT Support and Branding.
 - **Tests:** `scripts/testimonials-data-check.mjs` (run in CI before the build) and `scripts/testimonials-qa.cjs` (registered in `scripts/ci-browser.cjs`; `TESTIMONIALS_QA_ONLY=<n>` runs one section).
 - **Open items:** owner copy approval; no WebGL on phones or short screens; no real-device performance measurement; Ace Pack, Global Phone and Burger Master directory entries and logos.
+
+## Downloadables (`/downloads`)
+
+- Static page listing every owner-supplied PDF in `public/downloads/brochures/` (Aiwa Creators brochure, MenuMinute brochure and user guide, BabaBuilds ERP sales brochure) with a cover, kind, page count, size, languages, "Download PDF" / "Read online" and a link to the product. Footer "Downloadables" and an About-menu item point here.
+- `src/lib/downloads.ts` is the single source; names, sizes and product links come from `src/lib/saas-products.ts`, so the SaaS page and this page cannot drift. A new PDF needs a `saasProducts` doc entry, a `downloads.ts` entry and a cover WebP (page 1 of the PDF, 720px wide) in `public/media/downloads/covers/`.
+- `scripts/downloads-data-check.mjs` (CI pure checks) verifies files, size labels, covers and that the two pages list the same documents; `scripts/downloads-qa.cjs` covers layout, themes, 320px+, links and focus.
+- The footer's "Service Brochure" link is still a placeholder: no service brochure PDF has been supplied.
