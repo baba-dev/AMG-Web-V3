@@ -8,6 +8,7 @@ const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=
  ".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".json":"application/json",
  ".png":"image/png",".webp":"image/webp",".jpg":"image/jpeg",".jpeg":"image/jpeg",
  ".woff2":"font/woff2",".ico":"image/x-icon",".mp4":"video/mp4"};
+const redirects=new Map(fs.readFileSync(path.join(root,"_redirects"),"utf8").split(/\r?\n/).filter(line=>line.trim()&&!line.startsWith("#")).map(line=>{const [from,to,status]=line.trim().split(/\s+/);if(status!=="301")throw new Error("Unexpected redirect: "+line);return [from,to];}));
 http.createServer((req,res)=>{
  let decoded;
  try{decoded=decodeURIComponent(new URL(req.url||"/","http://localhost").pathname);}
@@ -15,6 +16,8 @@ http.createServer((req,res)=>{
  if(decoded.includes("\\")||decoded.includes("\0")||decoded.split("/").includes("..")){
   res.writeHead(400);return res.end("Bad path");
  }
+ const target=redirects.get(decoded);
+ if(target){res.writeHead(301,{Location:target+new URL(req.url||"/","http://localhost").search});return res.end();}
  const candidate=path.resolve(root,"."+decoded);
  if(candidate!==root&&!candidate.startsWith(root+path.sep)){
   res.writeHead(403);return res.end("Forbidden");

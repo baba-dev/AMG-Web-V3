@@ -128,7 +128,7 @@ const measure=async page=>page.evaluate(()=>{
       assert.equal(breadcrumbs.length,1,project.slug+": expected exactly one BreadcrumbList");
       assert.deepEqual(breadcrumbs[0].itemListElement,[
         {"@type":"ListItem",position:1,name:"Home",item:"https://next.aiwamediagroup.com/"},
-        {"@type":"ListItem",position:2,name:"Work",item:"https://next.aiwamediagroup.com/work/"},
+        {"@type":"ListItem",position:2,name:"Work",item:"https://next.aiwamediagroup.com/work"},
         {"@type":"ListItem",position:3,name:project.client,item:projectUrl},
       ],project.slug+": breadcrumb structure and destinations");
       if(project.status==="limited"){

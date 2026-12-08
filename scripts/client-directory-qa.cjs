@@ -14,7 +14,7 @@ execFileSync(process.execPath,["scripts/client-directory-assets.mjs"],{stdio:"in
    const context=await browser.newContext({viewport:{width,height},reducedMotion:"reduce",deviceScaleFactor:1});
    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
    try{
-    const response=await page.goto(base+"/work/clients",{waitUntil:"domcontentloaded"});
+    const response=await page.goto(base+"/about/clients",{waitUntil:"domcontentloaded"});
     assert.equal(response.status(),200);
     await page.evaluate(()=>document.fonts.ready);
     const gallery=page.locator(".cd-gallery");

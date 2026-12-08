@@ -31,7 +31,7 @@ export function WallTile({ project, tile, index, onOpen }: { project: Technology
     ref.current?.style.removeProperty("--tiltx");
     ref.current?.style.removeProperty("--tilty");
   }
-  return <Link ref={ref} href={"/work/technology/" + project.slug} className="tech-wall__tile" data-aiwa-no-transition data-slug={project.slug} style={style}
+  return <Link ref={ref} href={"/work/" + project.slug} className="tech-wall__tile" data-aiwa-no-transition data-slug={project.slug} style={style}
     aria-label={project.name + ", " + project.sector} onPointerMove={tilt} onPointerLeave={reset} onBlur={reset}
     onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onOpen(project, event.currentTarget); }}>
     <span className="tech-wall__chrome" aria-hidden="true"><i/><i/><i/><b>{String(index + 1).padStart(2, "0")}</b></span>

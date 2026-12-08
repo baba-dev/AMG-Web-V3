@@ -1,3 +1,4 @@
+import { serviceSlugs, serviceContentSlugs, type ServiceSlug } from "@/lib/routes";
 /**
  * Service descriptions are Aiwa V3 editorial presentation of publicly described
  * capabilities. They are not invented performance claims, project results,
@@ -39,7 +40,7 @@ export type Specialism = Readonly<{
   sources:ReadonlyArray<Readonly<{label:string;href:`https://${string}`;}>>;
 }>;
 
-export const specialisms = [
+const serviceRecords = [
   {
     slug:"global",name:"Global",index:1,kicker:"01 / THINK BEYOND THE MAP",
     headline:["ROOTED HERE.","THINKING BEYOND."],
@@ -330,6 +331,16 @@ export const specialisms = [
   },
 ] as const satisfies readonly Specialism[];
 
+/** Only approved six disciplines are public. Legacy content stays private for provenance. */
+export const specialisms: readonly Specialism[] = serviceSlugs.map((slug, index) => {
+  const item = serviceRecords.find(record => record.slug === serviceContentSlugs[slug]);
+  if (!item) throw new Error("Missing service content: " + slug);
+  return { ...item, index: index + 1 };
+});
+export function getSpecialismForRoute(slug:string):Specialism|undefined {
+  if (!serviceSlugs.includes(slug as ServiceSlug)) return undefined;
+  return getSpecialism(serviceContentSlugs[slug as ServiceSlug]);
+}
 export function getSpecialism(slug:string):Specialism|undefined {
   return specialisms.find(item=>item.slug===slug);
 }

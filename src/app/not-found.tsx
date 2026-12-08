@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import "@/components/aiwa-polish.css";
-import "./legal.css";
+import "@/app/legal/legal.css";
 
 export default function NotFound() {
   return (

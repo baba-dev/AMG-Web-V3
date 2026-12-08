@@ -8,6 +8,9 @@ const origin = process.env.AIWA_ORIGIN || "http://127.0.0.1:4173";
 const output = process.env.AIWA_THEME_QA_OUTPUT || "test-artifacts/all-pages-theme";
 
 const pages = [
+  {id:"booking",path:"/contact/book",surfaces:[".bk-intro",".bk-panel",".aiwa-footer"],shots:[".bk-intro",".bk-panel"]},
+  ...["portfolio","products","resources","legal"].map(id=>({id,path:"/"+id,surfaces:[".ia-directory",".aiwa-footer"],shots:[".ia-directory__hero",".ia-directory__nav"]})),
+  {id:"office",path:"/contact/office",surfaces:[".contact-office",".aiwa-footer"],shots:[".contact-office"]},
   {id:"about",path:"/about.html",surfaces:[".about-page",".ab-manifesto",".ab-close",".aiwa-footer"],shots:[".ab-hero",".ab-achievements",".ab-values-grid",".ab-close"]},
   {
     id: "home",
@@ -27,17 +30,17 @@ const pages = [
     surfaces: [".case-hero", ".case-context", ".case-idea", ".case-deliverables", ".case-visual-study", ".case-conclusion", ".case-sources", ".case-next", ".case-cta", ".aiwa-footer"],
     shots: [".case-hero", ".case-context", ".case-deliverables", ".case-conclusion"],
   },
-  {id:"downloads",path:"/downloads.html",surfaces:[".dl-hero",".dl-shelf",".dl-closing",".aiwa-footer"],shots:[".dl-hero",".dl-shelf"]},
-  {id:"saas",path:"/saas.html",surfaces:[".saas-hero",".work-manifesto",".saas-products",".saas-custom",".saas-outro",".aiwa-footer"],shots:[".saas-hero",".saas-products",".saas-custom"]},
+  {id:"downloads",path:"/resources/downloads.html",surfaces:[".dl-hero",".dl-shelf",".dl-closing",".aiwa-footer"],shots:[".dl-hero",".dl-shelf"]},
+  {id:"saas",path:"/products/saas.html",surfaces:[".saas-hero",".work-manifesto",".saas-products",".saas-custom",".saas-outro",".aiwa-footer"],shots:[".saas-hero",".saas-products",".saas-custom"]},
   {
     id: "specialisms",
-    path: "/specialisms.html",
+    path: "/services.html",
     surfaces: [".spec-directory__hero", ".spec-directory__gallery", ".spec-directory__promise", ".spec-directory__contact", ".aiwa-footer"],
     shots: [".spec-directory__hero", ".spec-directory__gallery", ".spec-directory__promise"],
   },
   {
     id: "specialism-detail",
-    path: "/specialisms/tech.html",
+    path: "/services/development.html",
     surfaces: [".tech-hero", ".tech-services", ".tech-iot", ".tech-trust", ".tech-finale", ".spec-detail__pager", ".aiwa-footer"],
     shots: [".tech-hero", ".tech-services", ".tech-iot", ".tech-trust", ".tech-finale"],
   },
@@ -49,13 +52,13 @@ const pages = [
   },
   {
     id: "privacy",
-    path: "/privacy.html",
+    path: "/legal/privacy.html",
     surfaces: [".aiwa-inner-header", ".aiwa-legal", ".aiwa-footer"],
     shots: [".aiwa-legal"],
   },
   {
     id: "terms",
-    path: "/terms.html",
+    path: "/legal/terms.html",
     surfaces: [".aiwa-inner-header", ".aiwa-legal", ".aiwa-footer"],
     shots: [".aiwa-legal"],
   },

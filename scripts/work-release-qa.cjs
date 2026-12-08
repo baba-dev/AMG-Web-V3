@@ -64,10 +64,10 @@ async function enquiry(page,selector,origin,project,interest){
     await enquiry(page,'[data-enquiry-placement="case-closing"]',"project",slug);
   }
   for(const project of technology){
-    await load(page,"/work/technology/"+project.slug);
+    await load(page,"/work/"+project.slug);
     await enquiry(page,'[data-enquiry-placement="technology-detail"]',"technology-project",project.slug,"digital");
   }
-  for(const [path,placement,origin] of [["/work/technology","technology-closing","technology"],["/work/case-studies","case-showcase","case-studies"],["/work/clients","client-directory","clients"]]){
+  for(const [path,placement,origin] of [["/portfolio/development","technology-closing","technology"],["/work/case-studies","case-showcase","case-studies"],["/about/clients","client-directory","clients"]]){
     await load(page,path);await enquiry(page,'[data-enquiry-placement="'+placement+'"]',origin);
   }
   assert.deepEqual(errors,[]);

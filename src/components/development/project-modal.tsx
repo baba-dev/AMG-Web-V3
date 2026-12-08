@@ -60,7 +60,7 @@ export function ProjectModal({ request, onClose }: { request: ModalRequest | nul
         <p>{project.description}</p>
         <p className="tech-modal__detail">{project.detail}</p>
         <div className="tech-modal__links">
-          <Link href={"/work/technology/" + project.slug}>VIEW PROJECT <ArrowUpRight size={20} aria-hidden="true"/></Link>
+          <Link href={"/work/" + project.slug}>VIEW PROJECT <ArrowUpRight size={20} aria-hidden="true"/></Link>
           {project.website && <a href={project.website} target="_blank" rel="noopener noreferrer">VISIT SITE <ArrowUpRight size={20} aria-hidden="true"/></a>}
         </div>
       </div>

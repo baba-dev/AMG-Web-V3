@@ -35,7 +35,7 @@ export function TechnologyReel() {
         <button type="button" aria-label="Previous project" onClick={()=>move(-1)}><ArrowLeft size={20}/></button>
         <button type="button" aria-label={playing?"Pause showcase":"Play showcase"} onClick={()=>setPlaying(p=>!p)}>{playing?<Pause size={20}/>:<Play size={20}/>}</button>
         <button type="button" aria-label="Next project" onClick={()=>move(1)}><ArrowRight size={20}/></button>
-        <Link href={`/work/technology/${project.slug}`} className="tech-icon-link" aria-label={`View ${project.name} project`}><ArrowUpRight size={20}/></Link>
+        <Link href={`/work/${project.slug}`} className="tech-icon-link" aria-label={`View ${project.name} project`}><ArrowUpRight size={20}/></Link>
       </div>
     </div>
   </div>;
@@ -72,11 +72,11 @@ export function TechnologyGallery(){
     <p className="tech-meta tech-results" role="status">{matching.length} {matching.length===1?"project":"projects"}</p>
     {matching.length===0?<div className="tech-empty"><h3>No matching projects.</h3><p>Try another name, sector or category.</p><button type="button" className="tech-link" onClick={()=>{setQuery("");changeFilter("All");}}>Clear filters <X size={18}/></button></div>:
       layout==="list"?<div className="tech-index">
-        <ol className="tech-index__rows">{matching.map(p=><li key={p.slug}><Link href={`/work/technology/${p.slug}`} prefetch={false} data-previewed={preview?.slug===p.slug||undefined} onMouseEnter={()=>setHovered(p.slug)} onFocus={()=>setHovered(p.slug)}>
+        <ol className="tech-index__rows">{matching.map(p=><li key={p.slug}><Link href={`/work/${p.slug}`} prefetch={false} data-previewed={preview?.slug===p.slug||undefined} onMouseEnter={()=>setHovered(p.slug)} onFocus={()=>setHovered(p.slug)}>
           <span className="tech-meta">{String(technologyProjects.indexOf(p)+1).padStart(2,"0")}</span><span className="tech-index__thumb" aria-hidden="true"><TechImage project={p} device="desktop" sizes="76px" decorative/></span><span><strong>{p.name}</strong><small>{p.sector} / {p.category}</small></span><ArrowUpRight aria-hidden="true" size={23}/>
         </Link></li>)}</ol>
-        {preview&&<aside className="tech-index__preview" aria-label="Selected project preview"><TechPair project={preview} compact/><h3>{preview.name}</h3><p>{preview.description}</p><Link href={`/work/technology/${preview.slug}`} className="tech-link">View project <ArrowUpRight size={18}/></Link></aside>}
-      </div>:<div className="tech-grid">{matching.map(p=><article key={p.slug} className="tech-card"><Link href={`/work/technology/${p.slug}`} prefetch={false}><TechPair project={p} compact/><div className="tech-card__label"><div><span className="tech-meta">{p.sector} / {p.category}</span><h3>{p.name}</h3></div><ArrowUpRight size={24} aria-hidden="true"/></div><p>{p.description}</p></Link></article>)}</div>}
+        {preview&&<aside className="tech-index__preview" aria-label="Selected project preview"><TechPair project={preview} compact/><h3>{preview.name}</h3><p>{preview.description}</p><Link href={`/work/${preview.slug}`} className="tech-link">View project <ArrowUpRight size={18}/></Link></aside>}
+      </div>:<div className="tech-grid">{matching.map(p=><article key={p.slug} className="tech-card"><Link href={`/work/${p.slug}`} prefetch={false}><TechPair project={p} compact/><div className="tech-card__label"><div><span className="tech-meta">{p.sector} / {p.category}</span><h3>{p.name}</h3></div><ArrowUpRight size={24} aria-hidden="true"/></div><p>{p.description}</p></Link></article>)}</div>}
   </div>;
 }
 type View="paired"|"desktop"|"mobile";

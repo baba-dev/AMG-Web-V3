@@ -18,6 +18,6 @@ export function WorkConversion() {
         </WorkEnquiryLink>
       </li>)}
     </ul>
-    <Link className="work-proof__link" href="/work/clients">EXPLORE THE CLIENT DIRECTORY <ArrowUpRight size={18} aria-hidden="true"/></Link>
+    <Link className="work-proof__link" href="/about/clients">EXPLORE THE CLIENT DIRECTORY <ArrowUpRight size={18} aria-hidden="true"/></Link>
   </section>;
 }

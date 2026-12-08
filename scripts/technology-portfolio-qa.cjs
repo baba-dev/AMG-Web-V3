@@ -5,7 +5,7 @@ const {chromium}=require("playwright");
 const inventory=require("../docs/technology-portfolio/media-inventory.json");
 const origin=process.env.AIWA_ORIGIN||"http://127.0.0.1:4173";
 const output="test-artifacts/technology-portfolio";
-const route="/work/technology";
+const route="/portfolio/development";
 const slugs=inventory.projects.map(p=>p.slug);
 async function checkOverflow(page,label){
   assert((await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=2,label+" horizontal overflow");
@@ -99,13 +99,13 @@ async function run(){
         assert.equal(response.status(),200);
         await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
         assert.equal(await page.locator("main h1").count(),1);
-        assert.equal(await page.locator('.tech-connected-link a[href="/specialisms/tech#dev-connected"]').count(),1,"Industrial IoT cross-link preserved");
-        assert.equal(await page.locator('.tech-contact-note a[href="/specialisms/tech"]').count(),1,"Development services cross-link preserved");
+        assert.equal(await page.locator('.tech-connected-link a[href="/services/development#dev-connected"]').count(),1,"Industrial IoT cross-link preserved");
+        assert.equal(await page.locator('.tech-contact-note a[href="/services/development"]').count(),1,"Development services cross-link preserved");
         await verifyDesign(page,baseline);
         await checkThemeSections(page,width+" "+theme+" index");
         assert.equal(await page.locator(".tech-index__rows li").count(),18);
         assert.equal(await page.locator(".aiwa-footer").count(),1);
-        assert.equal(await page.locator(".tech-flagship a[href='/work/technology/aiwa-creators']").count(),2);
+        assert.equal(await page.locator(".tech-flagship a[href='/work/aiwa-creators']").count(),2);
         await decoded(page.locator(".tech-flagship__visual img").first());
         assert.equal(await page.locator(".tech-index__thumb").first().isVisible(),width<768,"Mobile rows include real media");
         assert.equal(await page.locator(".tech-reel__progress button").count(),4);
@@ -138,7 +138,7 @@ async function run(){
         await page.waitForFunction(()=>document.querySelectorAll(".tech-grid .tech-card").length===3&&document.querySelector("#tech-email")?.open);
         await page.locator(".tech-projects").scrollIntoViewIfNeeded();
         await page.screenshot({path:output+"/"+width+"-"+theme+"-index.png"});
-        await page.goto(origin+route+"/aiwa-creators",{waitUntil:"networkidle"});
+        await page.goto(origin+"/work/aiwa-creators",{waitUntil:"networkidle"});
         assert.equal(await page.locator(".tech-detail__header h1").textContent(),"Creators by Aiwa.");
         await verifyDesign(page,baseline);
         assert.equal(await page.locator(".tech-detail__hero img").count(),2,"One responsive media presentation, without duplicate hidden images");
@@ -213,7 +213,7 @@ async function run(){
       const detailPage=await detailContext.newPage();
       for(const slug of slugs){
         await detailPage.setViewportSize({width:320,height:844});
-        const response=await detailPage.goto(origin+route+"/"+slug,{waitUntil:"domcontentloaded"});
+        const response=await detailPage.goto(origin+"/work/"+slug,{waitUntil:"domcontentloaded"});
         assert.equal(response.status(),200,slug+" static route");
         await detailPage.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
         await detailPage.evaluate(()=>document.fonts.ready);
