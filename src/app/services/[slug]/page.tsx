@@ -84,7 +84,10 @@ export default async function SpecialismDetail({params}:Props){
  return <div className={"aiwa-site spec-site spec-detail spec-detail--"+service.slug}
     style={vars} data-specialism={service.slug}>
    <script type="application/ld+json" dangerouslySetInnerHTML={{
-    __html:JSON.stringify({"@context":"https://schema.org","@graph":[structured,{"@type":"BreadcrumbList",itemListElement:[["Home","/"],["Services","/services"],[service.name,servicePathForContent(slug)]].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:siteUrl(path)}))}]}).replace(/</g,"\\u003c"),
+    __html:JSON.stringify(structured).replace(/</g,"\\u003c"),
+   }}/>
+   <script type="application/ld+json" dangerouslySetInnerHTML={{
+    __html:JSON.stringify({"@context":"https://schema.org",...{"@type":"BreadcrumbList",itemListElement:[["Home","/"],["Services","/services"],[service.name,servicePathForContent(slug)]].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:siteUrl(path)}))}}).replace(/</g,"\\u003c"),
    }}/>
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}

@@ -63,7 +63,7 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
    const {context,page}=await open(browser,{width:1440,height:900,reduced:true});
    assert.equal(await page.locator("#branding").getAttribute("data-widget-mode"),"static","reduced motion forces static");
    const pager=await page.locator(".spec-detail__pager a").evaluateAll(a=>a.map(x=>x.getAttribute("href")));
-   assert.deepEqual(pager,["/services/events","/specialisms/global"],"pager neighbours");
+   assert.deepEqual(pager,["/services/it-support","/services/events"],"pager neighbours");
    await context.close();
   }
 

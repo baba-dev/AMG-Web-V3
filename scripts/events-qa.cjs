@@ -7,5 +7,5 @@ runPillarStageSuite({
  lines:["A creative idea, visual system and format shaped for the occasion.","Branded experiences designed around your identity.","Esports event orchestration, from format to finale.","Planning, coordination and event-day support.","Photo and video coverage, plus the creative assets around the event."],
  closingLine:"Scope agreed for each event.",conceptNote:"Conceptual illustration, not client event media.",ctaHref:"/contact#enquiries",
  expectedDrawCalls:11,budget:{perCluster:500,total:2400,drawCalls:14},
- only:process.env.EVENTS_QA_ONLY,outputDir:"test-artifacts/events",pagerPrev:"/services/it-support",
+ only:process.env.EVENTS_QA_ONLY,outputDir:"test-artifacts/events",pagerPrev:"/services/branding",
 }).catch(error=>{console.error(error);process.exitCode=1;});

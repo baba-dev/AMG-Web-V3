@@ -162,11 +162,11 @@ const path="/about/testimonials";
    // every integration link resolves to the page and an existing card
    const page=html("about/testimonials.html");
    for(const file of Object.keys(pulls)){
-    for(const m of html(file).matchAll(/href="\/about/testimonials#([a-z0-9-]+)"/g))assert.ok(page.includes('id="'+m[1]+'"'),file+": fragment exists "+m[1]);
+    for(const m of html(file).matchAll(/href="\/about\/testimonials#([a-z0-9-]+)"/g))assert.ok(page.includes('id="'+m[1]+'"'),file+": fragment exists "+m[1]);
    }
    for(const file of ["index.html","about.html","about/clients.html"]){
     const doc=html(file);
-    assert.ok((doc.match(/href="\/about/testimonials"/g)||[]).length>=2,file+": footer and menu link to /about/testimonials");
+    assert.ok((doc.match(/href="\/about\/testimonials"/g)||[]).length>=2,file+": footer and menu link to /about/testimonials");
    }
    const {context,page:pg,errors}=await open(browser,{width:1440,height:900,path:"/about/clients",reduced:true});
    await pg.locator('[data-client-id="fundoo-toys"] .cd-card').click();

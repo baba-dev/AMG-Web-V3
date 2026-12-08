@@ -37,7 +37,7 @@ export default function AiwaContactPage() {
             <div className="contact-intro__aside">
               <p>A new brand. A brave campaign. Something ambitious in digital, production or technology. Whatever it is, we&apos;d love to hear about it.</p>
               <ContactProjectPrimary />
-              <Link href="/contact/book" className="contact-intro__primary contact-intro__secondary">BOOK A MEETING <ArrowRight size={27} strokeWidth={1.5} aria-hidden="true" /></Link>
+              <Link href="/contact/book" className="contact-intro__secondary">BOOK A MEETING <ArrowRight size={27} strokeWidth={1.5} aria-hidden="true" /></Link>
             </div>
           </div>
           <ContactProjectContext />

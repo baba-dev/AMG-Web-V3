@@ -41,15 +41,15 @@ jobs:
           node scripts/branding-data-check.mjs
           node scripts/testimonials-data-check.mjs
           node scripts/downloads-data-check.mjs
+          node scripts/booking-data-check.mjs
+          node scripts/ia-route-data-check.mjs
       - name: Build static site
         run: npm run build
       - name: Verify public Pages output
         run: |
           test -f out/index.html
           test -d out/_next/static
-          for route in about contact work work/clients work/case-studies work/technology specialisms specialisms/tech specialisms/marketing specialisms/it-support specialisms/events specialisms/branding testimonials downloads saas privacy terms; do
-            test -f "out/$route.html" || test -f "out/$route/index.html" || exit 1
-          done
+          node scripts/ia-export-check.mjs
           for file in aiwa-creators-brochure-en-ar bababuilds-erp-sales-brochure menuminute-restaurant-brochure menuminute-user-guide; do
             test -f "out/downloads/brochures/$file.pdf" || exit 1
           done
@@ -57,12 +57,6 @@ jobs:
             test -f "out/work/$slug.html" || test -f "out/work/$slug/index.html" || exit 1
           done
           node scripts/technology-media-check.mjs --require-media
-          for slug in $(node -p "require('./docs/technology-portfolio/media-inventory.json').projects.map(p=>p.slug).join(' ')"); do
-            test -f "out/work/technology/$slug.html" || test -f "out/work/technology/$slug/index.html" || exit 1
-          done
-          test -f out/specialisms/creatives.html || test -f out/specialisms/creatives/index.html
-          test ! -f out/specialisms/consumer.html
-          test ! -f out/specialisms/consumer/index.html
       - name: Install browser test dependency
         if: github.event_name != 'push'
         run: |

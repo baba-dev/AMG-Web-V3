@@ -28,6 +28,6 @@ export function motionDestinationLabel(pathname: string, projects: ReadonlyArray
   if (pathname === "/services") return "WHAT WE DO.";
   const project = projects.find((item) => pathname === "/work/" + item.slug);
   if (project) return project.client.toUpperCase() + ".";
-  if (pathname.startsWith("/services")) return pathname.split("/").filter(Boolean).at(-1)!.replace(/-/g, " ").toUpperCase() + ".";
+  if (pathname.startsWith("/services/")) return pathname.split("/").filter(Boolean).at(-1)!.replace(/-/g, " ").toUpperCase() + ".";
   return pathname.split("/").filter(Boolean).at(-1)?.replace(/-/g, " ").toUpperCase() + "." || "AIWA.";
 }
