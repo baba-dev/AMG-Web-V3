@@ -58,5 +58,5 @@ export function enquiryEmailHref(context: EnquiryContext | null): string {
     "", "What we are looking to achieve:", "", "Indicative timing (if known):", "",
     "Thank you.",
   ];
-  return salesEmailHref + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\r\n"));
+  return websiteEnquiryMailto + "&subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\r\n"));
 }
