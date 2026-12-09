@@ -7,7 +7,7 @@ type Entry={id:string;created_at:number;status:string};
 export default function EmailOps(){
  const [secret,setSecret]=useState(""),[health,setHealth]=useState<Health|null>(null),[template,setTemplate]=useState(""),[recipient,setRecipient]=useState(""),[run,setRun]=useState(""),[preview,setPreview]=useState<Preview|null>(null),[history,setHistory]=useState<Entry[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[dark,setDark]=useState(false),[mobile,setMobile]=useState(false);
  async function call(body:Record<string,string>){
-  const response=await fetch("/api/email-acceptance",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+secret},body:JSON.stringify(body),cache:"no-store",redirect:"error"});
+  const response=await fetch("/api/email-acceptance",{method:"POST",headers:{"Content-Type":"application/json",...(secret?{Authorization:"Bearer "+secret}:{})},body:JSON.stringify(body),cache:"no-store",redirect:"error"});
   const data=await response.json();if(!response.ok)throw Error(data.error||data.status||"Request failed");return data;
  }
  async function perform(fn:()=>Promise<void>){setBusy(true);setNotice("");try{await fn()}catch(e){setNotice(e instanceof Error?e.message:"Request failed")}finally{setBusy(false)}}
@@ -18,8 +18,9 @@ export default function EmailOps(){
  return <main className="email-ops">
  <p>AIWA / OPERATIONS</p><h1 style={{fontSize:"2rem"}}>Email diagnostics</h1><p>Restricted test delivery. No real orders or appointments are created.</p>
  <form onSubmit={e=>{e.preventDefault();void perform(async()=>{const d:Health=await call({action:"health"});setHealth(d);setTemplate(d.templates[0]);setRecipient(d.recipients[0]);setRun(crypto.randomUUID());await refresh()})}}>
- <label htmlFor="ops-secret">Acceptance credential</label><input id="ops-secret" type="password" autoComplete="off" value={secret} onChange={e=>{setSecret(e.target.value);setHealth(null);setPreview(null);setHistory([]);setQueue(null)}} style={{display:"block",border:"1px solid currentColor",padding:10,width:"100%",maxWidth:480}}/>
- <button disabled={busy||secret.length<32} type="submit">Connect</button></form>
+ <p>Sign in through Cloudflare Access with your approved Aiwa mailbox. A second credential is optional for service clients.</p>
+ <label htmlFor="ops-secret">Optional API credential</label><input id="ops-secret" type="password" autoComplete="off" value={secret} onChange={e=>{setSecret(e.target.value);setHealth(null);setPreview(null);setHistory([]);setQueue(null)}} style={{display:"block",border:"1px solid currentColor",padding:10,width:"100%",maxWidth:480}}/>
+ <button disabled={busy} type="submit">Connect with Access</button></form>
  {notice&&<p role="status">{notice}</p>}
  {health&&<section style={{display:"grid",gap:20,marginTop:24}}>
  <p>SMTP configuration: {health.smtpConfigured?"Present (not a connection test)":"Missing"} · Enquiries: {health.publicEnquiry?"Enabled":"Disabled"} · Bookings: {health.publicBooking?"Enabled":"Disabled"} · Test routing: {health.testRouting?"Active":"Off"}</p>
