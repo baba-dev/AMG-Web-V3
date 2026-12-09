@@ -4,6 +4,7 @@ import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { WorkHeroFrame, type WorkHeroItem } from "@/components/work-hero-frame";
 import { authenticMediaForRole, mediaForRole } from "@/lib/work/media";
 import { WorkEnquiryLink } from "./work-enquiry-link";
+import { WorkHeroSignal } from "@/components/work-hero-signal";
 import "./work-hero.css";
 
 /** Curated examples, not a second project registry. Archive images are
@@ -33,7 +34,12 @@ export function WorkHero() {
           <h1 id="work-opening-title">
             <span><span>IDEAS</span></span>
             <span><span>THAT MAKE</span></span>
-            <span className="work-hero__last"><em>NOISE.</em></span>
+            <span className="work-hero__last"><em>
+              <span className="work-hero__sr">NOISE.</span>
+              {Array.from("NOISE.").map((letter, index) => (
+                <span key={index} className="work-hero__letter" aria-hidden="true" style={{ "--i": index } as React.CSSProperties}>{letter}</span>
+              ))}
+            </em></span>
           </h1>
           <p>From identities that stand out to digital experiences that move businesses forward. Made in Muscat, built to be remembered.</p>
           <div className="work-hero__actions">
@@ -43,6 +49,7 @@ export function WorkHero() {
         </div>
         <WorkHeroFrame items={items}/>
       </div>
+      <WorkHeroSignal />
     </section>
   );
 }
