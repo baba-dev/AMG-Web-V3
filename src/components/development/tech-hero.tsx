@@ -1,13 +1,10 @@
 import { ArrowDown } from "lucide-react";
-import { InkCalligraphy } from "./ink-calligraphy";
-import { InkFieldLoader } from "./ink-field-loader";
-import { PcbSignal } from "./pcb-signal";
+import { DevStackLoader } from "./dev-stack-loader";
 
 /** Hero: headline copy stays real text. The h1 is kept for structure but visually hidden; the headline is the visible title. */
 export function TechHero() {
   return <section className="tech-hero spec-pad" data-tech-section="hero" aria-labelledby="specialism-heading">
-    <PcbSignal/>
-    <div className="tech-hero__ink" aria-hidden="true"><InkFieldLoader/></div>
+    <DevStackLoader/>
     <div className="tech-hero__main">
       <p className="tech-hero__kicker">AIWA DEVELOPMENT / MUSCAT, OMAN</p>
       <h1 id="specialism-heading">Development</h1>
@@ -16,7 +13,6 @@ export function TechHero() {
         <p>We design, develop and support websites, software, cloud infrastructure and connected hardware that make businesses work better.</p>
         <a href="#dev-services">EXPLORE OUR SERVICES <ArrowDown size={22} aria-hidden="true"/></a>
       </div>
-      <InkCalligraphy word="tech" variant="background" className="tech-ink--inflow"/>
     </div>
   </section>;
 }
