@@ -1,6 +1,7 @@
 import { getCheckoutItem } from "../../src/lib/shop/catalog";
 import { getOrder, saveIntake, type OrderItem } from "./orders";
-import { shell, escapeHtml, oneLine } from "./mail-templates";
+import { oneLine } from "./mail-templates";
+import { renderRegisteredEmail } from "./email/registry";
 import { sendMail as defaultSendMail, teamAddress, type MailMessage, type SendMail } from "./mail";
 import type { Env } from "./types";
 
@@ -64,7 +65,7 @@ function parseAnswers(raw: unknown, allowed: Set<string>): Answers | null {
   return a.business && items.some(i => i.answer) ? a : null;
 }
 
-export function buildIntakeEmail(to: MailMessage["to"], cc: string[] | undefined, order: { ref: string; customer_name: string | null; customer_email: string | null; customer_phone: string | null }, a: Answers, titles: Map<string, string>): MailMessage {
+export function buildIntakeEmail(to: MailMessage["to"], cc: string[] | undefined, order: { ref: string; customer_name: string | null; customer_email: string | null; customer_phone: string | null; created_at:string }, a: Answers, titles: Map<string, string>): MailMessage {
   const lines = [
     `Intake received for order ${order.ref}`,
     `Customer: ${oneLine(order.customer_name ?? "")} / ${oneLine(order.customer_email ?? "")} / ${oneLine(order.customer_phone ?? "")}`,
@@ -75,7 +76,16 @@ export function buildIntakeEmail(to: MailMessage["to"], cc: string[] | undefined
     "Anything else:", a.extra,
   ];
   const text = lines.join("\n");
-  return { to, ...(cc && cc.length ? { cc } : {}), subject: oneLine(`Intake for order ${order.ref}`), text, html: shell(`Intake for ${order.ref}`, `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>`), id: order.ref + "-intake" };
+  const rendered=renderRegisteredEmail("intake-notification",{
+    category:"POST-PAYMENT INTAKE / TEAM",headline:"New order brief received.",
+    intro:"The customer submitted a brief for a verified paid order.",
+    reference:order.ref,issuedAt:order.created_at,status:"Brief received",
+    details:[{label:"Customer",value:order.customer_name??""},{label:"Customer email",value:order.customer_email??""},{label:"Customer phone",value:order.customer_phone??""}],
+    message:lines.slice(2).join("\n"),
+    purpose:"Internal operational notification for an Aiwa shop order intake.",
+  });
+  return {to,...(cc?.length?{cc}:{}),subject:oneLine("Intake for order "+order.ref),...rendered,id:order.ref+"-intake",sentAt:order.created_at,deliveryClass:"commerce"};
+
 }
 
 /** POST: store the brief and tell the team. Safe to resubmit; each submission replaces the last and re-notifies. */

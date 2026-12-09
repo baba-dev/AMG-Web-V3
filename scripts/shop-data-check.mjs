@@ -188,7 +188,8 @@ assert.ok(wo.subject.includes("AIWA-AAAAAAAAAA"));
 assert.ok(!/[\r\n]/.test(wo.subject));
 for (const needle of ["100 tool credits", "2", "OMR 10.000", "OMR 11.900", "VAT 5%: OMR 0.600", "OMR 12.500", "+96890000000", "s@example.com"]) assert.ok(wo.text.includes(needle), "work order text has " + needle);
 assert.ok(wo.html.includes("&lt;img src=x onerror=alert(1)&gt;"));
-assert.ok(!wo.html.includes("<img"));
+assert.match(wo.html,/src="https:\/\/aiwamediagroup\.com\/branding\/email\/aiwa-logo\.png"/);
+assert.ok(!wo.html.includes("<img src=x"));
 assert.ok(!wo.html.includes('A <b>'));
 assert.ok(wo.html.includes("A &lt;b&gt;&quot;x&quot;"));
 const rc = buildReceiptEmail(evil);
@@ -196,10 +197,11 @@ assert.equal(rc.to, "s@example.com");
 assert.ok(rc.subject.includes("AIWA-AAAAAAAAAA") && !/[\r\n]/.test(rc.subject));
 for (const needle of ["AIWA-AAAAAAAAAA", "100 tool credits", "Subtotal: OMR 11.900", "VAT 5%: OMR 0.600", "Total: OMR 12.500", "starting prices"]) assert.ok(rc.text.includes(needle), "receipt has " + needle);
 assert.ok(!rc.text.includes("VAT registration"), "no VAT number line unless configured");
-const rc2 = buildReceiptEmail(evil, { vatNumber: "OM1234567890\r\nBcc: x@y.z", intakeUrl: "https://aiwamediagroup.example/shop/intake?ref=AIWA-AAAAAAAAAA&t=abc" });
+const rc2 = buildReceiptEmail(evil, { vatNumber: "OM1234567890\r\nBcc: x@y.z", intakeUrl: "https://aiwamediagroup.com/shop/intake?ref=AIWA-AAAAAAAAAA&t=abc" });
 assert.ok(rc2.text.includes("VAT registration: OM1234567890 Bcc: x@y.z") && rc2.text.includes("/shop/intake?ref=AIWA-AAAAAAAAAA&t=abc"));
 assert.ok(rc2.html.includes("intake?ref=AIWA-AAAAAAAAAA&amp;t=abc"), "intake link is escaped in html");
-assert.ok(!rc.html.includes("<img"));
+assert.match(rc.html,/src="https:\/\/aiwamediagroup\.com\/branding\/email\/aiwa-logo\.png"/);
+assert.ok(!rc.html.includes("<img src=x"));
 const crlf = buildReceiptEmail({ ...evil, ref: "AIWA-X\r\nBcc: a@b.c" });
 assert.ok(!/[\r\n]/.test(crlf.subject));
 assert.equal(escapeHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
@@ -338,7 +340,7 @@ async function seedOrder(env, total) {
 // ---- Intake (post-payment brief) ----
 const { handleIntakeGet, handleIntakePost, intakeToken } = await import("../functions/_lib/intake.ts");
 {
-  const env = { ...mkEnv(), SHOP_VAT_NUMBER: "OM1100000000" };
+  const env = { ...mkEnv(), SITE_ORIGIN:"https://aiwamediagroup.com", EMAIL_INTERNAL_TO:"imaad@aiwamediagroup.com,sameer@aiwamediagroup.com", SHOP_VAT_NUMBER: "OM1100000000" };
   const ref = await seedOrder(env);
   const mails = [];
   const keep = async (_e, m) => { mails.push(m); };
@@ -364,7 +366,7 @@ const { handleIntakeGet, handleIntakePost, intakeToken } = await import("../func
   assert.equal((await submit({ ref, t: tok, answers: { ...answers, items: [{ id: "AMG-OTHER-1", answer: "x" }] } })).status, 400, "only ordered items");
   assert.equal((await submit({ ref, t: tok, answers }, { origin: "https://evil.example" })).status, 403);
   assert.equal(mails.length, 0);
-  const ok = await submit({ ref, t: tok, answers: { ...answers, business: "Acme <b>LLC</b>" } }, { origin: "https://aiwamediagroup.example" });
+  const ok = await submit({ ref, t: tok, answers: { ...answers, business: "Acme <b>LLC</b>" } }, { origin: "https://aiwamediagroup.com" });
   assert.equal(ok.status, 200);
   assert.equal(mails.length, 1);
   assert.ok(mails[0].subject.includes(ref) && mails[0].text.includes("Acme <b>LLC</b>") && !mails[0].html.includes("<b>LLC"), "team email carries the brief, html-escaped");

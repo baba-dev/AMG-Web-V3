@@ -51,6 +51,8 @@ jobs:
           node scripts/downloads-data-check.mjs
           node scripts/shop-data-check.mjs
           node scripts/mail-data-check.mjs
+          node scripts/email-design-check.mjs
+          node scripts/email-preview.mjs
           node scripts/booking-data-check.mjs
           node scripts/ia-route-data-check.mjs
           node scripts/seo-policy-data-check.mjs
@@ -61,6 +63,7 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next/static
+          test -s out/branding/email/aiwa-logo.png
           # The checkout API is Pages Functions; the static export must never contain server output.
           test ! -d out/api
           node scripts/ia-export-check.mjs
@@ -93,7 +96,16 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node scripts/email-visual-qa.mjs
           node scripts/ci-browser.cjs
+      - name: Retain email design gallery
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-design-review
+          path: test-artifacts/email/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Retain migration inventory
         if: always()
         uses: actions/upload-artifact@v4

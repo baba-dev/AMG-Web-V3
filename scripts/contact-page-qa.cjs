@@ -68,7 +68,7 @@ fs.mkdirSync(dir,{recursive:true});
    requireIt(structure.realOfficeCount===1,width+": do not imply unverified offices");
    requireIt(structure.phone&&structure.mail&&structure.directions,width+": official live contact links");
    requireIt(structure.sales && structure.chat==="https://wa.link/emp9fe" &&
-     structure.newBusiness==="mailto:sales@aiwamediagroup.com?subject=New%20project%20enquiry%20for%20Aiwa",
+     structure.newBusiness==="mailto:imaad@aiwamediagroup.com?cc=sameer@aiwamediagroup.com&subject=New%20project%20enquiry%20for%20Aiwa",
      width+": official sales and WhatsApp contact routes are missing");
 
    requireIt(structure.hiddenDecorative,width+": decorative hero map must be hidden from assistive technology");
@@ -237,7 +237,8 @@ fs.mkdirSync(dir,{recursive:true});
     assert.match(await lead.locator(".contact-project-context h3").innerText(),/MYMO EXPRESS/);
     const readMail=async()=>new URL(await lead.locator(".contact-intro__primary").getAttribute("href"));
     const draft=await readMail();
-    assert.equal(draft.pathname,"sales@aiwamediagroup.com");
+    assert.equal(draft.pathname,"imaad@aiwamediagroup.com");
+     assert.equal(draft.searchParams.get("cc"),"sameer@aiwamediagroup.com");
     assert.match(draft.searchParams.get("body"),/Portfolio reference: MYMO EXPRESS/);
     assert.equal(await lead.locator('[data-active-enquiry="project"] > a').getAttribute("href"),await lead.locator(".contact-intro__primary").getAttribute("href"));
     await lead.evaluate(()=>{window.__enquiryEvents=[];window.addEventListener("aiwa:enquiry-intent",e=>window.__enquiryEvents.push(e.detail));document.querySelector(".contact-intro__primary").addEventListener("click",e=>e.preventDefault());});
