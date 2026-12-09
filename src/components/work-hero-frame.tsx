@@ -27,6 +27,20 @@ export function WorkHeroFrame({ items }: { items: readonly WorkHeroItem[] }) {
   const running = playing && !reduced && visible && !hidden && !hovered && !focused && items.length > 1;
   const item = items[active];
 
+  // Pointer-driven depth and cursor chip are written as CSS variables, never
+  // React state, so moving the mouse does not re-render the carousel.
+  function track(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || reduced) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width, y = (event.clientY - rect.top) / rect.height;
+    const style = event.currentTarget.style;
+    style.setProperty("--px", (x - .5).toFixed(3)); style.setProperty("--py", (y - .5).toFixed(3));
+    style.setProperty("--cx", (event.clientX - rect.left).toFixed(0) + "px"); style.setProperty("--cy", (event.clientY - rect.top).toFixed(0) + "px");
+  }
+  function rest(event: React.PointerEvent<HTMLDivElement>) {
+    event.currentTarget.style.setProperty("--px", "0"); event.currentTarget.style.setProperty("--py", "0");
+  }
+
   useEffect(() => {
     const node = root.current;
     if (!node) return;
@@ -65,7 +79,7 @@ export function WorkHeroFrame({ items }: { items: readonly WorkHeroItem[] }) {
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-      <div className="work-hero__frame-inner">
+      <div className="work-hero__frame-inner" onPointerMove={track} onPointerLeave={rest}>
         <Link href={"/work/" + item.slug} className="work-hero__frame-link" aria-label={"Explore " + item.client + " project overview"}>
           {items.map((slide, index) => (
             <WorkMedia key={slide.slug} className="work-hero__slide"
@@ -73,6 +87,7 @@ export function WorkHeroFrame({ items }: { items: readonly WorkHeroItem[] }) {
               active={index === active} ariaHidden={index !== active}
               priority={index === 0} sizes="(max-width: 767px) 90vw, 49vw"/>
           ))}
+          <span className="work-hero__chip" aria-hidden="true">VIEW</span>
           <span className="work-hero__frame-corner" aria-hidden="true"><ArrowUpRight size={22}/></span>
         </Link>
       </div>
