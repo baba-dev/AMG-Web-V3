@@ -16,6 +16,8 @@ export const publishedRoutes = [
   { path: r.checkout, index: false },
   { path: r.thanks, index: false },
   { path: r.intake, index: false },
+  // Private operator shell; identity protection is enforced by Cloudflare Access at deployment.
+  { path: "/ops/email", index: false },
   ...serviceSlugs.map(slug => ({ path: servicePath(slug), index: true })),
   ...projectRegistry.map(record => ({
     path: projectPath(record.slug),

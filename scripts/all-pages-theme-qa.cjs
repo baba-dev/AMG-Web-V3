@@ -52,8 +52,8 @@ const pages = [
   {
     id: "contact",
     path: "/contact.html",
-    surfaces: [".aiwa-inner-header", ".contact-intro", ".contact-office", ".contact-outro", ".aiwa-footer"],
-    shots: [".contact-intro", ".contact-office", ".contact-outro"],
+    surfaces: [".aiwa-inner-header", ".contact-signal", ".contact-console", ".aiwa-footer"],
+    shots: [".contact-signal", ".contact-console"],
   },
   {
     id: "privacy",
