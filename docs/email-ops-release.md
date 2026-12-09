@@ -5,7 +5,8 @@
 - Zero Trust organization: **Aiwa Media Group**, `crimson-star-46b0.cloudflareaccess.com`.
 - Access application: **Aiwa Email Operations** (self-hosted), ID `bc3b5c47-da09-4a21-95af-cf68a049ed37`.
 - Protected destinations: `aiwamediagroup.com/ops/*` and `aiwamediagroup.com/api/email-acceptance*` (including extension and trailing slash variants).
-- Policy: only `sameer@aiwamediagroup.com` and `imaad@aiwamediagroup.com` may authenticate.
+- Policy: `sameer@aiwamediagroup.com`, `imaad@aiwamediagroup.com`, and **temporarily** `coolsamandakon@gmail.com` may authenticate. The Gmail address is a break-glass recovery identity until delivery of Cloudflare PINs to the Aiwa mailboxes is repaired. This is *not* an email test recipient; acceptance deliveries remain restricted to the two Aiwa mailboxes.
+- Remove the Gmail address from both the Cloudflare Access allow policy and `functions/_lib/email/access-auth.ts` as soon as Aiwa one-time PIN delivery works, then rerun CI and deploy. Do not remove either side in isolation.
 - Identity provider: email one-time PIN; HttpOnly / SameSite=Strict; session duration 8h.
 - Cloudflare Access JWT is independently verified inside the API with pinned issuer, audience, RSA signature, expiry and email identity. The production-origin check prevents Pages preview use.
 - Public enquiry and booking switches remain disabled; the commerce launch flag is untouched.
