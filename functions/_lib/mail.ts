@@ -1,7 +1,7 @@
 import type { Env } from "./types";
 import { deliverSmtp, mailbox, recipientList, type SmtpSocket } from "./smtp";
 
-export type MailMessage = { to: string; cc?: string[]; subject: string; text: string; html: string; replyTo?: string; id?: string };
+export type MailMessage = { to: string; cc?: string[]; subject: string; text: string; html: string; replyTo?: string; id?: string; sentAt?: string };
 export type SendMail = (env: Env | Partial<Env>, msg: MailMessage) => Promise<void>;
 
 export function teamAddress(env:Partial<Env>, fallback?:string):Pick<MailMessage,"to"|"cc"> | null {

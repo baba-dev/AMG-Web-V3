@@ -28,11 +28,12 @@ export function mime(from: string, m: MailMessage): string {
   if (!m.subject || /[\x00-\x1f\x7f]/.test(m.subject) || encoder.encode(m.subject).length > 200) throw new Error("email_subject");
   if (encoder.encode(m.text).length + encoder.encode(m.html).length > 250000) throw new Error("email_size");
   const id = m.id ?? crypto.randomUUID();
+  if (m.sentAt !== undefined && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(m.sentAt) || !Number.isFinite(Date.parse(m.sentAt)))) throw new Error("email_timestamp");
   if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new Error("email_id");
   const words: string[] = []; let part = ""; for (const c of Array.from(m.subject)) { if (encoder.encode(part+c).length>42) { words.push("=?UTF-8?B?"+b64(part)+"?="); part=""; } part+=c; } if(part) words.push("=?UTF-8?B?"+b64(part)+"?=");
   const boundary = "aiwa-" + crypto.randomUUID();
   return [`From: Aiwa Media Group <${from}>`, `To: <${addresses[0]}>`, ...(addresses.length>1 ? [`Cc: ${addresses.slice(1).map(a=>`<${a}>`).join(",\r\n ")}`] : []), ...(m.replyTo ? [`Reply-To: <${m.replyTo}>`] : []),
-    `Subject: ${words.join("\r\n ")}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@${from.split("@")[1]}>`,
+    `Subject: ${words.join("\r\n ")}`, `Date: ${m.sentAt ? new Date(m.sentAt).toUTCString() : new Date().toUTCString()}`, `Message-ID: <${id}@${from.split("@")[1]}>`,
     "MIME-Version: 1.0", "Auto-Submitted: auto-generated", `Content-Type: multipart/alternative; boundary="${boundary}"`, "",
     "--"+boundary, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", fold(m.text),
     "--"+boundary, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", fold(m.html),

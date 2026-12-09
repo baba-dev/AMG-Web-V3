@@ -40,5 +40,5 @@ function customerDefinition(e:EnquiryPayload,reference:string,issuedAt:string,re
 export function buildCustomerEnquiry(e:EnquiryPayload,reference:string,issuedAt:string,replyTo:string):MailMessage {
   const {id,spec,subject}=customerDefinition(e,reference,issuedAt,replyTo);
   const rendered=renderRegisteredEmail(id,spec as EmailSpec);
-  return {to:e.email,replyTo,subject,...rendered,id:reference+"-customer"};
+  return {to:e.email,replyTo,subject,...rendered,id:reference+"-customer",sentAt:issuedAt};
 }

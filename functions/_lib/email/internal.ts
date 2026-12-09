@@ -31,5 +31,5 @@ export function buildInternalEnquiry(e:EnquiryPayload,reference:string,issuedAt:
    purpose:"This is an internal notification about a website enquiry accepted by Aiwa Media Group.",
    tone:"operations",
  });
- return {to,subject:(booking?"Meeting requested":"New "+e.kind+" enquiry")+" · "+reference,text,html,id:reference+"-team",replyTo:e.email};
+ return {to,subject:(booking?"Meeting requested":"New "+e.kind+" enquiry")+" · "+reference,text,html,id:reference+"-team",sentAt:issuedAt,replyTo:e.email};
 }
