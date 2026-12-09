@@ -34,9 +34,11 @@ const fs=require("node:fs");
   for (const theme of ["dark","light"]) for (const width of [320,390,1440]) {
    const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce",colorScheme:theme});
    try {
+    await ctx.addInitScript(t=>localStorage.setItem("theme",t),theme);
     const page=await ctx.newPage();
     for(const path of ["/legal/privacy","/legal/terms"]){
      await page.goto(base+path,{waitUntil:"domcontentloaded"});
+     await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
      assert.equal(await page.locator("main h1").count(),1,path);
      const main=page.locator("main");
      assert.ok(await main.locator("h2").count()>=4,path);
