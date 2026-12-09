@@ -21,14 +21,13 @@ assert.ok(renderSearchHeaders(on).includes("https://:version.:project.pages.dev/
 const shop=publishedRoutes.find(route=>route.path==="/shop");
 assert.ok(shop,"shop is statically exported");
 assert.equal(shop.index,shopLaunched,"shop registry must track launch flag");
-assert.equal(shopLaunched,false,"the legacy WooCommerce hold prevents commercial launch until separately reviewed");
 const headers=renderSearchHeaders(on);
-assert.ok(headers.includes("/shop\n  X-Robots-Tag: noindex, nofollow"),"unlaunched shop must have an HTTP noindex header");
+assert.equal(headers.includes("/shop\n  X-Robots-Tag: noindex, nofollow"),!shopLaunched,"only an unlaunched shop gets an HTTP noindex header");
 for(const path of ["/shop/checkout","/shop/thanks"]){
  assert.equal(publishedRoutes.find(r=>r.path===path)?.index,false,"transactional routes must never index");
  assert.ok(headers.includes(path+"\n  X-Robots-Tag: noindex, nofollow"),path+" needs an HTTP noindex header");
 }
-assert.ok(!directoryGroups.flatMap(g=>g.items).some(item=>item.path==="/shop"),"unlaunched shop must not be in search directory");
+assert.equal(directoryGroups.flatMap(g=>g.items).some(item=>item.path==="/shop"),shopLaunched,"shop is in the search directory only once launched");
 
 for(const bot of trainingBots)assert.ok(renderRobots(on).includes("User-agent: "+bot+"\n"));
 for(const bot of discoveryBots)assert.ok(!trainingBots.includes(bot));

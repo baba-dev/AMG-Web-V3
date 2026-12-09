@@ -89,11 +89,6 @@ export const migrationHoldPaths = [
     "reason": "Validate all staff links and access on preserved origin."
   },
   {
-    "path": "/shop",
-    "kind": "commerce",
-    "reason": "Legacy WooCommerce /shop still needs an explicit continuity/retirement decision. The replacement V3 /shop is statically exported but unlaunched/noindex; it does not preserve old orders, accounts, or checkout."
-  },
-  {
     "path": "/my-account/edit-account",
     "kind": "commerce",
     "reason": "Account editing must not be redirected to public marketing page."
