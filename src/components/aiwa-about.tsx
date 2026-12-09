@@ -10,8 +10,9 @@ const headline = [
   { text: "BRAVE BRANDS.", italic: true },
 ] as const;
 
-// Four published-work cards. Images are Aiwa's own archive (see
-// public/media/archive/README.md); copy describes capabilities only and
+// Eight capability cards. The first four use Aiwa's own archive (see
+// public/media/archive/README.md); the last four use the original conceptual
+// editorial art of the Work registry. Copy describes capabilities only and
 // makes no client-result claims.
 const cards = [
   {
@@ -50,6 +51,42 @@ const cards = [
     alt: "Production image published in Aiwa's former company-site gallery",
     position: "center 38%",
   },
+  {
+    tag: "DIGITAL EXPERIENCE",
+    hook: "Make buying simple.",
+    title: "Websites & online stores",
+    copy: "Clear, fast websites and online stores that connect to the way a business sells.",
+    src: "/media/work/vitamin-phones/cover-960.webp",
+    alt: "Conceptual retail technology counter with generic unbranded phone, tablet and point-of-sale devices with blank screens",
+    position: "center",
+  },
+  {
+    tag: "CONTENT & EVENTS",
+    hook: "Show the expertise.",
+    title: "Photography & event coverage",
+    copy: "Photography, video and event coverage that makes specialist work easy to see.",
+    src: "/media/work/aqua-petro/cover-960.webp",
+    alt: "Conceptual industrial editorial still life with clear laboratory vessels, steel sample plates and a controlled cyan fluid element",
+    position: "center",
+  },
+  {
+    tag: "HOSPITALITY BRANDING",
+    hook: "Set the table.",
+    title: "Hospitality identity",
+    copy: "Brand guidelines, logo refinement and a coordinated palette for food and hospitality.",
+    src: "/media/work/razmazaan/cover-960.webp",
+    alt: "Conceptual hospitality still life with saffron linen, brass tableware, whole spices and warm natural materials",
+    position: "center",
+  },
+  {
+    tag: "PRODUCT MARKETING",
+    hook: "Put it in view.",
+    title: "Product & retail marketing",
+    copy: "Digital campaigns and product storytelling that put everyday products in front of an audience.",
+    src: "/media/work/best-genetco/cover-960.webp",
+    alt: "Conceptual product editorial scene with an unbranded refrigerator-like form and circular ventilation geometry",
+    position: "center",
+  },
 ] as const;
 
 const ghost = "STRATEGY ✦ BRAND ✦ CREATE ✦ LAUNCH ✦ STRATEGY ✦ BRAND ✦ CREATE ✦ LAUNCH ✦";
@@ -70,6 +107,9 @@ export function AiwaAbout() {
   const ruleRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -77,7 +117,31 @@ export function AiwaAbout() {
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const wide = window.matchMedia("(min-width: 1100px)");
+    const top = 84; // matches the fixed header; the stage sticks just below it
     let animationFrame = 0;
+    let travel = 0;
+
+    // Horizontal film: on wide screens with motion allowed, the pin wrapper is
+    // made taller by exactly the track's overflow and the sticky stage slides
+    // the track sideways as the page scrolls. Native sticky, not a scroll
+    // hijack: scrolling stays normal and fully reversible.
+    const measure = () => {
+      const pin = pinRef.current, stage = stageRef.current, track = trackRef.current;
+      if (!pin || !stage || !track) return;
+      if (motion.matches || !wide.matches) {
+        section.removeAttribute("data-hscroll");
+        pin.style.removeProperty("height");
+        track.style.removeProperty("transform");
+        travel = 0;
+        return;
+      }
+      section.dataset.hscroll = "on";
+      // Layout width (offsets ignore the cards' entrance transforms, which scrollWidth would count).
+      const last = track.lastElementChild as HTMLElement | null;
+      const content = last ? last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(track).paddingRight) : 0;
+      travel = Math.max(0, content - stage.clientWidth);
+      pin.style.height = (stage.offsetHeight + travel) + "px";
+    };
 
     const reveal = (element: HTMLElement | null, amount: number, offset = 32, x = 0) => {
       if (!element) return;
@@ -99,6 +163,14 @@ export function AiwaAbout() {
 
       section.style.setProperty("--aiwa-about-progress", progress.toFixed(4));
 
+      if (travel > 0 && pinRef.current && trackRef.current) {
+        const slide = clamp01((top - pinRef.current.getBoundingClientRect().top) / travel);
+        trackRef.current.style.transform = "translate3d(" + (-slide * travel).toFixed(1) + "px,0,0)";
+        if (barRef.current) barRef.current.style.transform = "scaleX(" + slide.toFixed(4) + ")";
+      } else if (barRef.current) {
+        barRef.current.style.transform = "scaleX(1)";
+      }
+
       reveal(eyebrowRef.current, smooth((progress - 0.015) / 0.20), 16);
 
       wordsRef.current.forEach((word, index) => {
@@ -117,16 +189,13 @@ export function AiwaAbout() {
       // on narrow screens the row is a native swipeable strip, so only fade.
       const sideways = wide.matches ? 120 : 0;
       cardsRef.current.forEach((card, index) => {
-        reveal(card, smooth((progress - (0.30 + index * 0.09)) / 0.34), 28, sideways * (1 + index * 0.35));
+        reveal(card, smooth((progress - (0.30 + Math.min(index, 3) * 0.09)) / 0.34), 28, sideways * (1 + index * 0.35));
       });
 
       // The outlined backdrop words travel against the cards.
       if (ghostRef.current) {
         ghostRef.current.style.transform =
           "translate3d(" + (-progress * window.innerWidth * 0.14).toFixed(1) + "px,0,0)";
-      }
-      if (barRef.current) {
-        barRef.current.style.transform = "scaleX(" + smooth((progress - 0.3) / 0.7).toFixed(4) + ")";
       }
       if (ruleRef.current) {
         ruleRef.current.style.transform =
@@ -135,13 +204,14 @@ export function AiwaAbout() {
     };
 
     const refresh = () => {
+      measure();
       if (motion.matches) {
         section.dataset.motion = "reduced";
         section.style.removeProperty("--aiwa-about-progress");
         // Remove inline scrub styles when motion preference changes.
         const elements: (HTMLElement | null)[] = [
           eyebrowRef.current, copyRef.current, ctaRef.current, ruleRef.current,
-          ghostRef.current, barRef.current, ...wordsRef.current, ...cardsRef.current,
+          ghostRef.current, barRef.current, trackRef.current, ...wordsRef.current, ...cardsRef.current,
         ];
         elements.forEach((element) => {
           element?.style.removeProperty("opacity");
@@ -161,14 +231,18 @@ export function AiwaAbout() {
     };
 
     refresh();
+    const onResize = () => { measure(); onScroll(); };
+    const settle = () => { measure(); onScroll(); };
+    window.addEventListener("load", settle);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     motion.addEventListener("change", refresh);
     wide.addEventListener("change", refresh);
 
     return () => {
+      window.removeEventListener("load", settle);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       motion.removeEventListener("change", refresh);
       wide.removeEventListener("change", refresh);
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
@@ -223,9 +297,11 @@ export function AiwaAbout() {
 
       <div ref={ruleRef} className="aiwa-about__rule" aria-hidden="true" />
 
-      <div className="aiwa-about__stage">
+      <div ref={pinRef} className="aiwa-about__pin">
+      <div ref={stageRef} className="aiwa-about__stage">
         <div ref={ghostRef} className="aiwa-about__ghost" aria-hidden="true">{ghost}</div>
         <div
+          ref={trackRef}
           className="aiwa-about__track"
           role="region"
           aria-label="What Aiwa does, with published work"
@@ -258,6 +334,7 @@ export function AiwaAbout() {
           ))}
         </div>
         <div className="aiwa-about__rail" aria-hidden="true"><span ref={barRef} /></div>
+      </div>
       </div>
     </section>
   );

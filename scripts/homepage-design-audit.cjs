@@ -96,7 +96,7 @@ const testSelectors = [
           copyright:document.querySelector(".aiwa-footer__bottom")?.textContent.trim()||"",
         }));
         assert.equal(editorialCopy.about,"ABOUT US");
-        assert(editorialCopy.cards.length===4 &&
+        assert(editorialCopy.cards.length===8 &&
           editorialCopy.cards.every(x=>!x.includes(" / ")),
           "About cards should have descriptive, unnumbered category tags");
         assert.equal(editorialCopy.saas,"SOFTWARE & SERVICES");
