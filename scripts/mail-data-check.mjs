@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { register } from "node:module";
 register("./ts-extless-loader.mjs", import.meta.url);
-const {mime,mailbox,deliverSmtp}=await import("../functions/_lib/smtp.ts");
+const {mime,mailbox,recipientList,deliverSmtp}=await import("../functions/_lib/smtp.ts");
 const {validateEnquiry,handleEnquiry,processEnquiry}=await import("../functions/_lib/enquiry-mail.ts");
 const message={to:"user@example.com",subject:"مرحبا — Aiwa enquiry",text:"hello",html:"<p>hello</p>",replyTo:"visitor@example.com"};
 const wire=mime("website@aiwamediagroup.com",message);
@@ -16,6 +16,8 @@ const emit=s=>controller.enqueue(encoder.encode(s));
 const socket={readable:new ReadableStream({start(c){controller=c;emit("220 hello\r\n");}}),writable:new WritableStream({write(bytes){const s=new TextDecoder().decode(bytes);commands.push(s);if(s.startsWith("EHLO")){emit("250-example\r\n250 AUTH PLAIN\r\n");}else if(s.startsWith("AUTH"))emit("235 ok\r\n");else if(s==="DATA\r\n")emit("354 go\r\n");else emit("250 ok\r\n");}}),closed:Promise.resolve(),close:async()=>{}};
 await deliverSmtp(()=>socket,{user:"website@aiwamediagroup.com",password:"fixture",from:"website@aiwamediagroup.com",message});
 assert.equal(commands.length,6);assert.match(commands[3],/^RCPT TO:<user@example.com>/);assert.ok(commands[5].endsWith("\r\n.\r\n"));
+assert.match(mime("website@aiwamediagroup.com",{...message,cc:["second@example.com"]}),/Cc: <second@example.com>/);
+assert.throws(()=>mime("website@aiwamediagroup.com",{...message,cc:["second@example.com\r\nBcc: bad@example.com"]}));
 assert.ok(validateEnquiry({kind:"project",name:"Visitor",email:"a@example.com",message:"A valid enquiry"}));
 assert.equal(validateEnquiry({kind:"unknown",name:"Visitor",email:"a@example.com",message:"A valid enquiry"}),null);
 assert.equal(validateEnquiry({kind:"project",name:"Visitor",email:"a@example.com",message:"A valid enquiry",website:"bot"}),null);
@@ -25,12 +27,17 @@ assert.equal((await handleEnquiry(new Request("https://example.com/api/enquiry",
 const { DatabaseSync } = await import("node:sqlite");
 const {readFileSync}=await import("node:fs");
 const {nextWorkingDays,slotsFor}=await import("../src/lib/booking.ts");
-const {mailReady}=await import("../functions/_lib/mail.ts");
+const {mailReady,teamAddress}=await import("../functions/_lib/mail.ts");
 const sql=new DatabaseSync(":memory:");
 sql.exec(readFileSync(new URL("../migrations/0002_enquiry_mail.sql",import.meta.url),"utf8"));
 const wrap=(stmt,args=[])=>({bind:(...a)=>wrap(stmt,a),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}}),first:async()=>stmt.get(...args)??null,all:async()=>({results:stmt.all(...args)})});
 const db={prepare:q=>wrap(sql.prepare(q))};
-const env={EMAIL_DB:db,EMAIL_ENABLED:"true",EMAIL_ENQUIRY_ENABLED:"true",EMAIL_BOOKING_ENABLED:"true",SITE_ORIGIN:"https://aiwamediagroup.com",SMTP_HOST:"aiwamail.com",SMTP_PORT:"465",SMTP_SECURE:"true",SMTP_USER:"website@aiwamediagroup.com",EMAIL_FROM:"website@aiwamediagroup.com",SMTP_PASSWORD:"fixture",TURNSTILE_SECRET_KEY:"fixture",EMAIL_CONTACT_TO:"team@example.com",EMAIL_CAREERS_TO:"hr@example.com"};
+const env={EMAIL_DB:db,EMAIL_ENABLED:"true",EMAIL_ENQUIRY_ENABLED:"true",EMAIL_BOOKING_ENABLED:"true",SITE_ORIGIN:"https://aiwamediagroup.com",SMTP_HOST:"aiwamail.com",SMTP_PORT:"465",SMTP_SECURE:"true",SMTP_USER:"website@aiwamediagroup.com",EMAIL_FROM:"website@aiwamediagroup.com",SMTP_PASSWORD:"fixture",TURNSTILE_SECRET_KEY:"fixture",EMAIL_INTERNAL_TO:"team@example.com,second@example.com",EMAIL_CONTACT_TO:"legacy@example.com",EMAIL_CAREERS_TO:"hr@example.com"};
+assert.deepEqual(recipientList("imaad@example.com, sameer@example.com, IMAAD@example.com"),["IMAAD@example.com","sameer@example.com"]);
+assert.equal(recipientList("a@example.com\r\
+Bcc: b@example.com"),null);
+assert.equal(teamAddress({...env,EMAIL_INTERNAL_TO:"website@aiwamediagroup.com"}),null);
+assert.deepEqual(teamAddress({...env,EMAIL_INTERNAL_TO:"imaad@example.com,sameer@example.com"}),{to:"imaad@example.com",cc:["sameer@example.com"]});
 assert.ok(mailReady(env));assert.equal(mailReady({...env,SITE_ORIGIN:"https://preview.example.com"}),false);
 const good=async()=>Response.json({success:true,hostname:"aiwamediagroup.com",action:"enquiry"});
 const id=crypto.randomUUID();
@@ -52,6 +59,9 @@ assert.equal(await processEnquiry(env,id,mail),false);
 sql.prepare("UPDATE enquiry_mail SET next_attempt=0 WHERE id=?").run(id);
 assert.deepEqual((await Promise.all([processEnquiry(env,id,mail),processEnquiry(env,id,mail)])).sort(),[false,true]);
 assert.equal(sent.filter(m=>m.to==="team@example.com").length,1);
+assert.deepEqual(sent.find(m=>m.to==="team@example.com").cc,["second@example.com"]);
+assert.equal(sent.find(m=>m.to==="a@example.com").replyTo,"team@example.com");
+assert.equal(sent.find(m=>m.to==="a@example.com").cc,undefined);
 assert.equal(sent.filter(m=>m.to==="a@example.com").length,2);
 assert.equal(sql.prepare("SELECT payload FROM enquiry_mail WHERE id=?").get(id).payload,"");
 assert.equal((await accept()).status,200);
@@ -64,3 +74,14 @@ assert.equal(validateEnquiry({kind:"booking",agent:"mehmoud",dayIso:"2000-01-01"
 assert.equal(mailbox("a@example.com\n"),false);
 sql.close();
 console.log("Mail transport, real SQLite queue, validation, throttling and replay checks passed");
+
+// A second RCPT rejection must occur before DATA; no partial acceptance is recorded.
+function fakeSmtp(rejectSecond=false){
+ const commands=[];let control;const emit=s=>control.enqueue(new TextEncoder().encode(s));
+ let rcpts=0;
+ return {commands,socket:{readable:new ReadableStream({start(c){control=c;emit("220 hello\r\n");}}),writable:new WritableStream({write(bytes){const s=new TextDecoder().decode(bytes);commands.push(s);if(s.startsWith("EHLO"))emit("250-example\r\n250 AUTH PLAIN\r\n");else if(s.startsWith("AUTH"))emit("235 ok\r\n");else if(s.startsWith("RCPT")&&++rcpts===2&&rejectSecond)emit("550 denied\r\n");else if(s==="DATA\r\n")emit("354 go\r\n");else emit("250 ok\r\n");}}),closed:Promise.resolve(),close:async()=>{}}};
+}
+const cfg={user:"website@aiwamediagroup.com",password:"fixture",from:"website@aiwamediagroup.com",message:{...message,cc:["second@example.com"]}};
+const multi=fakeSmtp();await deliverSmtp(()=>multi.socket,cfg);
+assert.deepEqual(multi.commands.filter(c=>c.startsWith("RCPT")),["RCPT TO:<user@example.com>\r\n","RCPT TO:<second@example.com>\r\n"]);
+const reject=fakeSmtp(true);await assert.rejects(()=>deliverSmtp(()=>reject.socket,cfg),/smtp_status_550/);assert.ok(!reject.commands.includes("DATA\r\n"));

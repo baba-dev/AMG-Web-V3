@@ -4,6 +4,17 @@ const encoder = new TextEncoder();
 export function mailbox(s: string): boolean {
   return !/[\x00-\x20\x7f]/.test(s) && s.length <= 254 && /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s) && s.split("@")[0].length <= 64;
 }
+export function recipientList(value: string | undefined): string[] | null {
+  if (!value || /[\x00-\x1f\x7f]/.test(value)) return null;
+  const entries=value.split(",").map(s=>s.trim());
+  if(entries.length>10 || !entries.every(mailbox)) return null;
+  return [...new Map(entries.map(s=>[s.toLowerCase(),s])).values()];
+}
+function recipients(m:MailMessage):string[] {
+  const entries=[m.to,...(m.cc??[])];
+  if(entries.length>10 || !entries.every(mailbox)) throw new Error("email_address");
+  return [...new Map(entries.map(s=>[s.toLowerCase(),s])).values()];
+}
 function b64(s: string): string {
   const bytes = encoder.encode(s);
   let raw = "";
@@ -12,14 +23,15 @@ function b64(s: string): string {
 }
 const fold = (s: string) => b64(s).match(/.{1,76}/g)?.join("\r\n") ?? "";
 export function mime(from: string, m: MailMessage): string {
-  if (![from,m.to,...(m.replyTo ? [m.replyTo] : [])].every(mailbox)) throw new Error("email_address");
+  const addresses=recipients(m);
+  if (![from,...(m.replyTo ? [m.replyTo] : [])].every(mailbox)) throw new Error("email_address");
   if (!m.subject || /[\x00-\x1f\x7f]/.test(m.subject) || encoder.encode(m.subject).length > 200) throw new Error("email_subject");
   if (encoder.encode(m.text).length + encoder.encode(m.html).length > 250000) throw new Error("email_size");
   const id = m.id ?? crypto.randomUUID();
   if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new Error("email_id");
   const words: string[] = []; let part = ""; for (const c of m.subject) { if (encoder.encode(part+c).length>42) { words.push("=?UTF-8?B?"+b64(part)+"?="); part=""; } part+=c; } if(part) words.push("=?UTF-8?B?"+b64(part)+"?=");
   const boundary = "aiwa-" + crypto.randomUUID();
-  return [`From: Aiwa Media Group <${from}>`, `To: <${m.to}>`, ...(m.replyTo ? [`Reply-To: <${m.replyTo}>`] : []),
+  return [`From: Aiwa Media Group <${from}>`, `To: <${addresses[0]}>`, ...(addresses.length>1 ? [`Cc: ${addresses.slice(1).map(a=>`<${a}>`).join(",\r\n ")}`] : []), ...(m.replyTo ? [`Reply-To: <${m.replyTo}>`] : []),
     `Subject: ${words.join("\r\n ")}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${id}@${from.split("@")[1]}>`,
     "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "",
     "--"+boundary, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", fold(m.text),
@@ -60,7 +72,8 @@ export async function deliverSmtp(open: () => SmtpSocket, config: {user:string; 
     if (!/^AUTH(?:=|\s).*\bPLAIN\b/im.test(caps)) throw new Error("smtp_auth_unavailable");
     await command("AUTH PLAIN "+b64("\0"+config.user+"\0"+config.password),[235]);
     await command("MAIL FROM:<"+config.from+">",[250]);
-    await command("RCPT TO:<"+config.message.to+">",[250,251]);
+    // Require all envelope recipients to be accepted before DATA. No partial send on RCPT rejection.
+    for (const address of recipients(config.message)) await command("RCPT TO:<"+address+">",[250,251]);
     await command("DATA",[354]);
     await command(data+".",[250]);
     // Acceptance is authoritative; QUIT failure must not trigger another delivery.
