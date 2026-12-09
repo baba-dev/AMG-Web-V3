@@ -434,7 +434,8 @@ html.light .aiwa-site.tech-page{color-scheme:light}
 }
 
 /* Development hero: ogl circuit field over a CSS lattice (the lattice is the no-JS and no-WebGL fallback). */
-.tech-hero>:not(.tech-hero__field){position:relative;z-index:1}
+/* Scope portfolio stacking to its own page; the service hero has absolute ink and PCB layers. */
+.tech-page .tech-hero>:not(.tech-hero__field){position:relative;z-index:1}
 .tech-hero__field{position:absolute;inset:0;z-index:0;pointer-events:none;color:var(--tech-ink);
  background-image:radial-gradient(circle,currentColor 1.1px,transparent 1.6px);background-size:64px 64px;opacity:.2;
  -webkit-mask-image:linear-gradient(100deg,transparent 12%,currentColor 80%);mask-image:linear-gradient(100deg,transparent 12%,currentColor 80%)}
