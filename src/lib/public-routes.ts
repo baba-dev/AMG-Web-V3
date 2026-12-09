@@ -19,6 +19,8 @@ export const publishedRoutes = [
   { path: r.intake, index: false },
   // One static page per catalogue service; indexable together with the shop.
   ...shopItems.map(item => ({ path: productPath(item), index: shopLaunched })),
+  // Private operator shell; identity protection is enforced by Cloudflare Access at deployment.
+  { path: "/ops/email", index: false },
   ...serviceSlugs.map(slug => ({ path: servicePath(slug), index: true })),
   ...projectRegistry.map(record => ({
     path: projectPath(record.slug),

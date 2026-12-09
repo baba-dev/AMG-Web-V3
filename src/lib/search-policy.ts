@@ -41,6 +41,7 @@ export function renderSearchHeaders(policy = searchPolicy()) {
   }
   // The Merchant Center product feed is fetched by Google, never a search result.
   rules.push("/merchant/*\n  X-Robots-Tag: noindex");
+  rules.push("/ops/email*\\n  X-Robots-Tag: noindex, nofollow, noarchive");
   // Brochures are downloadable, but not individually submitted until approved.
   rules.push("/downloads/brochures/*\n  X-Robots-Tag: noindex");
   return rules.join("\n\n") + "\n";
