@@ -15,7 +15,7 @@ for(const v of ["javascript:alert(1)","https://evil.example.com","https://aiwame
 assert.equal(safeSiteUrl("https://aiwamediagroup.com/contact"),"https://aiwamediagroup.com/contact");
 const samples=[];
 for(const kind of ["general","project","careers","collaboration","product","booking"]){
- const e={...common,kind, ...(kind==="booking"?{meeting:{agentName:"Imaad",dayIso:"2026-12-10",time:"14:00",topic:"Project"}}:{})};
+ const e={...common,kind, ...(kind==="booking"?{meeting:{agentName:"Imaad",dayIso:"2026-12-10",time:"14:00",topic:"Project",note:bad}}:{})};
  const customer=buildCustomerEnquiry(e,ref,stamp,"imaad@aiwamediagroup.com");
  const internal=buildInternalEnquiry(e,ref,stamp,"imaad@aiwamediagroup.com");
  for(const m of [customer,internal]){

@@ -11,7 +11,7 @@ const browser=await chromium.launch({headless:true});
 try {
  for(const id of transactionalTemplateIds)for(const width of [360,720])for(const theme of ["light","dark"]){
   const page=await browser.newPage({viewport:{width,height:800},colorScheme:theme,deviceScaleFactor:1});
-  await page.route("**/*",route=>route.request().url().startsWith("file:")?route.continue():route.abort());
+  await page.route("**/*",route=>route.request().url().endsWith("/branding/email/aiwa-logo.png")?route.fulfill({path:new URL("../out/branding/email/aiwa-logo.png",import.meta.url).pathname,contentType:"image/png"}):route.request().url().startsWith("file:")?route.continue():route.abort());
   await page.goto(new URL(id+".html",dir).href);
   const x=await page.evaluate(()=>{
    const heading=document.querySelector("h1"),panel=heading?.closest("td"),logo=document.querySelector("img");

@@ -63,6 +63,7 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next/static
+          test -s out/branding/email/aiwa-logo.png
           # The checkout API is Pages Functions; the static export must never contain server output.
           test ! -d out/api
           node scripts/ia-export-check.mjs
