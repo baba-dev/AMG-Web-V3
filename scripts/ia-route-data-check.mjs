@@ -31,7 +31,24 @@ for(const path of routes){
  assert.ok(path==="/"||/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path),path);
  assert.equal(siteUrl(path),siteOrigin+path);
 }
+const navGroup = id => megaMenuGroups.find(g => g.id === id);
+assert.deepEqual(navGroup("work").items.map(item => [item.label, item.href]), [
+ ["Our Work","/work"],["Division Portfolios","/portfolio"],
+ ["Service Offerings","/services"],["Case Studies","/work/case-studies"],
+],"owner-approved Work menu and order");
+assert.equal(navGroup("about").items.at(-1).label,"Our Team");
+assert.equal(navGroup("about").items.at(-1).href,"#");
+assert.deepEqual(navGroup("development").items.map(item => item.label),[
+ "Development","IT Support","SaaS Products",
+]);
+assert.equal(navGroup("development").items.at(-1).href,"/products/saas");
+assert.deepEqual(navGroup("start").items.map(item => item.label),[
+ "Contact Us","Book a Meeting","Visit Our Office",
+]);
+const placeholders = megaMenuGroups.flatMap(g => g.items).filter(item => item.href === "#");
+assert.deepEqual(placeholders.map(item => item.label),["Our Team"],"only owner-approved team placeholder");
 for(const link of [...megaMenuGroups.flatMap(g=>g.items),...footerGroups.flatMap(g=>g.links),footerStart,...footerLegal]){
+ if(link.href === "#") continue;
  assert.ok(routes.has(link.href.split("#")[0]),link.label+": "+link.href);
 }
 console.log("IA route data verified:",routes.size,"routes;",aliases.size,"aliases");
