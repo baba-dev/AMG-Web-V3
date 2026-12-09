@@ -11,6 +11,8 @@ async function equal(a:string,b:string){
 export async function handleAcceptance(request:Request,env:Env,deliver:SendMail=sendMail,verifyJwt:typeof verifyAccessJwt=verifyAccessJwt){
  const db=env.EMAIL_DB;
  if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db)return reply({error:"Unavailable"},503);
+ const origin=request.headers.get("origin");
+ if(origin&&origin!=="https://aiwamediagroup.com")return reply({error:"Forbidden"},403);
  const credential=env.EMAIL_ACCEPTANCE_SECRET;
  const passwordOk=typeof credential==="string"&&credential.length>=32&&await equal(request.headers.get("authorization")??"","Bearer "+credential);
  const jwt=request.headers.get("cf-access-jwt-assertion");
