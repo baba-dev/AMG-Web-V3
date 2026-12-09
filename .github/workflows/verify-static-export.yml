@@ -65,6 +65,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Audit locked dependencies (high and critical gate)
+        run: npm audit --audit-level=high
       - name: Run pure checks in parallel
         shell: bash
         run: |
@@ -196,7 +198,7 @@ jobs:
       - name: Install browser test dependency
         id: pw
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright axe-core@4.10.3
           echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cache Chromium
         id: chromium

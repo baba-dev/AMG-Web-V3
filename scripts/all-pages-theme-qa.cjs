@@ -147,7 +147,7 @@ async function inspect(browser, config, theme, viewport, capture) {
     const foreground = rgb(values[selector].color);
     const background = rgb(values[selector].background);
     assert(foreground && background, `${config.id} ${selector}: unresolved colours`);
-    assert(contrast(foreground, background) >= 4.2,
+    assert(contrast(foreground, background) >= 4.5,
       `${config.id} ${theme} ${selector}: contrast ${contrast(foreground, background).toFixed(2)}`);
   }
   // Check descendants too: a themed section can still contain fixed-color links.

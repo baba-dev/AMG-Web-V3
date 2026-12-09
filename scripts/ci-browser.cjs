@@ -21,6 +21,7 @@ const finale=[/^src\/components\/aiwa-(contact|office|footer|global-ending)/, /^
 const suites=[
  ["ia-route-qa.cjs",true,[]],
  ["seo-qa.cjs",true,[]],
+ ["privacy-accessibility-qa.cjs",true,[]],
  ["booking-qa.cjs",false,[...contact,...shared,/^src\/components\/booking\//,/^src\/lib\/booking/]],
  ["hero-visual-smoke.cjs",true,[]],
  ["all-pages-theme-qa.cjs",true,[]],
