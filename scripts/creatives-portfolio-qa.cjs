@@ -62,6 +62,62 @@ const ids=["design","photography","film","motion","social","events"];
    await context.close();
    console.log("creatives-portfolio-qa: section 2 ok");
   }
-  // sections 3-5 are added by later tasks
+  const scrollThrough=async page=>{
+   const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+   for(let y=0;y<=height;y+=300){await page.mouse.wheel(0,300);await page.waitForTimeout(40);}
+  };
+  // --- Section 3: scroll motion
+  if(!skip(3)){
+   const {context,page,errors}=await open();
+   assert.equal(await page.locator(".cp-rail").count(),1,"one rail");
+   const before=Number(await page.locator(".cp-rail").getAttribute("data-progress"));
+   const seen=[before];
+   const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+   for(let y=0;y<height;y+=400){
+    const start=await page.evaluate(()=>window.scrollY);
+    await page.mouse.wheel(0,400);await page.waitForTimeout(120);
+    assert.ok(await page.evaluate(s=>window.scrollY>s,start)||start+900>=height,"scroll is never blocked");
+    seen.push(Number(await page.locator(".cp-rail").getAttribute("data-progress")));
+   }
+   for(let i=1;i<seen.length;i++)assert.ok(seen[i]>=seen[i-1]-0.001,"rail progress never goes backwards");
+   assert.ok(seen.at(-1)>0.9,"rail is drawn by the end, got "+seen.at(-1));
+   await page.waitForTimeout(1200);
+   const hidden=await page.evaluate(()=>[...document.querySelectorAll("[data-reveal]")].filter(n=>Number(getComputedStyle(n).opacity)<1).length);
+   assert.equal(hidden,0,"every reveal ends at opacity 1");
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true,"no horizontal overflow");
+   assert.deepEqual(errors,[],"no console errors");
+   await context.close();
+   console.log("creatives-portfolio-qa: section 3 ok");
+  }
+  // --- Section 4: reduced motion and resilience
+  if(!skip(4)){
+   const reduced=await open({reducedMotion:"reduce"});
+   assert.equal(Number(await reduced.page.locator(".cp-rail").getAttribute("data-progress")),1,"rail fully drawn at rest");
+   assert.equal(await reduced.page.evaluate(()=>window.__cpDebug.triggers()),0,"no ScrollTrigger under reduced motion");
+   const hiddenAtRest=await reduced.page.evaluate(()=>[...document.querySelectorAll("[data-reveal]")].filter(n=>Number(getComputedStyle(n).opacity)<1).length);
+   assert.equal(hiddenAtRest,0,"all content visible at first paint under reduced motion");
+   await reduced.context.close();
+   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:800}});
+   const flat=await nojs.newPage();
+   await flat.goto(origin+route,{waitUntil:"load"});
+   assert.equal(await flat.locator("[data-chapter]").count(),6,"six chapters without JS");
+   for(const el of await flat.locator("[data-reveal]").all())assert.ok(await el.isVisible(),"revealed content visible without JS");
+   assert.ok(await flat.locator('a[href="/contact#enquiries"]').last().isVisible(),"CTA visible without JS");
+   await nojs.close();
+   const {context,page}=await open();
+   const triggersBefore=await page.evaluate(()=>window.__cpDebug.triggers());
+   assert.ok(triggersBefore>=2,"motion creates scroll triggers when allowed, got "+triggersBefore);
+   await page.evaluate(()=>window.scrollTo(0,800));
+   await page.setViewportSize({width:800,height:900});await page.setViewportSize({width:1280,height:900});
+   assert.equal(await page.locator(".cp-rail").count(),1,"still one rail after resize");
+   await page.goto(origin+"/portfolio",{waitUntil:"networkidle"});
+   await page.goBack({waitUntil:"networkidle"});
+   assert.equal(await page.locator(".cp-rail").count(),1,"one rail after navigating away and back");
+   await page.waitForTimeout(800);
+   assert.equal(await page.evaluate(()=>window.__cpDebug.triggers()),triggersBefore,"same trigger count after navigating away and back (no duplicates)");
+   await context.close();
+   console.log("creatives-portfolio-qa: section 4 ok");
+  }
+  // section 5 is added by a later task
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

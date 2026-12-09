@@ -61,3 +61,9 @@
 @media (prefers-reduced-motion:reduce){.cp-loop{animation:none}.cp-loop--draw{stroke-dasharray:none}}
 .cp-page .cp-motion{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;width:fit-content;padding:0 16px;border:1px solid var(--cp-rule);background:transparent;color:var(--cp-ink);font:500 var(--type-ui-size)/1.2 var(--type-body);cursor:pointer}
 .cp-page .cp-motion:hover{border-color:var(--cp-ink)}
+
+/* Story rail: drawn by scroll progress; fully drawn at rest */
+.cp-rail{position:absolute;inset-block:0;left:max(5px,calc(var(--aiwa-gutter,17px) / 2 - 1px));width:2px;pointer-events:none}
+.cp-rail__line{display:block;height:100%;background:var(--cp-accent);transform-origin:top;transform:scaleY(var(--cp-progress,1))}
+.cp-chapter::before{content:"";position:absolute;left:calc(var(--aiwa-gutter,17px) * -1 + max(5px,calc(var(--aiwa-gutter,17px) / 2 - 1px)) - 4px);top:6px;width:10px;height:10px;border-radius:50%;background:var(--cp-accent)}
+.cp-chapter{position:relative}
