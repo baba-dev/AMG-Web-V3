@@ -29,6 +29,7 @@ export type Env = {
   SMTP_PASSWORD?: string;
   EMAIL_FROM?: string;
   EMAIL_INTERNAL_TO?: string;
+  EMAIL_REPLY_TO?: string;
   EMAIL_CONTACT_TO?: string;
   EMAIL_CAREERS_TO?: string;
   EMAIL_COLLABORATION_TO?: string;
