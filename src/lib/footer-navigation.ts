@@ -6,6 +6,7 @@ export type FooterLink = Readonly<{ label: string; href: string }>;
 export const footerGroups: readonly Readonly<{ title: string; links: readonly FooterLink[] }>[] = [
   { title: "Get Started", links: [
     { label: "About Us", href: r.about },
+    { label: "Resources", href: r.resources },
     { label: "Brochures & Guides", href: r.downloads },
     ...(shopLaunched ? [{ label: "Shop", href: r.shop }] : []),
     { label: "Contact Us", href: r.contact },
