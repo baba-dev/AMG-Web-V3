@@ -58,6 +58,7 @@ export function section(path) {
   if(path==="/services"||path.startsWith("/services/"))return "services";
   if(/^\/(?:portfolio|work)(?:\/|$)/.test(path))return "portfolio";
   if(/^\/products(?:\/|$)/.test(path))return "products";
+  if(/^\/shop(?:\/|$)/.test(path))return "shop";
   if(/^\/resources(?:\/|$)/.test(path))return "resources";
   return "pages";
 }

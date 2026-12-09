@@ -5,8 +5,12 @@ const { shopItems, getItem } = await import("../src/lib/shop/catalog.ts");
 const { priceBasket, formatOmr } = await import("../src/lib/shop/pricing.ts");
 
 // Catalog integrity (generated from the owner's catalogue; see scripts/import-shop-catalogue.mjs).
-const { getCheckoutItem, shopCategories } = await import("../src/lib/shop/catalog.ts");
-assert.equal(shopItems.length, 48, "the 48-item launch shortlist");
+const { getCheckoutItem, shopCategories, shopDepartments } = await import("../src/lib/shop/catalog.ts");
+const { getDetail } = await import("../src/lib/shop/catalog-detail.ts");
+const { catalogueRequirements } = await import("../src/lib/shop/catalogue-intake.generated.ts");
+const { productTitle, productDescription, productSchema, categoryImagePath } = await import("../src/lib/shop/product-seo.ts");
+const { existsSync } = await import("node:fs");
+assert.equal(shopItems.length, 510, "the full 510-service catalogue (48 launch + 462 expansion)");
 assert.equal(new Set(shopItems.map(i => i.id)).size, shopItems.length, "unique ids");
 assert.equal(new Set(shopItems.map(i => i.slug)).size, shopItems.length, "unique slugs");
 for (const i of shopItems) {
@@ -15,13 +19,33 @@ for (const i of shopItems) {
   assert.ok(i.unitBaisa === null || (Number.isInteger(i.unitBaisa) && i.unitBaisa > 0), i.id + " price");
   if (i.mode === "checkout") assert.ok(i.unitBaisa > 0 && ["Fixed price", "Configurable", "Bundle", "Usage-based"].includes(i.productType), i.id + " checkout needs a price and a one-off type");
   else assert.ok(["Recurring", "Annual subscription", "Bespoke quote"].includes(i.productType), i.id + " recurring and quote-only items are WhatsApp only");
-  assert.ok(i.summary && i.requirements && i.timeline && i.exclusions && i.revisions, i.id + " delivery copy present");
+  const d = getDetail(i.id);
+  assert.ok(i.summary && i.timeline && d.requirements && d.exclusions && d.revisions && d.workflow.length, i.id + " delivery copy present");
+  assert.ok(catalogueRequirements[i.id] === d.requirements, i.id + " intake requirements match");
+  assert.ok(d.related.every(r => getItem(r)), i.id + " related services exist");
+  assert.ok(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(i.slug) && !["checkout", "thanks", "intake"].includes(i.slug), i.id + " slug is a safe, unreserved path segment");
+  const t = productTitle(i), desc = productDescription(i);
+  assert.ok(t.length <= 66 && t.includes(i.title.slice(0, 20)), i.id + " title " + t);
+  assert.ok(desc.length >= 80 && desc.length <= 175, i.id + " description length " + desc.length);
   assert.equal(getItem(i.id), i);
   assert.equal(getCheckoutItem(i.id), i.mode === "checkout" ? i : undefined);
 }
-assert.equal(shopItems.filter(i => i.mode === "checkout").length, 32);
-assert.equal(shopItems.filter(i => i.mode === "whatsapp").length, 16);
-assert.equal(shopCategories().reduce((n, c) => n + c.items.length, 0), 48);
+assert.equal(shopItems.filter(i => i.mode === "checkout").length, 190);
+assert.equal(shopItems.filter(i => i.mode === "whatsapp").length, 320);
+assert.equal(shopItems.filter(i => i.unitBaisa === null).length, 233, "quote-only services have no price");
+assert.equal(shopCategories().reduce((n, c) => n + c.items.length, 0), 510);
+assert.equal(shopCategories().length, 22);
+assert.equal(shopDepartments().length, 6);
+assert.equal(new Set(shopItems.map(i => productTitle(i))).size, 510, "every product title is unique");
+assert.equal(new Set(shopItems.map(i => productDescription(i))).size, 510, "every product description is unique");
+for (const c of shopCategories()) assert.ok(existsSync(new URL("../public" + categoryImagePath(c.items[0]), import.meta.url)), c.slug + " artwork exists");
+const pricedSchema = productSchema(getItem("AMG-BR-001")), quoted = productSchema(shopItems.find(i => i.unitBaisa === null));
+assert.equal(pricedSchema["@type"], "Product");
+assert.equal(pricedSchema.offers.price, "65.000");
+assert.equal(pricedSchema.offers.priceCurrency, "OMR");
+assert.equal(pricedSchema.offers.priceSpecification.valueAddedTaxIncluded, false);
+assert.equal(quoted["@type"], "Service");
+assert.ok(!("offers" in quoted) && !("aggregateRating" in pricedSchema), "no offer for quote-only services, no invented ratings");
 assert.equal(getItem("nope"), undefined);
 const A = "AMG-SE-011", B = "AMG-BR-001", C = "AMG-GD-009", D = "AMG-WB-006";
 assert.equal(getItem(A).unitBaisa, 40000);

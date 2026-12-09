@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MessageCircle, Plus, Search } from "lucide-react";
-import { shopCategories, shopItems, type ShopItem } from "@/lib/shop/catalog";
+import Link from "next/link";
+import { MessageCircle, Plus, Search, X } from "lucide-react";
+import { productPath, shopDepartments, shopItems, type ShopItem } from "@/lib/shop/catalog";
 import { formatOmr } from "@/lib/shop/pricing";
 import { whatsappLink } from "@/lib/shop/whatsapp";
 import { useBasket } from "./basket-provider";
@@ -26,51 +27,82 @@ function Price({ item }: { item: ShopItem }) {
   );
 }
 
+const PAGE = 24;
+const departments = shopDepartments();
+const categoryIndex = new Map(departments.flatMap(d => d.categories.map(c => [c.slug, { ...c, department: d.slug }] as const)));
+const matchesMode = (i: ShopItem, mode: Mode) => mode === "all" || (mode === "online" ? i.mode === "checkout" : i.mode === "whatsapp");
+
 export function ShopCatalog() {
   const basket = useBasket();
   const [announce, setAnnounce] = useState("");
   const [mode, setMode] = useState<Mode>("all");
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState("");
+  const [dept, setDept] = useState("");
+  const [cat, setCat] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const root = useRef<HTMLDivElement>(null);
 
-  const categories = useMemo(() => {
+  // Deep links such as /shop?category=photography (also used by product breadcrumbs).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get("category") ?? "", d = params.get("department") ?? "";
+    // Deferred so the first client render matches the static HTML.
+    queueMicrotask(() => {
+      if (c && categoryIndex.has(c)) { setCat(c); setDept(categoryIndex.get(c)!.department); }
+      else if (d && departments.some(x => x.slug === d)) setDept(d);
+    });
+  }, []);
+  const choose = (nextDept: string, nextCat: string) => {
+    setDept(nextDept); setCat(nextCat); setLimit(PAGE);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("department"); url.searchParams.delete("category");
+    if (nextCat) url.searchParams.set("category", nextCat); else if (nextDept) url.searchParams.set("department", nextDept);
+    window.history.replaceState(null, "", url);
+  };
+
+  // Counts follow the search and the buying mode, so a chip never promises items that the other filters hide.
+  const base = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return shopCategories()
-      .map(c => ({
-        ...c,
-        items: c.items.filter(i =>
-          (mode === "all" || (mode === "online" ? i.mode === "checkout" : i.mode === "whatsapp")) &&
-          (!q || `${i.title} ${i.summary} ${i.category}`.toLowerCase().includes(q))),
-      }))
-      .filter(c => c.items.length > 0);
+    return shopItems.filter(i => matchesMode(i, mode) && (!q || `${i.title} ${i.summary} ${i.category} ${i.department}`.toLowerCase().includes(q)));
   }, [mode, query]);
-  const shown = categories.reduce((n, c) => n + c.items.length, 0);
+  const counts = useMemo(() => {
+    const byDept = new Map<string, number>(), byCat = new Map<string, number>();
+    for (const i of base) { byDept.set(i.departmentSlug, (byDept.get(i.departmentSlug) ?? 0) + 1); byCat.set(i.categorySlug, (byCat.get(i.categorySlug) ?? 0) + 1); }
+    return { byDept, byCat };
+  }, [base]);
+  const filtered = useMemo(() => base.filter(i => (!cat || i.categorySlug === cat) && (!dept || i.departmentSlug === dept)), [base, dept, cat]);
+  const visible = filtered.slice(0, limit);
+  const groups = useMemo(() => {
+    const out: { slug: string; title: string; items: ShopItem[] }[] = [];
+    for (const i of visible) {
+      const last = out[out.length - 1];
+      if (last && last.slug === i.categorySlug) last.items.push(i); else out.push({ slug: i.categorySlug, title: i.category, items: [i] });
+    }
+    return out;
+  }, [visible]);
+  const activeDept = departments.find(d => d.slug === dept);
+  const activeCat = cat ? categoryIndex.get(cat) : undefined;
 
   // Reveal cards as they scroll in. Cards are visible by default; this only adds a one-off entrance when motion is allowed.
   useEffect(() => {
     const node = root.current;
     if (!node || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cards = [...node.querySelectorAll<HTMLElement>(".shop-item")].filter(el => el.getBoundingClientRect().top > window.innerHeight * 0.9);
-    cards.forEach((el, i) => { el.dataset.reveal = "pending"; el.style.setProperty("--reveal-delay", `${(i % 2) * 70}ms`); });
+    const cards = [...node.querySelectorAll<HTMLElement>(".shop-item:not([data-reveal])")].filter(el => el.getBoundingClientRect().top > window.innerHeight * 0.9);
+    cards.forEach((el, i) => { el.dataset.reveal = "pending"; el.style.setProperty("--reveal-delay", `${(i % 3) * 70}ms`); });
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.reveal = "in"; io.unobserve(e.target); }
     }, { rootMargin: "0px 0px -8% 0px" });
     cards.forEach(el => io.observe(el));
     return () => io.disconnect();
-  }, [categories]);
+  }, [groups]);
 
-  // Highlight the category chip for the section in view.
-  useEffect(() => {
-    const node = root.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(entries => {
-      const hit = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (hit) setActive(hit.target.id.replace(/^shop-/, ""));
-    }, { rootMargin: "-20% 0px -65% 0px" });
-    node.querySelectorAll(".shop-group").forEach(g => io.observe(g));
-    return () => io.disconnect();
-  }, [categories]);
+  const chip = (label: string, count: number, on: boolean, onClick: () => void, key: string) => (
+    <li key={key}>
+      <button type="button" className="shop-chip" aria-pressed={on} disabled={count === 0 && !on} onClick={onClick}>
+        {label}<span className="shop-chip__n">{count}</span>
+      </button>
+    </li>
+  );
 
   return (
     <div className="shop-catalog" ref={root}>
@@ -79,28 +111,50 @@ export function ShopCatalog() {
         <div className="shop-search">
           <Search size={18} aria-hidden="true" />
           <label className="shop-sr" htmlFor="shop-search">Search services</label>
-          <input id="shop-search" type="search" placeholder="Search services" value={query} autoComplete="off" onChange={e => setQuery(e.target.value)} />
+          <input id="shop-search" type="search" placeholder="Search services" value={query} autoComplete="off" onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} />
         </div>
         <div className="shop-modes" role="group" aria-label="How you want to buy">
           {modes.map(m => (
-            <button key={m.id} type="button" className="shop-mode" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>{m.label}</button>
+            <button key={m.id} type="button" className="shop-mode" aria-pressed={mode === m.id} onClick={() => { setMode(m.id); setLimit(PAGE); }}>{m.label}</button>
           ))}
         </div>
-        <p className="shop-count" role="status" aria-live="polite">{shown} {shown === 1 ? "service" : "services"}</p>
+        <p className="shop-count" role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? "service" : "services"}</p>
       </div>
-      <nav className="shop-cats" aria-label="Shop categories">
-        {categories.map(c => (
-          <a key={c.slug} href={`#shop-${c.slug}`} aria-current={active === c.slug ? "true" : undefined}>{c.title}</a>
-        ))}
-      </nav>
-      {shown === 0 && (
+
+      <p className="shop-note">Starting prices in Omani rials, excluding 5% VAT. Monthly plans and custom work are agreed on WhatsApp before anything is charged.</p>
+      <section className="shop-filter" aria-label="Filter by category">
+        <div className="shop-filter__row">
+          <span className="shop-filter__label" id="shop-dept-label">DEPARTMENT</span>
+          <ul className="shop-chips" aria-labelledby="shop-dept-label">
+            {chip("All", base.length, !dept, () => choose("", ""), "all")}
+            {departments.map(d => chip(d.title, counts.byDept.get(d.slug) ?? 0, dept === d.slug && !cat, () => choose(d.slug, ""), d.slug))}
+          </ul>
+        </div>
+        {activeDept && (
+          <div className="shop-filter__row shop-filter__row--sub">
+            <span className="shop-filter__label" id="shop-cat-label">CATEGORY</span>
+            <ul className="shop-chips" aria-labelledby="shop-cat-label">
+              {chip(`All ${activeDept.title}`, counts.byDept.get(activeDept.slug) ?? 0, !cat, () => choose(activeDept.slug, ""), "all-" + activeDept.slug)}
+              {activeDept.categories.map(c => chip(c.title, counts.byCat.get(c.slug) ?? 0, cat === c.slug, () => choose(activeDept.slug, c.slug), c.slug))}
+            </ul>
+          </div>
+        )}
+        {(dept || cat) && (
+          <p className="shop-filter__active">
+            <span>Showing {activeCat ? <strong>{activeCat.title}</strong> : <strong>{activeDept?.title}</strong>}</span>
+            <button type="button" className="shop-filter__clear" onClick={() => choose("", "")}><X size={14} aria-hidden="true" />CLEAR CATEGORY</button>
+          </p>
+        )}
+      </section>
+
+      {filtered.length === 0 && (
         <div className="shop-none">
           <p>Nothing matches that search. Try fewer words, or ask us on WhatsApp for something custom.</p>
-          <button type="button" className="shop-back" onClick={() => { setQuery(""); setMode("all"); }}>CLEAR FILTERS</button>
+          <button type="button" className="shop-back" onClick={() => { setQuery(""); setMode("all"); choose("", ""); }}>CLEAR FILTERS</button>
         </div>
       )}
-      {categories.map((group, gi) => (
-        <section key={group.slug} id={`shop-${group.slug}`} className="shop-group" aria-labelledby={`shop-${group.slug}-title`}>
+      {groups.map((group, gi) => (
+        <section key={group.slug + gi} id={`shop-${group.slug}`} className="shop-group" aria-labelledby={`shop-${group.slug}-title`}>
           <header className="shop-group__head">
             <span className="shop-group__num" aria-hidden="true">{String(gi + 1).padStart(2, "0")}</span>
             <h2 id={`shop-${group.slug}-title`}>{group.title.toUpperCase()}.</h2>
@@ -114,23 +168,15 @@ export function ShopCatalog() {
               return (
                 <li key={item.id} className="shop-item" data-item-id={item.id} data-mode={item.mode}>
                   <div className="shop-item__art">
-                    <ShopThumb seed={idx} />
+                    <ShopThumb seed={idx} label={item.id} />
                     <span className="shop-badge">{item.mode === "checkout" ? "BUY ONLINE" : item.unitBaisa === null ? "QUOTE" : "PLAN"}</span>
                     {inBasket > 0 && <span className="shop-inbasket">{inBasket} IN BASKET</span>}
                   </div>
                   <div className="shop-item__body">
-                    <h3>{item.title}</h3>
+                    <h3><Link href={productPath(item)}>{item.title}</Link></h3>
                     <p className="shop-item__summary">{item.summary}</p>
                     <Price item={item} />
                     <p className="shop-item__meta">{item.timeline.split(";")[0]}</p>
-                    <details className="shop-item__more">
-                      <summary>What is included</summary>
-                      <dl>
-                        <dt>We need from you</dt><dd>{item.requirements}</dd>
-                        <dt>Revisions</dt><dd>{item.revisions}</dd>
-                        <dt>Not included</dt><dd>{item.exclusions}</dd>
-                      </dl>
-                    </details>
                   </div>
                   {item.mode === "checkout" ? (
                     <button type="button" className="shop-add" disabled={atMax} onClick={e => { basket.add(item.id); burstAt(e.currentTarget); setAnnounce(`${item.title} added to basket.`); }}>
@@ -149,6 +195,12 @@ export function ShopCatalog() {
           </ul>
         </section>
       ))}
+      {filtered.length > visible.length && (
+        <div className="shop-more">
+          <p className="shop-count">Showing {visible.length} of {filtered.length}</p>
+          <button type="button" className="shop-back" onClick={() => { setLimit(l => l + PAGE); setAnnounce(`Showing ${Math.min(limit + PAGE, filtered.length)} of ${filtered.length} services.`); }}>SHOW {Math.min(PAGE, filtered.length - visible.length)} MORE</button>
+        </div>
+      )}
     </div>
   );
 }

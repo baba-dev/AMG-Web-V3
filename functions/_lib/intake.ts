@@ -1,4 +1,5 @@
 import { getCheckoutItem } from "../../src/lib/shop/catalog";
+import { catalogueRequirements } from "../../src/lib/shop/catalogue-intake.generated";
 import { getOrder, saveIntake, type OrderItem } from "./orders";
 import { oneLine } from "./mail-templates";
 import { renderRegisteredEmail } from "./email/registry";
@@ -43,7 +44,7 @@ export async function handleIntakeGet(req: Request, env: Env): Promise<Response>
   if (!order) return json({ error: "Not found." }, 404);
   const items = (JSON.parse(order.items_json) as OrderItem[]).map(i => {
     const c = getCheckoutItem(i.id);
-    return { id: i.id, title: i.title, qty: i.qty, requirements: c?.requirements ?? "", timeline: c?.timeline ?? "" };
+    return { id: i.id, title: i.title, qty: i.qty, requirements: (c && catalogueRequirements[c.id]) || "", timeline: c?.timeline ?? "" };
   });
   return json({ ref: order.ref, items, submitted: !!order.intake_at });
 }

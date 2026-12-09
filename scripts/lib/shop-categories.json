@@ -1,0 +1,90 @@
+[
+ {
+  "slug": "branding-and-identity",
+  "department": "creative-and-production"
+ },
+ {
+  "slug": "graphic-and-creative-design",
+  "department": "creative-and-production"
+ },
+ {
+  "slug": "digital-marketing-and-advertising",
+  "department": "marketing-and-growth"
+ },
+ {
+  "slug": "social-media-management",
+  "department": "marketing-and-growth"
+ },
+ {
+  "slug": "photography",
+  "department": "creative-and-production"
+ },
+ {
+  "slug": "video-and-film-production",
+  "department": "creative-and-production"
+ },
+ {
+  "slug": "audio-animation-and-motion",
+  "department": "creative-and-production"
+ },
+ {
+  "slug": "seo-and-content",
+  "department": "marketing-and-growth"
+ },
+ {
+  "slug": "website-development",
+  "department": "development"
+ },
+ {
+  "slug": "e-commerce-development",
+  "department": "development"
+ },
+ {
+  "slug": "app-and-software-development",
+  "department": "development"
+ },
+ {
+  "slug": "cloud-hosting-and-devops",
+  "department": "business-technology"
+ },
+ {
+  "slug": "business-email-and-communication",
+  "department": "business-technology"
+ },
+ {
+  "slug": "ai-and-business-automation",
+  "department": "development"
+ },
+ {
+  "slug": "it-support-and-cybersecurity",
+  "department": "business-technology"
+ },
+ {
+  "slug": "iot-and-connected-hardware",
+  "department": "development"
+ },
+ {
+  "slug": "events-and-experiences",
+  "department": "events-and-physical-media"
+ },
+ {
+  "slug": "printing-signage-and-merchandise",
+  "department": "events-and-physical-media"
+ },
+ {
+  "slug": "pr-and-corporate-communications",
+  "department": "marketing-and-growth"
+ },
+ {
+  "slug": "consulting-and-business-solutions",
+  "department": "packages-and-consulting"
+ },
+ {
+  "slug": "business-and-industry-bundles",
+  "department": "packages-and-consulting"
+ },
+ {
+  "slug": "software-and-subscriptions",
+  "department": "business-technology"
+ }
+]
