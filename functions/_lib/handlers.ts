@@ -1,6 +1,6 @@
 import { validateCustomer } from "../../src/lib/shop/customer";
 import { priceBasket } from "../../src/lib/shop/pricing";
-import { sendMail as defaultSendMail, type SendMail } from "./mail";
+import { sendMail as defaultSendMail, teamAddress, type SendMail } from "./mail";
 import { buildAlertEmail, buildReceiptEmail, buildWorkOrderEmail } from "./mail-templates";
 import { claimEmail, countRecentPending, createOrder, getOrder, markEmailSent, markFailed, markPaid, newOrderRef, releaseEmailClaim, setIntentionId, type OrderItem, type OrderRow } from "./orders";
 import { createIntention, parseCallback, verifyCallbackHmac } from "./paymob";
@@ -67,11 +67,11 @@ export async function handleWebhook(req: Request, env: Env, deps: Deps = {}): Pr
     return json({ ok: true, ignored: "unbound" });
   }
   const mail = deps.sendMail ?? defaultSendMail;
-  const team = env.SHOP_ORDER_EMAIL || "imaad@aiwamediagroup.com";
+  const team = teamAddress(env,env.SHOP_ORDER_EMAIL || "imaad@aiwamediagroup.com");
   if (cb.amountBaisa !== order.total_baisa || cb.currency !== order.currency) {
     console.warn("webhook: amount/currency mismatch", cb.orderRef);
-    if (cb.success) {
-      try { await mail(env, buildAlertEmail(team, order, cb.paymobTxnId, { amountBaisa: cb.amountBaisa, currency: cb.currency })); } catch { /* best effort */ }
+    if (cb.success && team) {
+      try { await mail(env, { ...buildAlertEmail(team.to, order, cb.paymobTxnId, { amountBaisa: cb.amountBaisa, currency: cb.currency }), ...team }); } catch { /* best effort */ }
     }
     return json({ ok: true, ignored: "mismatch" });
   }
@@ -83,12 +83,13 @@ export async function handleWebhook(req: Request, env: Env, deps: Deps = {}): Pr
   const paid = (await getOrder(env.DB, cb.orderRef)) as OrderRow;
   if (paid.status !== "paid") return json({ ok: true, ignored: "not payable" });
   try {
+    if (!team) throw new Error("recipient_configuration");
     if (await claimEmail(env.DB, paid.ref, "work_order")) {
-      try { await mail(env, buildWorkOrderEmail(paid, team)); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "work_order"); throw e; }
+      try { await mail(env, { ...buildWorkOrderEmail(paid, team.to), ...team }); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "work_order"); throw e; }
       await markEmailSent(env.DB, paid.ref, "work_order");
     }
     if (await claimEmail(env.DB, paid.ref, "receipt")) {
-      try { await mail(env, buildReceiptEmail(paid)); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "receipt"); throw e; }
+      try { await mail(env, { ...buildReceiptEmail(paid), replyTo: team.to }); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "receipt"); throw e; }
       await markEmailSent(env.DB, paid.ref, "receipt");
     }
   } catch (err) {

@@ -1,7 +1,7 @@
 import { bookingAgents, nextWorkingDays, slotsFor, topics } from "../../src/lib/booking";
 import type { Env } from "./types";
 import { mailbox } from "./smtp";
-import { sendMail, mailReady, type SendMail } from "./mail";
+import { sendMail, mailReady, teamAddress, type SendMail } from "./mail";
 import { escapeHtml, shell } from "./mail-templates";
 
 const kinds = ["project","general","collaboration","careers","product","booking"] as const;
@@ -18,7 +18,7 @@ export function validateEnquiry(x:unknown):Enquiry|null {
     const agent=bookingAgents.find(a=>a.id===v.agent), day=field(v.dayIso,10), time=field(v.time,5), topic=topics.find(t=>t===v.topic), now=new Date();
     if (!agent || !topic || !nextWorkingDays(now).some(d=>d.iso===day) || !slotsFor(day,now).some(s=>s.time===time)) return null;
     if (!name || /[\r\n\x00]/.test(name) || !mailbox(email) || v.website) return null;
-    const details=["Requested meeting (not confirmed): "+day+" "+time+" Muscat time (UTC+4)","Topic: "+topic,field(v.company,100)?"Company: "+field(v.company,100):"",field(v.phone,40)?"Phone: "+field(v.phone,40):"",field(v.note,500)?"Note: "+field(v.note,500):""].filter(Boolean).join("\n");
+    const details=["Requested agent: "+agent.name,"Requested meeting (not confirmed): "+day+" "+time+" Muscat time (UTC+4)","Topic: "+topic,field(v.company,100)?"Company: "+field(v.company,100):"",field(v.phone,40)?"Phone: "+field(v.phone,40):"",field(v.note,500)?"Note: "+field(v.note,500):""].filter(Boolean).join("\n");
     return {kind,name,email,message:details,agent:agent.id};
   }
   return kind && name && !/[\r\n\x00]/.test(name) && mailbox(email) && message.length>=10 && !message.includes("\0") && !v.website ? {kind,name,email,message} : null;
@@ -36,16 +36,16 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
   try {
     const row=await db.prepare("SELECT * FROM enquiry_mail WHERE id=?").bind(id).first<Row>();
     if (!row) throw new Error("enquiry_missing");
-    const e=JSON.parse(row.payload) as Enquiry, to=recipient(env,e.kind,e.agent);
-    if (!to || !mailbox(to)) throw new Error("recipient_configuration");
+    const e=JSON.parse(row.payload) as Enquiry, team=teamAddress(env,recipient(env,e.kind,e.agent));
+    if (!team) throw new Error("recipient_configuration");
     if (!row.team_sent) {
       const text = ["New "+e.kind+" enquiry", "Reference: "+id, "Name: "+e.name, "Email: "+e.email, "", e.message].join("\n");
-      await mail(env,{to,replyTo:e.email,subject:"New Aiwa "+e.kind+" enquiry",text,html:shell("New enquiry", "<p>"+escapeHtml(text).replace(/\n/g,"<br>")+"</p>"),id:id+"-team"});
+      await mail(env,{...team,replyTo:e.email,subject:"New Aiwa "+e.kind+" enquiry",text,html:shell("New enquiry", "<p>"+escapeHtml(text).replace(/\n/g,"<br>")+"</p>"),id:id+"-team"});
       await db.prepare("UPDATE enquiry_mail SET team_sent=1 WHERE id=? AND lease_until=?").bind(id,lease).run();
     }
     if (!row.customer_sent) {
       const text=e.kind==="booking" ? "Aiwa Media Group has received your meeting request. Your appointment is not confirmed until the team replies. Reference: "+id : "Aiwa Media Group has received your enquiry. Our team will be in touch. Reference: "+id;
-      await mail(env,{to:e.email,subject:"We received your enquiry",text,html:shell("Great things start with a conversation.", "<p>"+escapeHtml(text)+"</p>"),id:id+"-customer"});
+      await mail(env,{to:e.email,replyTo:team.to,subject:"We received your enquiry",text,html:shell("Great things start with a conversation.", "<p>"+escapeHtml(text)+"</p>"),id:id+"-customer"});
       await db.prepare("UPDATE enquiry_mail SET customer_sent=1, payload='' WHERE id=? AND lease_until=?").bind(id,lease).run();
     }
     return true;
@@ -71,7 +71,7 @@ export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof 
   if (e.kind==="booking" ? env.EMAIL_BOOKING_ENABLED!=="true" : env.EMAIL_ENQUIRY_ENABLED!=="true") return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   const id=field(v.id,36),token=field(v.token,2048);
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||!token)return json({error:"Verification required"},400);
-  const to=recipient(env,e.kind); if(!to||!mailbox(to))return json({error:"This enquiry type is unavailable"},503);
+  const team=teamAddress(env,recipient(env,e.kind,e.agent)); if(!team)return json({error:"This enquiry type is unavailable"},503);
   const ip=req.headers.get("CF-Connecting-IP"); if(!ip)return json({error:"Verification required"},403);
   try {
     const result=await (deps.fetchImpl??fetch)("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token,remoteip:ip}),signal:AbortSignal.timeout(8000)});

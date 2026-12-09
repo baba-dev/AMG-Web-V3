@@ -21,6 +21,9 @@ Production and preview D1 databases are created, migrated and bound as EMAIL_DB.
 - Check privacy retention and approval before activation. Successful enquiry payload is cleared immediately; metadata purged after 30 days by retry drain. Exhausted payloads are cleared after 30 days; operators must review and reconcile within that window.
 - Production EMAIL_ENABLED=true and individual feature flags true only after owner approves addresses, live acceptance and scheduler. Remove EMAIL_TEST_TO only in production. Roll back by setting EMAIL_ENABLED=false; do not drop the queue tables.
 
+## Internal notification routing
+Set EMAIL_INTERNAL_TO=imaad@aiwamediagroup.com,sameer@aiwamediagroup.com in production. This overrides all department, booking and shop internal destinations. Customer acknowledgements and receipts retain their own recipient and reply to the primary team address. The SMTP sender is never an internal destination. EMAIL_TEST_TO supports the same comma-separated list for controlled acceptance only; remove it before public activation. SMTP requires acceptance of every RCPT before submitting DATA; acceptance is not a guarantee of final inbox delivery. Existing public direct email links remain unchanged.
+
 ## Recovery
 Inspect counts without printing payloads: SELECT team_sent,customer_sent,attempts,COUNT(*) FROM enquiry_mail GROUP BY 1,2,3;
 After investigating exhausted records, reset attempts and next_attempt for the specific reference only if the payload remains present and the unsent message has not already arrived. SMTP logs contain status categories, not credentials or message bodies.
