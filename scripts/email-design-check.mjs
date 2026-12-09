@@ -41,7 +41,7 @@ for(const kind of ["general","project","careers","collaboration","product","book
  samples.push(customer,internal);
 }
 const row={
- ref:"AIWA-AAAAAAAAAA",status:"paid",total_baisa:12500,currency:"OMR",
+ ref:"AIWA-AAAAAAAAAA",status:"paid",subtotal_baisa:11900,vat_baisa:600,total_baisa:12500,currency:"OMR",
  customer_name:"Mina",customer_email:"mina@example.org",customer_phone:"+96896138461",
  customer_note:bad,items_json:JSON.stringify([{id:"test",title:"Video & design",qty:2,lineBaisa:12500}]),
  paymob_intention_id:"int",paymob_order_id:"po",paymob_txn_id:"txn1",
@@ -49,8 +49,12 @@ const row={
 };
 const receipt=buildReceiptEmail(row),work=buildWorkOrderEmail(row,"imaad@aiwamediagroup.com");
 assert.match(receipt.text,/OMR 12.500/);
+assert.match(receipt.text,/Subtotal: OMR 11.900/);
+assert.match(receipt.text,/VAT 5%: OMR 0.600/);
 assert.match(work.text,/OMR 12.500/);
 assert.ok(work.html.includes("&lt;img src=x onerror=alert(1)&gt;"));
+assert.ok(!buildReceiptEmail(row,{intakeUrl:"https://evil.test/shop/intake"}).html.includes("evil.test"));
+assert.ok(buildReceiptEmail(row,{intakeUrl:"https://aiwamediagroup.com/shop/intake?ref=AIWA-AAAAAAAAAA&t=abc"}).html.includes("intake?ref=AIWA-AAAAAAAAAA&amp;t=abc"));
 assert.throws(()=>buildReceiptEmail({...row,status:"pending"}),/verified/);
 assert.throws(()=>buildWorkOrderEmail({...row,paid_at:null}),/verified/);
 const alert=buildAlertEmail("imaad@aiwamediagroup.com",row,"transaction-1",{amountBaisa:9500,currency:"OMR"});

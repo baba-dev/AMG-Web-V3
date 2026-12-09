@@ -96,8 +96,8 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
-          node scripts/ci-browser.cjs
           node scripts/email-visual-qa.mjs
+          node scripts/ci-browser.cjs
       - name: Retain email design gallery
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

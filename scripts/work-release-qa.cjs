@@ -44,7 +44,8 @@ async function enquiry(page,selector,origin,project,interest){
   const href=await page.locator(".contact-intro__primary").getAttribute("href");
   const mail=new URL(href);
   assert.equal(mail.protocol,"mailto:");
-  assert.equal(mail.pathname,"sales@aiwamediagroup.com");
+  assert.equal(mail.pathname,"imaad@aiwamediagroup.com");
+  assert.equal(mail.searchParams.get("cc"),"sameer@aiwamediagroup.com");
   assert(mail.searchParams.has("body"));
   if(project)assert.match(mail.searchParams.get("body"),/Portfolio reference:/);
   assert.equal(await page.locator('[data-active-enquiry="project"] > a').getAttribute("href"),href);
@@ -118,7 +119,7 @@ async function enquiry(page,selector,origin,project,interest){
   assert.equal(await pageNoJs.locator("[data-work-project]").count(),6);
   assert.equal(await pageNoJs.locator(".work-conversion__interests a").count(),4);
   await load(pageNoJs,"/contact?from=project&project=mymo-express#enquiries");
-  assert.match(await pageNoJs.locator(".contact-intro__primary").getAttribute("href"),/^mailto:sales@aiwamediagroup\.com\?/);
+  assert.match(await pageNoJs.locator(".contact-intro__primary").getAttribute("href"),/^mailto:imaad@aiwamediagroup\.com\?cc=sameer@aiwamediagroup\.com&/);
   await plain.close();
   console.log("AIWA_WORK_RELEASE_QA_PASS",JSON.stringify(samples));
  }finally{await browser.close();}
