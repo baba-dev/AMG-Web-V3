@@ -1,5 +1,5 @@
 /* Book a Meeting QA. Run one section with BOOKING_QA_ONLY=<n>. Sections: 1 steps one to three and pass, 2 details and review,
-   3 motion and resilience, 4 integrations. The browser clock is fixed (Sunday 6 Dec 2026, 09:50 Muscat) so slots are deterministic. */
+   3 motion and resilience, 4 integrations, 6 the ogl header. The browser clock is fixed (Sunday 6 Dec 2026, 09:50 Muscat) so slots are deterministic. */
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 
@@ -468,6 +468,63 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     assert.equal(await page.locator(".bk-pass__card").isVisible(),true,"pass bar expands the card");
     await page.locator(".bk-day").nth(1).click();
     assert.equal(await page.locator(".bk-pass__card").isVisible(),false,"interacting with the form collapses the card");
+    await context.close();
+   }
+  }
+
+  // --- Section 6: the ogl header (about half height, decorative, pointer and scroll driven, resilient)
+  s6:{
+   if(skip(6))break s6;
+   const frames=page=>page.locator(".bk-intro__gl").evaluate(e=>Number(e.dataset.frames||0));
+   for(const [scheme,width,height] of [["dark",1440,900],["light",1440,900],["dark",390,844],["light",320,640]]){
+    const {context,page,errors}=await open(browser,{width,height,scheme});
+    await page.waitForSelector(".bk-intro__field[data-field='ready']",{timeout:15000});
+    const box=await page.locator(".bk-intro").boundingBox();
+    assert.ok(box.height>=height*0.49&&box.height<=height*0.75,`header is about half height at ${width}x${height}: ${box.height}`);
+    assert.equal(await page.locator(".bk-intro canvas").getAttribute("aria-hidden"),"true","canvas is decorative");
+    assert.equal(await page.locator(".bk-intro__field").evaluate(e=>getComputedStyle(e).pointerEvents),"none","field never takes pointer events");
+    const top=await page.evaluate(()=>{const h=document.querySelector("#bk-title").getBoundingClientRect(),el=document.elementFromPoint(h.left+4,h.top+h.height/2);return !!el&&(el.closest("#bk-title")!==null)});
+    assert.ok(top,"headline sits above the field");
+    assert.ok(await overflow(page)<=0,"no horizontal overflow");
+    const f0=await frames(page);await page.waitForTimeout(500);
+    assert.ok(await frames(page)>f0,"field animates");
+    if(width>=1000){
+     await page.mouse.move(width*0.5,box.y+box.height*0.5);await page.waitForTimeout(300);
+     assert.ok(await frames(page)>f0,"pointer keeps the field live");
+    }
+    // scroll drives the field and the copy, and is clean at rest
+    assert.ok(Number(await page.locator(".bk-intro").evaluate(e=>e.style.getPropertyValue("--bk-scroll")||"0"))<0.05,"scroll starts at rest");
+    await page.evaluate(()=>window.scrollTo(0,260));await page.waitForTimeout(700);
+    const sc=Number(await page.locator(".bk-intro").evaluate(e=>e.style.getPropertyValue("--bk-scroll")));
+    assert.ok(sc>0,"scrolling through the header drives --bk-scroll: "+sc);
+    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(900);
+    assert.ok(Number(await page.locator(".bk-intro").evaluate(e=>e.style.getPropertyValue("--bk-scroll")))<sc,"scroll motion returns when scrolling back");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // Reduced motion: one still frame, no scroll reaction.
+    const {context,page,errors}=await open(browser,{reduced:true});
+    await page.waitForSelector(".bk-intro__field[data-field='ready']",{timeout:15000});
+    const f0=await frames(page);
+    await page.mouse.move(700,400);await page.evaluate(()=>window.scrollTo(0,200));await page.waitForTimeout(600);
+    assert.equal(await frames(page),f0,"still frame under reduced motion");
+    assert.equal(await page.locator(".bk-intro").evaluate(e=>e.style.getPropertyValue("--bk-scroll")),"0","no scroll motion under reduced motion");
+    assert.deepEqual(errors,[]);
+    await context.close();
+   }
+   {
+    // No WebGL: the CSS ruler stays and the header is complete.
+    const context=await browser.newContext({viewport:{width:1440,height:900},colorScheme:"dark",timezoneId:"Asia/Muscat"});
+    await context.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(origin+"/contact/book",{waitUntil:"domcontentloaded"});
+    await page.waitForSelector("#booking[data-ready='true']",{timeout:15000});
+    await page.waitForSelector(".bk-intro__field[data-field='failed']",{timeout:15000});
+    assert.equal(await page.locator(".bk-intro canvas").count(),0);
+    assert.ok(await page.locator("#bk-title").isVisible(),"headline stays");
+    assert.ok(await page.locator(".bk-intro__field").evaluate(e=>parseFloat(getComputedStyle(e,"::before").opacity))>0,"CSS ruler is the fallback");
+    assert.deepEqual(errors,[]);
     await context.close();
    }
   }

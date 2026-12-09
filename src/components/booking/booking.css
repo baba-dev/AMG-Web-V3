@@ -5,7 +5,12 @@
 .bk :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* intro */
-.bk-intro { background: var(--aiwa-paper); color: var(--aiwa-paper-ink); padding-block: clamp(32px, 6vw, 96px) clamp(28px, 4vw, 56px); }
+.bk-intro { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 50vh; min-height: 50svh; margin-inline: calc(var(--aiwa-gutter) * -1); padding-inline: var(--aiwa-gutter); background: var(--aiwa-paper); color: var(--aiwa-paper-ink); padding-block: clamp(32px, 6vw, 96px) clamp(28px, 4vw, 56px); }
+.bk-intro > :not(.bk-intro__field) { position: relative; z-index: 1; }
+.bk-intro__field { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: var(--aiwa-paper-ink); }
+.bk-intro__field::before { content: ""; position: absolute; inset: 0; opacity: .16; background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 18px) 0 50% / 100% 34% no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, currentColor 70%); mask-image: linear-gradient(90deg, transparent, currentColor 70%); transition: opacity .4s; }
+.bk-intro__field[data-field="ready"]::before { opacity: 0; }
+.bk-intro__gl, .bk-intro__gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .bk-kicker, .bk-pass__top, .bk-rail__n, .bk-pass__zone, .bk-pass__local { font: 600 var(--type-eyebrow-size)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .bk-kicker { margin: 0 0 22px; color: var(--aiwa-paper-muted); }
 .bk-intro h1 { margin: 0; font: 400 var(--type-display-l)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
@@ -142,12 +147,16 @@
 
 /* motion: CSS-only intro, hidden-until-GSAP stage during a transition, pointer tilt (all off under reduced motion) */
 @media (prefers-reduced-motion: no-preference) {
-  .bk-intro > * { animation: bk-rise .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .bk-intro > :not(.bk-intro__field) { animation: bk-rise .7s cubic-bezier(.2, .8, .2, 1) backwards; }
   .bk-intro > :nth-child(2) { animation-delay: .08s; } .bk-intro > :nth-child(3) { animation-delay: .18s; }
   .bk-panel { animation: bk-rise .8s cubic-bezier(.2, .8, .2, 1) .22s backwards; }
   .bk-pass__card { animation: bk-rise .8s cubic-bezier(.2, .8, .2, 1) .34s backwards; transform: rotateX(var(--bk-rx, 0deg)) rotateY(var(--bk-ry, 0deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
   .bk[data-motion="running"] .bk-stage { opacity: 0; }
   .bk[data-motion="running"] { --bk-running: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bk-intro h1, .bk-intro .bk-lead { translate: 0 calc(var(--bk-scroll, 0) * -26px); }
+  .bk-intro .bk-kicker { translate: 0 calc(var(--bk-scroll, 0) * -14px); }
 }
 @keyframes bk-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
