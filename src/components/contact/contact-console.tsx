@@ -308,7 +308,7 @@ export function ContactConsole() {
                       </label>
                     ))}
                   </div>
-                  {errors.dayIso && <p className="cs-error" role="alert">{errors.dayIso}</p>}
+                  {errors.dayIso && <p className="cs-error" id={uid + "-dayIso-error"} role="alert">{errors.dayIso}</p>}
                 </fieldset>
                 <fieldset className="cs-group" disabled={!values.dayIso}>
                   <legend>What time? <span className="cs-opt">{values.dayIso ? `Shown in Muscat (UTC+4)${tz !== "Asia/Muscat" ? " and your time" : ""}` : "Choose a day first"}</span></legend>
@@ -324,7 +324,7 @@ export function ContactConsole() {
                     })}
                     {values.dayIso && slots.length === 0 && <p className="cs-muted">No slots left that day. Choose another.</p>}
                   </div>
-                  {errors.time && <p className="cs-error" role="alert">{errors.time}</p>}
+                  {errors.time && <p className="cs-error" id={uid + "-time-error"} role="alert">{errors.time}</p>}
                 </fieldset>
                 <fieldset className="cs-group">
                   <legend>What is it about?</legend>
@@ -335,7 +335,7 @@ export function ContactConsole() {
                       </label>
                     ))}
                   </div>
-                  {errors.topic && <p className="cs-error" role="alert">{errors.topic}</p>}
+                  {errors.topic && <p className="cs-error" id={uid + "-topic-error"} role="alert">{errors.topic}</p>}
                 </fieldset>
                 <p className="cs-note">Want the full ticket-style booking experience? <Link className="cs-booklink" href="/contact/book">Open the booking page <ArrowRight size={16} aria-hidden="true" /></Link></p>
                 <Field id={uid + "-message"} label="A note for the meeting" optional error={errors.message}>
@@ -431,7 +431,7 @@ export function ContactConsole() {
               <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
               {!done && (
                 <>
-                  <p className="cs-privacy">We use your details only to respond to this enquiry. <a href="/legal/privacy">Privacy policy</a>.</p>
+                  <p className="cs-privacy">We use your details to respond to your request and protect the submission from abuse. Do not include passwords or sensitive personal information. <a href="/legal/privacy">Privacy policy</a>.</p>
                   <div ref={container} className="cs-turnstile" />
                   <div className="cs-actions">
                     {available ? (

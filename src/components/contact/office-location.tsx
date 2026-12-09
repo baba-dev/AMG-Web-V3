@@ -22,7 +22,7 @@ export function OfficeLocation({ standalone = false }: { standalone?: boolean })
                 title="Interactive Google map of Aiwa Media Group, 3711 Way, Muscat, Oman"
                 src={officeMapEmbed}
                 loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+                referrerPolicy="no-referrer"
                 allowFullScreen
               />
               <div className="contact-office__map-caption">

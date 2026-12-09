@@ -18,9 +18,12 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
   const copy = async () => {
     try { await navigator.clipboard.writeText(full); setStatus("copied"); }
     catch {
+      const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const area = document.createElement("textarea"); area.value = full; area.style.position = "fixed"; area.style.opacity = "0";
       document.body.appendChild(area); area.select();
-      const ok = document.execCommand("copy"); area.remove();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { /* report blocked clipboard below */ }
+      finally { area.remove(); focused?.focus({ preventScroll: true }); }
       setStatus(ok ? "copied" : "copyfail");
     }
   };
@@ -49,7 +52,7 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
         </dl>
         <pre className="bk-mail__body" data-mail-body>{shown}</pre>
       </figure>
-      {online.available && <div data-stagger-item><div ref={online.container}/><button type="button" className="bk-btn bk-btn--solid" disabled={online.busy||!online.token||online.done} onClick={()=>{if(validateBooking(booking,new Date()).time){onStale();return;}void online.submit({...booking,kind:"booking"});}}>{online.busy?"SENDING…":"SEND MEETING REQUEST"}</button><p role="status">{online.status}</p></div>}
+      {online.available && <div data-stagger-item><p>We use your details to arrange this meeting request and protect the submission from abuse. Read our <a href="/legal/privacy">Privacy Notes</a>. Do not include sensitive personal information.</p><div ref={online.container}/><button type="button" className="bk-btn bk-btn--solid" disabled={online.busy||!online.token||online.done} onClick={()=>{if(validateBooking(booking,new Date()).time){onStale();return;}void online.submit({...booking,kind:"booking"});}}>{online.busy?"SENDING…":"SEND MEETING REQUEST"}</button><p role="status">{online.status}</p></div>}
       <div className="bk-actions" data-stagger-item>
         <button type="button" className="bk-btn bk-btn--solid" data-bk-send onClick={send}>OPEN IN MAIL APP <ArrowUpRight size={18} aria-hidden="true" /></button>
         <button type="button" className="bk-btn" data-bk-copy onClick={copy}><Copy size={18} aria-hidden="true" /> COPY DRAFT</button>
