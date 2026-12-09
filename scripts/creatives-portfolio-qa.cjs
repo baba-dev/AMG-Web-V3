@@ -26,6 +26,10 @@ const ids=["design","photography","film","motion","social","events"];
   const main=html.slice(html.indexOf('<main'),html.indexOf("</main>"));
   assert.equal((main.match(/href="\/contact#enquiries"/g)||[]).length,1,"exactly one contact CTA inside the page body");
   assert.ok(/"@type":"CollectionPage"/.test(html),"CollectionPage JSON-LD");
+  const service=fs.readFileSync(path.join(__dirname,"..","out","services","creative-production.html"),"utf8");
+  assert.ok(service.includes('href="/portfolio/creatives"'),"creative-production page links to the creatives portfolio");
+  const directory=fs.readFileSync(path.join(__dirname,"..","out","portfolio.html"),"utf8");
+  assert.ok(directory.includes('href="/portfolio/creatives"'),"/portfolio lists the creatives portfolio");
   console.log("creatives-portfolio-qa: section 1 ok");
  }
  if(only==="1")return;

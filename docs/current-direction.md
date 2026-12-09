@@ -211,3 +211,14 @@ Owner decision (December 2026): sell Aiwa services, professional email accounts 
 - Fallback: a server-rendered CSS dot grid (`.tech-hero__stack`, not the portfolio page's `.tech-hero__field`) until the first frame draws and when WebGL is unavailable or lost. Reduced motion draws one still frame; the loop pauses offscreen and in hidden tabs.
 - Tests: `scripts/tech-flight-qa.cjs` sections 3, 9, 14 and 15 cover the slot, canvas, still frame, pause/resume, pointer reaction and the absence of PCB/calligraphy.
 - Open items: no real-device GPU measurement; owner approval of the visual direction.
+
+## Creatives portfolio (`/portfolio/creatives`)
+
+Design: `docs/superpowers/specs/2026-12-09-portfolio-creatives-design.md`; plan: `docs/superpowers/plans/2026-12-09-portfolio-creatives.md`. A scroll-driven editorial story, "A Day at the Studio", in the studio "we" voice: hero, six craft chapters (Brief/Design, Shoot/Photography, Roll/Film, Cut/Motion, Release/Social, Live/Events) and a finale with the single contact CTA.
+
+- **Content and rules:** `src/lib/creatives-portfolio.ts` is the single source; `scripts/creatives-portfolio-data-check.mjs` enforces the voice, bans claims and digits, and checks every placeholder image exists and is valid SVG. Chapter headlines are fixed; body copy is a proposal needing owner approval.
+- **Media (owner instruction, 9 Dec 2026):** every chapter uses an original labelled placeholder SVG in `public/media/creatives-portfolio/` plus a "Your footage here" slot. No archive or client media is used. `ridhwan-showcase.webp` (third-party brands) and `production-team.webp` (a blurred stock-style photo that does not depict Aiwa work) are deliberately excluded.
+- **Motion:** original SVG scenes per chapter (looping parts have a visible pause control), a rail drawn by scroll progress and one-time reveals via GSAP ScrollTrigger on native scroll. No Lenis, no pinning, no WebGL, no new dependency. Reduced motion and no-JS show the full resting state.
+- **Wiring:** `/portfolio` directory list, public route registry (indexed), search catalogue, one link from the Creatives service page. The mega-menu is unchanged.
+- **Tests:** `scripts/creatives-portfolio-qa.cjs` (sections 1 to 5, registered in `scripts/ci-browser.cjs`) and an entry in `scripts/all-pages-theme-qa.cjs`.
+- **Open items:** owner approval of the copy; real footage and stills to replace the placeholders; no real-device scroll or GPU check was run.
