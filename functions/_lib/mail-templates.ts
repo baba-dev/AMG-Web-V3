@@ -1,102 +1,67 @@
 import { formatOmr } from "../../src/lib/shop/pricing";
 import type { MailMessage } from "./mail";
 import type { OrderItem, OrderRow } from "./orders";
+import { renderRegisteredEmail } from "./email/registry";
+import { emailBrand } from "./email/brand";
+import { safeSiteUrl } from "./email/validation";
+export { escapeHtml } from "./email/validation";
 
-export function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+export const oneLine=(value:string)=>value.replace(/[\r\n\x00-\x1f\x7f]+/g," ").trim();
+const cleanSubject=(value:string)=>value.replace(/[\r\n\x00-\x1f\x7f]+/g," ").trim().slice(0,150);
+const lines=(o:OrderRow):OrderItem[] => JSON.parse(o.items_json) as OrderItem[];
+const rows=(o:OrderRow)=>lines(o).map(i=>({title:i.title,quantity:i.qty,total:formatOmr(i.lineBaisa)}));
+function date(o:OrderRow) { return o.paid_at??o.created_at; }
+function assertPaid(o:OrderRow){
+ if(o.status!=="paid" || !o.paid_at)throw new Error("receipt_requires_verified_payment");
 }
-
-export const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
-const items = (o: OrderRow): OrderItem[] => JSON.parse(o.items_json) as OrderItem[];
-
-function itemRows(o: OrderRow) {
-  const list = items(o);
-  return {
-    text: list.map(i => `- ${i.title} x ${i.qty}: ${formatOmr(i.lineBaisa)}`).join("\n"),
-    html: list.map(i => `<tr><td>${escapeHtml(i.title)}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">${escapeHtml(formatOmr(i.lineBaisa))}</td></tr>`).join(""),
-  };
-}
-
-function totals(o: OrderRow) {
-  const sub = o.subtotal_baisa || o.total_baisa, vat = o.vat_baisa || 0;
-  return {
-    text: `Subtotal: ${formatOmr(sub)}\nVAT 5%: ${formatOmr(vat)}\nTotal: ${formatOmr(o.total_baisa)}`,
-    html: `<p>Subtotal: ${escapeHtml(formatOmr(sub))}<br>VAT 5%: ${escapeHtml(formatOmr(vat))}<br><strong>Total: ${escapeHtml(formatOmr(o.total_baisa))}</strong></p>`,
-  };
-}
-
-export const shell = (title: string, body: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#111"><div style="background:#111;color:#fff;padding:24px"><strong style="font-size:28px">aiwa.</strong><p>BEYOND THE NOISE.</p></div><div style="padding:24px"><h2>${escapeHtml(title)}</h2>${body}<hr><p>Aiwa Media Group · Muscat, Oman</p></div></div>`;
-
 export function buildWorkOrderEmail(o: OrderRow, to: string): MailMessage {
-  const rows = itemRows(o);
-  const text = [
-    `New paid order ${o.ref}`,
-    `Paid: ${o.paid_at ?? ""}`,
-    "",
-    "Items:",
-    rows.text,
-    totals(o).text,
-    "",
-    `Customer: ${o.customer_name ?? ""}`,
-    `Email: ${o.customer_email ?? ""}`,
-    `Phone: ${o.customer_phone ?? ""}`,
-    `Note: ${o.customer_note ?? ""}`,
-    `Paymob transaction: ${o.paymob_txn_id ?? ""}`,
-  ].join("\n");
-  const html = shell(
-    `Work order ${o.ref}`,
-    `<p>Paid: ${escapeHtml(o.paid_at ?? "")}</p><table style="width:100%;border-collapse:collapse"><tr><th align="left">Item</th><th>Qty</th><th align="right">Total</th></tr>${rows.html}</table>` +
-      totals(o).html +
-      `<p>Customer: ${escapeHtml(o.customer_name ?? "")}<br>Email: ${escapeHtml(o.customer_email ?? "")}<br>Phone: ${escapeHtml(o.customer_phone ?? "")}</p>` +
-      `<p>Note:<br>${escapeHtml(o.customer_note ?? "").replace(/\n/g, "<br>")}</p><p>Paymob transaction: ${escapeHtml(o.paymob_txn_id ?? "")}</p>`,
-  );
-  return { to, subject: oneLine(`Work order ${o.ref}`), text, html };
+ assertPaid(o);
+ const {text,html}=renderRegisteredEmail("work-order",{
+  category:"NEW PAID WORK ORDER",headline:"A paid order, ready for the team.",
+  intro:"A verified Paymob payment was recorded for this order. Review the requirements and begin fulfilment.",
+  reference:o.ref,issuedAt:date(o),status:"Payment verified",tone:"operations",
+  details:[
+   {label:"Paid at",value:date(o)},
+   {label:"Customer",value:o.customer_name??""},
+   {label:"Customer email",value:o.customer_email??""},
+   {label:"Customer telephone",value:o.customer_phone??""},
+   {label:"Paymob transaction",value:o.paymob_txn_id??""},
+  ],
+  message:o.customer_note??"",orderLines:rows(o),subtotal:formatOmr(o.subtotal_baisa??o.total_baisa),vat:formatOmr(o.vat_baisa??0),total:formatOmr(o.total_baisa),
+  purpose:"Internal fulfilment notification for a verified paid Aiwa website order.",
+ });
+ return {to,subject:cleanSubject("Work order "+o.ref),text,html,id:cleanSubject(o.ref)+"-work",sentAt:date(o)};
 }
-
-export function buildReceiptEmail(o: OrderRow, opts: { vatNumber?: string; intakeUrl?: string } = {}): MailMessage {
-  const rows = itemRows(o);
-  const text = [
-    `Thank you, ${oneLine(o.customer_name ?? "")}. Your payment was received.`,
-    `Order: ${o.ref}`,
-    `Paid: ${o.paid_at ?? ""}`,
-    "",
-    rows.text,
-    totals(o).text,
-    ...(opts.vatNumber ? [`VAT registration: ${oneLine(opts.vatNumber)}`] : []),
-    "",
-    "Prices are starting prices for the listed scope; our team confirms the final scope and any difference with you.",
-    ...(opts.intakeUrl ? ["", `Please tell us what we need to start: ${opts.intakeUrl}`] : []),
-    "",
-    "Our team will be in touch to start the work.",
-    "Aiwa Media Group, Muscat, Oman",
-  ].join("\n");
-  const html = shell(
-    "Receipt",
-    `<p>Thank you, ${escapeHtml(oneLine(o.customer_name ?? ""))}. Your payment was received.</p><p>Order: <strong>${escapeHtml(o.ref)}</strong><br>Paid: ${escapeHtml(o.paid_at ?? "")}</p>` +
-      `<table style="width:100%;border-collapse:collapse"><tr><th align="left">Item</th><th>Qty</th><th align="right">Total</th></tr>${rows.html}</table>` +
-      totals(o).html +
-      (opts.vatNumber ? `<p>VAT registration: ${escapeHtml(oneLine(opts.vatNumber))}</p>` : "") +
-      `<p>Prices are starting prices for the listed scope; our team confirms the final scope and any difference with you.</p>` +
-      (opts.intakeUrl ? `<p><a href="${escapeHtml(opts.intakeUrl)}"><strong>Tell us what we need to start</strong></a></p>` : "") +
-      `<p>Our team will be in touch to start the work.<br>Aiwa Media Group, Muscat, Oman</p>`,
-  );
-  return { to: o.customer_email ?? "", subject: oneLine(`Receipt for order ${o.ref}`), text, html };
+export function buildReceiptEmail(o: OrderRow, opts: {vatNumber?:string;intakeUrl?:string} = {}): MailMessage {
+ assertPaid(o);
+ const {text,html}=renderRegisteredEmail("payment-receipt",{
+  category:"PAYMENT RECEIPT",headline:"Your project is moving forward.",
+  intro:"Thank you, "+oneLine(o.customer_name??"")+". Your payment has been verified. Our team will be in touch about the next steps.",
+  reference:o.ref,issuedAt:date(o),status:"Payment received",tone:"financial",
+  details:[{label:"Payment date",value:date(o)},{label:"Paymob transaction",value:o.paymob_txn_id??""},...(opts.vatNumber?[{label:"VAT registration",value:oneLine(opts.vatNumber)}]:[])],
+  orderLines:rows(o),subtotal:formatOmr(o.subtotal_baisa??o.total_baisa),vat:formatOmr(o.vat_baisa??0),total:formatOmr(o.total_baisa),
+  notice:"Prices are starting prices for the listed scope; our team confirms the final scope and any difference with you.",
+  primary:opts.intakeUrl && safeSiteUrl(opts.intakeUrl)?{label:"Tell us what we need to start",url:opts.intakeUrl}:{label:"Contact the team",url:emailBrand.contact},
+  secondary:opts.intakeUrl && safeSiteUrl(opts.intakeUrl)?{label:"Contact the team",url:emailBrand.contact}:undefined,
+  purpose:"You received this transactional receipt because a payment was verified for an order placed on the Aiwa Media Group website.",
+ });
+ return {to:o.customer_email??"",subject:cleanSubject("Receipt for order "+o.ref),text,html,id:cleanSubject(o.ref)+"-receipt",sentAt:date(o)};
 }
-
-/** Sent to the team when Paymob reports a successful payment that does not match the stored order. The order is NOT booked. */
-export function buildAlertEmail(to: string, o: OrderRow, txnId: string, got: { amountBaisa: number; currency: string }): MailMessage {
-  const text = [
-    `ATTENTION: a successful Paymob payment does not match order ${o.ref}.`,
-    "The order was NOT booked and no receipt was sent.",
-    "",
-    `Order expects: ${formatOmr(o.total_baisa)} (${o.currency})`,
-    `Paymob reports: ${got.amountBaisa} minor units, currency ${got.currency}`,
-    `Paymob transaction: ${txnId}`,
-    `Customer: ${oneLine(o.customer_name ?? "")} / ${oneLine(o.customer_email ?? "")} / ${oneLine(o.customer_phone ?? "")}`,
-    "",
-    "Check the Paymob dashboard, then book or refund by hand. If every payment shows this, the OMR amount unit is wrong (docs/shop-paymob-notes.md).",
-  ].join("\n");
-  const html = shell(`ATTENTION: payment mismatch for ${o.ref}`, `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>`);
-  return { to, subject: oneLine(`ATTENTION: payment mismatch for ${o.ref}`), text, html };
+/** The mismatch alert never implies a successful order or sends the customer a receipt. */
+export function buildAlertEmail(to:string,o:OrderRow,txnId:string,got:{amountBaisa:number;currency:string}):MailMessage {
+ const {text,html}=renderRegisteredEmail("payment-alert",{
+  category:"PAYMENT EXCEPTION / MANUAL REVIEW",headline:"A payment requires investigation.",
+  intro:"Paymob reported success, but its amount or currency differs from the stored order. The order was not booked and no receipt was issued.",
+  reference:o.ref,issuedAt:o.created_at,status:"Mismatch — manual review required",tone:"warning",
+  details:[
+   {label:"Expected amount",value:formatOmr(o.total_baisa)+" ("+o.currency+")"},
+   {label:"Reported amount",value:String(got.amountBaisa)+" minor units ("+got.currency+")"},
+   {label:"Transaction reference",value:txnId},
+   {label:"Customer",value:o.customer_name??""},
+   {label:"Customer email",value:o.customer_email??""},
+  ],
+  notice:"Review the signed transaction in the Paymob dashboard, and reconcile or refund manually. Do not fulfil or issue a receipt until reconciled.",
+  purpose:"Internal security and financial exception notice for a website payment.",
+ });
+ return {to,subject:cleanSubject("ATTENTION: payment mismatch for "+o.ref),text,html,id:cleanSubject(o.ref)+"-alert-"+txnId.replace(/[^A-Za-z0-9_-]/g,"_").slice(0,30)};
 }

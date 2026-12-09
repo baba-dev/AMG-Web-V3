@@ -90,7 +90,7 @@ export async function handleWebhook(req: Request, env: Env, deps: Deps = {}): Pr
       await markEmailSent(env.DB, paid.ref, "work_order");
     }
     if (await claimEmail(env.DB, paid.ref, "receipt")) {
-      try { await mail(env, { ...buildReceiptEmail(paid, { vatNumber: env.SHOP_VAT_NUMBER, intakeUrl: await intakeUrl(env, paid.ref) }), replyTo: team.to }); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "receipt"); throw e; }
+      try { await mail(env, { ...buildReceiptEmail(paid, { vatNumber: env.SHOP_VAT_NUMBER, intakeUrl: await intakeUrl(env, paid.ref) }), replyTo: env.EMAIL_REPLY_TO ?? team.to }); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "receipt"); throw e; }
       await markEmailSent(env.DB, paid.ref, "receipt");
     }
   } catch (err) {

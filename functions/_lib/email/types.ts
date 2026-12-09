@@ -17,6 +17,8 @@ export type EmailSpec = Readonly<{
   secondary?: EmailAction;
   contactEmail?: string;
   orderLines?: readonly Readonly<{ title: string; quantity: number; total: string }>[];
+  subtotal?: string;
+  vat?: string;
   total?: string;
 }>;
 export type RenderedEmail = Readonly<{ text: string; html: string }>;

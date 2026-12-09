@@ -18,6 +18,8 @@ export function renderEmail(spec: EmailSpec): RenderedEmail {
     ...details.map(d=>d.label+": "+cleanText(d.value)),
     spec.message ? "\n"+cleanText(spec.message) : "",
     spec.orderLines?.length ? "\nItems:\n"+spec.orderLines.map(l=>l.title+" × "+l.quantity+": "+l.total).join("\n") : "",
+    spec.subtotal ? "Subtotal: "+spec.subtotal : "",
+    spec.vat ? "VAT 5%: "+spec.vat : "",
     spec.total ? "Total: "+spec.total : "",
     spec.notice ? "\nImportant: "+cleanText(spec.notice) : "",
     spec.primary ? spec.primary.label+": "+spec.primary.url : "",
@@ -44,7 +46,7 @@ export function renderEmail(spec: EmailSpec): RenderedEmail {
     +(spec.reference?referenceCard(spec.reference):"")
     +(details.length?detailsTable(details):"")
     +(spec.message?messagePanel(spec.message):"")
-    +(spec.orderLines?.length?financialLines(spec.orderLines,spec.total??""):"")
+    +(spec.orderLines?.length?financialLines(spec.orderLines,spec.total??"",spec.subtotal,spec.vat):"")
     +(spec.notice?messagePanel(spec.notice):"")
     +(actions?'<div style="padding-top:22px;">'+actions+'</div>':"")
     +'<p style="margin:22px 0 0;color:#5f566b;font-size:14px;line-height:22px;">Questions? Reply to this message and our team will receive it.</p>';
