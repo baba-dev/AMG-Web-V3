@@ -34,8 +34,12 @@ export default function SiteTerms() {
           provide their own content and terms. Contact Aiwa if you find an
           inaccurate description or wish to discuss image rights.</p>
         <h2>SHOP PAYMENTS</h2>
-        <p>Shop prices are in Omani rials (OMR) and payments are processed by
-          Paymob. An order is confirmed when payment succeeds and you receive a
+        <p>Shop prices are starting prices in Omani rials (OMR) for the scope
+          listed, shown excluding VAT; 5% VAT is added at checkout. Payments are
+          processed by Paymob. Our team confirms the final scope with you after
+          you order, and any difference is agreed with you before extra work
+          starts. Monthly plans and custom work are arranged by WhatsApp and are
+          not charged online. An order is confirmed when payment succeeds and you receive a
           receipt by email. Aiwa then carries out the work manually. Scope,
           delivery, cancellations and refunds are handled directly with Aiwa;
           contact the team with your order reference.</p>

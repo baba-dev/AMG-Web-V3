@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
-import { getItem } from "@/lib/shop/catalog";
-import { formatOmr } from "@/lib/shop/pricing";
+import { getCheckoutItem } from "@/lib/shop/catalog";
+import { VAT_PERCENT, formatOmr, vatOf } from "@/lib/shop/pricing";
 import { useBasket } from "./basket-provider";
 
 function QtyControl({ id, qty, max, title }: { id: string; qty: number; max: number; title: string }) {
@@ -28,30 +28,37 @@ export function BasketSummary({ editable = true, showCheckoutLink = true }: { ed
   const basket = useBasket();
   return (
     <aside className="shop-basket" id="shop-basket" aria-labelledby="shop-basket-title" data-hydrated={basket.ready ? "true" : "false"}>
-      <h2 id="shop-basket-title">YOUR BASKET <span className="shop-basket__count">(<span data-basket-count>{basket.count}</span>)</span></h2>
+      <h2 id="shop-basket-title">YOUR BASKET <span className="shop-basket__count">(<span data-basket-count key={basket.count} className="shop-pop">{basket.count}</span>)</span></h2>
       {basket.notice && <p className="shop-notice" role="status">{basket.notice}</p>}
       {basket.lines.length === 0 ? (
-        <p className="shop-basket__empty">Nothing here yet. Add a service, mailbox or credit pack.</p>
+        <p className="shop-basket__empty">Nothing here yet. Add a service to get started.</p>
       ) : (
         <ul className="shop-basket__lines">
           {basket.lines.map(line => {
-            const item = getItem(line.id);
+            const item = getCheckoutItem(line.id);
             if (!item) return null;
             return (
               <li key={line.id} className="shop-basket__line" data-line-id={line.id}>
                 <div className="shop-basket__info">
                   <h3>{item.title}</h3>
-                  <p>{formatOmr(item.unitBaisa)} / {item.unitLabel}</p>
+                  <p>from {formatOmr(item.unitBaisa as number)} / {item.unitLabel}</p>
                 </div>
                 {editable ? <QtyControl id={line.id} qty={line.qty} max={item.maxQty} title={item.title} /> : <p className="shop-basket__qty">x {line.qty}</p>}
-                <p className="shop-basket__line-total">{formatOmr(item.unitBaisa * line.qty)}</p>
+                <p className="shop-basket__line-total">{formatOmr((item.unitBaisa as number) * line.qty)}</p>
                 {editable && <button type="button" className="shop-basket__remove" aria-label={`Remove ${item.title}`} onClick={() => basket.remove(line.id)}><X size={18} aria-hidden="true" /></button>}
               </li>
             );
           })}
         </ul>
       )}
-      <p className="shop-basket__total"><span>TOTAL</span><strong data-basket-total>{formatOmr(basket.totalBaisa)}</strong></p>
+      {basket.lines.length > 0 && (
+        <dl className="shop-basket__sums">
+          <div><dt>Subtotal</dt><dd data-basket-subtotal>{formatOmr(basket.totalBaisa)}</dd></div>
+          <div><dt>VAT {VAT_PERCENT}%</dt><dd data-basket-vat>{formatOmr(vatOf(basket.totalBaisa))}</dd></div>
+        </dl>
+      )}
+      <p className="shop-basket__total"><span>TOTAL</span><strong data-basket-total key={basket.totalBaisa} className="shop-pop">{formatOmr(basket.totalBaisa + vatOf(basket.totalBaisa))}</strong></p>
+      {basket.lines.length > 0 && <p className="shop-field__hint">Starting prices for the listed scope. Our team confirms the final scope and any difference after payment.</p>}
       {showCheckoutLink && basket.lines.length > 0 && <Link className="shop-checkout-link" href="/shop/checkout">CONTINUE TO CHECKOUT</Link>}
     </aside>
   );

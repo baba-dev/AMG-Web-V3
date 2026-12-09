@@ -35,7 +35,7 @@ export default function PrivacyNotes() {
           lose them; your name and contact details are never stored by the site.</p>
         <h2>SHOP ORDERS AND PAYMENTS</h2>
         <p>When you buy from the shop we record your name, email address,
-          phone number, any note you add, the items ordered and the payment
+          phone number, any note you add, the brief you send after paying, the items ordered and the payment
           reference, so our team can carry out the order and email you a
           receipt. Your basket is kept only in your browser&apos;s local storage.
           You pay on Paymob&apos;s payment page: card details are entered there
