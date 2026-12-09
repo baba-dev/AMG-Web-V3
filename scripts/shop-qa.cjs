@@ -18,22 +18,50 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await page.locator(`html.${scheme}`).waitFor();
    assert.equal(await page.locator("h1").count(),1,tag+": one h1");
    assert.equal((await page.locator("h1").innerText()).replace(/\s+/g," ").trim(),"THE SHOP.",tag+": h1");
-   assert.equal(await page.locator(".shop-item").count(),48,tag+": the 48 launch items");
-   assert.equal(await page.locator('.shop-item[data-mode="checkout"] button.shop-add').count(),32,tag+": 32 buyable items");
-   assert.equal(await page.locator('.shop-item[data-mode="whatsapp"] a.shop-add--chat').count(),16,tag+": 16 WhatsApp items");
-   assert.ok(await page.locator(".shop-group").count()>=15,tag+": grouped by category");
-   assert.equal(await page.locator(".shop-cats a").count(),await page.locator(".shop-group").count(),tag+": a nav chip per category");
+   await hydrated(page);
+   assert.equal(await page.locator(".shop-item").count(),24,tag+": first page of 24 services");
+   assert.match(await page.locator(".shop-count").first().innerText(),/510 services/,tag+": all 510 services counted");
+   assert.equal(await page.locator("a[href^='/shop/']:visible, .shop-item h3 a").count()>=24,true,tag+": cards link to product pages");
+   assert.equal(await page.locator(".shop-filter .shop-chip").count(),7,tag+": All plus six department chips");
+   assert.equal(await page.locator(".shop-filter").evaluate(el=>el.scrollWidth-el.clientWidth),0,tag+": category filter never scrolls sideways");
+   await page.locator(".shop-chip",{hasText:"Creative & Production"}).click();
+   assert.equal(await page.locator(".shop-filter__row--sub .shop-chip").count(),6,tag+": five categories plus All");
+   await page.locator(".shop-filter__row--sub .shop-chip",{hasText:"Photography"}).click();
+   assert.equal(await page.locator(".shop-item").count(),21,tag+": Photography has 21 services");
+   assert.equal(await page.locator(".shop-group").count(),1,tag+": one category shown");
+   assert.match(page.url(),/category=photography/,tag+": filter state is shareable");
+   await page.locator(".shop-filter__clear").click();
+   assert.equal(await page.locator(".shop-item").count(),24,tag+": cleared back to the first page");
+   await page.locator(".shop-more .shop-back").click();
+   assert.equal(await page.locator(".shop-item").count(),48,tag+": show more adds a page");
    assert.equal(await page.locator('.shop-thumb[aria-hidden="true"]').count(),48,tag+": placeholder artwork is decorative");
    const chat=page.locator("a.shop-add--chat").first();
    assert.match(await chat.getAttribute("href"),/^https:\/\/wa\.me\/96896138461\?text=Hello%20Aiwa/,tag+": WhatsApp link with drafted message");
    assert.equal(await chat.getAttribute("target"),"_blank");assert.match(await chat.getAttribute("rel"),/noopener/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,tag+": no horizontal overflow");
    for(const b of await page.locator(".shop-add").all()){assert.ok((await b.boundingBox()).height>=44,tag+": touch-friendly add button");}
+   await page.keyboard.press("Tab");
    await page.locator(".shop-add").first().focus();
    assert.notEqual(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),"none",tag+": visible focus");
    assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length),0,tag+": reduced motion has no running animations");
    assert.deepEqual(errors,[],tag+": no page errors");
    await context.close();
+  }
+  // Product pages: one static page per service, buyable and shareable.
+  {
+   const ctx=await browser.newContext({viewport:{width:390,height:844}});const pp=await ctx.newPage();
+   await pp.goto(origin+"/shop/logo-design",{waitUntil:"load"});await hydrated(pp).catch(()=>{});
+   assert.equal(await pp.locator("h1").count(),1,"product: one h1");
+   assert.match(await pp.locator("h1").innerText(),/LOGO DESIGN/);
+   assert.match(await pp.locator(".shop-product__price").innerText(),/OMR 65\.000/);
+   assert.equal(await pp.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,"product: no horizontal overflow");
+   await pp.locator(".shop-product__cta").click();
+   await pp.locator(".shop-product__basket").waitFor();
+   const quote=await ctx.newPage();await quote.goto(origin+"/shop/product-photography",{waitUntil:"load"});
+   assert.ok(await quote.locator(".shop-product__cta").count()===1,"product: call to action present");
+   const missing=await ctx.newPage();const r=await missing.goto(origin+"/shop/not-a-service",{waitUntil:"load"});
+   assert.equal(r.status(),404,"unknown product is a 404");
+   await ctx.close();
   }
   // Basket behaviour
   const context=await browser.newContext({viewport:{width:1440,height:900}});
@@ -46,6 +74,7 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
   const item=id=>page.locator(`.shop-item[data-item-id="${id}"]`);
   assert.equal(await page.locator(".shop-basket__line").count(),0,"empty basket");
   assert.equal(await page.locator("a.shop-checkout-link").count(),0,"no checkout link when empty");
+  await page.fill("#shop-search","Google Business Profile setup");
   await item("AMG-SE-011").locator(".shop-add").click();
   await item("AMG-SE-011").locator(".shop-add").click();
   assert.equal((await page.locator("[data-basket-count]").first().innerText()).trim(),"2","count");
@@ -54,6 +83,7 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
   assert.equal((await page.locator("[data-basket-vat]").first().innerText()).trim(),"OMR 4.000","VAT");
   assert.equal(await page.locator("a.shop-checkout-link").getAttribute("href"),"/shop/checkout","checkout link");
   // max quantity respected
+  await page.fill("#shop-search","Landing page development");
   for(let n=0;n<5;n++) await item("AMG-WB-006").locator(".shop-add").click();
   assert.ok(await item("AMG-WB-006").locator(".shop-add").isDisabled(),"add disabled at max");
   assert.equal(await page.locator('.shop-basket__line[data-line-id="AMG-WB-006"] input').inputValue(),"5");

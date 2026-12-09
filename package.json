@@ -11,7 +11,7 @@
     "test:home-media": "node scripts/home-authentic-media-smoke.mjs",
     "test:themes": "node scripts/all-pages-theme-qa.cjs",
     "test:work-media": "node scripts/work-media-check.mjs",
-    "postbuild": "node scripts/generate-search.mjs"
+    "postbuild": "node scripts/generate-search.mjs && node scripts/generate-merchant-feed.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

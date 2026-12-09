@@ -36,9 +36,11 @@ export function renderSearchHeaders(policy = searchPolicy()) {
   }
   // Transactional pages are never search results. The static shop catalogue
   // stays unindexable until its separate commercial launch flag is approved.
-  for (const path of [...(shopLaunched ? [] : ["/shop"]), "/shop/checkout", "/shop/thanks"]) {
+  for (const path of [...(shopLaunched ? [] : ["/shop", "/shop/*"]), "/shop/checkout", "/shop/thanks"]) {
     rules.push(path + "\n  X-Robots-Tag: noindex, nofollow");
   }
+  // The Merchant Center product feed is fetched by Google, never a search result.
+  rules.push("/merchant/*\n  X-Robots-Tag: noindex");
   rules.push("/ops/email*\\n  X-Robots-Tag: noindex, nofollow, noarchive");
   // Brochures are downloadable, but not individually submitted until approved.
   rules.push("/downloads/brochures/*\n  X-Robots-Tag: noindex");

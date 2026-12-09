@@ -27,7 +27,7 @@ for(const {path,page,index} of all){
  }
  check(index!==/\bnoindex\b/i.test(page.robots),path+" unexpected indexability");
 }
-const expectedFiles=["pages","services","portfolio","products","resources"].map(g=>"sitemap-"+g+".xml");
+const expectedFiles=["pages","services","portfolio","products","shop","resources"].map(g=>"sitemap-"+g+".xml");
 const indexXml=read("sitemap.xml"),children=locs(indexXml);
 const imageFile="sitemap-images.xml";
 check(children.every(u=>u.startsWith(siteOrigin+"/sitemap-")), "foreign sitemap location");
@@ -54,7 +54,7 @@ check(!/<(?:lastmod|priority|changefreq)>/.test(indexXml+expectedFiles.map(read)
 check(read("robots.txt")===renderRobots(policy),"robots mismatch");
 check(read("_headers")===renderSearchHeaders(policy),"headers mismatch");
 check(read("llms.txt").includes("# Aiwa Media Group"),"missing llms summary");
-for(const {path} of indexable)check(read("llms.txt").includes("("+siteUrl(path)+")"),"llms missing "+path);
+for(const {path} of indexable.filter(r=>r.path==="/shop"||!r.path.startsWith("/shop/")))check(read("llms.txt").includes("("+siteUrl(path)+")"),"llms missing "+path);
 const key=process.env.AIWA_INDEXNOW_KEY;
 if(key)check(existsSync(root+"/"+key+".txt")===policy.enabled,"IndexNow key exposure mismatch");
 const byPath=new Map(all.map(r=>[r.path,r.page]));
@@ -67,6 +67,22 @@ while(queue.length){for(const href of byPath.get(queue.shift()).links){
 for(const {path} of indexable)check(visited.has(path),path+" orphaned from homepage");
 const directory=byPath.get("/resources/sitemap");
 for(const {path} of indexable.filter(r=>r.path!=="/resources/sitemap"))check(directory.links.includes(path),"directory missing "+path);
+// Shop: every catalogue service has its own indexable page, a matching schema.org entity and a Merchant feed entry when priced.
+const {shopItems,productPath}=await import("../src/lib/shop/catalog.ts");
+const {productSchema}=await import("../src/lib/shop/product-seo.ts");
+const feed=read("merchant/google-products.xml");
+for(const item of shopItems){
+ const page=byPath.get(productPath(item));
+ check(!!page,"missing product page "+item.slug);if(!page)continue;
+ const entity=page.schemas.find(x=>x["@type"]==="Product"||x["@type"]==="Service");
+ check(entity&&entity["@type"]===(item.unitBaisa===null?"Service":"Product"),item.slug+" wrong or missing product schema");
+ if(item.unitBaisa!==null)check(entity?.offers?.price===(item.unitBaisa/1000).toFixed(3)&&entity.offers.priceCurrency==="OMR",item.slug+" offer price mismatch");
+ check(page.canonical.length===1&&page.canonical[0]===siteUrl(productPath(item)),item.slug+" canonical");
+ check(page.ogImages.every(i=>/\/media\/shop\/[a-z0-9-]+\.jpg$/.test(i)),item.slug+" social image should be the category artwork");
+ check((feed.includes("<g:id>"+item.id+"</g:id>"))===(item.unitBaisa!==null),item.id+" Merchant feed membership");
+}
+check(!/<g:id>/.test(feed.replace(/<g:id>AMG-[A-Z]{2}-\d{3}<\/g:id>/g,"")),"Merchant feed has an unexpected id");
+check([...feed.matchAll(/<g:price>(\d+\.\d{3}) OMR<\/g:price>/g)].length===shopItems.filter(i=>i.unitBaisa!==null).length,"Merchant feed price format");
 const report={pages:all.length,indexable:indexable.length,reachable:visited.size,sitemapPages:submitted.length,imagePages:expectedImages.length,images:images.length,metadataLengthWarnings:warnings,errors};
 writeFileSync("test-artifacts/seo/export-audit.json",JSON.stringify(report,null,2)+"\n");
 assert.equal(errors.length,0,errors.join("\n"));

@@ -20,7 +20,7 @@ Set verification variables only for the correct property. DNS verification is pr
 
 ## SEO-1/2/5/7 discovery
 
-- Primary XML sitemap index and five disjoint page groups: pages, services, portfolio, products, resources. Candidate indexable canonical URLs only; no noindex, retired or redirected paths, queries or placeholder pages.
+- Primary XML sitemap index and six disjoint page groups: pages, services, portfolio, products, shop (the shop and every service page), resources. Candidate indexable canonical URLs only; no noindex, retired or redirected paths, queries or placeholder pages.
 - Optional image sitemap (generated when eligible media is found). Image URLs come from actual exported img elements with alt text and existing local media under the editorial/technology/case-study/service-art/brochure-cover paths. No claim that every image is licensed for reuse or original client campaign proof. The image sitemap can repeat page URLs from the main sitemap; those are image associations, not duplicate canonical pages.
 - No invented lastmod dates, priorities or change frequencies. Add genuine content modification dates only when supported by a maintained source.
 - No video sitemap at this stage: existing cinematic and decorative videos are not dedicated, verified watch pages. Publish one only when a genuine video landing page, accessible thumbnail, title, description and video source meet search-engine requirements.
