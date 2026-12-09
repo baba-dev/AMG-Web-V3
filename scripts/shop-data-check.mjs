@@ -4,17 +4,43 @@ register("./ts-extless-loader.mjs", import.meta.url);
 const { shopItems, getItem } = await import("../src/lib/shop/catalog.ts");
 const { priceBasket, formatOmr } = await import("../src/lib/shop/pricing.ts");
 
-// Catalog integrity.
-assert.ok(shopItems.length >= 9);
+// Catalog integrity (generated from the owner's catalogue; see scripts/import-shop-catalogue.mjs).
+const { getCheckoutItem, shopCategories } = await import("../src/lib/shop/catalog.ts");
+assert.equal(shopItems.length, 48, "the 48-item launch shortlist");
 assert.equal(new Set(shopItems.map(i => i.id)).size, shopItems.length, "unique ids");
-for (const kind of ["service", "email", "credits"]) assert.ok(shopItems.some(i => i.kind === kind), kind);
+assert.equal(new Set(shopItems.map(i => i.slug)).size, shopItems.length, "unique slugs");
 for (const i of shopItems) {
-  assert.ok(Number.isInteger(i.unitBaisa) && i.unitBaisa > 0, i.id + " price");
   assert.ok(Number.isInteger(i.maxQty) && i.maxQty >= 1, i.id + " maxQty");
-  assert.ok(i.summary.includes("PLACEHOLDER"), i.id + " placeholder copy must be replaced consciously");
+  assert.ok(i.mode === "checkout" || i.mode === "whatsapp", i.id + " mode");
+  assert.ok(i.unitBaisa === null || (Number.isInteger(i.unitBaisa) && i.unitBaisa > 0), i.id + " price");
+  if (i.mode === "checkout") assert.ok(i.unitBaisa > 0 && ["Fixed price", "Configurable", "Bundle", "Usage-based"].includes(i.productType), i.id + " checkout needs a price and a one-off type");
+  else assert.ok(["Recurring", "Annual subscription", "Bespoke quote"].includes(i.productType), i.id + " recurring and quote-only items are WhatsApp only");
+  assert.ok(i.summary && i.requirements && i.timeline && i.exclusions && i.revisions, i.id + " delivery copy present");
   assert.equal(getItem(i.id), i);
+  assert.equal(getCheckoutItem(i.id), i.mode === "checkout" ? i : undefined);
 }
+assert.equal(shopItems.filter(i => i.mode === "checkout").length, 32);
+assert.equal(shopItems.filter(i => i.mode === "whatsapp").length, 16);
+assert.equal(shopCategories().reduce((n, c) => n + c.items.length, 0), 48);
 assert.equal(getItem("nope"), undefined);
+const A = "AMG-SE-011", B = "AMG-BR-001", C = "AMG-GD-009", D = "AMG-WB-006";
+assert.equal(getItem(A).unitBaisa, 40000);
+assert.equal(getItem(B).unitBaisa, 65000);
+const REC = shopItems.find(i => i.productType === "Recurring");
+const QUOTE = shopItems.find(i => i.unitBaisa === null);
+assert.equal(priceBasket([{ id: REC.id, qty: 1 }]).ok, false, "recurring items cannot be bought online");
+assert.equal(priceBasket([{ id: QUOTE.id, qty: 1 }]).ok, false, "quote-only items cannot be bought online");
+
+// WhatsApp routing.
+const { whatsappLink, whatsappMessage, WHATSAPP_NUMBER } = await import("../src/lib/shop/whatsapp.ts");
+assert.equal(WHATSAPP_NUMBER, "96896138461");
+const wl = new URL(whatsappLink(REC));
+assert.equal(wl.origin + wl.pathname, "https://wa.me/96896138461");
+assert.equal(wl.searchParams.get("text"), whatsappMessage(REC));
+assert.ok(whatsappMessage(REC).includes(REC.title) && whatsappMessage(REC).includes(REC.id) && /from OMR [\d.]+ \/ /.test(whatsappMessage(REC)));
+assert.ok(/ask for a quote/.test(whatsappMessage(QUOTE)) && !/from OMR/.test(whatsappMessage(QUOTE)));
+const tricky = { ...REC, title: 'A&B "x" #1\n%20', unitBaisa: 1500 };
+assert.equal(new URL(whatsappLink(tricky)).searchParams.get("text"), whatsappMessage(tricky), "message survives URL encoding");
 
 // Money.
 assert.equal(formatOmr(12500), "OMR 12.500");
@@ -22,12 +48,16 @@ assert.equal(formatOmr(500), "OMR 0.500");
 assert.equal(formatOmr(0), "OMR 0.000");
 
 // Basket.
-const X = shopItems[0];
+const X = getItem(A);
 const merged = priceBasket([{ id: X.id, qty: 2 }, { id: X.id, qty: 1 }]);
 assert.ok(merged.ok);
 assert.equal(merged.lines.length, 1);
 assert.equal(merged.lines[0].qty, 3);
-assert.equal(merged.totalBaisa, 3 * X.unitBaisa);
+assert.equal(merged.subtotalBaisa, 3 * X.unitBaisa);
+assert.equal(merged.vatBaisa, Math.round(merged.subtotalBaisa * 0.05), "5% VAT");
+assert.equal(merged.totalBaisa, merged.subtotalBaisa + merged.vatBaisa);
+assert.equal(priceBasket([{ id: A, qty: 1 }, { id: B, qty: 1 }]).vatBaisa, 5250, "VAT on 105.000 OMR");
+assert.equal(priceBasket([{ id: "AMG-SE-011", qty: 1 }]).totalBaisa, 42000);
 const bad = [
   [], [{ id: "nope", qty: 1 }], [{ id: X.id, qty: 0 }], [{ id: X.id, qty: -1 }],
   [{ id: X.id, qty: 1.5 }], [{ id: X.id, qty: "2" }], [{ id: X.id, qty: X.maxQty + 1 }],
@@ -70,10 +100,10 @@ assert.equal(parseCallback({ obj: { ...cb.obj, is_refunded: true } }).success, f
 for (const m of [null, {}, { obj: null }, { obj: { order: {} } }, "x"]) assert.equal(parseCallback(m), null);
 
 const penv = { PAYMOB_SECRET_KEY: "sk_test_SECRET", PAYMOB_PUBLIC_KEY: "pk_test_PUB", PAYMOB_HMAC_SECRET: hmacSecret, PAYMOB_INTEGRATION_IDS: "4001, 4002", SITE_ORIGIN: "https://aiwamediagroup.example", DB: null };
-const priced = priceBasket([{ id: "credits-100", qty: 2 }, { id: "email-domain-setup", qty: 1 }]);
+const priced = priceBasket([{ id: A, qty: 2 }, { id: D, qty: 1 }]);
 let seen;
 const fakeFetch = async (url, init) => { seen = { url, init, body: JSON.parse(init.body) }; return new Response(JSON.stringify({ client_secret: "cs_abc", id: "int_1", intention_order_id: 9876 }), { status: 201 }); };
-const out = await createIntention(penv, { orderRef: "AIWA-ABCDEFGHIJ", totalBaisa: priced.totalBaisa, items: priced.lines, customer: { name: "Sara Al Balushi", email: "s@example.com", phone: "+96890000000" }, fetchImpl: fakeFetch });
+const out = await createIntention(penv, { orderRef: "AIWA-ABCDEFGHIJ", totalBaisa: priced.totalBaisa, vatBaisa: priced.vatBaisa, items: priced.lines, customer: { name: "Sara Al Balushi", email: "s@example.com", phone: "+96890000000" }, fetchImpl: fakeFetch });
 assert.equal(out.checkoutUrl, "https://oman.paymob.com/unifiedcheckout/?publicKey=pk_test_PUB&clientSecret=cs_abc");
 assert.equal(out.paymobIntentionId, "int_1");
 assert.equal(out.paymobOrderId, "9876");
@@ -84,7 +114,8 @@ assert.equal(seen.body.amount, priced.totalBaisa);
 assert.equal(seen.body.currency, "OMR");
 assert.deepEqual(seen.body.payment_methods, [4001, 4002]);
 assert.equal(seen.body.special_reference, "AIWA-ABCDEFGHIJ");
-assert.equal(seen.body.items.reduce((n, i) => n + i.amount, 0), seen.body.amount);
+assert.equal(seen.body.items.reduce((n, i) => n + i.amount, 0), seen.body.amount, "line items plus the VAT line equal the amount");
+assert.equal(seen.body.items.at(-1).name, "VAT 5%");
 assert.equal(seen.body.billing_data.first_name, "Sara");
 assert.equal(seen.body.billing_data.last_name, "Al Balushi");
 assert.equal(seen.body.notification_url, "https://aiwamediagroup.example/api/paymob-webhook");
@@ -102,6 +133,7 @@ const { newOrderRef, createOrder, getOrder, markPaid, markFailed, markEmailSent,
 function makeDb() {
   const sql = new DatabaseSync(":memory:");
   sql.exec(readFileSync(new URL("../migrations/0001_orders.sql", import.meta.url), "utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0003_order_vat_intake.sql", import.meta.url), "utf8"));
   const wrap = (stmt, args = []) => ({
     bind: (...a) => wrap(stmt, a),
     run: async () => { const r = stmt.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; },
@@ -112,7 +144,7 @@ function makeDb() {
 }
 globalThis.__makeDb = makeDb;
 const odb = makeDb();
-const base = { ref: "AIWA-AAAAAAAAAA", totalBaisa: 12500, currency: "OMR", customer: { name: "Sara", email: "s@example.com", phone: "+96890000000", note: "hello" }, items: [{ id: "credits-100", title: "100 tool credits", qty: 2, lineBaisa: 10000 }] };
+const base = { ref: "AIWA-AAAAAAAAAA", subtotalBaisa: 11900, vatBaisa: 600, totalBaisa: 12500, currency: "OMR", customer: { name: "Sara", email: "s@example.com", phone: "+96890000000", note: "hello" }, items: [{ id: A, title: "100 tool credits", qty: 2, lineBaisa: 10000 }] };
 await createOrder(odb, base);
 const row = await getOrder(odb, base.ref);
 assert.equal(row.status, "pending");
@@ -154,7 +186,7 @@ const wo = buildWorkOrderEmail(evil, "imaad@aiwamediagroup.com");
 assert.equal(wo.to, "imaad@aiwamediagroup.com");
 assert.ok(wo.subject.includes("AIWA-AAAAAAAAAA"));
 assert.ok(!/[\r\n]/.test(wo.subject));
-for (const needle of ["100 tool credits", "2", "OMR 10.000", "OMR 12.500", "+96890000000", "s@example.com"]) assert.ok(wo.text.includes(needle), "work order text has " + needle);
+for (const needle of ["100 tool credits", "2", "OMR 10.000", "OMR 11.900", "VAT 5%: OMR 0.600", "OMR 12.500", "+96890000000", "s@example.com"]) assert.ok(wo.text.includes(needle), "work order text has " + needle);
 assert.ok(wo.html.includes("&lt;img src=x onerror=alert(1)&gt;"));
 assert.ok(!wo.html.includes("<img"));
 assert.ok(!wo.html.includes('A <b>'));
@@ -162,7 +194,11 @@ assert.ok(wo.html.includes("A &lt;b&gt;&quot;x&quot;"));
 const rc = buildReceiptEmail(evil);
 assert.equal(rc.to, "s@example.com");
 assert.ok(rc.subject.includes("AIWA-AAAAAAAAAA") && !/[\r\n]/.test(rc.subject));
-for (const needle of ["AIWA-AAAAAAAAAA", "100 tool credits", "OMR 12.500"]) assert.ok(rc.text.includes(needle), "receipt has " + needle);
+for (const needle of ["AIWA-AAAAAAAAAA", "100 tool credits", "Subtotal: OMR 11.900", "VAT 5%: OMR 0.600", "Total: OMR 12.500", "starting prices"]) assert.ok(rc.text.includes(needle), "receipt has " + needle);
+assert.ok(!rc.text.includes("VAT registration"), "no VAT number line unless configured");
+const rc2 = buildReceiptEmail(evil, { vatNumber: "OM1234567890\r\nBcc: x@y.z", intakeUrl: "https://aiwamediagroup.example/shop/intake?ref=AIWA-AAAAAAAAAA&t=abc" });
+assert.ok(rc2.text.includes("VAT registration: OM1234567890 Bcc: x@y.z") && rc2.text.includes("/shop/intake?ref=AIWA-AAAAAAAAAA&t=abc"));
+assert.ok(rc2.html.includes("intake?ref=AIWA-AAAAAAAAAA&amp;t=abc"), "intake link is escaped in html");
 assert.ok(!rc.html.includes("<img"));
 const crlf = buildReceiptEmail({ ...evil, ref: "AIWA-X\r\nBcc: a@b.c" });
 assert.ok(!/[\r\n]/.test(crlf.subject));
@@ -187,24 +223,26 @@ const countRows = async env => (await env.DB.prepare("SELECT COUNT(*) AS n FROM 
 // checkout: happy path ignores client-sent prices
 {
   const env = mkEnv();
-  const res = await handleCheckout(post({ items: [{ id: "credits-100", qty: 2, price: 1, unitBaisa: 1 }], total: 1, customer: cust }), env, { fetchImpl: okFetch });
+  const res = await handleCheckout(post({ items: [{ id: A, qty: 2, price: 1, unitBaisa: 1 }], total: 1, customer: cust }), env, { fetchImpl: okFetch });
   assert.equal(res.status, 200);
   const j = await res.json();
   assert.match(j.ref, /^AIWA-[A-Z2-7]{10}$/);
   assert.ok(j.checkoutUrl.includes("clientSecret=cs1"));
   const row = await getOrder(env.DB, j.ref);
   assert.equal(row.status, "pending");
-  assert.equal(row.total_baisa, 2 * getItem("credits-100").unitBaisa);
+  assert.equal(row.subtotal_baisa, 2 * getItem(A).unitBaisa);
+  assert.equal(row.vat_baisa, Math.round(row.subtotal_baisa * 0.05));
+  assert.equal(row.total_baisa, row.subtotal_baisa + row.vat_baisa);
   assert.equal(row.paymob_intention_id, "int1");
   assert.equal(row.paymob_order_id, "9876");
 }
 // checkout: invalid inputs -> 400, no row
 for (const bad of [
-  { items: [], customer: cust }, { items: [{ id: "nope", qty: 1 }], customer: cust }, { items: [{ id: "credits-100", qty: 0 }], customer: cust },
-  { items: [{ id: "credits-100", qty: 1.5 }], customer: cust }, { items: [{ id: "credits-100", qty: 999 }], customer: cust },
-  { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, email: "nope" } }, { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, name: "" } },
-  { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, name: "x".repeat(101) } }, { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, phone: "12" } },
-  { items: [{ id: "credits-100", qty: 1 }], customer: { ...cust, note: "x".repeat(501) } }, { items: [{ id: "credits-100", qty: 1 }] }, "not json", "[]",
+  { items: [], customer: cust }, { items: [{ id: "nope", qty: 1 }], customer: cust }, { items: [{ id: A, qty: 0 }], customer: cust },
+  { items: [{ id: A, qty: 1.5 }], customer: cust }, { items: [{ id: A, qty: 999 }], customer: cust },
+  { items: [{ id: A, qty: 1 }], customer: { ...cust, email: "nope" } }, { items: [{ id: A, qty: 1 }], customer: { ...cust, name: "" } },
+  { items: [{ id: A, qty: 1 }], customer: { ...cust, name: "x".repeat(101) } }, { items: [{ id: A, qty: 1 }], customer: { ...cust, phone: "12" } },
+  { items: [{ id: A, qty: 1 }], customer: { ...cust, note: "x".repeat(501) } }, { items: [{ id: A, qty: 1 }] }, "not json", "[]",
 ]) {
   const env = mkEnv();
   const res = await handleCheckout(post(bad), env, { fetchImpl: okFetch });
@@ -215,7 +253,7 @@ for (const bad of [
 // checkout: Paymob failure -> 502, order failed, no secret leak
 {
   const env = mkEnv();
-  const res = await handleCheckout(post({ items: [{ id: "credits-100", qty: 1 }], customer: cust }), env, { fetchImpl: async () => new Response("sk_test_SECRET", { status: 500 }) });
+  const res = await handleCheckout(post({ items: [{ id: A, qty: 1 }], customer: cust }), env, { fetchImpl: async () => new Response("sk_test_SECRET", { status: 500 }) });
   assert.equal(res.status, 502);
   assert.ok(!(await res.text()).includes("sk_test_SECRET"));
   assert.equal((await env.DB.prepare("SELECT status FROM orders").first()).status, "failed");
@@ -232,9 +270,9 @@ const makeCb = (ref, over = {}) => {
 };
 const signed = (c, secret = hmacSecret) => post(c, "https://x.test/api/paymob-webhook?hmac=" + createHmac("sha512", secret).update(paymobHmacString(c)).digest("hex"));
 async function seedOrder(env, total) {
-  const priced2 = priceBasket([{ id: "credits-100", qty: 1 }]);
+  const priced2 = priceBasket([{ id: A, qty: 1 }]);
   const ref = newOrderRef();
-  await createOrder(env.DB, { ref, totalBaisa: total ?? priced2.totalBaisa, currency: "OMR", customer: cust, items: [{ id: "credits-100", title: "100 tool credits", qty: 1, lineBaisa: priced2.totalBaisa }] });
+  await createOrder(env.DB, { ref, subtotalBaisa: priced2.subtotalBaisa, vatBaisa: priced2.vatBaisa, totalBaisa: total ?? priced2.totalBaisa, currency: "OMR", customer: cust, items: [{ id: A, title: "Google Business Profile setup", qty: 1, lineBaisa: priced2.subtotalBaisa }] });
   await setIntentionId(env.DB, ref, "int-" + ref, "9876");
   return ref;
 }
@@ -291,30 +329,80 @@ async function seedOrder(env, total) {
   assert.equal(res.headers.get("cache-control"), "no-store");
   const j = await res.json();
   assert.deepEqual(Object.keys(j).sort(), ["items", "status", "totalBaisa"]);
-  assert.deepEqual(j.items, [{ title: "100 tool credits", qty: 1 }]);
+  assert.deepEqual(j.items, [{ title: "Google Business Profile setup", qty: 1 }]);
   assert.ok(!JSON.stringify(j).includes("sara@example.com"));
   assert.equal((await handleOrderStatus(new Request("https://x.test/api/order-status?ref=AIWA-NOSUCHORDER"), env)).status, 404);
   assert.equal((await handleOrderStatus(new Request("https://x.test/api/order-status"), env)).status, 404);
 }
 
+// ---- Intake (post-payment brief) ----
+const { handleIntakeGet, handleIntakePost, intakeToken } = await import("../functions/_lib/intake.ts");
+{
+  const env = { ...mkEnv(), SHOP_VAT_NUMBER: "OM1100000000" };
+  const ref = await seedOrder(env);
+  const mails = [];
+  const keep = async (_e, m) => { mails.push(m); };
+  const tok = await intakeToken(env, ref);
+  assert.match(tok, /^[0-9a-f]{40}$/);
+  assert.notEqual(tok, await intakeToken(env, "AIWA-ZZZZZZZZZZ"), "token is per order");
+  const get = t => handleIntakeGet(new Request(`https://x.test/api/intake?ref=${ref}&t=${t}`), env);
+  assert.equal((await get(tok)).status, 404, "pending (unpaid) orders have no intake page");
+  await markPaid(env.DB, ref, "txn-intake");
+  assert.equal((await get("0".repeat(40))).status, 404, "wrong token");
+  assert.equal((await get("")).status, 404);
+  assert.equal((await handleIntakeGet(new Request("https://x.test/api/intake?ref=AIWA-NOSUCHORDER&t=" + tok), env)).status, 404);
+  const info = await (await get(tok)).json();
+  assert.equal(info.ref, ref);
+  assert.equal(info.items[0].id, A);
+  assert.ok(info.items[0].requirements.length > 10, "requirements come from the catalogue");
+  assert.equal(info.submitted, false);
+  const answers = { business: "Acme LLC", contact: "WhatsApp evenings", extra: "", items: [{ id: A, answer: "Listing name: Acme\nWebsite: acme.example" }] };
+  const submit = (body, extra = {}) => handleIntakePost(new Request("https://x.test/api/intake", { method: "POST", headers: { "content-type": "application/json", ...extra }, body: JSON.stringify(body) }), env, { sendMail: keep });
+  assert.equal((await submit({ ref, t: "0".repeat(40), answers })).status, 404);
+  assert.equal((await submit({ ref, t: tok, answers: { ...answers, business: "" } })).status, 400, "business name required");
+  assert.equal((await submit({ ref, t: tok, answers: { ...answers, items: [{ id: A, answer: "  " }] } })).status, 400, "at least one answer");
+  assert.equal((await submit({ ref, t: tok, answers: { ...answers, items: [{ id: "AMG-OTHER-1", answer: "x" }] } })).status, 400, "only ordered items");
+  assert.equal((await submit({ ref, t: tok, answers }, { origin: "https://evil.example" })).status, 403);
+  assert.equal(mails.length, 0);
+  const ok = await submit({ ref, t: tok, answers: { ...answers, business: "Acme <b>LLC</b>" } }, { origin: "https://aiwamediagroup.example" });
+  assert.equal(ok.status, 200);
+  assert.equal(mails.length, 1);
+  assert.ok(mails[0].subject.includes(ref) && mails[0].text.includes("Acme <b>LLC</b>") && !mails[0].html.includes("<b>LLC"), "team email carries the brief, html-escaped");
+  const row = await getOrder(env.DB, ref);
+  assert.ok(row.intake_at && JSON.parse(row.intake_json).business === "Acme <b>LLC</b>");
+  assert.equal((await (await get(tok)).json()).submitted, true);
+  const big = await submit({ ref, t: tok, answers: { ...answers, extra: "x".repeat(40000) } });
+  assert.equal(big.status, 413);
+  // an email failure after saving reports 500 so the customer retries
+  const failing = await handleIntakePost(new Request("https://x.test/api/intake", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref, t: tok, answers }) }), env, { sendMail: async () => { throw new Error("smtp down"); } });
+  assert.equal(failing.status, 500);
+  // the receipt sent by the webhook carries the intake link and VAT number
+  const ref2 = await seedOrder(env, 12500); const sent = [];
+  await handleWebhook(signed(makeCb(ref2)), env, { sendMail: async (_e, m) => { sent.push(m); } });
+  const receipt = sent.find(m => m.to === "sara@example.com");
+  assert.ok(receipt.text.includes(`/shop/intake?ref=${ref2}&t=${await intakeToken(env, ref2)}`), "receipt links to the intake page");
+  assert.ok(receipt.text.includes("VAT registration: OM1100000000"));
+}
+
 // ---- Basket helpers ----
 const { sanitizeBasket, addToBasket, setQty, removeLine, basketCount, basketTotalBaisa } = await import("../src/lib/shop/basket.ts");
-const s1 = sanitizeBasket([{ id: "gone", qty: 1 }, { id: "credits-100", qty: 2 }, { id: "credits-100", qty: 1 }, { id: "credits-500", qty: -4 }, null, { id: "credits-1000", qty: 1.5 }, { id: "email-domain-setup", qty: 99 }]);
-assert.deepEqual(s1.lines, [{ id: "credits-100", qty: 3 }, { id: "email-domain-setup", qty: 1 }]);
+const s1 = sanitizeBasket([{ id: "gone", qty: 1 }, { id: A, qty: 2 }, { id: A, qty: 1 }, { id: B, qty: -4 }, null, { id: C, qty: 1.5 }, { id: D, qty: 99 }]);
+assert.deepEqual(s1.lines, [{ id: A, qty: 3 }, { id: D, qty: getItem(D).maxQty }]);
 assert.equal(s1.dropped, 4);
+assert.equal(sanitizeBasket([{ id: REC.id, qty: 1 }]).lines.length, 0, "a WhatsApp-only item cannot be in the basket");
 assert.deepEqual(sanitizeBasket("junk"), { lines: [], dropped: 1 });
 assert.deepEqual(sanitizeBasket(null), { lines: [], dropped: 0 });
-let b = addToBasket([], "credits-100", 2);
-b = addToBasket(b, "credits-100");
-assert.deepEqual(b, [{ id: "credits-100", qty: 3 }]);
+let b = addToBasket([], A, 2);
+b = addToBasket(b, A);
+assert.deepEqual(b, [{ id: A, qty: 3 }]);
 assert.deepEqual(addToBasket(b, "nope"), b);
-assert.deepEqual(addToBasket([], "email-domain-setup", 5), [{ id: "email-domain-setup", qty: 1 }]);
-assert.deepEqual(setQty(b, "credits-100", 999), [{ id: "credits-100", qty: 20 }]);
-assert.deepEqual(setQty(b, "credits-100", 0), [{ id: "credits-100", qty: 1 }]);
-assert.deepEqual(setQty(b, "credits-100", NaN), b);
+assert.deepEqual(addToBasket([], D, 99), [{ id: D, qty: getItem(D).maxQty }]);
+assert.deepEqual(setQty(b, A, 999), [{ id: A, qty: getItem(A).maxQty }]);
+assert.deepEqual(setQty(b, A, 0), [{ id: A, qty: 1 }]);
+assert.deepEqual(setQty(b, A, NaN), b);
 assert.equal(basketCount(b), 3);
-assert.equal(basketTotalBaisa(b), 3 * getItem("credits-100").unitBaisa);
-assert.deepEqual(removeLine(b, "credits-100"), []);
+assert.equal(basketTotalBaisa(b), 3 * getItem(A).unitBaisa);
+assert.deepEqual(removeLine(b, A), []);
 
 // ---- Review fixes ----
 // C1: one real payment must not book other orders (HMAC does not cover merchant_order_id).
@@ -365,7 +453,7 @@ assert.deepEqual(removeLine(b, "credits-100"), []);
 }
 // I4 + C2: checkout gating and abuse limits.
 {
-  const body = { items: [{ id: "credits-100", qty: 1 }], customer: cust };
+  const body = { items: [{ id: A, qty: 1 }], customer: cust };
   const off = mkEnv(); off.SHOP_ENABLED = undefined;
   assert.equal((await handleCheckout(post(body), off, { fetchImpl: okFetch })).status, 503, "shop closed until SHOP_ENABLED=true");
   assert.equal(await countRows(off), 0);

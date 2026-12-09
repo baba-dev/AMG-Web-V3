@@ -6,7 +6,7 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
+export const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 const items = (o: OrderRow): OrderItem[] => JSON.parse(o.items_json) as OrderItem[];
 
 function itemRows(o: OrderRow) {
@@ -14,6 +14,14 @@ function itemRows(o: OrderRow) {
   return {
     text: list.map(i => `- ${i.title} x ${i.qty}: ${formatOmr(i.lineBaisa)}`).join("\n"),
     html: list.map(i => `<tr><td>${escapeHtml(i.title)}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">${escapeHtml(formatOmr(i.lineBaisa))}</td></tr>`).join(""),
+  };
+}
+
+function totals(o: OrderRow) {
+  const sub = o.subtotal_baisa || o.total_baisa, vat = o.vat_baisa || 0;
+  return {
+    text: `Subtotal: ${formatOmr(sub)}\nVAT 5%: ${formatOmr(vat)}\nTotal: ${formatOmr(o.total_baisa)}`,
+    html: `<p>Subtotal: ${escapeHtml(formatOmr(sub))}<br>VAT 5%: ${escapeHtml(formatOmr(vat))}<br><strong>Total: ${escapeHtml(formatOmr(o.total_baisa))}</strong></p>`,
   };
 }
 
@@ -28,7 +36,7 @@ export function buildWorkOrderEmail(o: OrderRow, to: string): MailMessage {
     "",
     "Items:",
     rows.text,
-    `Total: ${formatOmr(o.total_baisa)}`,
+    totals(o).text,
     "",
     `Customer: ${o.customer_name ?? ""}`,
     `Email: ${o.customer_email ?? ""}`,
@@ -39,14 +47,14 @@ export function buildWorkOrderEmail(o: OrderRow, to: string): MailMessage {
   const html = shell(
     `Work order ${o.ref}`,
     `<p>Paid: ${escapeHtml(o.paid_at ?? "")}</p><table style="width:100%;border-collapse:collapse"><tr><th align="left">Item</th><th>Qty</th><th align="right">Total</th></tr>${rows.html}</table>` +
-      `<p><strong>Total: ${escapeHtml(formatOmr(o.total_baisa))}</strong></p>` +
+      totals(o).html +
       `<p>Customer: ${escapeHtml(o.customer_name ?? "")}<br>Email: ${escapeHtml(o.customer_email ?? "")}<br>Phone: ${escapeHtml(o.customer_phone ?? "")}</p>` +
       `<p>Note:<br>${escapeHtml(o.customer_note ?? "").replace(/\n/g, "<br>")}</p><p>Paymob transaction: ${escapeHtml(o.paymob_txn_id ?? "")}</p>`,
   );
   return { to, subject: oneLine(`Work order ${o.ref}`), text, html };
 }
 
-export function buildReceiptEmail(o: OrderRow): MailMessage {
+export function buildReceiptEmail(o: OrderRow, opts: { vatNumber?: string; intakeUrl?: string } = {}): MailMessage {
   const rows = itemRows(o);
   const text = [
     `Thank you, ${oneLine(o.customer_name ?? "")}. Your payment was received.`,
@@ -54,7 +62,11 @@ export function buildReceiptEmail(o: OrderRow): MailMessage {
     `Paid: ${o.paid_at ?? ""}`,
     "",
     rows.text,
-    `Total: ${formatOmr(o.total_baisa)}`,
+    totals(o).text,
+    ...(opts.vatNumber ? [`VAT registration: ${oneLine(opts.vatNumber)}`] : []),
+    "",
+    "Prices are starting prices for the listed scope; our team confirms the final scope and any difference with you.",
+    ...(opts.intakeUrl ? ["", `Please tell us what we need to start: ${opts.intakeUrl}`] : []),
     "",
     "Our team will be in touch to start the work.",
     "Aiwa Media Group, Muscat, Oman",
@@ -63,7 +75,11 @@ export function buildReceiptEmail(o: OrderRow): MailMessage {
     "Receipt",
     `<p>Thank you, ${escapeHtml(oneLine(o.customer_name ?? ""))}. Your payment was received.</p><p>Order: <strong>${escapeHtml(o.ref)}</strong><br>Paid: ${escapeHtml(o.paid_at ?? "")}</p>` +
       `<table style="width:100%;border-collapse:collapse"><tr><th align="left">Item</th><th>Qty</th><th align="right">Total</th></tr>${rows.html}</table>` +
-      `<p><strong>Total: ${escapeHtml(formatOmr(o.total_baisa))}</strong></p><p>Our team will be in touch to start the work.<br>Aiwa Media Group, Muscat, Oman</p>`,
+      totals(o).html +
+      (opts.vatNumber ? `<p>VAT registration: ${escapeHtml(oneLine(opts.vatNumber))}</p>` : "") +
+      `<p>Prices are starting prices for the listed scope; our team confirms the final scope and any difference with you.</p>` +
+      (opts.intakeUrl ? `<p><a href="${escapeHtml(opts.intakeUrl)}"><strong>Tell us what we need to start</strong></a></p>` : "") +
+      `<p>Our team will be in touch to start the work.<br>Aiwa Media Group, Muscat, Oman</p>`,
   );
   return { to: o.customer_email ?? "", subject: oneLine(`Receipt for order ${o.ref}`), text, html };
 }

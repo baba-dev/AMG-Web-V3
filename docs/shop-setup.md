@@ -6,6 +6,7 @@ The shop is static pages plus three Cloudflare Pages Functions (`functions/api/*
 ```bash
 npx wrangler d1 create aiwa-shop
 npx wrangler d1 execute aiwa-shop --remote --file migrations/0001_orders.sql
+npx wrangler d1 execute aiwa-shop --remote --file migrations/0003_order_vat_intake.sql
 ```
 Then in Cloudflare: Workers & Pages, the `amg-web-v3` project, Settings, Bindings, add a D1 binding named exactly `DB` for both Production and Preview.
 
@@ -19,6 +20,7 @@ Then in Cloudflare: Workers & Pages, the `amg-web-v3` project, Settings, Binding
 | `PAYMOB_BASE_URL` | Text (optional) | Defaults to `https://oman.paymob.com` |
 | `SITE_ORIGIN` | Text | Public site origin, e.g. `https://aiwamediagroup.com` (no trailing slash) |
 | `SHOP_ENABLED` | Text | Must be exactly `true` for checkout to accept orders; anything else returns 503. Set on Production only at launch |
+| `SHOP_VAT_NUMBER` | Text (optional) | Omani VAT registration number, printed on receipts when set. Not yet supplied |
 | `SHOP_ORDER_EMAIL` | Text (optional) | Defaults to `imaad@aiwamediagroup.com` |
 | SMTP settings | Secret | See [email setup](email-setup.md) |
 
@@ -57,3 +59,10 @@ To launch, in one reviewed PR: complete the historical `/shop` hold disposition,
 - **Amount mismatch alert:** a successful payment whose amount or currency differs from the order is NOT booked; the team gets an ATTENTION email. Check Paymob, then book or refund by hand.
 - **Purging stale orders** (personal data minimisation): `DELETE FROM orders WHERE status IN ('pending','failed') AND created_at < datetime('now','-30 days');` run from the D1 console.
 - **SMTP recipient quoting:** the receipt goes to the address the customer typed; the `sendMail` implementation must treat it as a single recipient and never build headers by string concatenation.
+
+## 9. Catalogue (Phase A, 9 Dec 2026)
+- Source: the owner's Service Catalogue (`Aiwa_Media_Group_Service_Catalogue_Import.csv`). `node scripts/import-shop-catalogue.mjs <csv>` regenerates `src/lib/shop/catalogue.generated.ts` (the 48 launch-shortlist rows). Never edit the generated file by hand.
+- Routing: Fixed price, Configurable, Bundle and Usage-based items (32) are bought through Paymob. Recurring and quote-only items (16) open a drafted WhatsApp message to +968 9613 8461 (`wa.me`, built in `src/lib/shop/whatsapp.ts`); nothing recurring is charged online.
+- Prices are the owner's draft "from" prices, not yet finance-approved (the file's Approved price column is empty). The owner decided to show them as from-prices and confirm the final scope and any difference after payment. VAT is 5%, added at checkout.
+- Defaults I chose: max quantity 5 per item (30 for per-minute video editing); product images are placeholders (`ShopThumb`).
+- After payment the receipt email links to `/shop/intake?ref=...&t=...`, a stateless HMAC link; the brief is stored on the order and emailed to the team.

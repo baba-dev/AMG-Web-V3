@@ -11,7 +11,7 @@ const labels: Record<string,string> = {
   "/contact/office":"Visit our office", "/resources":"Resources", "/resources/downloads":"Brochures and guides",
   "/resources/sitemap":"Site directory", "/legal":"Legal information", "/legal/privacy":"Privacy notes",
   "/legal/terms":"Site terms",
-  "/shop":"Shop", "/shop/checkout":"Checkout", "/shop/thanks":"Your order",
+  "/shop":"Shop", "/shop/checkout":"Checkout", "/shop/thanks":"Your order", "/shop/intake":"Order brief",
 };
 for(const slug of serviceSlugs) {
   const service=getSpecialismForRoute(slug);
