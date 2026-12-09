@@ -224,6 +224,16 @@ async function testViewport(browser, width, height) {
   await page.waitForSelector(".aiwa-reel");
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(350);
+  const shopCta = page.locator(".aiwa-header .aiwa-shop-cta");
+  assert(await shopCta.isVisible(), "The homepage header must expose the Shop shortcut");
+  assert.equal(await shopCta.getAttribute("href"), "/shop");
+  assert.equal(await page.locator(".aiwa-header time").count(), 0, "MCT clock is retired");
+  assert.deepEqual(await page.locator("#aiwa-mega-panel-work .aiwa-mega__link-list a").evaluateAll(
+    links => links.map(link => link.getAttribute("href"))),
+    ["/work", "/portfolio", "/services", "/work/case-studies"],
+    "Desktop Work navigation matches the new owner-approved order");
+  const teamPlaceholder = page.locator("#aiwa-mega-panel-about a[href='#']");
+  assert.equal(await teamPlaceholder.getAttribute("aria-disabled"), "true");
 
   const initial = await page.evaluate(() => {
     const r = el => {
@@ -501,7 +511,7 @@ async function testMegaLayer(browser,theme){
  await panel.locator("a").first().waitFor({state:"visible"});
  await page.waitForFunction(()=>document.activeElement===document.querySelector("#aiwa-mega-panel-about a"));
  await page.keyboard.press("End");
- assert(await panel.locator("a").last().evaluate(el=>el===document.activeElement),"End reaches last submenu link");
+ assert(await panel.locator('a:not([aria-disabled="true"])').last().evaluate(el=>el===document.activeElement),"End reaches last actionable submenu link");
  await page.keyboard.press("Home");
  assert(await panel.locator("a").first().evaluate(el=>el===document.activeElement),"Home reaches first submenu link");
  await page.keyboard.press("Escape");

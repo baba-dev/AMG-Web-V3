@@ -126,12 +126,7 @@
   transform-origin: left;
 }
 .aiwa-header__utility { display: flex; justify-content: end; align-items: center; gap: clamp(13px, 1.5vw, 25px); }
-.aiwa-header__clock {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
+
 .aiwa-header__offices-panel {
   position: absolute;
   z-index: 20;
@@ -428,7 +423,7 @@
 }
 @media (max-width: 400px) {
   .aiwa-header__identity {; }
-  .aiwa-header__clock {; }
+  
   .aiwa-hero__headline {; }
   .aiwa-hero__film-tile { width: 23vw; }
   .aiwa-hero__location {; }
@@ -465,12 +460,7 @@
 .aiwa-header__navigation { gap: clamp(12px, 1.35vw, 22px); }
 .aiwa-header__link, .aiwa-header__offices {;
 }
-.aiwa-header__clock {
-  gap: 8px;
-  min-height: 39px;
-  padding: 0 12px;
-  border: 1px solid var(--aiwa-rule-strong);
-}
+
 .aiwa-hero__center {
   top: 50%;
   padding: 0 clamp(25px, 4.1vw, 67px);
@@ -514,12 +504,12 @@
 }
 @media (max-width: 950px) {
   .aiwa-header { min-height: 72px; grid-template-columns: 1fr auto; }
-  .aiwa-header__clock {; min-height: 35px; }
+  
 }
 @media (max-width: 720px) {
   .aiwa-header { padding: 17px 20px; }
   .aiwa-header__identity {; }
-  .aiwa-header__clock { display: none; }
+  
   .aiwa-hero__center {
     top: 43%;
     padding: 0 18px;
@@ -604,10 +594,7 @@
 .aiwa-header__link,.aiwa-header__offices {;
 }
 .aiwa-header__utility { gap:clamp(10px,1vw,17px); }
-.aiwa-header__clock {;
-  border-color:var(--aiwa-rule-strong);
-  min-height:38px;
-}
+
 .aiwa-hero__center {
   top:50%;
   inset:50% 0 auto;
@@ -644,7 +631,7 @@
   .aiwa-header {grid-template-columns:minmax(95px,1fr) auto minmax(142px,1fr);}
   .aiwa-header__navigation {gap:11px;}
   .aiwa-header__link {;}
-  .aiwa-header__clock {padding:0 6px;}
+  
 }
 @media(max-width:950px) {
   .aiwa-header {grid-template-columns:1fr auto;}
@@ -656,7 +643,7 @@
 @media(max-width:720px){
   .aiwa-header {min-height:60px;padding:10px 15px;}
   .aiwa-header__identity {;}
-  .aiwa-header__clock {display:none;}
+  
   .aiwa-header__utility {gap:10px;}
   .aiwa-header__menu-toggle {width:44px;height:44px;}
   .aiwa-hero__center {
@@ -787,7 +774,7 @@
 .aiwa-header__identity{font:400 var(--type-display-s)/1 var(--type-display);letter-spacing:-.017em;}
 .aiwa-header__link{font:600 var(--type-ui-size)/1.2 var(--type-body);letter-spacing:var(--tracking-body);}
 .aiwa-header__offices{font:600 var(--type-ui-size)/1.2 var(--type-body);letter-spacing:var(--tracking-body);}
-.aiwa-header__clock{font:500 var(--type-meta-size)/1.2 var(--type-mono);letter-spacing:0;}
+
 .aiwa-hero__headline{font:400 var(--type-hero)/.99 var(--type-display);letter-spacing:var(--tracking-display);}
 .aiwa-hero__word:is(em){font-family:var(--type-emphasis);font-style:italic;font-weight:900;letter-spacing:-.045em;}
 .aiwa-mobile-nav__link{font:600 clamp(25px,6.3vw,43px)/1.15 var(--type-body);letter-spacing:var(--tracking-body);}
@@ -841,4 +828,12 @@
 @media(max-width:1120px){
  .aiwa-header{grid-template-columns:1fr auto;min-height:74px;}
  .aiwa-header__menu-toggle{display:inline-flex;margin-left:8px;}
+}
+
+/* Retain three 44px+ actions without horizontal scrolling on very narrow phones. */
+@media (max-width: 350px) {
+  .aiwa-sequence .aiwa-header { padding-inline: 12px; gap: 6px; }
+  .aiwa-header .aiwa-brand--header { width: 108px; }
+  .aiwa-header__utility { gap: 4px; }
+  .aiwa-header__menu-toggle { margin-left: 0; }
 }

@@ -1,0 +1,43 @@
+/* A single commerce action replaces the old Muscat clock in the shared header. */
+.aiwa-shop-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid currentColor;
+  color: inherit;
+  background: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  font: 600 var(--type-ui-size, 13px)/1 var(--type-body, sans-serif);
+  letter-spacing: .015em;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.aiwa-shop-cta:hover {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.aiwa-shop-cta:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.aiwa-shop-cta__arrow {
+  transition: transform .2s ease;
+}
+.aiwa-shop-cta:is(:hover, :focus-visible) .aiwa-shop-cta__arrow {
+  transform: translate(2px, -2px);
+}
+@media (max-width: 720px) {
+  .aiwa-shop-cta {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .aiwa-shop-cta__label, .aiwa-shop-cta__arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aiwa-shop-cta, .aiwa-shop-cta__arrow { transition: none; }
+}

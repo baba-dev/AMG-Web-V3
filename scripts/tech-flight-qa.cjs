@@ -76,7 +76,7 @@ const skip = n => only && only !== String(n);
       const headline = (await hero.locator(".tech-hero__headline").innerText()).replace(/\s+/g, " ").toUpperCase();
       assert.ok(headline.includes("GOOD IDEAS.") && headline.includes("GREAT ENGINEERING."), "hero headline copy");
       assert.equal(await hero.locator('a[href="#dev-services"]').count(), 1, "hero services link");
-      assert.equal(await hero.locator(".tech-hero__ink").count(), 1, "hero ink slot");
+      assert.equal(await hero.locator(".tech-hero__stack").count(), 1, "hero field slot");
       // The shared Organization schema may precede this route's Service.
       const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text));
       const ld = schemas.find(item => item["@type"] === "Service");
@@ -294,14 +294,18 @@ const skip = n => only && only !== String(n);
     {
       const fly = await open(browser, { width: 1440, height: 900 });
       await fly.page.waitForFunction(() => document.querySelector("[data-flight-mode]").dataset.flightMode === "fly");
-      await fly.page.waitForSelector(".tech-ink-field canvas", { timeout: 8000 });
-      assert.equal(await fly.page.locator(".tech-ink-field canvas").count(), 1, "fly mode mounts the WebGL ink layer");
-      assert.deepEqual(fly.errors, [], "ink layer page errors");
+      await fly.page.waitForSelector(".tech-stack__gl canvas", { timeout: 8000 });
+      assert.equal(await fly.page.locator(".tech-stack__gl canvas").count(), 1, "the hero mounts one WebGL stack field");
+      assert.deepEqual(fly.errors, [], "stack field page errors");
       await fly.context.close();
       for (const [width, height, reduced] of [[390, 844, false], [1440, 900, true]]) {
         const { context, page } = await open(browser, { width, height, reduced });
-        await page.waitForTimeout(600);
-        assert.equal(await page.locator(".tech-ink-field canvas").count(), 0, "static mode never mounts WebGL");
+        await page.waitForSelector(".tech-stack__gl canvas", { timeout: 8000 });
+        if (reduced) {
+          const frames = () => page.locator(".tech-stack__gl").getAttribute("data-frames");
+          const first = await frames(); await page.waitForTimeout(600);
+          assert.equal(await frames(), first, "reduced motion draws a still frame and stops");
+        }
         await context.close();
       }
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -322,27 +326,13 @@ const skip = n => only && only !== String(n);
         assert.equal(await ink.getAttribute("aria-hidden"), "true", "calligraphy is decorative");
         assert.equal(await ink.locator("a,button,[tabindex]").count(), 0, "calligraphy has no focusable children");
       }
-      assert.deepEqual(await page.locator("svg.tech-ink").evaluateAll(n => n.map(x => x.dataset.ink).sort()), ["engineering", "innovation", "oman", "programming", "tech"], "calligraphy placements");
+      assert.deepEqual(await page.locator("svg.tech-ink").evaluateAll(n => n.map(x => x.dataset.ink).sort()), ["engineering", "innovation", "oman", "programming"], "calligraphy placements");
       const tone = await page.locator("svg.tech-ink--header").first().evaluate(n => getComputedStyle(n).color);
       const [r, g, b] = tone.match(/\d+/g).map(Number);
       assert.ok(Math.abs(r - g) < 6 && Math.abs(g - b) < 6 && r > 100 && r < 180, "dark theme: black artwork is greyed (got " + tone + ")");
-      const hero = page.locator(".tech-hero svg.tech-ink").first();
-      if (reduced) {
-        assert.notEqual(await hero.getAttribute("data-state"), "armed", "reduced motion: finished word shows");
-      } else {
-        // The hero word writes itself on load: sample the pen stroke while it draws.
-        const fresh = await context.newPage();
-        await fresh.goto(origin + route, { waitUntil: "commit" });
-        await fresh.waitForSelector(".tech-hero svg.tech-ink [data-pen]", { state: "attached" });
-        const samples = [];
-        for (let i = 0; i < 16; i++) { samples.push(await fresh.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".tech-hero svg.tech-ink [data-pen]")).strokeDashoffset) || 0)); await fresh.waitForTimeout(300); }
-        assert.ok(Math.max(...samples) > 0, "pen stroke starts hidden");
-        assert.equal(samples[samples.length - 1], 0, "pen stroke finishes fully drawn");
-        assert.ok(samples.some((v, i) => i && v < samples[i - 1]), "pen stroke progresses over time");
-        await fresh.close();
-        const [ink, paper] = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".spec-detail--tech")); return [c.getPropertyValue("--t-ink"), c.getPropertyValue("--t-bg")]; });
-        assert.ok(ink && paper, "tokens resolve");
-      }
+      assert.equal(await page.locator(".tech-hero svg.tech-ink").count(), 0, "the hero carries no calligraphy");
+      const [ink, paper] = await page.evaluate(() => { const c = getComputedStyle(document.querySelector(".spec-detail--tech")); return [c.getPropertyValue("--t-ink"), c.getPropertyValue("--t-bg")]; });
+      assert.ok(ink && paper, "tokens resolve");
       assert.deepEqual(errors, [], "calligraphy page errors");
       await context.close();
     }
@@ -404,28 +394,35 @@ const skip = n => only && only !== String(n);
       const h1 = await hero.locator("h1").evaluate(n => { const r = n.getBoundingClientRect(); return { w: r.width, h: r.height, text: n.textContent.trim() }; });
       assert.equal(h1.text, "Development", "h1 stays for structure");
       assert.ok(h1.w <= 2 && h1.h <= 2, "h1 is visually hidden");
-      const pcb = hero.locator(".tech-hero__pcb");
-      assert.equal(await pcb.getAttribute("aria-hidden"), "true", "PCB art is decorative");
-      const visible = await pcb.locator("svg.tech-pcb").evaluateAll(n => n.filter(x => getComputedStyle(x).display !== "none").map(x => x.dataset.layout));
-      assert.deepEqual(visible, [width >= 700 ? "wide" : "tall"], "one PCB composition per screen shape");
-      const art = pcb.locator(`svg.tech-pcb[data-layout="${visible[0]}"]`);
-      assert.ok(await art.locator(".tech-pcb__trace").count() >= 24, "enough traces to read as a board");
-      assert.ok(await art.locator(".tech-pcb__pulse").count() >= 8, "several signals travel the traces");
-      const baseOpacity = await art.locator(".tech-pcb__trace").first().evaluate(n => parseFloat(getComputedStyle(n).strokeOpacity));
-      assert.ok(baseOpacity <= 0.2, "traces are blended into the background (opacity " + baseOpacity + ")");
-      const pulse = art.locator(".tech-pcb__pulse").first();
+      const field = hero.locator(".tech-hero__stack");
+      assert.equal(await field.getAttribute("aria-hidden"), "true", "stack field is decorative");
+      assert.equal(await hero.locator(".tech-hero__pcb, svg.tech-ink").count(), 0, "hero is not overpopulated: no PCB art or calligraphy");
+      assert.equal(await field.locator("a,button,[tabindex]").count(), 0, "stack field has nothing focusable");
+      await page.waitForSelector('.tech-hero__stack[data-field="ready"]', { timeout: 8000 });
+      assert.equal(await field.locator("canvas").count(), 1, "one canvas");
+      const frames = () => page.locator(".tech-stack__gl").getAttribute("data-frames").then(Number);
       if (reduced) {
-        assert.equal(await pulse.evaluate(n => getComputedStyle(n).animationName), "none", "reduced motion: signals do not travel");
+        const a = await frames(); await page.waitForTimeout(600);
+        assert.equal(await frames(), a, "reduced motion: the field is a still frame");
       } else {
-        const offset = () => pulse.evaluate(n => parseFloat(getComputedStyle(n).strokeDashoffset));
-        const a = await offset(); await page.waitForTimeout(700); const b = await offset();
-        assert.notEqual(a, b, "the signal is travelling along the trace");
+        const a = await frames(); await page.waitForTimeout(700); const b = await frames();
+        assert.ok(b > a, "the field animates while the hero is on screen");
         await page.evaluate(() => document.querySelector("#dev-services").scrollIntoView());
-        await page.waitForTimeout(500);
-        assert.equal(await pulse.evaluate(n => getComputedStyle(n).animationPlayState), "paused", "animation pauses when the hero is offscreen");
+        await page.waitForTimeout(600);
+        const c = await frames(); await page.waitForTimeout(500);
+        assert.equal(await frames(), c, "the field pauses when the hero is offscreen");
         await page.evaluate(() => scrollTo(0, 0));
-        await page.waitForTimeout(500);
-        assert.equal(await pulse.evaluate(n => getComputedStyle(n).animationPlayState), "running", "animation resumes when the hero returns");
+        await page.waitForTimeout(600);
+        const d = await frames(); await page.waitForTimeout(500);
+        assert.ok(await frames() > d, "the field resumes when the hero returns");
+        // The pointer changes the picture: the same spot reads differently with the pointer on it.
+        const box = await field.boundingBox();
+        const shot = () => page.screenshot({ clip: { x: box.x + box.width * 0.25, y: box.y + box.height * 0.2, width: box.width * 0.5, height: box.height * 0.6 } });
+        await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.9); await page.waitForTimeout(1200);
+        const away = await shot();
+        await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5); await page.waitForTimeout(1200);
+        const over = await shot();
+        assert.ok(!away.equals(over), "the pointer visibly reacts in the field");
       }
       const clipped = await hero.locator(".tech-hero__headline").evaluate(n => n.scrollWidth > n.clientWidth + 1);
       assert.equal(clipped, false, "headline not clipped");
@@ -443,12 +440,6 @@ const skip = n => only && only !== String(n);
     for (const [width, height] of [[1440, 900], [390, 844]]) for (const scheme of ["dark", "light"]) {
       const { context, page, errors } = await open(browser, { width, height, scheme });
       const vw = width;
-      // hero: the Arabic word sits below the paragraph, clear of every other element
-      const ink = await box(page, ".tech-hero svg.tech-ink");
-      for (const sel of [".tech-hero__kicker", ".tech-hero__headline", ".tech-hero__bottom>p", ".tech-hero__bottom>a"]) assert.ok(!hit(ink, await box(page, sel)), `hero Arabic collides with ${sel}`);
-      assert.ok(ink.t >= (await box(page, ".tech-hero__bottom")).b - 2, "hero Arabic sits below the paragraph row");
-      assert.ok(ink.l < vw * 0.5, "hero Arabic is at the left");
-      assert.equal(await page.locator(".tech-hero .tech-hero__ink svg.tech-ink").count(), 0, "hero Arabic no longer floats in the background layer");
       // our specialisms: Arabic replaces the English line on the right
       assert.equal(await page.getByText("One technology team", { exact: false }).count(), 0, "English line removed from the specialisms header");
       const sInk = await box(page, ".tech-services__head svg.tech-ink");

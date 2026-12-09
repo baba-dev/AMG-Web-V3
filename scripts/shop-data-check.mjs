@@ -476,7 +476,7 @@ assert.deepEqual(removeLine(b, A), []);
   await flood.DB.prepare("UPDATE orders SET created_at = '2020-01-01T00:00:00.000Z'").run();
   assert.equal((await handleCheckout(post(body), flood, { fetchImpl: okFetch })).status, 200, "old pending orders do not count");
 }
-// C2: the launch flag controls nav, footer and indexing; routes always exist.
+// C2: Shop is an explicit header action, not a mega-menu item; the launch flag still controls footer/indexing.
 {
   const { shopLaunched } = await import("../src/lib/shop/launch.ts");
   const { megaMenuGroups } = await import("../src/lib/site-navigation.ts");
@@ -484,7 +484,7 @@ assert.deepEqual(removeLine(b, A), []);
   const { publishedRoutes } = await import("../src/lib/public-routes.ts");
   const inNav = megaMenuGroups.some(g => g.items.some(i => i.href === "/shop"));
   const inFooter = footerGroups.some(g => g.links.some(l => l.href === "/shop"));
-  assert.equal(inNav, shopLaunched, "mega-menu shows Shop only after launch");
+  assert.equal(inNav, false, "owner-approved menu excludes Shop; the header provides its own Shop CTA");
   assert.equal(inFooter, shopLaunched, "footer shows Shop only after launch");
   assert.equal(publishedRoutes.find(r => r.path === "/shop").index, shopLaunched, "/shop is indexable only after launch");
   assert.equal(publishedRoutes.find(r => r.path === "/shop/checkout").index, false);

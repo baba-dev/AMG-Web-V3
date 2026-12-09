@@ -171,3 +171,20 @@
  .aiwa-mega-mobile__sketch .aiwa-mega-sketch{opacity:1;transform:none}
  .aiwa-mega-mobile__items[hidden]{display:none}
 }
+
+/* An owner-reserved destination is visible but deliberately not interactive. */
+.aiwa-mega__panel.is-open .aiwa-mega__link-list > a[aria-disabled="true"],
+.aiwa-mega-mobile__items > a[aria-disabled="true"] {
+  opacity: .58;
+  cursor: default;
+}
+.aiwa-mega__link-list > a[aria-disabled="true"]:hover {
+  background: transparent;
+}
+.aiwa-mega__link-list > a[aria-disabled="true"]:hover::before {
+  transform: scaleY(0);
+}
+.aiwa-mega__link-list > a[aria-disabled="true"]:hover .aiwa-mega__link-copy,
+.aiwa-mega__link-list > a[aria-disabled="true"]:hover > svg {
+  transform: none;
+}
