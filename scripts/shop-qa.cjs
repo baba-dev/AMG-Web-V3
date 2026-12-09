@@ -63,6 +63,29 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    assert.equal(r.status(),404,"unknown product is a 404");
    await ctx.close();
   }
+  // Service pages: three featured shop services and a filtered "view all" link per division.
+  {
+   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});const sp=await ctx.newPage();
+   for(const [slug,word,query] of [["development","development","department=development"],["it-support","IT support","department=business-technology"],["marketing","marketing","department=marketing-and-growth"],["events","events","department=events-and-physical-media"],["branding","branding","category=branding-and-identity"],["creative-production","creative","category=graphic-and-creative-design,photography,video-and-film-production,audio-animation-and-motion"]]){
+    await sp.goto(origin+"/services/"+slug,{waitUntil:"load"});
+    const strip=sp.locator(".svc-shop");
+    assert.equal(await strip.count(),1,slug+": shop strip present");
+    assert.equal(await strip.locator(".svc-shop__card").count(),3,slug+": three featured services");
+    const all=strip.locator(".svc-shop__all");
+    assert.equal((await all.innerText()).trim(),`View all ${word} services`,slug+": link text");
+    assert.equal(await all.getAttribute("href"),"/shop?"+query,slug+": link target");
+    assert.equal(await sp.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,slug+": no horizontal overflow");
+   }
+   await sp.goto(origin+"/services/creative-production",{waitUntil:"load"});
+   await sp.locator(".svc-shop__all").click();
+   await sp.waitForURL(/\/shop\/?\?category=/);
+   await hydrated(sp);
+   assert.match(await sp.locator(".shop-filter__active").innerText(),/Graphic & Creative Design, Photography, Video & Film Production, Audio, Animation & Motion/,"multi-category filter applied");
+   assert.equal(await sp.locator(".shop-chip[aria-pressed='true']").count(),4,"four category chips selected");
+   assert.equal(await sp.locator(".shop-chip",{hasText:"Branding & Identity"}).getAttribute("aria-pressed"),"false","branding not selected");
+   assert.match(await sp.locator(".shop-count").first().innerText(),/97 services/,"97 creative services without branding");
+   await ctx.close();
+  }
   // Basket behaviour
   const context=await browser.newContext({viewport:{width:1440,height:900}});
   const page=await context.newPage();
