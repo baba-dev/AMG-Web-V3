@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {register} from "node:module";
+import {generateKeyPairSync,sign} from "node:crypto";
+register("./ts-extless-loader.mjs",import.meta.url);
+const {verifyAccessJwt,accessAuthConfig}=await import("../functions/_lib/email/access-auth.ts");
+const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048});
+const jwk={...publicKey.export({format:"jwk"}),kid:"test-key",alg:"RS256",use:"sig"};
+let fetches=0;
+const fetchMock=async url=>{fetches++;assert.equal(url,accessAuthConfig.issuer+"/cdn-cgi/access/certs");return Response.json({keys:[jwk]})};
+const now=Math.floor(Date.now()/1000),b64=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
+const base={iss:accessAuthConfig.issuer,aud:[accessAuthConfig.audience],email:"sameer@aiwamediagroup.com",iat:now,exp:now+3600};
+function make(payload=base,header={alg:"RS256",kid:"test-key",typ:"JWT"}){
+ const data=b64(header)+"."+b64(payload);
+ return data+"."+sign("RSA-SHA256",Buffer.from(data),privateKey).toString("base64url");
+}
+assert.equal(await verifyAccessJwt(make(),fetchMock),true,"signed operator can enter");
+assert.equal(await verifyAccessJwt(make({...base,email:"imaad@aiwamediagroup.com"}),fetchMock),true,"second operator allowed");
+assert.equal(await verifyAccessJwt(make({...base,email:"unauthorized@example.com"}),fetchMock),false,"email allowlist");
+assert.equal(await verifyAccessJwt(make({...base,aud:["different-app"]}),fetchMock),false,"audience pinning");
+assert.equal(await verifyAccessJwt(make({...base,iss:"https://evil.example"}),fetchMock),false,"issuer pinning");
+assert.equal(await verifyAccessJwt(make({...base,exp:now-10}),fetchMock),false,"expiry");
+assert.equal(await verifyAccessJwt(make({...base,iat:now+200}),fetchMock),false,"future issued-at");
+assert.equal(await verifyAccessJwt(make({...base,exp:now+86401}),fetchMock),false,"abnormal lifetime");
+assert.equal(await verifyAccessJwt(make({...base,nbf:now+200}),fetchMock),false,"future not-before");
+assert.equal(await verifyAccessJwt(make(base,{alg:"none",kid:"test-key"}),fetchMock),false,"reject unsigned algorithm");
+assert.equal(await verifyAccessJwt(make(base,{alg:"RS256",kid:"fake-key"}),fetchMock),false,"reject unknown signing key");
+const valid=make();
+assert.equal(await verifyAccessJwt(valid.slice(0,-3)+"xxx",fetchMock),false,"tamper invalidates signature");
+assert.equal(await verifyAccessJwt("not.a.jwt",fetchMock),false,"reject malformed");
+assert.equal(await verifyAccessJwt("x".repeat(9000),fetchMock),false,"reject oversized token");
+assert.ok(fetches>=1,"trusted signing key location used");
+console.log("EMAIL_ACCESS_AUTH_PASS: RSA signature, Cloudflare audience, issuer, identity and expiry");
