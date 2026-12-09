@@ -1,21 +1,28 @@
 "use client";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { campaignsPortfolio as content } from "@/lib/campaigns-portfolio";
 import { HeroPoster } from "./hero-poster";
 import { ProgramPanel } from "./program-panel";
+import { useScene } from "./use-scene";
 import "./campaigns-portfolio.css";
 
 /** "The Campaign Reel": hero, four programs in a reel and a finale. Complete as static markup. */
 export function CampaignsStory() {
   const [first, second] = content.heroHeadline;
+  const cinema = useRef<HTMLDivElement>(null);
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  const scene = useScene(cinema);
   return (
-    <div id={content.rootId} className="cr-root" data-reel-mode="row">
+    <div id={content.rootId} className="cr-root" data-reel-mode="row" data-scene={scene.state}>
+      <div ref={cinema} className="cr-cinema">
+      <div className="cr-stage" aria-hidden="true">
+        <HeroPoster />
+        <div ref={setHost} className="cr-canvas-host" data-cr-canvas-host="" />
+        {scene.Scene && host && scene.motion !== null && <scene.Scene host={host} progress={scene.progress} motion={scene.motion} onFail={scene.fail} />}
+      </div>
       <section className="cr-hero cr-gutter" aria-labelledby="cr-title">
-        <div className="cr-hero__stage" aria-hidden="true">
-          <HeroPoster />
-          <div className="cr-canvas-host" data-cr-canvas-host="" />
-        </div>
         <p className="cr-meta cr-hero__top"><span><Link href="/portfolio">PORTFOLIO</Link> / CAMPAIGNS</span><span>MUSCAT / OMAN</span></p>
         <h1 id="cr-title" className="cr-display"><span>{first}</span> <em>{second}</em></h1>
         <div className="cr-hero__aside">
@@ -26,6 +33,7 @@ export function CampaignsStory() {
       <section className="cr-reel" aria-label="Campaign programs">
         <div className="cr-viewport"><ol className="cr-track">{content.programs.map((p, i) => <ProgramPanel key={p.id} program={p} index={i} />)}</ol></div>
       </section>
+      </div>
       <section className="cr-finale cr-gutter" aria-labelledby="cr-finale-heading">
         <h2 id="cr-finale-heading" className="cr-finale__line">{content.finale.line}</h2>
         <p className="cr-finale__body">{content.finale.body}</p>
