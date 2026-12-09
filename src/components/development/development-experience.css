@@ -22,7 +22,15 @@
 .tech-hero__bottom a{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;color:inherit;font:600 var(--type-eyebrow-size)/1.2 var(--type-body);letter-spacing:var(--tracking-label);text-decoration:none;border-bottom:2px solid currentColor;transition:gap .3s var(--t-ease)}
 .tech-hero__bottom a:hover{gap:20px}
 .tech-hero__bottom a:focus-visible{outline:3px solid var(--t-blue);outline-offset:4px}
-.tech-hero__ink{position:absolute;inset:0;z-index:-1;pointer-events:none}
+/* Stack field: the right of the hero on wide screens, a faded backdrop on narrow ones. A dot grid stands in until WebGL draws. */
+.spec-detail--tech .tech-hero>.tech-hero__stack{position:absolute;z-index:-1;inset:0 0 0 auto;width:min(62%,1000px);pointer-events:none;color:var(--t-ink);-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 22%,#000 48%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 22%,#000 48%)}
+.tech-hero__stack::before{content:"";position:absolute;inset:12% 6%;background:radial-gradient(circle,color-mix(in srgb,currentColor 38%,transparent) 1.2px,transparent 1.6px) 0 0/22px 22px;opacity:.7;transition:opacity .6s var(--t-ease)}
+.tech-hero__stack[data-field="ready"]::before{opacity:0}
+.tech-stack__gl{position:absolute;inset:0;opacity:0;transition:opacity .9s var(--t-ease)}
+.tech-hero__stack[data-field="ready"] .tech-stack__gl{opacity:1}
+.tech-stack__gl canvas{display:block;width:100%;height:100%}
+@media (max-width:899px){.spec-detail--tech .tech-hero>.tech-hero__stack{inset:0;width:100%;opacity:.6;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.4) 30%,#000 70%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.4) 30%,#000 70%)}}
+@media (prefers-reduced-motion:reduce){.tech-stack__gl,.tech-hero__stack::before{transition:none}}
 @media (prefers-reduced-motion:no-preference){
   .tech-hero__line>span{animation:tech-rise .9s var(--t-ease) both}
   .tech-hero__line:nth-child(2)>span{animation-delay:.14s}
