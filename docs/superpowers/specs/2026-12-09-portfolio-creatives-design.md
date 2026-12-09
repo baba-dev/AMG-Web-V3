@@ -1,6 +1,6 @@
 # Creatives portfolio: "A Day at the Studio" (`/portfolio/creatives`)
 
-Status: **draft for owner approval**. Date: 9 Dec 2026. Route: `/portfolio/creatives`.
+Status: **approved by the owner, 9 Dec 2026**. Date: 9 Dec 2026. Route: `/portfolio/creatives`.
 
 ## Intent and why
 
@@ -8,7 +8,7 @@ The owner wants a scroll-driven, editorial storytelling page that showcases the 
 
 ## Goals
 
-- A single scroll narrative of six chapters, one per Creatives discipline (Design, Film, Photography, Motion, Social, Events, the order of `creativeDisciplines`), told as a project's journey: brief, sketch, shoot, edit, release, live.
+- A single scroll narrative of six chapters, one per Creatives discipline (Design, Photography, Film, Motion, Social, Events, in craft-journey order rather than the order of `creativeDisciplines`), told as a project's journey: brief, sketch, shoot, edit, release, live.
 - Personality: warm, quick, human captions; original hand-drawn-feel SVG motion per chapter; a recurring "studio" motif that travels down the page (a pencil line that becomes a film strip, then a signal, and so on) so the page reads as one object, not six sections.
 - Real, cleared work as proof: the two published archive campaign artworks (MYMO, Casabella) plus, as owner-approved, the other archive images, each labelled as archive material. Original conceptual art only where disclosed as conceptual.
 - A ready slot per chapter for real footage, stills or audio, so cleared material can be dropped in later without changing structure.
@@ -33,7 +33,7 @@ The owner wants a scroll-driven, editorial storytelling page that showcases the 
 - Static export; plain static route `/portfolio/creatives` (no dynamic params). No server code.
 - Typography and tokens per `DESIGN_SYSTEM.md` and `src/styles/typography.css` (Anton display, Barlow Condensed 900 italic emphasis, Space Grotesk text, Geist Mono metadata). No route-local font scale or palette; the Creatives accent `#f2ad67` from `site-navigation.ts`, darkened with `color-mix` when used as light-theme text. Discipline colours are artwork only, as on the Creatives specialism page.
 - Shared header, footer and navigation are reused, not recreated (`AiwaInnerHeader`).
-- Existing libraries only: `gsap` ScrollTrigger and `lenis` under the existing scroll runtime, as used on other editorial pages. Local WebP only for raster media; SVG for vectors and motion.
+- Existing libraries only: `gsap` ScrollTrigger on native scroll (no Lenis, no pinning, no scroll hijack). Local WebP only for raster media; SVG for vectors and motion.
 - Both themes and the WCAG checks in the QA suites.
 
 ## Approaches considered
@@ -50,7 +50,7 @@ Owner chose A with the studio "we" voice, 9 Dec 2026.
 
 ### Route and wiring
 
-New `src/app/portfolio/creatives/page.tsx` (server component, metadata, `CollectionPage` + `BreadcrumbList` JSON-LD), a client island for scroll choreography, and `creatives-portfolio.css` scoped under a page class. Copy and media live in a typed data file `src/lib/creatives-portfolio.ts` (chapter id, discipline, caption, media with provenance and alt text), so tests can check the rules. Wiring: add to the `/portfolio` directory list, `public-routes.ts` and `ia2-route-contract.md`, the search catalogue and the sitemap generation; the Creatives specialism page and mega-menu get a link to it; `current-direction.md` records the route.
+New `src/app/portfolio/creatives/page.tsx` (server component, metadata, `CollectionPage` + `BreadcrumbList` JSON-LD), a client island for scroll choreography, and `creatives-portfolio.css` scoped under a page class. Copy and media live in a typed data file `src/lib/creatives-portfolio.ts` (chapter id, discipline, caption, media with provenance and alt text), so tests can check the rules. Wiring: add to the `/portfolio` directory list, `public-routes.ts` and `ia2-route-contract.md`, the search catalogue and the sitemap generation; the Creatives specialism page gets a link to it (the mega-menu is untouched: `current-direction.md` records Creatives as "no changes"); `current-direction.md` records the route.
 
 ### Page structure
 
