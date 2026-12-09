@@ -83,6 +83,7 @@ jobs:
             scripts/mail-data-check.mjs
             scripts/email-design-check.mjs
             scripts/email-acceptance-check.mjs
+            scripts/email-access-auth-check.mjs
             scripts/email-preview.mjs
             scripts/booking-data-check.mjs
             scripts/ia-route-data-check.mjs
