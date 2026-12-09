@@ -50,6 +50,7 @@ jobs:
           node scripts/testimonials-data-check.mjs
           node scripts/downloads-data-check.mjs
           node scripts/shop-data-check.mjs
+          node scripts/mail-data-check.mjs
           node scripts/booking-data-check.mjs
           node scripts/ia-route-data-check.mjs
           node scripts/seo-policy-data-check.mjs

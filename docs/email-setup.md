@@ -1,0 +1,26 @@
+# Aiwa V3 email activation (MAIL-0–12)
+
+The site remains a Next.js static export on Pages. The existing shop mail seam now uses authenticated implicit TLS to aiwamail.com:465. No changes to MX, DNS, WordPress or Paymob launch gates are required.
+
+## Provisioning record (2026-12-08)
+Production and preview D1 databases are created, migrated and bound as EMAIL_DB. Separate Turnstile widgets are configured. Production retry Worker aiwa-v3-email-retry is deployed with a one-minute cron and shared secret; ENABLED=false. All Pages sending flags remain false. Remaining owner inputs: dedicated SMTP mailbox/password, approved destination addresses, preview test recipient. Confirm with dashboard before enabling.
+
+## Provision
+1. In MIAB create a dedicated non-admin mailbox website@aiwamediagroup.com. Confirm SMTP AUTH PLAIN over TLS, DNS-only hostname, trusted certificate, authorized sender, SPF/DKIM/DMARC.
+2. Apply migrations/0002_enquiry_mail.sql to the dedicated EMAIL_DB binding separately in preview and production. Never use production data in preview.
+3. Pages runtime variables: SMTP_HOST=aiwamail.com, SMTP_PORT=465, SMTP_SECURE=true, SMTP_USER and EMAIL_FROM both equal the dedicated mailbox. SMTP_PASSWORD is a secret. Set SITE_ORIGIN to the exact deployed origin, EMAIL_CONTACT_TO, EMAIL_CAREERS_TO, EMAIL_COLLABORATION_TO and SHOP_ORDER_EMAIL to approved single mailboxes. EMAIL_RETRY_SECRET is a random secret of at least 32 characters. TURNSTILE_SECRET_KEY is a secret. Set EMAIL_ENABLED=false, EMAIL_ENQUIRY_ENABLED=false, EMAIL_BOOKING_ENABLED=false until activation.
+4. Set NEXT_PUBLIC_TURNSTILE_SITE_KEY at build time to the public key for a widget permitting the exact site hostname; use action enquiry. Preview must use separate credentials and EMAIL_TEST_TO set to a controlled test inbox before enabling. No public keys or secrets need to enter source control. Check CSP allows challenges.cloudflare.com for script and frame.
+5. Set up an authenticated scheduled caller (e.g. separate Cloudflare Cron Worker) to POST /api/enquiry-retry every minute with Authorization: Bearer <EMAIL_RETRY_SECRET>. Do not place this secret in a URL. Alert on non-2xx or exhausted >0. Pages Functions themselves do not provide cron triggers. The caller source is ops/email-retry/worker.mjs; configure RETRY_URL, RETRY_SECRET, ENABLED=false and schedule */1 * * * * before activation. Enable only after Pages deployment and acceptance.
+
+## Acceptance
+- Verify real TLS connection from Pages, authentication and SMTP acceptance; inspect actual inbox and headers for both internal and acknowledgement emails.
+- Verify failed CAPTCHA, foreign Origin, malformed/oversized payload, throttling, unavailable mail and recipient rejection. No customer-provided From or arbitrary team recipient.
+- Test both shop messages on a signed test payment, retry after a failed send, replay, and preserve shop launch gates.
+- Verify pending rows drain on schedule, alert on exhausted jobs, and document manual recovery. SMTP cannot guarantee exactly-once across a crash between remote acceptance and D1 commit; stable Message-ID helps reconciliation but is not a deduplication guarantee.
+- Verify contact form keyboard, mobile, both themes, fallback mailto, and production CSP. Booking now supports online meeting requests with server-validated agent and slot, retaining mailto fallback; never represents the appointment as confirmed.
+- Check privacy retention and approval before activation. Successful enquiry payload is cleared immediately; metadata purged after 30 days by retry drain. Exhausted payloads are cleared after 30 days; operators must review and reconcile within that window.
+- Production EMAIL_ENABLED=true and individual feature flags true only after owner approves addresses, live acceptance and scheduler. Remove EMAIL_TEST_TO only in production. Roll back by setting EMAIL_ENABLED=false; do not drop the queue tables.
+
+## Recovery
+Inspect counts without printing payloads: SELECT team_sent,customer_sent,attempts,COUNT(*) FROM enquiry_mail GROUP BY 1,2,3;
+After investigating exhausted records, reset attempts and next_attempt for the specific reference only if the payload remains present and the unsent message has not already arrived. SMTP logs contain status categories, not credentials or message bodies.

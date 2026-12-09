@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ContactProjectPrimary, ContactProjectContext } from "@/components/contact-project-context";
+import { EnquiryForm } from "@/components/contact/enquiry-form";
 import { ContactEnquiries } from "@/components/contact-enquiries";
 import { ContactHeroV2 } from "@/components/contact/contact-hero-v2";
 import { ContactMotion } from "@/components/contact-motion";
@@ -44,6 +45,7 @@ export default function AiwaContactPage() {
           </div>
           <ContactProjectContext />
           <ContactEnquiries />
+          <EnquiryForm />
         </section>
 
         <OfficeLocation />

@@ -20,7 +20,7 @@ Then in Cloudflare: Workers & Pages, the `amg-web-v3` project, Settings, Binding
 | `SITE_ORIGIN` | Text | Public site origin, e.g. `https://aiwamediagroup.com` (no trailing slash) |
 | `SHOP_ENABLED` | Text | Must be exactly `true` for checkout to accept orders; anything else returns 503. Set on Production only at launch |
 | `SHOP_ORDER_EMAIL` | Text (optional) | Defaults to `imaad@aiwamediagroup.com` |
-| SMTP settings | Secret | Whatever the `sendMail` implementation needs |
+| SMTP settings | Secret | See [email setup](email-setup.md) |
 
 Use test keys and test integrations on Preview, live ones on Production. Never commit keys; for local runs put them in `.dev.vars` (git-ignored).
 
@@ -28,7 +28,7 @@ Use test keys and test integrations on Preview, live ones on Production. Never c
 Set the transaction processed callback to `https://<site>/api/paymob-webhook`. The intention request also sends `notification_url` and `redirection_url`.
 
 ## 4. Email
-Replace the body of `sendMail` in `functions/_lib/mail.ts` with the SMTP implementation (Workers can open outbound SMTP only on ports 465 and 587). Keep the signature. Local development: `MAIL_STUB=log`.
+The shared SMTP transport is implemented; follow [email setup](email-setup.md) and complete live acceptance before enabling commerce.
 
 ## 5. Run locally
 ```bash
@@ -48,7 +48,7 @@ npx wrangler pages dev out --d1 DB
 ## 7. Launch gate
 The pages and `/api/checkout` always exist, but the shop is dark until launch: `src/lib/shop/launch.ts` (`shopLaunched = false`) hides the mega-menu and footer links and keeps `/shop` noindex, and checkout answers 503 until `SHOP_ENABLED=true`. **Legacy commerce hold is a hard prerequisite.** The old WooCommerce site previously used the same `/shop` pathname. Its unresolved migration hold in `src/lib/legacy-site-migration.ts` must not be dropped to silence CI. Before launch, independently verify preservation, migration or explicit approved retirement of the old store, customer orders/accounts and payment callbacks. Record that disposition in a reviewed change to the migration inventory and tests.
 
-To launch, in one reviewed PR: complete the historical `/shop` hold disposition, replace the PLACEHOLDER catalogue, set `shopLaunched = true`, and validate the resulting production sitemap, shop page robots metadata and `_headers`. Only then set `SHOP_ENABLED=true` on Production, with the real D1 binding in place. Do not launch until every box in section 6 is ticked **and `sendMail` is real** (the stub throws, so a paid order would get no emails).
+To launch, in one reviewed PR: complete the historical `/shop` hold disposition, replace the PLACEHOLDER catalogue, set `shopLaunched = true`, and validate the resulting production sitemap, shop page robots metadata and `_headers`. Only then set `SHOP_ENABLED=true` on Production, with the real D1 binding in place. Do not launch until every box in section 6 is ticked **and live SMTP acceptance has passed**.
 
 ## 8. Operations
 - **Abuse limits:** checkout refuses a foreign `Origin`, non-JSON and oversize bodies, and returns 429 after 100 pending orders in an hour. For more, add a Cloudflare WAF rate-limiting rule on `/api/checkout` or Turnstile (both free tier).

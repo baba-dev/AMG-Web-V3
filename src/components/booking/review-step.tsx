@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ArrowUpRight, Copy } from "lucide-react";
 import { bookingAgents, bookingDraft, formatDay, localLabel, validateBooking, type Booking } from "@/lib/booking";
+import { useMailSubmission } from "../contact/use-mail-submission";
 import { bookingSender } from "@/lib/booking-send";
 import type { BookingState } from "./booking-experience";
 
 export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: BookingState; tz: string; startsAt: number; onEdit: (n: number) => void; onStale: () => void }) {
   const [status, setStatus] = useState<"idle" | "copied" | "sent" | "copyfail">("idle");
+  const online=useMailSubmission("booking");
   const agent = bookingAgents.find((a) => a.id === state.agent)!;
   const booking = state as Booking;
   const draft = bookingDraft(booking, tz);
@@ -47,6 +49,7 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
         </dl>
         <pre className="bk-mail__body" data-mail-body>{shown}</pre>
       </figure>
+      {online.available && <div data-stagger-item><div ref={online.container}/><button type="button" className="bk-btn bk-btn--solid" disabled={online.busy||!online.token||online.done} onClick={()=>{if(validateBooking(booking,new Date()).time){onStale();return;}void online.submit({...booking,kind:"booking"});}}>{online.busy?"SENDING…":"SEND MEETING REQUEST"}</button><p role="status">{online.status}</p></div>}
       <div className="bk-actions" data-stagger-item>
         <button type="button" className="bk-btn bk-btn--solid" data-bk-send onClick={send}>OPEN IN MAIL APP <ArrowUpRight size={18} aria-hidden="true" /></button>
         <button type="button" className="bk-btn" data-bk-copy onClick={copy}><Copy size={18} aria-hidden="true" /> COPY DRAFT</button>
@@ -56,7 +59,7 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
         {status === "sent" ? "Draft ready. Send it from your mail app and the team will confirm. If nothing opened, use Copy draft."
           : status === "copied" ? "Copied. Paste it into an email to " + draft.to + "."
           : status === "copyfail" ? "Copy was blocked by your browser. Select the draft above and copy it."
-          : "Nothing is sent until you press send in your mail app."}
+          : online.available ? "You can send the request online or use your mail app. The team must confirm the meeting." : "Nothing is sent until you press send in your mail app."}
       </p>
     </div>
   );

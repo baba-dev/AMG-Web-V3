@@ -17,8 +17,8 @@ function itemRows(o: OrderRow) {
   };
 }
 
-const shell = (title: string, body: string) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#111"><h2>${escapeHtml(title)}</h2>${body}</div>`;
+export const shell = (title: string, body: string) =>
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#111"><div style="background:#111;color:#fff;padding:24px"><strong style="font-size:28px">aiwa.</strong><p>BEYOND THE NOISE.</p></div><div style="padding:24px"><h2>${escapeHtml(title)}</h2>${body}<hr><p>Aiwa Media Group · Muscat, Oman</p></div></div>`;
 
 export function buildWorkOrderEmail(o: OrderRow, to: string): MailMessage {
   const rows = itemRows(o);
