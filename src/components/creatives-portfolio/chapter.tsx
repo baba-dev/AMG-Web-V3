@@ -1,4 +1,5 @@
 import type { CreativesChapter } from "@/lib/creatives-portfolio";
+import { ChapterArt } from "./chapter-art";
 
 /** One craft chapter. Everything is visible at rest; motion only enhances. */
 export function Chapter({ chapter, index }: { chapter: CreativesChapter; index: number }) {
@@ -7,6 +8,7 @@ export function Chapter({ chapter, index }: { chapter: CreativesChapter; index: 
   return (
     <section id={`chapter-${chapter.id}`} className="cp-chapter" data-chapter={chapter.id} data-side={index % 2 === 0 ? "left" : "right"} aria-labelledby={headingId}>
       <div className="cp-chapter__text">
+        <div className="cp-chapter__art" data-reveal=""><ChapterArt id={chapter.id} /></div>
         <p className="cp-meta" data-reveal="">{chapter.number} / {chapter.verb.toUpperCase()} / {chapter.discipline.toUpperCase()}</p>
         <h2 id={headingId} data-reveal="">{chapter.headline}</h2>
         <div className="cp-chapter__body" data-reveal="">{chapter.body.map(sentence => <p key={sentence}>{sentence}</p>)}</div>

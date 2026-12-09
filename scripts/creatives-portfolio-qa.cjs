@@ -31,6 +31,37 @@ const ids=["design","photography","film","motion","social","events"];
  if(only==="1")return;
  const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
  try{
-  // sections 2-5 are added by later tasks
+  const open=async(opts={})=>{
+   const context=await browser.newContext({viewport:{width:1280,height:900},...opts});
+   const page=await context.newPage();
+   const errors=[];
+   page.on("pageerror",e=>errors.push(String(e)));
+   page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+   await page.goto(origin+route+"?cpdebug",{waitUntil:"networkidle"});
+   return {context,page,errors};
+  };
+  // --- Section 2: original chapter art and the pause control
+  if(!skip(2)){
+   const {context,page,errors}=await open();
+   for(const id of ids){
+    assert.equal(await page.locator(`[data-chapter="${id}"] svg[data-art="${id}"]`).count(),1,id+" has one art scene");
+    assert.ok((await page.locator(`[data-chapter="${id}"] .cp-slot`).textContent()).startsWith("Your footage here"),id+" slot text");
+   }
+   const button=page.locator(".cp-motion");
+   assert.equal(await button.count(),1,"one pause control");
+   assert.equal(await button.getAttribute("aria-pressed"),"false");
+   assert.equal(await page.locator("#creatives-portfolio").getAttribute("data-motion"),"running");
+   const box=await button.boundingBox();
+   assert.ok(box.height>=44&&box.width>=44,"44px touch target");
+   await button.click();
+   assert.equal(await button.getAttribute("aria-pressed"),"true");
+   assert.equal(await page.locator("#creatives-portfolio").getAttribute("data-motion"),"paused");
+   const state=await page.locator('svg[data-art="film"] .cp-loop').first().evaluate(el=>getComputedStyle(el).animationPlayState);
+   assert.equal(state,"paused","looping art stops when paused");
+   assert.deepEqual(errors,[],"no console errors");
+   await context.close();
+   console.log("creatives-portfolio-qa: section 2 ok");
+  }
+  // sections 3-5 are added by later tasks
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

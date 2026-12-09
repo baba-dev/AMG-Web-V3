@@ -3,19 +3,21 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { creativesPortfolio as content } from "@/lib/creatives-portfolio";
 import { Chapter } from "./chapter";
+import { MotionControl } from "./motion-control";
 import "./creatives-portfolio.css";
 
 /** "A day at the studio": hero, six craft chapters and a finale, in the studio's own voice. */
 export function CreativesStory() {
   const [first, second] = content.heroHeadline;
   return (
-    <div id={content.rootId} className="cp-root" data-story="">
+    <div id={content.rootId} className="cp-root" data-story="" data-motion="running">
       <section className="cp-hero cp-gutter" aria-labelledby="cp-title">
         <p className="cp-meta cp-hero__top"><span><Link href="/portfolio">PORTFOLIO</Link> / CREATIVES</span><span>MUSCAT / OMAN</span></p>
         <h1 id="cp-title" className="cp-poster"><span>{first}</span> <em>{second}</em></h1>
         <div className="cp-hero__aside">
           <p>{content.intro}</p>
           <Link href="#chapter-design" className="cp-link">Follow the story <ArrowDown size={20} aria-hidden="true" /></Link>
+          <MotionControl targetId={content.rootId} />
         </div>
       </section>
       <div className="cp-story cp-gutter">

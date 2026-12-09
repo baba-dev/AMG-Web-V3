@@ -38,3 +38,26 @@
 .cp-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;width:fit-content;max-width:100%;padding:0 22px;border:1px solid var(--cp-ink);color:var(--cp-ink);font:500 var(--type-ui-size)/1.2 var(--type-mono);letter-spacing:var(--tracking-label);text-decoration:none}
 .cp-cta:hover{background:var(--cp-ink);color:var(--cp-paper)}
 .cp-finale__note{margin:0;color:var(--cp-muted)}
+
+/* Chapter art and pause control */
+.cp-chapter__art{width:min(100%,320px);color:var(--cp-ink)}
+.cp-art{display:block;width:100%;height:auto;overflow:visible}
+.cp-loop{transform-box:fill-box;transform-origin:center}
+.cp-loop--pulse{animation:cp-pulse 7s ease-in-out infinite}
+.cp-loop--spin{animation:cp-spin 14s linear infinite}
+.cp-loop--focus{animation:cp-focus 8s ease-in-out infinite}
+.cp-loop--slide{animation:cp-slide 9s ease-in-out infinite}
+.cp-loop--draw{stroke-dasharray:1;animation:cp-draw 9s ease-in-out infinite}
+.cp-loop--drift{animation:cp-drift 8s ease-in-out infinite}
+.cp-loop--sweep{animation:cp-sweep 10s ease-in-out infinite}
+@keyframes cp-pulse{50%{transform:scale(1.08)}}
+@keyframes cp-spin{to{transform:rotate(360deg)}}
+@keyframes cp-focus{50%{transform:scale(.82)}}
+@keyframes cp-slide{50%{transform:translateX(24px)}}
+@keyframes cp-draw{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
+@keyframes cp-drift{50%{transform:translateY(-10px)}}
+@keyframes cp-sweep{50%{transform:rotate(14deg);transform-origin:50% 0}}
+[data-motion="paused"] .cp-loop{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.cp-loop{animation:none}.cp-loop--draw{stroke-dasharray:none}}
+.cp-page .cp-motion{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;width:fit-content;padding:0 16px;border:1px solid var(--cp-rule);background:transparent;color:var(--cp-ink);font:500 var(--type-ui-size)/1.2 var(--type-body);cursor:pointer}
+.cp-page .cp-motion:hover{border-color:var(--cp-ink)}
