@@ -9,8 +9,8 @@ async function equal(a:string,b:string){
 }
 export async function handleAcceptance(request:Request,env:Env,deliver:SendMail=sendMail){
  const db=env.EMAIL_DB;
- if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db||!mailReady(env)||!env.EMAIL_ACCEPTANCE_SECRET||env.EMAIL_RETRY_SECRET.length<32)return reply({error:"Unavailable"},503);
- if(!await equal(request.headers.get("authorization")??"","Bearer "+env.EMAIL_RETRY_SECRET))return reply({error:"Forbidden"},403);
+ if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db||!mailReady(env)||!env.EMAIL_ACCEPTANCE_SECRET||env.EMAIL_ACCEPTANCE_SECRET.length<32)return reply({error:"Unavailable"},503);
+ if(!await equal(request.headers.get("authorization")??"","Bearer "+env.EMAIL_ACCEPTANCE_SECRET))return reply({error:"Forbidden"},403);
  if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")??""))return reply({error:"Unsupported content type"},415);
  const reader=request.body?.getReader();if(!reader)return reply({error:"Invalid request"},400);
  let raw="",size=0;const decoder=new TextDecoder();
