@@ -160,9 +160,11 @@ async function checkViewport(browser,w,h) {
     await navigate(page,pathname);
     await assertGlobalStructure(page,pathname);
     if(pathname==="/contact") {
-      assert.equal(await page.locator("#contact-office").count(),1,"Contact's own office needs its own anchor");
-      assert.equal(await page.locator('.contact-signal__foot a[href="#contact-office"]').count(),1,
-        "Contact's Muscat Signal office link must keep working");
+      // The Contact Console replaced the old office section; the office lives at /contact/office.
+      assert.equal(await page.locator("#contact-office").count(),0,"The old Contact office section is retired in favour of the console");
+      assert.equal(await page.locator("#cs-4").count(),1,"The console's send step needs its own anchor");
+      assert.equal(await page.locator('.contact-signal__foot a[href="#cs-4"]').count(),1,
+        "Contact's Muscat Signal hero link must keep jumping to the send step");
     }
   }
   await navigate(page,"/work");
