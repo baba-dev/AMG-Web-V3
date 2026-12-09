@@ -38,7 +38,7 @@ export const iaRoutes = {
 } as const;
 
 export function servicePath(slug: ServiceSlug) { return `/services/${slug}` as const; }
-export function portfolioPath(slug: ServiceSlug) { return `/portfolio/${slug}` as const; }
+export function portfolioPath(slug: "development" | "creatives") { return `/portfolio/${slug}` as const; }
 export function projectPath(slug: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("Invalid project slug: " + slug);
   return `/work/${slug}` as const;
