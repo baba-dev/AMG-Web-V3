@@ -11,7 +11,7 @@
 .cr-page :focus-visible{outline:2px solid var(--cr-ink);outline-offset:3px}
 
 /* Hero */
-.cr-cinema{position:relative}
+.cr-cinema{position:relative;background:var(--cr-paper);color:var(--cr-ink)}
 .cr-stage{position:sticky;top:0;height:100svh;margin-bottom:-100svh;z-index:0;overflow:hidden;pointer-events:none;color:var(--cr-muted)}
 .cr-root[data-scene="live"] .cr-poster-art{opacity:0}
 .cr-hero,.cr-reel{position:relative;z-index:1}
@@ -34,7 +34,7 @@
 .cr-panel[data-lead="true"]{flex-basis:min(92vw,840px)}
 .cr-panel__label{display:flex;gap:10px;color:var(--cr-muted)}
 .cr-panel__label span{color:var(--lane)}
-.cr-panel__media{margin:0}
+.cr-panel__media{margin:0;position:relative}
 .cr-panel__media img{display:block;width:100%;height:auto;max-height:42svh;object-fit:cover;border:1px solid var(--cr-rule);background:var(--cr-raised)}
 .cr-panel__title{font:400 var(--type-project-title)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
 .cr-panel__body{display:grid;gap:10px;max-width:54ch}
@@ -68,3 +68,18 @@
 .cr-root[data-reel-mode="pinned"] .cr-panel[data-active]{opacity:1}
 .cr-root[data-reel-mode="pinned"] .cr-panel__media img{max-height:30svh;object-fit:cover}
 @media (prefers-reduced-motion:reduce){.cr-root[data-reel-mode="pinned"] .cr-panel{transition:none}}
+
+/* Panel motifs: 4s loops, paused unless the panel is on screen, still under reduced motion. */
+.cr-art{position:absolute;right:14px;bottom:14px;width:64px;height:64px;color:#fff;opacity:.9}
+.cr-loop{transform-box:fill-box;transform-origin:center;animation:var(--cr-anim) 4s ease-in-out infinite;animation-play-state:paused}
+.cr-panel[data-inview="true"] .cr-loop{animation-play-state:running}
+.cr-ring{--cr-anim:cr-ring;opacity:.9}
+.cr-ring--2{animation-delay:-2s}
+.cr-bar{--cr-anim:cr-bar;transform-origin:bottom}
+.cr-frame{--cr-anim:cr-spin}
+.cr-dot{--cr-anim:cr-pulse}.cr-dot--2{animation-delay:-1.3s}.cr-dot--3{animation-delay:-2.6s}
+@keyframes cr-ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes cr-bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes cr-spin{0%{transform:rotate(0)}100%{transform:rotate(90deg)}}
+@keyframes cr-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.cr-loop{animation:none}}

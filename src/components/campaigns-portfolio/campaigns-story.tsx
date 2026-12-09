@@ -6,6 +6,7 @@ import { campaignsPortfolio as content } from "@/lib/campaigns-portfolio";
 import { HeroPoster } from "./hero-poster";
 import { ProgramPanel } from "./program-panel";
 import { ReelNav } from "./reel-nav";
+import { useInView } from "./use-inview";
 import { useReel } from "./use-reel";
 import { useScene } from "./use-scene";
 import "./campaigns-portfolio.css";
@@ -16,6 +17,7 @@ export function CampaignsStory() {
   const cinema = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const scene = useScene(cinema);
+  useInView(cinema);
   const reel = useReel(cinema, scene.setActive);
   return (
     <div id={content.rootId} className="cr-root" data-reel-mode={reel.mode} data-scene={scene.state}>

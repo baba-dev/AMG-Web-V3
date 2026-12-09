@@ -28,6 +28,12 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
   assert.ok(/"@type":"CollectionPage"/.test(html),"CollectionPage JSON-LD");
   const directory=fs.readFileSync(path.join(__dirname,"..","out","portfolio.html"),"utf8");
   assert.ok(directory.includes('href="/portfolio/campaigns"'),"/portfolio lists the campaigns portfolio");
+  const marketingPage=fs.readFileSync(path.join(__dirname,"..","out","services","marketing.html"),"utf8");
+  assert.ok(marketingPage.includes('href="/portfolio/campaigns"'),"Marketing page links to the campaigns portfolio");
+  for(const href of new Set([...main.matchAll(/href="(\/[^"#?]*)"/g)].map(m=>m[1]))){
+   const base=path.join(__dirname,"..","out",href.replace(/^\/|\/$/g,""));
+   assert.ok(href==="/"||fs.existsSync(base+".html")||fs.existsSync(path.join(base,"index.html")),"link target missing in the static export: "+href);
+  }
   console.log("campaigns-portfolio-qa: section 1 ok");
  }
  if(only==="1")return;
@@ -164,6 +170,65 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
     await context.close();
    }
    console.log("campaigns-portfolio-qa: section 3 ok");
+  }
+  // --- Section 4: panel motifs and themes
+  if(!skip(4)){
+   {
+    const {context,page,errors}=await open();
+    await page.waitForFunction(()=>window.__crReel&&window.__crReel.mode()==="pinned",null,{timeout:8000});
+    await page.evaluate(()=>Promise.all([...document.querySelectorAll(".cr-panel img")].map(i=>{i.loading="eager";return i.decode().catch(()=>{});})));
+    for(const id of ids){
+     assert.equal(await page.locator(`[data-program="${id}"] svg[data-art="${id}"]`).count(),1,id+" has one motif");
+     assert.equal(await page.locator(`[data-program="${id}"] img`).evaluate(img=>img.complete&&img.naturalWidth>0),true,id+" placeholder image loads");
+    }
+    const state=id=>page.locator(`[data-program="${id}"] .cr-loop`).first().evaluate(el=>getComputedStyle(el).animationPlayState);
+    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(500);
+    assert.equal(await state("events"),"paused","Events loop is paused while it is offscreen");
+    await page.locator(".cr-reelnav__btn").nth(3).scrollIntoViewIfNeeded();
+    const start=await page.evaluate(()=>{const sp=document.querySelector(".cr-reel").parentElement;return scrollY+sp.getBoundingClientRect().top-84;});
+    await page.evaluate(v=>window.scrollTo(0,v),start+5);await page.waitForTimeout(600);
+    await page.locator(".cr-reelnav__btn").nth(3).click();await page.waitForTimeout(1300);
+    assert.equal(await state("events"),"running","Events loop runs once it is on screen");
+    assert.deepEqual(errors,[],"no console errors");
+    await context.close();
+   }
+   {
+    const {context,page}=await open({reducedMotion:"reduce"});await page.waitForTimeout(500);
+    const names=await page.locator(".cr-loop").evaluateAll(els=>els.map(el=>getComputedStyle(el).animationName));
+    assert.ok(names.length>0&&names.every(n=>n==="none"),"reduced motion: every loop shows its resting frame");
+    await context.close();
+   }
+   console.log("campaigns-portfolio-qa: section 4 ok");
+  }
+  // --- Section 5: theme and layout
+  if(!skip(5)){
+   const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)};
+   const parse=c=>{const v=c.match(/[\d.]+/g).slice(0,3).map(Number);return c.startsWith("color(")?v.map(x=>x*255):v;};
+   const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+0.05)/(y+0.05)};
+   for(const theme of ["dark","light"])for(const width of [320,390,768,1024,1440]){
+    const {context,page,errors}=await open({viewport:{width,height:900},colorScheme:theme});
+    await page.evaluate(t=>{document.documentElement.classList.toggle("light",t==="light");try{localStorage.setItem("theme",t);}catch{}},theme);
+    await page.waitForTimeout(200);
+    const tag=theme+"@"+width;
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true,tag+" no horizontal overflow");
+    const h1=await page.locator("h1").boundingBox();
+    assert.ok(h1.x>=0&&h1.x+h1.width<=width+1,tag+" headline inside viewport");
+    for(const sel of [".cr-hero__aside p",".cr-panel__body p",".cr-finale__body"]){
+     const c=await page.evaluate(s=>{const p=document.querySelector(s);let bg=p;let b="rgba(0, 0, 0, 0)";while(bg&&/rgba\(0, 0, 0, 0\)|transparent/.test(b)){b=getComputedStyle(bg).backgroundColor;bg=bg.parentElement;}return {fg:getComputedStyle(p).color,bg:b};},sel);
+     assert.ok(ratio(parse(c.fg),parse(c.bg))>=4.5,tag+" "+sel+" contrast "+ratio(parse(c.fg),parse(c.bg)).toFixed(2));
+    }
+    for(const sel of [".cr-cta",".cr-finale .cr-link",".cr-reelnav__btn"]){
+     for(const el of await page.locator(sel).all()){const b=await el.boundingBox();assert.ok(b.height>=44,tag+" "+sel+" 44px target");}
+    }
+    assert.equal(await page.locator('main a[href="/contact/book"]:visible').count(),3,tag+" three booking CTAs visible in the page body");
+    assert.deepEqual(errors,[],tag+" no console errors");
+    await context.close();
+   }
+   const {context,page}=await open();
+   const focus=await page.locator(".cr-cta").first().evaluate(el=>{el.focus();return getComputedStyle(el).outlineStyle;});
+   assert.notEqual(focus,"none","visible focus style");
+   await context.close();
+   console.log("campaigns-portfolio-qa: section 5 ok");
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

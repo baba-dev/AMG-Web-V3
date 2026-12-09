@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { PanelArt } from "./panel-art";
 import { campaignsPortfolio as content, type CampaignProgram } from "@/lib/campaigns-portfolio";
 
 /** One reel panel. Static markup: the same in the pinned reel, the swipe row and with JavaScript off. */
@@ -10,6 +11,7 @@ export function ProgramPanel({ program, index }: { program: CampaignProgram; ind
       <figure className="cr-panel__media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={program.media.src} alt={program.media.alt} width={program.media.width} height={program.media.height} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+        <PanelArt id={program.id} />
       </figure>
       <h2 className="cr-panel__title">{program.headline}</h2>
       <div className="cr-panel__body">{program.body.map(sentence => <p key={sentence}>{sentence}</p>)}</div>

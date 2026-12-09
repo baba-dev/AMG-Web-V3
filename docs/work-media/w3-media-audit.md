@@ -66,3 +66,7 @@ Until those decisions are recorded, the public site intentionally prefers honest
 ## Creatives portfolio placeholders (9 Dec 2026)
 
 `public/media/creatives-portfolio/placeholder-*.svg` are original placeholder illustrations for `/portfolio/creatives`, not client work and not part of the Work registry. The archive images `ridhwan-showcase.webp` (carries third-party brands) and `production-team.webp` (blurred stock-style photograph that does not show Aiwa work) are deliberately not used there. Replace the placeholders only with media cleared for publication and record its provenance here.
+
+## Campaigns portfolio placeholders (9 Dec 2026)
+
+`public/media/campaigns-portfolio/placeholder-*.svg` are original placeholder illustrations for `/portfolio/campaigns`, not client work and not part of the Work registry. No archive or client media is used on that page until real campaign material is cleared for publication.
