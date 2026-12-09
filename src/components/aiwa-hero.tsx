@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDown, Globe2, Menu, Play, VolumeX, X } from "lucide-react";
+import { ArrowDown, Menu, Play, VolumeX, X } from "lucide-react";
 import { AiwaSpecialisms } from "@/components/aiwa-specialisms";
 import { AiwaAbout } from "@/components/aiwa-about";
 import { AiwaWorkShowcase } from "@/components/aiwa-work";
@@ -11,6 +11,7 @@ import { AiwaTestimonials } from "@/components/aiwa-testimonials";
 import { ModeToggle } from "@/components/mode-toggle";
 import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
 import { AiwaBrand } from "@/components/aiwa-brand";
+import { AiwaShopCta } from "@/components/aiwa-shop-cta";
 import { AiwaFilmPlayer, type FilmOrigin } from "@/components/aiwa-film-player";
 import "./aiwa-hero.css";
 // Editorial typography, spacing and touch-target harmonization.
@@ -36,22 +37,6 @@ const ease = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-function MuscatTime() {
-  const [time, setTime] = useState("--:--");
-  useEffect(() => {
-    const update = () => setTime(new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Muscat",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(new Date()));
-    update();
-    const timer = window.setInterval(update, 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <time aria-label={"Current time in Muscat: " + time}>MCT {time}</time>;
-}
 
 export function AiwaHero() {
   const sequenceRef = useRef<HTMLDivElement>(null);
@@ -247,7 +232,7 @@ export function AiwaHero() {
             <AiwaMegaMenu variant="hero" mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
 
             <div className="aiwa-header__utility">
-              <span className="aiwa-header__clock"><Globe2 size={14} strokeWidth={2} aria-hidden="true" /><MuscatTime /></span>
+              <AiwaShopCta />
               <ModeToggle />
               <button
                 className="aiwa-header__menu-toggle"

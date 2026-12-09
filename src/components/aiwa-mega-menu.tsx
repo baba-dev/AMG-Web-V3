@@ -164,7 +164,7 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
             aria-label={`${group.label} menu`} aria-hidden={!openNow} inert={!openNow}
             onKeyDown={(event) => {
               if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-              const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>("a"));
+              const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('a:not([aria-disabled="true"])'));
               if (!links.length) return;
               event.preventDefault();
               const index = links.indexOf(document.activeElement as HTMLAnchorElement);
@@ -175,8 +175,11 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
             <div className="aiwa-mega__links">
               <div className="aiwa-mega__link-list">
                 {group.items.map((item, index) => <a key={item.label} href={item.href}
+                  aria-disabled={item.href === "#" ? true : undefined}
+                  tabIndex={item.href === "#" ? -1 : undefined}
                   target={"external" in item && item.external ? "_blank" : undefined}
-                  rel={"external" in item && item.external ? "noreferrer" : undefined} onClick={() => setActive(null)}>
+                  rel={"external" in item && item.external ? "noreferrer" : undefined}
+                  onClick={(event) => { if (item.href === "#") event.preventDefault(); else setActive(null); }}>
                   <span className="aiwa-mega__number">0{index + 1}</span>
                   <span className="aiwa-mega__link-copy"><strong>{item.label}</strong><small>{item.description}</small></span>
                   <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true"/>
@@ -207,8 +210,10 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
               <div id={`aiwa-mobile-group-${group.id}`} className="aiwa-mega-mobile__items" hidden={!expanded}>
                 <div className="aiwa-mega-mobile__sketch"><MenuSketch kind={group.id}/></div>
                 {group.items.map((item) => <a key={item.label} href={item.href}
+                  aria-disabled={item.href === "#" ? true : undefined}
+                  tabIndex={item.href === "#" ? -1 : undefined}
                   target={"external" in item && item.external ? "_blank" : undefined} rel={"external" in item && item.external ? "noreferrer" : undefined}
-                  onClick={onMobileClose}><span>{item.label}</span><ArrowUpRight size={18} aria-hidden="true"/></a>)}
+                  onClick={(event) => { if (item.href === "#") event.preventDefault(); else onMobileClose(); }}><span>{item.label}</span><ArrowUpRight size={18} aria-hidden="true"/></a>)}
               </div>
             </section>;
           })}

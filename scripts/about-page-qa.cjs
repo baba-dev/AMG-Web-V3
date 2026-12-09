@@ -38,7 +38,7 @@ for(const theme of ["light","dark"]) for(const width of [320,360,390,430,768,950
   assert.equal(await button.getAttribute("aria-pressed"),"true");
   assert.equal(await page.locator(".ab-value-panel h3").innerText(),name);
  }
- const metrics=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,broken:[...document.querySelectorAll(".about-page img")].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)}));
+ const metrics=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll("body *")].filter(el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return rect.right>innerWidth+2&&rect.width>0&&style.display!=="none"&&style.visibility!=="hidden"&&style.position!=="fixed";}).slice(0,10).map(el=>({tag:el.tagName,class:typeof el.className==="string"?el.className:"",right:Math.round(el.getBoundingClientRect().right)})),broken:[...document.querySelectorAll(".about-page img")].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)}));
  assert(metrics.overflow<=2,JSON.stringify(metrics));assert.deepEqual(metrics.broken,[]);
  assert.deepEqual(errors,[]);
  if(width===390||width===1440){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:out+"/"+theme+"-"+width+".png",fullPage:true});}

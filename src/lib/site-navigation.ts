@@ -1,5 +1,4 @@
-import { shopLaunched } from "./shop/launch";
-import { iaRoutes as r, servicePath, portfolioPath } from "./routes";
+import { iaRoutes as r, servicePath } from "./routes";
 
 export type MegaMenuItem = Readonly<{
   label: string;
@@ -25,10 +24,10 @@ export const megaMenuGroups = [
     id: "work", label: "WORK", eyebrow: "SELECTED / ARCHIVE", title: "Proof, not promises.", accent: "#ef6559",
     caption: "Campaigns, platforms and identities made with ambitious teams.",
     items: [
-      { label: "Selected Work", href: r.work, description: "Our project stories and selected work." },
-      { label: "Portfolio", href: r.portfolio, description: "Explore work across our disciplines." },
+      { label: "Our Work", href: r.work, description: "Our project stories and selected work." },
+      { label: "Division Portfolios", href: r.portfolio, description: "Explore work across our disciplines." },
+      { label: "Service Offerings", href: r.services, description: "Explore our complete range of services." },
       { label: "Case Studies", href: r.caseStudies, description: "A closer look at the brief, thinking and outcome." },
-      { label: "Development Portfolio", href: portfolioPath("development"), description: "Websites, software and digital experiences." },
     ],
   },
   {
@@ -38,7 +37,7 @@ export const megaMenuGroups = [
       { label: "About Aiwa", href: r.about, description: "Our story, values and way of working." },
       { label: "Our Clients", href: r.clients, description: "Brands and organisations we have worked beside." },
       { label: "Customer Testimonials", href: r.testimonials, description: "What clients say about working with Aiwa." },
-      { label: "Our Office", href: r.office, description: "Find our home in Muscat." },
+      { label: "Our Team", href: "#", description: "Meet the people behind Aiwa. Coming soon." },
     ],
   },
   {
@@ -67,8 +66,7 @@ export const megaMenuGroups = [
     items: [
       { label: "Development", href: servicePath("development"), description: "Explore our complete technology offering." },
       { label: "IT Support", href: servicePath("it-support"), description: "Keep your connected business moving." },
-      { label: "Products & SaaS", href: r.products, description: "Explore our packaged digital offerings." },
-      { label: "Development Portfolio", href: portfolioPath("development"), description: "Explore the things we have built." },
+      { label: "SaaS Products", href: r.saas, description: "Explore our packaged software products." },
     ],
   },
   {
@@ -77,8 +75,6 @@ export const megaMenuGroups = [
     items: [
       { label: "Contact Us", href: r.contact, description: "Tell us what you are making and where you are stuck." },
       { label: "Book a Meeting", href: r.book, description: "Request a focused conversation with the right team." },
-      ...(shopLaunched ? [{ label: "Shop", href: r.shop, description: "Pay online for Aiwa services, or start a plan on WhatsApp." }] : []),
-      { label: "Resources & Downloads", href: r.resources, description: "Product brochures and useful reading." },
       { label: "Visit Our Office", href: r.office, description: "Find our Muscat office and directions." },
     ],
   },

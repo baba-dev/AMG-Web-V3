@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AiwaBrand } from "@/components/aiwa-brand";
+import { AiwaShopCta } from "@/components/aiwa-shop-cta";
 import { Menu, X } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
@@ -30,7 +31,7 @@ export function AiwaInnerHeader() {
       <AiwaBrand />
       <AiwaMegaMenu variant="inner" mobileOpen={expanded} onMobileClose={() => setExpanded(false)} />
       <div className="aiwa-inner-header__tools">
-        <span className="aiwa-inner-header__place">MUSCAT, OMAN</span>
+        <AiwaShopCta />
         <ModeToggle />
         <button className="aiwa-inner-header__menu" type="button"
           ref={toggleRef} onClick={() => setExpanded((value) => !value)}

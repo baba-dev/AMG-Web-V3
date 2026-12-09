@@ -11,7 +11,7 @@ Owner-approved 8 December 2026. Target public namespaces: services, portfolio, w
 - IA-5: about, clients and testimonials.
 - IA-6: contact, booking and office; preserve fragment anchors.
 - IA-7: resources and legal; leave existing PDF asset URLs intact.
-- IA-8: header/footer/CTA/internal links; no dormant SEO nav or placeholder hrefs.
+- IA-8: header/footer/CTA/internal links; no dormant SEO navigation or generic placeholders. The sole owner-authorized exception as of 9 December 2026 is About → Our Team (`#`), rendered disabled without navigation until a real route is approved.
 - IA-9: metadata, breadcrumbs, social and schema consistency.
 - IA-10: exact Cloudflare redirects; no blanket redirect for Corporate.
 - IA-11: exported HTML/link/redirect/route validation and browser/CI regression.

@@ -1,6 +1,18 @@
 # Current direction — Aiwa V3
 
-**Updated 8 December 2026.** IA PR #90, shop PR #91, SEO-1–10 PR #92 and migration PR #93 are merged. The apex cutover was carried out separately from repository acceptance; the legacy WordPress archive, orders and account continuity are not verified. Current source/CI/deployment state must always be checked by commit SHA before release.
+**Updated 9 December 2026.** IA PR #90, shop PR #91, SEO-1–10 PR #92 and migration PR #93 are merged. The apex cutover was carried out separately from repository acceptance; the legacy WordPress archive, orders and account continuity are not verified. Current source/CI/deployment state must always be checked by commit SHA before release.
+
+## Owner-approved navigation — 9 December 2026
+
+The six primary groups remain Work, About, Creatives, Campaigns, Development and Start Here. The canonical data is `src/lib/site-navigation.ts` and powers the desktop mega-menu and mobile accordion.
+
+- **Work:** Our Work (`/work`), Division Portfolios (`/portfolio`), Service Offerings (`/services`), Case Studies (`/work/case-studies`), in that order.
+- **About:** About Aiwa, Our Clients, Customer Testimonials, Our Team. Our Team is deliberately `#` and must remain inert/clearly unavailable until a real page is approved.
+- **Creatives and Campaigns:** no changes.
+- **Development:** Development, IT Support, SaaS Products (`/products/saas`). Development Portfolio is no longer in this menu.
+- **Start Here:** Contact Us, Book a Meeting, Visit Our Office. Do not include Shop or Resources & Downloads here.
+- **Header:** the former MCT time box is a Shop action linking to `/shop`, consistently available in homepage and inner-page headers. No live time display or interval is needed. This header shortcut is distinct from the Start Here mega-menu.
+- The `shopLaunched` application flag is currently true. Displaying a Shop shortcut does not by itself verify checkout/payment configuration or production deployment. Respect commerce operational gates.
 
 ## IA 2.0 route policy — 8 December 2026
 
