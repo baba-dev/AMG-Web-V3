@@ -5,7 +5,7 @@ const {acceptanceMessage,acceptanceRecipients,transactionalTemplateIds}=await im
 const {handleAcceptance}=await import("../functions/api/email-acceptance.ts");
 const {mime}=await import("../functions/_lib/smtp.ts");
 const run="test-run-123",secret="x".repeat(48),ledger=new Map(),sent=[];
-const db={prepare(sql){let args=[];return {bind(...a){args=a;return this},async all(){return {results:[...ledger].map(([id,status])=>({id,status,created_at:0}))}},async first(){return ledger.has(args[0])?{status:ledger.get(args[0])}:null},async run(){if(sql.startsWith("INSERT")){if(ledger.has(args[0])||ledger.size>=44)return {meta:{changes:0}};ledger.set(args[0],"sending");return {meta:{changes:1}}}if(sql.startsWith("UPDATE"))ledger.set(args[0],sql.includes("uncertain")?"uncertain":"smtp-accepted");return {meta:{changes:1}}}}}};
+const db={prepare(sql){let args=[];return {bind(...a){args=a;return this},async all(){return {results:[...ledger].map(([id,status])=>({id,status,created_at:0}))}},async first(){if(sql.includes("FROM enquiry_mail"))return {total:3,complete:1,pending:1,exhausted:1};return ledger.has(args[0])?{status:ledger.get(args[0])}:null},async run(){if(sql.startsWith("INSERT")){if(ledger.has(args[0])||ledger.size>=44)return {meta:{changes:0}};ledger.set(args[0],"sending");return {meta:{changes:1}}}if(sql.startsWith("UPDATE"))ledger.set(args[0],sql.includes("uncertain")?"uncertain":"smtp-accepted");return {meta:{changes:1}}}}}};
 const env={EMAIL_DB:db,SITE_ORIGIN:"https://aiwamediagroup.com",EMAIL_ENABLED:"true",SMTP_HOST:"aiwamail.com",SMTP_PORT:"465",SMTP_SECURE:"true",SMTP_USER:"website@aiwamediagroup.com",SMTP_PASSWORD:"fixture",EMAIL_FROM:"website@aiwamediagroup.com",EMAIL_REPLY_TO:acceptanceRecipients[1],EMAIL_INTERNAL_TO:acceptanceRecipients.join(","),EMAIL_TEST_TO:acceptanceRecipients.join(","),EMAIL_ACCEPTANCE_SECRET:secret};
 const deliver=async(e,m)=>{assert.equal(e.EMAIL_TEST_TO,undefined);sent.push(m)};
 const request=(body,token=secret,origin=env.SITE_ORIGIN)=>new Request(origin+"/api/email-acceptance",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify(body)});
@@ -34,3 +34,9 @@ const health=await (await handleAcceptance(request({action:"health"}),env,delive
 const preview=await (await handleAcceptance(request({...sample,action:"preview"}),env,deliver)).json();assert.match(preview.subject,/^\[TEST\]/);assert.ok(preview.html);assert.ok(preview.text);
 const history=await (await handleAcceptance(request({action:"history"}),env,deliver)).json();assert.equal(history.history.length,23);assert.equal(sent.length,22);
 assert.equal((await handleAcceptance(request({...sample,action:"invalid"}),env,deliver)).status,400);
+
+assert.equal((await handleAcceptance(request({action:"queue"},"wrong"),env,deliver)).status,403);
+assert.deepEqual((await (await handleAcceptance(request({action:"queue"}),env,deliver)).json()).queue,{total:3,complete:1,pending:1,exhausted:1});
+assert.equal((await (await handleAcceptance(request({action:"health"}),{...env,SMTP_PASSWORD:undefined},deliver)).json()).smtpConfigured,false);
+assert.equal((await handleAcceptance(request({...sample,run:"no-smtp-123"}),{...env,SMTP_PASSWORD:undefined},deliver)).status,503);
+assert.equal(sent.length,22);
