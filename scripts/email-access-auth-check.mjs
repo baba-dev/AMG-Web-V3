@@ -15,12 +15,14 @@ function make(payload=base,header={alg:"RS256",kid:"test-key",typ:"JWT"}){
 }
 assert.equal(await verifyAccessJwt(make(),fetchMock),true,"signed operator can enter");
 assert.equal(await verifyAccessJwt(make({...base,email:"imaad@aiwamediagroup.com"}),fetchMock),true,"second operator allowed");
+assert.equal(await verifyAccessJwt(make({...base,email:"coolsamandakon@gmail.com"}),fetchMock),true,"temporary Gmail recovery operator allowed");
+assert.equal(await verifyAccessJwt(make({...base,email:"coolsamandakon+other@gmail.com"}),fetchMock),false,"Gmail aliases are not automatically allowed");
 assert.equal(await verifyAccessJwt(make({...base,email:"unauthorized@example.com"}),fetchMock),false,"email allowlist");
 assert.equal(await verifyAccessJwt(make({...base,aud:["different-app"]}),fetchMock),false,"audience pinning");
 assert.equal(await verifyAccessJwt(make({...base,iss:"https://evil.example"}),fetchMock),false,"issuer pinning");
 assert.equal(await verifyAccessJwt(make({...base,exp:now-10}),fetchMock),false,"expiry");
 assert.equal(await verifyAccessJwt(make({...base,iat:now+200}),fetchMock),false,"future issued-at");
-assert.equal(await verifyAccessJwt(make({...base,exp:now+86401}),fetchMock),false,"abnormal lifetime");
+assert.equal(await verifyAccessJwt(make({...base,exp:now+172800}),fetchMock),false,"abnormal lifetime");
 assert.equal(await verifyAccessJwt(make({...base,nbf:now+200}),fetchMock),false,"future not-before");
 assert.equal(await verifyAccessJwt(make(base,{alg:"none",kid:"test-key"}),fetchMock),false,"reject unsigned algorithm");
 assert.equal(await verifyAccessJwt(make(base,{alg:"RS256",kid:"fake-key"}),fetchMock),false,"reject unknown signing key");

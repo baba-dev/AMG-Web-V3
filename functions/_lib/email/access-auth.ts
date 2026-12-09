@@ -4,7 +4,8 @@
  */
 const ISSUER="https://crimson-star-46b0.cloudflareaccess.com";
 const AUDIENCE="1282aa072153ac5531ec0a49a60fe23b6a09a9d7bca6aac18a7d03755601ef79";
-const OPERATORS=new Set(["sameer@aiwamediagroup.com","imaad@aiwamediagroup.com"]);
+// Temporary recovery login: remove the Gmail entry after the Aiwa mailbox receives Access PINs again.
+const OPERATORS=new Set(["sameer@aiwamediagroup.com","imaad@aiwamediagroup.com","coolsamandakon@gmail.com"]);
 type Key=JsonWebKey&{kid?:string};
 let cached:{keys:Key[];expires:number}={keys:[],expires:0};
 function bytes(part:string):Uint8Array<ArrayBuffer>{

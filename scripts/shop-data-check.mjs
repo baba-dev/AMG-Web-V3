@@ -46,6 +46,20 @@ assert.equal(pricedSchema.offers.priceCurrency, "OMR");
 assert.equal(pricedSchema.offers.priceSpecification.valueAddedTaxIncluded, false);
 assert.equal(quoted["@type"], "Service");
 assert.ok(!("offers" in quoted) && !("aggregateRating" in pricedSchema), "no offer for quote-only services, no invented ratings");
+// Service page shop strips: three real, distinct services each, and a link the shop understands.
+const { serviceShopFeatures, featuredFor } = await import("../src/lib/shop/featured.ts");
+const { serviceContentSlugs } = await import("../src/lib/routes.ts");
+assert.deepEqual(Object.keys(serviceShopFeatures).sort(), Object.values(serviceContentSlugs).sort(), "a strip for every service page");
+for (const [key, f] of Object.entries(serviceShopFeatures)) {
+  assert.equal(new Set(f.ids).size, 3, key + " features three distinct services");
+  for (const id of f.ids) assert.ok(getItem(id), key + " feature exists: " + id);
+  const params = new URLSearchParams(f.query);
+  const cats = new Set(shopCategories().map(c => c.slug)), depts = new Set(shopDepartments().map(d => d.slug));
+  for (const c of (params.get("category") ?? "").split(",").filter(Boolean)) assert.ok(cats.has(c), key + " category " + c);
+  if (params.get("department")) assert.ok(depts.has(params.get("department")), key + " department");
+  assert.equal(featuredFor(key).items.length, 3);
+}
+assert.ok(!serviceShopFeatures.creatives.query.includes("branding"), "Creative production excludes the branding category");
 assert.equal(getItem("nope"), undefined);
 const A = "AMG-SE-011", B = "AMG-BR-001", C = "AMG-GD-009", D = "AMG-WB-006";
 assert.equal(getItem(A).unitBaisa, 40000);
