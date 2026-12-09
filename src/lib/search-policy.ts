@@ -39,6 +39,7 @@ export function renderSearchHeaders(policy = searchPolicy()) {
   for (const path of [...(shopLaunched ? [] : ["/shop"]), "/shop/checkout", "/shop/thanks"]) {
     rules.push(path + "\n  X-Robots-Tag: noindex, nofollow");
   }
+  rules.push("/ops/email*\\n  X-Robots-Tag: noindex, nofollow, noarchive");
   // Brochures are downloadable, but not individually submitted until approved.
   rules.push("/downloads/brochures/*\n  X-Robots-Tag: noindex");
   return rules.join("\n\n") + "\n";
