@@ -9,7 +9,7 @@ Source: [verify-static-export.yml](../.github/workflows/verify-static-export.yml
 - Required-check compatibility: retain workflow **Verify Cloudflare Pages static build** and job **Next.js static export**. Do not infer branch protection from workflow names alone.
 - Pull requests: locked install, one static build, verify `out/` and current route files, one Chromium installation, one static preview on port 4173, then one invocation per selected browser suite.
 - Always-on PR suites: `hero-visual-smoke.cjs`, `all-pages-theme-qa.cjs`. Other suites are path-selected. Changes to CI, build configuration, lockfile or preview harness and manual dispatch run all unique suites. Missing diff information falls back to full QA.
-- Main pushes verify export, without repeating browser suites. Concurrency cancels obsolete runs. Failed/manual runs retain diagnostic artifacts. External reference workflow is manual and nonblocking.
+- Main pushes verify export, without repeating browser suites. GitHub Actions intentionally runs its single build with the explicit **production-compatible apex publication configuration** (AIWA_SITE_ORIGIN, AIWA_LEGACY_ARCHIVE_ORIGIN, AIWA_INDEXING=enabled, AIWA_AI_TRAINING=block) so its export, sitemap, canonical and noindex assertions match Cloudflare production. This is a build-only rehearsal, not proof that the WordPress archive is operational. Cloudflare preview deployments continue to use their separate preview noindex policy. Concurrency cancels obsolete runs. Failed/manual runs retain diagnostic artifacts. External reference workflow is manual and nonblocking.
 - Lint is a local development check exposed by package.json; do not claim the existing workflow runs it.
 
 ## Local export QA

@@ -19,6 +19,14 @@ jobs:
     name: Next.js static export
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Validate the same build-time publication policy as Cloudflare production.
+    # This is a build-only rehearsal; it does not validate the legacy archive host
+    # and does not enable the separate Pages Functions commerce gate.
+    env:
+      AIWA_SITE_ORIGIN: https://aiwamediagroup.com
+      AIWA_LEGACY_ARCHIVE_ORIGIN: https://legacy.aiwamediagroup.com
+      AIWA_INDEXING: enabled
+      AIWA_AI_TRAINING: block
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +50,7 @@ jobs:
           node scripts/testimonials-data-check.mjs
           node scripts/downloads-data-check.mjs
           node scripts/shop-data-check.mjs
+          node scripts/mail-data-check.mjs
           node scripts/booking-data-check.mjs
           node scripts/ia-route-data-check.mjs
           node scripts/seo-policy-data-check.mjs

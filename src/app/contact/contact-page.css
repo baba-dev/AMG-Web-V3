@@ -364,3 +364,5 @@ html.dark .contact-page{
 /* Booking secondary action and standalone office heading. */
 .contact-intro__secondary{margin-top:14px;opacity:.85;}
 .contact-intro__secondary:hover{opacity:1;}
+
+.contact-mail-form{margin-block:3rem;max-width:48rem}.contact-mail-form form{display:grid;gap:1rem}.contact-mail-form label{display:grid;gap:.4rem;font-weight:600}.contact-mail-form input,.contact-mail-form select,.contact-mail-form textarea{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;padding:.8rem;width:100%}.contact-mail-form select option{color:#111;background:#fff}.contact-mail-form button{border:1px solid currentColor;padding:1rem;cursor:pointer;font:inherit;color:inherit}.contact-mail-form button:disabled{opacity:.55;cursor:not-allowed}.contact-mail-form :focus-visible{outline:2px solid currentColor;outline-offset:4px}

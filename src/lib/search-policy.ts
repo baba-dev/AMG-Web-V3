@@ -1,5 +1,6 @@
 /** Build-time publication policy; a preview is never a publication target. */
 import { siteOrigin } from "./seo";
+import { shopLaunched } from "./shop/launch";
 
 export const trainingBots = ["GPTBot", "Google-Extended", "ClaudeBot", "CCBot", "Bytespider"] as const;
 export const discoveryBots = ["Googlebot", "Bingbot", "Applebot", "DuckDuckBot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"] as const;
@@ -32,6 +33,11 @@ export function renderSearchHeaders(policy = searchPolicy()) {
   if (policy.origin === "https://aiwamediagroup.com" || policy.origin === "https://www.aiwamediagroup.com") {
     const alternate = policy.origin === "https://aiwamediagroup.com" ? "https://www.aiwamediagroup.com" : "https://aiwamediagroup.com";
     rules.push("https://next.aiwamediagroup.com/*\n  X-Robots-Tag: noindex", alternate+"/*\n  X-Robots-Tag: noindex");
+  }
+  // Transactional pages are never search results. The static shop catalogue
+  // stays unindexable until its separate commercial launch flag is approved.
+  for (const path of [...(shopLaunched ? [] : ["/shop"]), "/shop/checkout", "/shop/thanks"]) {
+    rules.push(path + "\n  X-Robots-Tag: noindex, nofollow");
   }
   // Brochures are downloadable, but not individually submitted until approved.
   rules.push("/downloads/brochures/*\n  X-Robots-Tag: noindex");

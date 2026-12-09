@@ -167,11 +167,8 @@ assert.ok(!rc.html.includes("<img"));
 const crlf = buildReceiptEmail({ ...evil, ref: "AIWA-X\r\nBcc: a@b.c" });
 assert.ok(!/[\r\n]/.test(crlf.subject));
 assert.equal(escapeHtml(`<&>"'`), "&lt;&amp;&gt;&quot;&#39;");
-await assert.rejects(() => sendMail({}, { to: "a@b.c", subject: "s", text: "t", html: "h" }), /not configured/);
-const logs = []; const orig = console.log; console.log = (...a) => logs.push(a.join(" "));
-await sendMail({ MAIL_STUB: "log" }, { to: "a@b.c", subject: "s", text: "t", html: "h" });
-console.log = orig;
-assert.ok(logs.some(l => l.includes("a@b.c")));
+await assert.rejects(() => sendMail({}, { to: "a@b.c", subject: "s", text: "t", html: "h" }), /email_disabled/);
+await assert.rejects(() => sendMail({EMAIL_ENABLED:"true"}, {to:"a@b.c",subject:"s",text:"t",html:"h"}), /email_configuration/);
 
 // ---- Retry after a failed attempt can still be paid ----
 await createOrder(odb, { ...base, ref: "AIWA-CCCCCCCCCC" });
