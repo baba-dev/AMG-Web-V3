@@ -60,5 +60,5 @@ export function buildAlertEmail(to:string,o:OrderRow,txnId:string,got:{amountBai
   notice:"Review the signed transaction in the Paymob dashboard, and reconcile or refund manually. Do not fulfil or issue a receipt until reconciled.",
   purpose:"Internal security and financial exception notice for a website payment.",
  });
- return {to,subject:cleanSubject("ATTENTION: payment mismatch for "+o.ref),text,html,id:cleanSubject(o.ref)+"-alert-"+cleanSubject(txnId).slice(0,30)};
+ return {to,subject:cleanSubject("ATTENTION: payment mismatch for "+o.ref),text,html,id:cleanSubject(o.ref)+"-alert-"+txnId.replace(/[^A-Za-z0-9_-]/g,"_").slice(0,30)};
 }

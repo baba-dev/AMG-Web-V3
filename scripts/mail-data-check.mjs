@@ -59,7 +59,7 @@ assert.equal(await processEnquiry(env,id,mail),false);
 sql.prepare("UPDATE enquiry_mail SET next_attempt=0 WHERE id=?").run(id);
 assert.deepEqual((await Promise.all([processEnquiry(env,id,mail),processEnquiry(env,id,mail)])).sort(),[false,true]);
 assert.equal(sent.filter(m=>m.to==="imaad@aiwamediagroup.com").length,1);
-assert.deepEqual(sent.find(m=>m.to==="team@example.com").cc,["second@example.com"]);
+assert.deepEqual(sent.find(m=>m.to==="imaad@aiwamediagroup.com").cc,["sameer@aiwamediagroup.com"]);
 assert.equal(sent.find(m=>m.to==="a@example.com").replyTo,"imaad@aiwamediagroup.com");
 assert.equal(sent.find(m=>m.to==="a@example.com").cc,undefined);
 assert.equal(sent.filter(m=>m.to==="a@example.com").length,2);
