@@ -5,6 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import { campaignsPortfolio as content } from "@/lib/campaigns-portfolio";
 import { HeroPoster } from "./hero-poster";
 import { ProgramPanel } from "./program-panel";
+import { ReelNav } from "./reel-nav";
+import { useReel } from "./use-reel";
 import { useScene } from "./use-scene";
 import "./campaigns-portfolio.css";
 
@@ -14,8 +16,9 @@ export function CampaignsStory() {
   const cinema = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const scene = useScene(cinema);
+  const reel = useReel(cinema, scene.setActive);
   return (
-    <div id={content.rootId} className="cr-root" data-reel-mode="row" data-scene={scene.state}>
+    <div id={content.rootId} className="cr-root" data-reel-mode={reel.mode} data-scene={scene.state}>
       <div ref={cinema} className="cr-cinema">
       <div className="cr-stage" aria-hidden="true">
         <HeroPoster />
@@ -31,6 +34,7 @@ export function CampaignsStory() {
         </div>
       </section>
       <section className="cr-reel" aria-label="Campaign programs">
+        <ReelNav activeIndex={reel.activeIndex} onJump={reel.jumpTo} />
         <div className="cr-viewport"><ol className="cr-track">{content.programs.map((p, i) => <ProgramPanel key={p.id} program={p} index={i} />)}</ol></div>
       </section>
       </div>

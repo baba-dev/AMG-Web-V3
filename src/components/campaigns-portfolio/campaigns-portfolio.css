@@ -27,7 +27,7 @@
 .cr-hero__aside p{margin:0;font-size:var(--type-body-large);line-height:var(--leading-body);color:var(--cr-muted)}
 
 /* Reel: a swipe row by default; the pinned mode only changes how the track moves. */
-.cr-reel{background:color-mix(in srgb,var(--cr-paper) 88%,transparent);color:var(--cr-ink);border-top:1px solid var(--cr-rule)}
+.cr-reel{background:color-mix(in srgb,var(--cr-paper) 72%,transparent);color:var(--cr-ink);border-top:1px solid var(--cr-rule)}
 .cr-viewport{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;padding-block:var(--aiwa-section-compact)}
 .cr-track{display:flex;gap:clamp(16px,3vw,40px);list-style:none;margin:0;padding:0 var(--aiwa-gutter,clamp(17px,3vw,48px));width:max-content;min-width:100%}
 .cr-panel{--lane:var(--cr-accent);flex:0 0 min(86vw,420px);scroll-snap-align:start;display:grid;gap:14px;align-content:start;min-width:0;padding-top:14px;border-top:3px solid var(--lane)}
@@ -35,8 +35,8 @@
 .cr-panel__label{display:flex;gap:10px;color:var(--cr-muted)}
 .cr-panel__label span{color:var(--lane)}
 .cr-panel__media{margin:0}
-.cr-panel__media img{display:block;width:100%;height:auto;border:1px solid var(--cr-rule);background:var(--cr-raised)}
-.cr-panel__title{font:400 var(--type-portfolio-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
+.cr-panel__media img{display:block;width:100%;height:auto;max-height:42svh;object-fit:cover;border:1px solid var(--cr-rule);background:var(--cr-raised)}
+.cr-panel__title{font:400 var(--type-project-title)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
 .cr-panel__body{display:grid;gap:10px;max-width:54ch}
 .cr-panel__body p{margin:0;font-size:var(--type-body-size);line-height:var(--leading-body);color:var(--cr-muted)}
 .cr-panel__links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
@@ -52,3 +52,19 @@
 .cr-finale__body{margin:0;max-width:54ch;font-size:var(--type-body-large);line-height:var(--leading-body);color:var(--cr-muted)}
 .cr-finale__links{display:flex;flex-wrap:wrap;gap:6px 28px}
 .cr-finale__note{color:var(--cr-muted)}
+
+/* Jump buttons */
+.cr-reelnav{display:flex;flex-wrap:wrap;gap:8px;padding:clamp(14px,2vw,24px) var(--aiwa-gutter,clamp(17px,3vw,48px)) 0}
+.cr-reelnav__btn{--lane:var(--cr-accent);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--cr-rule);background:transparent;color:var(--cr-ink);font:500 var(--type-ui-size)/1.2 var(--type-body);cursor:pointer}
+.cr-reelnav__btn .cr-meta{color:var(--lane)}
+.cr-reelnav__btn[aria-current="true"]{border-color:var(--lane);box-shadow:inset 0 -3px 0 var(--lane)}
+
+/* Pinned mode: the track travels sideways while the page scrolls. */
+.cr-track{position:relative}
+.cr-root[data-reel-mode="pinned"] .cr-viewport{overflow:hidden;height:calc(100svh - var(--cr-header,84px) - 72px);padding-block:clamp(12px,2vh,28px);display:flex;align-items:center}
+.cr-root[data-reel-mode="pinned"] .cr-track{will-change:transform}
+.cr-root[data-reel-mode="pinned"] .cr-panel{flex:0 0 min(30vw,420px);opacity:.72;transition:opacity .3s}
+.cr-root[data-reel-mode="pinned"] .cr-panel[data-lead="true"]{flex-basis:min(56vw,840px)}
+.cr-root[data-reel-mode="pinned"] .cr-panel[data-active]{opacity:1}
+.cr-root[data-reel-mode="pinned"] .cr-panel__media img{max-height:30svh;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.cr-root[data-reel-mode="pinned"] .cr-panel{transition:none}}

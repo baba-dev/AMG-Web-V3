@@ -101,5 +101,69 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
    }
    console.log("campaigns-portfolio-qa: section 2 ok");
   }
+  // --- Section 3: the pinned reel, its navigation and its fallbacks
+  if(!skip(3)){
+   const reelP=page=>page.evaluate(()=>window.__crReel?window.__crReel.progress():-1);
+   const mode=page=>page.locator("#campaigns-portfolio").getAttribute("data-reel-mode");
+   {
+    const {context,page,errors}=await open();
+    await page.waitForFunction(()=>window.__crReel&&window.__crReel.mode()==="pinned",null,{timeout:8000});
+    assert.equal(await mode(page),"pinned");
+    assert.equal(await page.evaluate(()=>window.__crReel.triggers()),1,"exactly one ScrollTrigger");
+    const w=await page.evaluate(()=>[...document.querySelectorAll(".cr-panel")].map(p=>p.getBoundingClientRect().width));
+    assert.ok(w[0]>=1.6*Math.max(w[1],w[2],w[3]),"Marketing is at least 1.6x wider than the others: "+w.map(Math.round));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"no horizontal page overflow while pinned");
+    const {start,end}=await page.evaluate(()=>{const r=document.querySelector(".cr-reel");const sp=r.parentElement;return {start:scrollY+sp.getBoundingClientRect().top,end:scrollY+sp.getBoundingClientRect().bottom};});
+    // monotonic going down, and the page is never trapped
+    let last=-1,y=Math.max(start-200,0);
+    for(;y<end+400;y+=140){await page.evaluate(v=>window.scrollTo(0,v),y);await page.waitForTimeout(120);const p=await reelP(page);assert.ok(p>=last-0.001,"progress never goes backwards while scrolling down: "+last+" -> "+p);last=p;}
+    await page.waitForTimeout(700);
+    assert.ok(await reelP(page)>0.98,"reel reaches the end");
+    assert.ok(await page.evaluate(()=>scrollY)>end,"scroll continued past the reel (not trapped)");
+    assert.ok(await page.locator(".cr-finale").evaluate(el=>el.getBoundingClientRect().top<innerHeight),"finale is reachable");
+    await page.evaluate(v=>window.scrollTo(0,v),Math.max(start-120,0));await page.waitForTimeout(900);
+    assert.ok(await reelP(page)<0.1,"progress returns when scrolling back up");
+    // jump buttons
+    for(const [i,expected] of [[2,2/3],[0,0],[3,1]]){
+     await page.locator(".cr-reelnav__btn").nth(i).click();await page.waitForTimeout(1100);
+     assert.ok(Math.abs(await reelP(page)-expected)<0.06,"jump button "+i+" lands near "+expected.toFixed(2)+" (got "+(await reelP(page)).toFixed(2)+")");
+     assert.equal(await page.locator('.cr-reelnav__btn[aria-current="true"]').count(),1);
+     assert.equal(await page.locator(".cr-reelnav__btn").nth(i).getAttribute("aria-current"),"true","aria-current follows the jump");
+     assert.equal(await page.locator(`.cr-panel[data-active]`).getAttribute("data-program"),ids[i]);
+    }
+    // keyboard: tabbing to a link in an off-screen panel brings the panel into view; no trap
+    await page.evaluate(v=>window.scrollTo(0,v),Math.max(start-120,0));await page.waitForTimeout(900);
+    await page.locator('[data-program="events"] a.cr-link').focus();await page.waitForTimeout(1100);
+    const inView=await page.locator('[data-program="events"]').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1;});
+    assert.ok(inView,"focusing a link in the Events panel scrolls the Events panel into view");
+    await page.keyboard.press("Tab");await page.keyboard.press("Tab");
+    assert.ok(await page.evaluate(()=>document.activeElement&&document.activeElement!==document.body),"Tab keeps moving focus past the reel");
+    // resizing across the threshold kills and recreates exactly one trigger
+    await page.setViewportSize({width:800,height:900});await page.waitForTimeout(900);
+    assert.equal(await mode(page),"row","narrow viewport falls back to the row");
+    assert.equal(await page.evaluate(()=>window.__crReel.triggers()),0,"no triggers left in row mode");
+    assert.ok(await page.locator(".cr-track").evaluate(el=>{const t=getComputedStyle(el).transform;return t==="none"||new DOMMatrixReadOnly(t).m41===0;}),"track translation cleared");
+    await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(1200);
+    assert.equal(await mode(page),"pinned");
+    assert.equal(await page.evaluate(()=>window.__crReel.triggers()),1,"exactly one trigger after resizing back");
+    assert.deepEqual(errors,[],"no console errors");
+    await context.close();
+   }
+   for(const [label,opts,viewport] of [["390x844 phone",{},{width:390,height:844}],["reduced motion desktop",{reducedMotion:"reduce"},{width:1440,height:900}]]){
+    const {context,page,errors}=await open(opts,"?crdebug",viewport);await page.waitForTimeout(600);
+    assert.equal(await mode(page),"row",label+": row mode");
+    assert.equal(await page.locator(".cr-reel").evaluate(el=>getComputedStyle(el.parentElement).position),"relative",label+": nothing pinned");
+    for(const id of ids){
+     await page.locator(`[data-program="${id}"] a.cr-link`).focus();await page.waitForTimeout(250);
+     const ok=await page.locator(`[data-program="${id}"] a.cr-link`).evaluate(el=>{const r=el.getBoundingClientRect();return r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight;});
+     assert.ok(ok,label+": "+id+" link reachable");
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+": no horizontal page overflow");
+    assert.equal(await page.locator('.cr-reelnav__btn').count(),4,label+": jump buttons present");
+    assert.deepEqual(errors,[],label+": no console errors");
+    await context.close();
+   }
+   console.log("campaigns-portfolio-qa: section 3 ok");
+  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

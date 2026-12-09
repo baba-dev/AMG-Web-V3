@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ComponentType, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType, type RefObject } from "react";
 import type { CampaignProgress } from "./scene/create-campaign-stage";
 
 export type SceneProps = { host: HTMLElement; progress: RefObject<CampaignProgress>; motion: boolean; onFail: () => void };
@@ -48,7 +48,8 @@ export function useScene(cinema: RefObject<HTMLElement | null>) {
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); };
   }, [cinema]);
 
+  const setActive = useCallback((fractionalIndex: number) => { progress.current.active = fractionalIndex; }, []);
   const live = Boolean(Scene && motion && !failed);
   const state: SceneState = live ? "live" : "poster";
-  return { progress, state, Scene: live ? Scene : null, motion, fail: () => setFailed(true) };
+  return { progress, setActive, state, Scene: live ? Scene : null, motion, fail: () => setFailed(true) };
 }
