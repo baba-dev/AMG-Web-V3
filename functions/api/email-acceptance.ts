@@ -1,5 +1,5 @@
 import type { Env } from "../_lib/types";
-import { mailReady, sendMail } from "../_lib/mail";
+import { mailReady, sendMail, type SendMail } from "../_lib/mail";
 import { acceptanceMessage, acceptanceRecipients, transactionalTemplateIds } from "../_lib/email/acceptance";
 
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
@@ -7,9 +7,9 @@ async function equal(a:string,b:string){
  const enc=new TextEncoder(),[x,y]=await Promise.all([crypto.subtle.digest("SHA-256",enc.encode(a)),crypto.subtle.digest("SHA-256",enc.encode(b))]);
  let diff=0;const u=new Uint8Array(x),v=new Uint8Array(y);for(let i=0;i<u.length;i++)diff|=u[i]^v[i];return diff===0;
 }
-export async function onRequestPost({request,env}:{request:Request;env:Env}){
+export async function handleAcceptance(request:Request,env:Env,deliver:SendMail=sendMail){
  const db=env.EMAIL_DB;
- if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db||!mailReady(env)||!env.EMAIL_RETRY_SECRET||env.EMAIL_RETRY_SECRET.length<32)return reply({error:"Unavailable"},503);
+ if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db||!mailReady(env)||!env.EMAIL_ACCEPTANCE_SECRET||env.EMAIL_RETRY_SECRET.length<32)return reply({error:"Unavailable"},503);
  if(!await equal(request.headers.get("authorization")??"","Bearer "+env.EMAIL_RETRY_SECRET))return reply({error:"Forbidden"},403);
  if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")??""))return reply({error:"Unsupported content type"},415);
  const reader=request.body?.getReader();if(!reader)return reply({error:"Invalid request"},400);
@@ -27,7 +27,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}){
   if(claim.meta?.changes!==1)return reply({error:"Duplicate or daily test budget exhausted"},429);
   try{
    // Explicit test recipient; do not use the public enquiry redirect or commerce bypass.
-   await sendMail({...env,EMAIL_TEST_TO:undefined},acceptanceMessage(id,to,run));
+   await deliver({...env,EMAIL_TEST_TO:undefined},acceptanceMessage(id,to,run));
   }catch{
    await db.prepare("UPDATE email_acceptance SET status='uncertain' WHERE id=?").bind(key).run();
    return reply({run,template:id,recipient:to,status:"uncertain"},502);
@@ -36,3 +36,5 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}){
   return reply({run,template:id,recipient:to,status:"smtp-accepted"});
  }catch{return reply({error:"Test ledger unavailable; verify inbox before retrying"},503);}
 }
+
+export const onRequestPost=({request,env}:{request:Request;env:Env})=>handleAcceptance(request,env);
