@@ -1,4 +1,5 @@
 import { shopLaunched } from "./shop/launch";
+import { productPath, shopItems } from "./shop/catalog";
 import { iaRoutes as r, legacyRedirects, portfolioPath, projectPath, servicePath, serviceSlugs } from "./routes";
 import { projectRegistry } from "./work/project-registry";
 import { getEditorialStory } from "./work/case-studies";
@@ -16,6 +17,8 @@ export const publishedRoutes = [
   { path: r.checkout, index: false },
   { path: r.thanks, index: false },
   { path: r.intake, index: false },
+  // One static page per catalogue service; indexable together with the shop.
+  ...shopItems.map(item => ({ path: productPath(item), index: shopLaunched })),
   ...serviceSlugs.map(slug => ({ path: servicePath(slug), index: true })),
   ...projectRegistry.map(record => ({
     path: projectPath(record.slug),

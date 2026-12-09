@@ -8,3 +8,10 @@
 .search-directory__groups a:hover{text-decoration:underline;text-underline-offset:4px}
 .search-directory__groups a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .search-directory__groups a svg{flex:none}
+.search-directory__groups details{border-bottom:1px solid var(--aiwa-paper-rule)}
+.search-directory__groups summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font:600 var(--type-body-size)/1.3 var(--type-body)}
+.search-directory__groups summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.search-directory__groups details[open]{padding-bottom:12px}
+.search-directory__groups details ul{padding-inline-start:12px}
+.search-directory__groups section:last-child{grid-column:1/-1}
+.search-directory__groups section:last-child details{max-width:720px}

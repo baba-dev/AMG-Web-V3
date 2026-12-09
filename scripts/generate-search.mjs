@@ -17,7 +17,7 @@ const write=(name,content)=>{
   }
   writeFileSync(resolve(root,name),content,"utf8");
 };
-for(const group of ["pages","services","portfolio","products","resources"]){
+for(const group of ["pages","services","portfolio","products","shop","resources"]){
   const list=entries.filter(e=>e.group===group);
   if(!list.length)continue;
   const name="sitemap-"+group+".xml";
@@ -30,9 +30,10 @@ write("robots.txt",renderRobots(policy));
 if(existsSync(resolve("public/_headers")))throw new Error("Merge existing public/_headers policy before generating search headers");
 write("_headers",renderSearchHeaders(policy));
 // llms.txt is a voluntary discovery aid, not a standard ranking or training control.
-const publicGroups=["pages","services","portfolio","products","resources"];
+// Shop products are listed in sitemap-shop.xml; llms.txt carries the shop entry page only, to stay a short directory.
+const publicGroups=["pages","services","portfolio","products","shop","resources"];
 const oneLine=s=>s.replace(/\s+/g," ").trim().replace(/[\[\]]/g,"");
-write("llms.txt","# Aiwa Media Group\n\n> Creative, digital and technology agency in Muscat, Oman.\n\n"+publicGroups.map(group=>"## "+group[0].toUpperCase()+group.slice(1)+"\n\n"+entries.filter(e=>e.group===group).map(e=>"- ["+oneLine(e.page.title)+"]("+e.url+"): "+oneLine(e.page.description)).join("\n")).join("\n\n")+"\n");
+write("llms.txt","# Aiwa Media Group\n\n> Creative, digital and technology agency in Muscat, Oman.\n\n"+publicGroups.map(group=>"## "+group[0].toUpperCase()+group.slice(1)+"\n\n"+entries.filter(e=>e.group===group&&(group!=="shop"||e.path==="/shop")).map(e=>"- ["+oneLine(e.page.title)+"]("+e.url+"): "+oneLine(e.page.description)).join("\n")).join("\n\n")+"\n");
 // Public IndexNow ownership file, opt-in, never a secret or automatic submission.
 const key=process.env.AIWA_INDEXNOW_KEY;
 if(key){

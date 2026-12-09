@@ -7,7 +7,7 @@ const {searchPolicy,renderRobots,renderSearchHeaders,trainingBots,discoveryBots}
 const {siteOrigin}=await import("../src/lib/seo.ts");
 const {publishedRoutes}=await import("../src/lib/public-routes.ts");
 const {shopLaunched}=await import("../src/lib/shop/launch.ts");
-const {directoryGroups,searchLabel}=await import("../src/lib/search-catalog.ts");
+const {directoryGroups,shopDirectory,searchLabel}=await import("../src/lib/search-catalog.ts");
 const off=searchPolicy({});
 assert.equal(off.enabled,false);
 assert.ok(renderSearchHeaders(off).includes("/*\n  X-Robots-Tag: noindex"));
@@ -41,7 +41,7 @@ assert.equal(decode("&amp; &lt; &#39; &#x41;"),"& < ' A");
 assert.ok(urlset([{url:siteOrigin+"/",images:[siteOrigin+"/media/a.webp"]}]).includes("xmlns:image="));
 assert.ok(sitemapIndex(siteOrigin,["sitemap-pages.xml"]).includes(siteOrigin+"/sitemap-pages.xml"));
 assert.equal(section("/work/gwi"),"portfolio");
-const actual=directoryGroups.flatMap(g=>g.items.map(i=>i.path)).sort();
+const actual=[...directoryGroups,...shopDirectory].flatMap(g=>g.items.map(i=>i.path)).sort();
 assert.deepEqual(actual,publishedRoutes.filter(r=>r.index&&r.path!=="/resources/sitemap").map(r=>r.path).sort());
 for(const r of publishedRoutes)assert.ok(searchLabel(r.path));
 const run=spawnSync(process.execPath,["scripts/submit-indexnow.mjs","/services/development"],{encoding:"utf8"});

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { SearchJsonLd } from "@/components/search-jsonld";
 import { breadcrumbSchema } from "@/lib/organization-schema";
-import { directoryGroups } from "@/lib/search-catalog";
+import { directoryGroups, shopDirectory } from "@/lib/search-catalog";
 import { pageMetadata } from "@/lib/seo";
 import "@/components/aiwa-polish.css";
 import "@/components/ia-directory.css";
@@ -26,6 +26,12 @@ export default function SiteDirectory(){
         {directoryGroups.map(group=><section key={group.name} aria-label={group.name}>
           <h2>{group.name}</h2><ul>{group.items.map(item=><li key={item.path}><Link href={item.path}>{item.label}<ArrowUpRight size={18} aria-hidden="true"/></Link></li>)}</ul>
         </section>)}
+        <section aria-label="Shop services">
+          <h2>Shop services</h2>
+          {shopDirectory.map(category=><details key={category.name}><summary>{category.name} ({category.items.length})</summary>
+            <ul>{category.items.map(item=><li key={item.path}><Link href={item.path}>{item.label}<ArrowUpRight size={18} aria-hidden="true"/></Link></li>)}</ul>
+          </details>)}
+        </section>
       </nav>
     </main>
   </div>;

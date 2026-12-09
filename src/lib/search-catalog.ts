@@ -2,6 +2,7 @@ import { publishedRoutes } from "./public-routes";
 import { projectRegistry } from "./work/project-registry";
 import { getSpecialismForRoute } from "./specialisms";
 import { serviceSlugs, servicePath } from "./routes";
+import { productPath, shopCategories } from "./shop/catalog";
 
 const labels: Record<string,string> = {
   "/":"Home", "/services":"All services", "/work":"Selected work", "/work/case-studies":"Case studies",
@@ -18,6 +19,7 @@ for(const slug of serviceSlugs) {
   if(!service)throw new Error("Missing service "+slug);
   labels[servicePath(slug)]=service.name==="Creatives"?"Creative production":service.name;
 }
+for(const category of shopCategories())for(const item of category.items)labels[productPath(item)]=item.title;
 for(const record of projectRegistry)labels["/work/"+record.slug]=record.kind==="editorial"?record.project.client:record.project.name;
 export function searchLabel(path:string) {
   const label=labels[path];if(!label)throw new Error("Missing search label "+path);return label;
@@ -32,3 +34,5 @@ export const directoryGroups = [
   {name:"Shop",test:(p:string)=>p==="/shop"},
   {name:"Legal",test:(p:string)=>p.startsWith("/legal")},
 ].map(group=>({name:group.name,items:publishedRoutes.filter(r=>r.index&&group.test(r.path)).map(r=>({path:r.path,label:searchLabel(r.path)}))}));
+/** Shop services by category, for the crawlable HTML directory. */
+export const shopDirectory = shopCategories().map(category=>({name:category.title,items:category.items.map(item=>({path:productPath(item),label:item.title}))}));
