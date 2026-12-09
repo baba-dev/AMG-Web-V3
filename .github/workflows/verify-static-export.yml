@@ -143,7 +143,8 @@ jobs:
           node scripts/technology-media-check.mjs --require-media
       - name: Package export for browser shards
         if: github.event_name != 'push'
-        run: tar --zstd -cf "$RUNNER_TEMP/out.tar.zst" out
+        # seo-qa.cjs reads the inventory that seo-export-check wrote during the export step.
+        run: tar --zstd -cf "$RUNNER_TEMP/out.tar.zst" out test-artifacts/seo
       - name: Share export with browser shards
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
@@ -204,7 +205,7 @@ jobs:
         with:
           name: static-export
           path: ${{ runner.temp }}
-      - name: Unpack export
+      - name: Unpack export and export-time audit inputs
         run: tar --zstd -xf "$RUNNER_TEMP/out.tar.zst"
       - name: Run browser suites (shard ${{ matrix.shard }}/${{ matrix.total }})
         env:
