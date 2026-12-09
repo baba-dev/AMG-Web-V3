@@ -61,7 +61,7 @@ async function run(browser,width,height){
      trackTop:document.querySelector(".aiwa-about__track").getBoundingClientRect().top,
      statement:document.querySelector("#aiwa-about-heading").textContent.replace(/\s+/g," ").trim(),
    }));
-   assert(split.cards===4,"About must show four published-work cards");
+   assert(split.cards===8,"About must carry eight capability cards");
    assert(split.headingBottom <= split.trackTop + 8,
      "About headline must sit above its card row");
    assert(split.statement.includes("BRAVE BRANDS."),

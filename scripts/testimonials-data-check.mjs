@@ -56,6 +56,11 @@ assert.ok(!/own words|speaking for themselves|published by|published statement/i
 assert.ok(!/Twelve clients/i.test(pageCopy) && /Twelve statements from eleven clients/.test(c.lead), "lead counts statements and clients correctly");
 assert.equal(new Set(testimonials.map(t => t.clientId ?? t.company.replace(/,.*$/, ""))).size >= 10, true);
 assert.ok(homepageShorts().length >= 8 && homepageShorts().every(t => t.short));
+{
+  const { homepageVoices, voiceLogo } = T;
+  assert.ok(homepageVoices().length >= 5 && homepageVoices().every(t => t.short && t.clientId), "homepage voices all have a client");
+  for (const t of homepageVoices()) for (const size of [300, 600]) assert.ok(existsSync("public" + voiceLogo(t.clientId, size)), t.id + ": logo " + size + " exists");
+}
 
 // Photosensitivity and budget.
 for (const [name, hz] of Object.entries(testimonialsRates)) assert.ok(hz > 0 && hz <= 3, name + " ≤3 Hz");
