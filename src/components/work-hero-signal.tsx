@@ -16,7 +16,6 @@ function resting(i: number) {
 /**
  * "The noise", made visible: a waveform that rises on load, idles as a slow
  * swell and spikes under the pointer or with scroll velocity. It also writes
- * --noise / --hx to the hero so the headline letters can answer it.
  * Paused offscreen, while hidden and under reduced motion.
  */
 export function WorkHeroSignal() {
@@ -30,7 +29,7 @@ export function WorkHeroSignal() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const level = new Float32Array(BARS);          // current heights
-    let px = -1, py = 0, energy = 0, noise = 0;    // pointer x (0..1), y, pointer energy, headline noise
+    let px = -1, py = 0, energy = 0;    // pointer x (0..1), y, pointer energy
     let lastY = window.scrollY, kick = 0, last = performance.now();
     const start = last;
     let raf = 0, visible = true;
@@ -54,9 +53,6 @@ export function WorkHeroSignal() {
       const t = (now - start) / 1000;
       const y = window.scrollY; kick = Math.min(1, kick * .9 + Math.abs(y - lastY) / 90); lastY = y;
       energy *= .94;
-      noise += ((px >= 0 ? Math.max(energy, py * .6) : kick * .5) - noise) * .08;
-      hero.style.setProperty("--noise", noise.toFixed(3));
-      hero.style.setProperty("--hx", (px >= 0 ? px : .5).toFixed(3));
       for (let i = 0; i < BARS; i++) {
         const x = i / (BARS - 1);
         const intro = Math.min(1, Math.max(0, (t - .15 - x * .9) / .7));      // left-to-right rise
