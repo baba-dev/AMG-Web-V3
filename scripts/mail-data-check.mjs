@@ -34,8 +34,7 @@ const wrap=(stmt,args=[])=>({bind:(...a)=>wrap(stmt,a),run:async()=>({meta:{chan
 const db={prepare:q=>wrap(sql.prepare(q))};
 const env={EMAIL_DB:db,EMAIL_ENABLED:"true",EMAIL_ENQUIRY_ENABLED:"true",EMAIL_BOOKING_ENABLED:"true",SITE_ORIGIN:"https://aiwamediagroup.com",SMTP_HOST:"aiwamail.com",SMTP_PORT:"465",SMTP_SECURE:"true",SMTP_USER:"website@aiwamediagroup.com",EMAIL_FROM:"website@aiwamediagroup.com",SMTP_PASSWORD:"fixture",TURNSTILE_SECRET_KEY:"fixture",EMAIL_INTERNAL_TO:"team@example.com,second@example.com",EMAIL_CONTACT_TO:"legacy@example.com",EMAIL_CAREERS_TO:"hr@example.com"};
 assert.deepEqual(recipientList("imaad@example.com, sameer@example.com, IMAAD@example.com"),["IMAAD@example.com","sameer@example.com"]);
-assert.equal(recipientList("a@example.com\r\
-Bcc: b@example.com"),null);
+assert.equal(recipientList("a@example.com\r\nBcc: b@example.com"),null);
 assert.equal(teamAddress({...env,EMAIL_INTERNAL_TO:"website@aiwamediagroup.com"}),null);
 assert.deepEqual(teamAddress({...env,EMAIL_INTERNAL_TO:"imaad@example.com,sameer@example.com"}),{to:"imaad@example.com",cc:["sameer@example.com"]});
 assert.ok(mailReady(env));assert.equal(mailReady({...env,SITE_ORIGIN:"https://preview.example.com"}),false);
