@@ -35,10 +35,11 @@ void main(){
   float r=length(p),a=atan(p.y,p.x);
   float front=uT*min(uRes.x,520.)*.9;
   float d=abs(r-front-sin(a*9.+uT*6.)*7.);
-  float ring=smoothstep(26.,0.,d);
+  float ring=smoothstep(44.,0.,d);
   float hair=smoothstep(.38,.5,abs(fract(r*.22-uT*3.)-.5));
   float fade=pow(1.-uT,1.6);
-  float alpha=ring*(.35+.65*hair)*fade*.9;
+  float inner=smoothstep(30.,0.,abs(r-front*.62))*.55;
+  float alpha=(ring+inner)*(.55+.45*hair)*fade;
   gl_FragColor=vec4(uColor,alpha);
 }`,
         uniforms: { uRes: { value: [1, 1] }, uOrigin: { value: [0, 0] }, uT: { value: 0 }, uColor: { value: [0.5, 0.5, 0.5] } },

@@ -10,7 +10,7 @@ export function BasketBar() {
   const path = usePathname().replace(/\/$/, "");
   if (!ready || count === 0 || path !== "/shop") return null;
   return (
-    <div className="shop-bar" role="region" aria-label="Basket summary">
+    <div className="aiwa-site shop-bar" role="region" aria-label="Basket summary">
       <p><strong key={count} className="shop-pop">{count}</strong> {count === 1 ? "item" : "items"} <span>{formatOmr(totalBaisa + vatOf(totalBaisa))} incl. VAT</span></p>
       <a className="shop-bar__go" href="#shop-basket">VIEW BASKET</a>
     </div>
