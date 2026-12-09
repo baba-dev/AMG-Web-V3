@@ -38,27 +38,32 @@ export function ShopCatalog() {
   const [mode, setMode] = useState<Mode>("all");
   const [query, setQuery] = useState("");
   const [dept, setDept] = useState("");
-  const [cat, setCat] = useState("");
+  const [cats, setCats] = useState<string[]>([]);
   const [limit, setLimit] = useState(PAGE);
   const root = useRef<HTMLDivElement>(null);
 
   // Deep links such as /shop?category=photography (also used by product breadcrumbs).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const c = params.get("category") ?? "", d = params.get("department") ?? "";
+    // category accepts a comma list (the Creative service page links to four categories at once).
+    const wanted = (params.get("category") ?? "").split(",").filter(c => categoryIndex.has(c));
+    const d = params.get("department") ?? "";
     // Deferred so the first client render matches the static HTML.
     queueMicrotask(() => {
-      if (c && categoryIndex.has(c)) { setCat(c); setDept(categoryIndex.get(c)!.department); }
+      const home = wanted.length ? categoryIndex.get(wanted[0])!.department : "";
+      if (wanted.length && wanted.every(c => categoryIndex.get(c)!.department === home)) { setCats(wanted); setDept(home); }
       else if (d && departments.some(x => x.slug === d)) setDept(d);
     });
   }, []);
-  const choose = (nextDept: string, nextCat: string) => {
-    setDept(nextDept); setCat(nextCat); setLimit(PAGE);
+  const choose = (nextDept: string, nextCats: string[]) => {
+    setDept(nextDept); setCats(nextCats); setLimit(PAGE);
     const url = new URL(window.location.href);
     url.searchParams.delete("department"); url.searchParams.delete("category");
-    if (nextCat) url.searchParams.set("category", nextCat); else if (nextDept) url.searchParams.set("department", nextDept);
+    if (nextCats.length) url.searchParams.set("category", nextCats.join(",")); else if (nextDept) url.searchParams.set("department", nextDept);
     window.history.replaceState(null, "", url);
   };
+  // Category chips toggle: none selected means the whole department.
+  const toggleCat = (deptSlug: string, c: string) => choose(deptSlug, cats.includes(c) ? cats.filter(x => x !== c) : [...cats, c]);
 
   // Counts follow the search and the buying mode, so a chip never promises items that the other filters hide.
   const base = useMemo(() => {
@@ -70,7 +75,7 @@ export function ShopCatalog() {
     for (const i of base) { byDept.set(i.departmentSlug, (byDept.get(i.departmentSlug) ?? 0) + 1); byCat.set(i.categorySlug, (byCat.get(i.categorySlug) ?? 0) + 1); }
     return { byDept, byCat };
   }, [base]);
-  const filtered = useMemo(() => base.filter(i => (!cat || i.categorySlug === cat) && (!dept || i.departmentSlug === dept)), [base, dept, cat]);
+  const filtered = useMemo(() => base.filter(i => (!cats.length || cats.includes(i.categorySlug)) && (!dept || i.departmentSlug === dept)), [base, dept, cats]);
   const visible = filtered.slice(0, limit);
   const groups = useMemo(() => {
     const out: { slug: string; title: string; items: ShopItem[] }[] = [];
@@ -81,7 +86,7 @@ export function ShopCatalog() {
     return out;
   }, [visible]);
   const activeDept = departments.find(d => d.slug === dept);
-  const activeCat = cat ? categoryIndex.get(cat) : undefined;
+  const activeCats = cats.map(c => categoryIndex.get(c)!.title);
 
   // Reveal cards as they scroll in. Cards are visible by default; this only adds a one-off entrance when motion is allowed.
   useEffect(() => {
@@ -126,23 +131,23 @@ export function ShopCatalog() {
         <div className="shop-filter__row">
           <span className="shop-filter__label" id="shop-dept-label">DEPARTMENT</span>
           <ul className="shop-chips" aria-labelledby="shop-dept-label">
-            {chip("All", base.length, !dept, () => choose("", ""), "all")}
-            {departments.map(d => chip(d.title, counts.byDept.get(d.slug) ?? 0, dept === d.slug && !cat, () => choose(d.slug, ""), d.slug))}
+            {chip("All", base.length, !dept, () => choose("", []), "all")}
+            {departments.map(d => chip(d.title, counts.byDept.get(d.slug) ?? 0, dept === d.slug && !cats.length, () => choose(d.slug, []), d.slug))}
           </ul>
         </div>
         {activeDept && (
           <div className="shop-filter__row shop-filter__row--sub">
             <span className="shop-filter__label" id="shop-cat-label">CATEGORY</span>
             <ul className="shop-chips" aria-labelledby="shop-cat-label">
-              {chip(`All ${activeDept.title}`, counts.byDept.get(activeDept.slug) ?? 0, !cat, () => choose(activeDept.slug, ""), "all-" + activeDept.slug)}
-              {activeDept.categories.map(c => chip(c.title, counts.byCat.get(c.slug) ?? 0, cat === c.slug, () => choose(activeDept.slug, c.slug), c.slug))}
+              {chip(`All ${activeDept.title}`, counts.byDept.get(activeDept.slug) ?? 0, !cats.length, () => choose(activeDept.slug, []), "all-" + activeDept.slug)}
+              {activeDept.categories.map(c => chip(c.title, counts.byCat.get(c.slug) ?? 0, cats.includes(c.slug), () => toggleCat(activeDept.slug, c.slug), c.slug))}
             </ul>
           </div>
         )}
-        {(dept || cat) && (
+        {(dept || cats.length > 0) && (
           <p className="shop-filter__active">
-            <span>Showing {activeCat ? <strong>{activeCat.title}</strong> : <strong>{activeDept?.title}</strong>}</span>
-            <button type="button" className="shop-filter__clear" onClick={() => choose("", "")}><X size={14} aria-hidden="true" />CLEAR CATEGORY</button>
+            <span>Showing <strong>{activeCats.length ? activeCats.join(", ") : activeDept?.title}</strong></span>
+            <button type="button" className="shop-filter__clear" onClick={() => choose("", [])}><X size={14} aria-hidden="true" />CLEAR CATEGORY</button>
           </p>
         )}
       </section>
@@ -150,7 +155,7 @@ export function ShopCatalog() {
       {filtered.length === 0 && (
         <div className="shop-none">
           <p>Nothing matches that search. Try fewer words, or ask us on WhatsApp for something custom.</p>
-          <button type="button" className="shop-back" onClick={() => { setQuery(""); setMode("all"); choose("", ""); }}>CLEAR FILTERS</button>
+          <button type="button" className="shop-back" onClick={() => { setQuery(""); setMode("all"); choose("", []); }}>CLEAR FILTERS</button>
         </div>
       )}
       {groups.map((group, gi) => (
