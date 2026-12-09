@@ -1,6 +1,6 @@
 # Campaigns portfolio: "The Campaign Reel" (`/portfolio/campaigns`)
 
-Status: **draft for owner approval**. Date: 9 Dec 2026. Route: `/portfolio/campaigns`.
+Status: **approved by the owner, 9 Dec 2026** (with the media and copy rulings below). Date: 9 Dec 2026. Route: `/portfolio/campaigns`.
 
 ## Intent and why
 
@@ -23,7 +23,7 @@ The owner chose the full cinematic approach: a pinned horizontal "campaign reel"
 - No new dependencies (`gsap`, `lenis` and `ogl` are already pinned). No new CTA style and no second global CTA. No sound.
 - No change to the mega-menu, header, footer, or the Marketing, Branding and Events pages beyond one link back to this page.
 - No duplication of the Marketing page's "campaign anatomy" widget.
-- No invented clients, results, awards, metrics or named people.
+- No invented clients, results, awards, metrics or named people. No archive or client media (placeholders only).
 
 ## Anti-goals
 
@@ -38,7 +38,7 @@ The owner chose the full cinematic approach: a pinned horizontal "campaign reel"
 - The shared header, footer and navigation are reused. The pinned reel pins below the shared header (as `PinnedStage` does with `[data-inner-header]`).
 - WebGL lifecycle follows the shared stage: try/catch renderer, DPR at most 1.5, IntersectionObserver and visibility pause, disposal, context-lost and chunk-failure fallback. The reel only pins at `WIDGET_WIDE_QUERY` (min 900px wide, min 700px tall) with motion allowed, as the existing widgets do.
 - Lenis, if used, is scoped to this route with the same watchdog as the Development fly-through.
-- Copy states only documented capability from `specialisms.ts` and `case-studies.ts`.
+- Copy states only documented capability from `specialisms.ts` and `case-studies.ts`, written the way a person talks: short, concrete sentences, no marketing filler, no meta-statements about the page or the studio's principles. The data check bans common filler phrases (builder to maintain the list).
 
 ## Approaches considered
 
@@ -60,7 +60,7 @@ New `src/app/portfolio/campaigns/page.tsx` (server component, metadata through t
 
 1. **Hero (about one screen).** Kicker `PORTFOLIO / CAMPAIGNS`, headline in the shared poster roles, one line of copy and the booking CTA, over the ogl scene. Points drift; the pointer disturbs them.
 2. **The reel (pinned).** The scene's beam splits into four lanes as the reel starts. Panels travel sideways with scroll. Each panel has a chapter label, a headline, two short sentences, an original animated motif, one link to its page and, for Marketing only, the booking CTA. A progress indicator with four jump buttons lets keyboard and pointer users move between panels.
-3. **Proof strip (optional, builder's call).** MYMO and Casabella archive artwork, labelled as archive, where their marketing or brand scope is documented.
+3. **Placeholders.** Every panel uses an original labelled placeholder image (as on the Creatives page) until real campaign media is cleared. There is no proof strip of archive work for now.
 4. **Finale.** The booking CTA again, with `/work` and `/work/case-studies` as secondary links.
 
 ### Fallbacks
@@ -80,6 +80,7 @@ Scene geometry and shaders, the Digital advertising lane colour, panel art, exac
 1. Digital advertising links to `/services/marketing`; it gets a card but no page of its own.
 2. Marketing is first, about twice as wide, and the only panel with its own CTA; the booking CTA also appears in the hero and the finale.
 3. The reel pins only on wide, tall screens with motion allowed; everywhere else it is a swipe row with identical content.
-4. Media is original art plus, optionally, the two documented archive pieces, labelled as archive; no placeholders unless you ask for them as on the Creatives page.
+4. **Media (owner ruling):** every panel uses an original labelled placeholder image, as on the Creatives page. No archive or client media.
+   **Copy (owner ruling):** plain, human and friendly. No AI-sounding filler, slogans-about-slogans or declarations (for example "we don't make claims", "not client deliverables" style disclaimers beyond the one short placeholder note, or lines about what the page will or will not do). Say what the program is and what the visitor gets, in short everyday sentences.
 5. The work should branch from the Creatives branch (or wait for that PR to merge), because both touch the same route wiring.
 6. All copy is a proposal needing owner approval.
