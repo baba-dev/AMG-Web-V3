@@ -221,3 +221,14 @@ Owner decision: everything below the `/contact` hero is replaced by one scroll-d
 - Online sending only appears when `/api/enquiry-config` reports it enabled. Otherwise the primary action is an honest email draft (carrying the typed content and any Work/Technology reference), with WhatsApp and copy-message alternatives; nothing claims a message was sent. Working days and slots are computed in the browser (static export), in Muscat time.
 - Official direct lines (call, info/sales email, WhatsApp, directions) stay in the console; `/contact/book` remains the full booking experience and is linked from the meeting channel.
 - QA: `scripts/contact-page-qa.cjs` covers the responsive/theme matrix, hero choreography, field lifecycle, channel/keyboard behaviour, validation, email draft, no-JS and project-context flows. Online delivery needs a configured preview with Turnstile and mail secrets and has not been exercised from this repository.
+
+## Creatives portfolio (`/portfolio/creatives`)
+
+Design: `docs/superpowers/specs/2026-12-09-portfolio-creatives-design.md`; plan: `docs/superpowers/plans/2026-12-09-portfolio-creatives.md`. A scroll-driven editorial story, "A Day at the Studio", in the studio "we" voice: hero, six craft chapters (Brief/Design, Shoot/Photography, Roll/Film, Cut/Motion, Release/Social, Live/Events) and a finale with the single contact CTA.
+
+- **Content and rules:** `src/lib/creatives-portfolio.ts` is the single source; `scripts/creatives-portfolio-data-check.mjs` enforces the voice, bans claims and digits, and checks every placeholder image exists and is valid SVG. Chapter headlines are fixed; body copy is a proposal needing owner approval.
+- **Media (owner instruction, 9 Dec 2026):** every chapter uses an original labelled placeholder SVG in `public/media/creatives-portfolio/` plus a "Your footage here" slot. No archive or client media is used. `ridhwan-showcase.webp` (third-party brands) and `production-team.webp` (a blurred stock-style photo that does not depict Aiwa work) are deliberately excluded.
+- **Motion:** original SVG scenes per chapter (looping parts have a visible pause control), a rail drawn by scroll progress and one-time reveals via GSAP ScrollTrigger on native scroll. No Lenis, no pinning, no WebGL, no new dependency. Reduced motion and no-JS show the full resting state.
+- **Wiring:** `/portfolio` directory list, public route registry (indexed), search catalogue, one link from the Creatives service page. The mega-menu is unchanged.
+- **Tests:** `scripts/creatives-portfolio-qa.cjs` (sections 1 to 5, registered in `scripts/ci-browser.cjs`) and an entry in `scripts/all-pages-theme-qa.cjs`.
+- **Open items:** owner approval of the copy; real footage and stills to replace the placeholders; no real-device scroll or GPU check was run.

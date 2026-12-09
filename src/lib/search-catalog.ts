@@ -6,7 +6,7 @@ import { productPath, shopCategories } from "./shop/catalog";
 
 const labels: Record<string,string> = {
   "/":"Home", "/services":"All services", "/work":"Selected work", "/work/case-studies":"Case studies",
-  "/portfolio":"Portfolio", "/portfolio/development":"Development portfolio", "/products":"Products",
+  "/portfolio":"Portfolio", "/portfolio/development":"Development portfolio", "/portfolio/creatives":"Creatives portfolio", "/products":"Products",
   "/products/saas":"Software and SaaS", "/about":"About Aiwa", "/about/clients":"Our clients",
   "/about/testimonials":"Customer testimonials", "/contact":"Contact us", "/contact/book":"Book a meeting",
   "/contact/office":"Visit our office", "/resources":"Resources", "/resources/downloads":"Brochures and guides",

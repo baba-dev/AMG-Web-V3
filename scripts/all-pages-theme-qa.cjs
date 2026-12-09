@@ -11,6 +11,7 @@ const pages = [
   {id:"site-directory",path:"/resources/sitemap",surfaces:[".search-directory",".aiwa-footer"],shots:[".ia-directory__hero",".search-directory__groups"]},
   {id:"booking",path:"/contact/book",surfaces:[".bk-intro",".bk-panel",".aiwa-footer"],shots:[".bk-intro",".bk-panel"]},
   ...["portfolio","products","resources","legal"].map(id=>({id,path:"/"+id,surfaces:[".ia-directory",".aiwa-footer"],shots:[".ia-directory__hero",".ia-directory__nav"]})),
+  {id:"creatives-portfolio",path:"/portfolio/creatives",surfaces:[".cp-hero",".cp-finale",".aiwa-footer"],shots:[".cp-hero",".cp-finale"]},
   {id:"office",path:"/contact/office",surfaces:[".contact-office",".aiwa-footer"],shots:[".contact-office"]},
   {id:"about",path:"/about.html",surfaces:[".about-page",".ab-manifesto",".ab-close",".aiwa-footer"],shots:[".ab-hero",".ab-achievements",".ab-values-grid",".ab-close"]},
   {

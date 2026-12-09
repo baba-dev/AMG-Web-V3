@@ -6,7 +6,7 @@ import { getEditorialStory } from "./work/case-studies";
 
 /** Public static HTML contract, used by export validation and future sitemap. */
 const staticRoutes = [
-  r.home, r.services, r.work, r.caseStudies, r.portfolio, portfolioPath("development"),
+  r.home, r.services, r.work, r.caseStudies, r.portfolio, portfolioPath("development"), portfolioPath("creatives"),
   r.products, r.saas, r.about, r.clients, r.testimonials, r.contact, r.book, r.office,
   r.resources, r.downloads, r.sitemap, r.legal, r.privacy, r.terms,
 ] as const;

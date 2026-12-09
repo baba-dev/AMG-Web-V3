@@ -62,3 +62,7 @@ All six masters were generated with the built-in image workflow, then inspected 
 4. Provide original Casabella, RazMazaan and MYMO identity applications if the portfolio should move beyond archive evidence and conceptual editorial support.
 
 Until those decisions are recorded, the public site intentionally prefers honest conceptual editorial art over plausible-looking fabricated deliverables.
+
+## Creatives portfolio placeholders (9 Dec 2026)
+
+`public/media/creatives-portfolio/placeholder-*.svg` are original placeholder illustrations for `/portfolio/creatives`, not client work and not part of the Work registry. The archive images `ridhwan-showcase.webp` (carries third-party brands) and `production-team.webp` (blurred stock-style photograph that does not show Aiwa work) are deliberately not used there. Replace the placeholders only with media cleared for publication and record its provenance here.
