@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import "./ops.css";
 type Health={smtpConfigured:boolean;templates:string[];recipients:string[];publicEnquiry:boolean;publicBooking:boolean;testRouting:boolean};
 type Preview={subject:string;html:string;text:string};
 type Entry={id:string;created_at:number;status:string};
@@ -11,11 +12,13 @@ export default function EmailOps(){
  }
  async function perform(fn:()=>Promise<void>){setBusy(true);setNotice("");try{await fn()}catch(e){setNotice(e instanceof Error?e.message:"Request failed")}finally{setBusy(false)}}
  async function refresh(){const d=await call({action:"history"});setHistory(d.history)}
+ const [queue,setQueue]=useState<Record<string,number>|null>(null);
  const selection={template,recipient,run};
- return <main style={{maxWidth:1100,margin:"auto",padding:"48px 24px",minHeight:"80vh"}}>
+ function download(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),run,history,queue,warning:"SMTP acceptance is not inbox delivery"},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="aiwa-email-acceptance.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ return <main className="email-ops">
  <p>AIWA / OPERATIONS</p><h1 style={{fontSize:"2rem"}}>Email diagnostics</h1><p>Restricted test delivery. No real orders or appointments are created.</p>
  <form onSubmit={e=>{e.preventDefault();void perform(async()=>{const d:Health=await call({action:"health"});setHealth(d);setTemplate(d.templates[0]);setRecipient(d.recipients[0]);setRun(crypto.randomUUID());await refresh()})}}>
- <label htmlFor="ops-secret">Acceptance credential</label><input id="ops-secret" type="password" autoComplete="off" value={secret} onChange={e=>{setSecret(e.target.value);setHealth(null);setPreview(null);setHistory([])}} style={{display:"block",border:"1px solid currentColor",padding:10,width:"100%",maxWidth:480}}/>
+ <label htmlFor="ops-secret">Acceptance credential</label><input id="ops-secret" type="password" autoComplete="off" value={secret} onChange={e=>{setSecret(e.target.value);setHealth(null);setPreview(null);setHistory([]);setQueue(null)}} style={{display:"block",border:"1px solid currentColor",padding:10,width:"100%",maxWidth:480}}/>
  <button disabled={busy||secret.length<32} type="submit">Connect</button></form>
  {notice&&<p role="status">{notice}</p>}
  {health&&<section style={{display:"grid",gap:20,marginTop:24}}>
@@ -30,7 +33,8 @@ export default function EmailOps(){
  <button disabled={busy} onClick={()=>void perform(refresh)}>Refresh history</button>
  <button disabled={busy} onClick={()=>setRun(crypto.randomUUID())}>New run</button></div>
  {preview&&<section><h2>{preview.subject}</h2><button onClick={()=>setDark(!dark)}>Toggle dark surroundings</button> · <button onClick={()=>setMobile(!mobile)}>Toggle mobile width</button><div style={{background:dark?"#151515":"#eee",padding:16}}><iframe title="Email HTML preview" sandbox="" referrerPolicy="no-referrer" srcDoc={preview.html} style={{width:"100%",maxWidth:mobile?375:800,height:650,border:0,background:dark?"#151515":"white",colorScheme:dark?"dark":"light"}}/></div><details><summary>Plain text</summary><pre style={{whiteSpace:"pre-wrap"}}>{preview.text}</pre></details></section>}
- <h2>Recent test deliveries</h2><div style={{overflowX:"auto"}}><table><thead><tr><th>Test ID</th><th>Time</th><th>Status</th></tr></thead><tbody>{history.map(h=><tr key={h.id}><td>{h.id}</td><td>{new Date(h.created_at).toLocaleString()}</td><td>{h.status}</td></tr>)}</tbody></table></div>
- <button disabled={busy} onClick={()=>{setSecret("");setHealth(null);setPreview(null);setHistory([]);setNotice("")}}>Disconnect</button></section>}
+ <h2>Queue monitoring</h2><button disabled={busy} onClick={()=>void perform(async()=>setQueue((await call({action:"queue"})).queue))}>Check queue</button>{queue&&<div className="ops-metrics">{Object.entries(queue).map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>}
+ <h2>Recent test deliveries</h2><button disabled={busy} onClick={download}>Download JSON report</button><div style={{overflowX:"auto"}}><table><thead><tr><th>Test ID</th><th>Time</th><th>Status</th></tr></thead><tbody>{history.map(h=><tr key={h.id}><td>{h.id}</td><td>{new Date(h.created_at).toLocaleString()}</td><td>{h.status}</td></tr>)}</tbody></table></div>
+ <button disabled={busy} onClick={()=>{setSecret("");setHealth(null);setPreview(null);setHistory([]);setQueue(null);setNotice("")}}>Disconnect</button></section>}
  </main>
 }
