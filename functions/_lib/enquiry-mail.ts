@@ -3,6 +3,7 @@ import type { Env } from "./types";
 import { mailbox } from "./smtp";
 import { sendMail, mailReady, teamAddress, type SendMail } from "./mail";
 import { buildCustomerEnquiry, type EnquiryPayload } from "./email/enquiries";
+import { buildInternalEnquiry } from "./email/internal";
 
 const kinds = ["project","general","collaboration","careers","product","booking"] as const;
 type Kind = typeof kinds[number];
@@ -39,8 +40,8 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
     const e=JSON.parse(row.payload) as Enquiry, team=teamAddress(env,recipient(env,e.kind,e.agent));
     if (!team) throw new Error("recipient_configuration");
     if (!row.team_sent) {
-      const text = ["New "+e.kind+" enquiry", "Reference: "+id, "Name: "+e.name, "Email: "+e.email, "", e.message].join("\n");
-      await mail(env,{...team,replyTo:e.email,subject:"New Aiwa "+e.kind+" enquiry",text,html:shell("New enquiry", "<p>"+escapeHtml(text).replace(/\n/g,"<br>")+"</p>"),id:id+"-team"});
+      const internal=buildInternalEnquiry(e,id,new Date(row.created_at).toISOString(),team.to);
+      await mail(env,{...internal,...team});
       await db.prepare("UPDATE enquiry_mail SET team_sent=1 WHERE id=? AND lease_until=?").bind(id,lease).run();
     }
     if (!row.customer_sent) {
