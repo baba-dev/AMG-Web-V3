@@ -1,7 +1,7 @@
-// Run only after deployment, with EMAIL_RETRY_SECRET supplied securely in the environment.
+// Run only after deployment, with EMAIL_ACCEPTANCE_SECRET supplied securely in the environment.
 import { randomUUID } from "node:crypto";
-const secret=process.env.EMAIL_RETRY_SECRET;
-if(!secret||secret.length<32)throw Error("EMAIL_RETRY_SECRET required");
+const secret=process.env.EMAIL_ACCEPTANCE_SECRET;
+if(!secret||secret.length<32)throw Error("EMAIL_ACCEPTANCE_SECRET required");
 const run=process.env.EMAIL_ACCEPTANCE_RUN||randomUUID();
 const templates=["customer-enquiry","internal-enquiry","booking-acknowledgement","internal-booking","careers-acknowledgement","collaboration-acknowledgement","product-enquiry-acknowledgement","intake-notification","work-order","payment-receipt","payment-alert"];
 const recipients=["sameer@aiwamediagroup.com","imaad@aiwamediagroup.com"];
