@@ -176,6 +176,7 @@ export default async function SpecialismDetail({params}:Props){
       <h2 id="service-related-heading" {...reveal()}>SEE IT<br/><em>IN PRACTICE.</em></h2>
       <p>{service.evidenceNote}</p>
       {service.slug==="creatives"&&<Link href="/portfolio/creatives">SEE THE CREATIVES STORY <ArrowUpRight size={20} aria-hidden="true"/></Link>}
+      {service.slug==="marketing"&&<Link href="/portfolio/campaigns">SEE THE CAMPAIGN REEL <ArrowUpRight size={20} aria-hidden="true"/></Link>}
      </header>
      {related.length>0?
        <div className="spec-detail__work-list">

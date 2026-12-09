@@ -1,0 +1,84 @@
+/* Campaigns portfolio. Canonical tokens only (aiwa-polish.css, typography.css); lane colours are artwork and thin accents only. */
+.aiwa-site.cr-page{--cr-paper:var(--aiwa-paper);--cr-raised:var(--aiwa-paper-raised);--cr-ink:var(--aiwa-paper-ink);--cr-muted:var(--aiwa-paper-muted);--cr-rule:var(--aiwa-paper-rule);--cr-accent:#f59abb;background:var(--cr-paper);color:var(--cr-ink);min-width:0;font-family:var(--type-body);font-synthesis:none}
+.light .aiwa-site.cr-page{--cr-accent:color-mix(in srgb,#f59abb 50%,#5a1731)}
+.cr-page main{min-width:0;overflow-x:clip}
+.cr-gutter{padding-inline:var(--aiwa-gutter,clamp(17px,3vw,48px))}
+.cr-meta{font:500 var(--type-meta-size)/1.5 var(--type-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;margin:0}
+.cr-page .cr-link{display:inline-flex;align-items:center;gap:12px;min-height:46px;width:fit-content;max-width:100%;color:var(--cr-ink);font:500 var(--type-ui-size)/1.3 var(--type-body);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--cr-rule)}
+.cr-page .cr-link:hover{text-decoration-color:var(--lane,var(--cr-accent))}
+.cr-page .cr-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;width:fit-content;max-width:100%;padding:0 22px;border:1px solid var(--cr-ink);color:var(--cr-ink);font:500 var(--type-ui-size)/1.2 var(--type-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;text-decoration:none}
+.cr-page .cr-cta:hover{background:var(--cr-ink);color:var(--cr-paper)}
+.cr-page :focus-visible{outline:2px solid var(--cr-ink);outline-offset:3px}
+
+/* Hero */
+.cr-cinema{position:relative;background:var(--cr-paper);color:var(--cr-ink)}
+.cr-stage{position:sticky;top:0;height:100svh;margin-bottom:-100svh;z-index:0;overflow:hidden;pointer-events:none;color:var(--cr-muted)}
+.cr-root[data-scene="live"] .cr-poster-art{opacity:0}
+.cr-hero,.cr-reel{position:relative;z-index:1}
+.cr-hero{display:grid;gap:clamp(24px,4vw,56px);padding-top:clamp(24px,4vw,64px);padding-bottom:var(--aiwa-section-standard);min-height:min(88svh,900px);align-content:space-between;color:var(--cr-ink)}
+.cr-poster-art{position:absolute;inset:0;width:100%;height:100%}
+.cr-canvas-host{position:absolute;inset:0}
+.cr-canvas-host canvas{display:block;width:100%;height:100%}
+.cr-hero__top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--cr-rule);padding-bottom:13px}
+.cr-display{font:400 var(--type-portfolio-hero)/.99 var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;min-width:0;overflow-wrap:anywhere}
+.cr-display>span,.cr-display>em{display:block;width:fit-content;max-width:100%}
+.cr-display em{font:italic 900 1em/.94 var(--type-emphasis);letter-spacing:-.045em;color:var(--cr-accent)}
+.cr-hero__aside{display:grid;gap:18px;max-width:56ch}
+.cr-hero__aside p{margin:0;font-size:var(--type-body-large);line-height:var(--leading-body);color:var(--cr-muted)}
+
+/* Reel: a swipe row by default; the pinned mode only changes how the track moves. */
+.cr-reel{background:color-mix(in srgb,var(--cr-paper) 72%,transparent);color:var(--cr-ink);border-top:1px solid var(--cr-rule)}
+.cr-viewport{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;padding-block:var(--aiwa-section-compact)}
+.cr-track{display:flex;gap:clamp(16px,3vw,40px);list-style:none;margin:0;padding:0 var(--aiwa-gutter,clamp(17px,3vw,48px));width:max-content;min-width:100%}
+.cr-panel{--lane:var(--cr-accent);flex:0 0 min(86vw,420px);scroll-snap-align:start;display:grid;gap:14px;align-content:start;min-width:0;padding-top:14px;border-top:3px solid var(--lane)}
+.cr-panel[data-lead="true"]{flex-basis:min(92vw,840px)}
+.cr-panel__label{display:flex;gap:10px;color:var(--cr-muted)}
+.cr-panel__media{margin:0;position:relative}
+.cr-panel__media img{display:block;width:100%;height:auto;max-height:42svh;object-fit:cover;border:1px solid var(--cr-rule);background:var(--cr-raised)}
+.cr-panel__title{font:400 var(--type-project-title)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
+.cr-panel__body{display:grid;gap:10px;max-width:54ch}
+.cr-panel__body p{margin:0;font-size:var(--type-body-size);line-height:var(--leading-body);color:var(--cr-muted)}
+.cr-panel__links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+@media (max-width:639px){
+ .cr-viewport{overflow:visible}
+ .cr-track{flex-direction:column;width:auto}
+ .cr-panel,.cr-panel[data-lead="true"]{flex-basis:auto}
+}
+
+/* Finale */
+.cr-finale{display:grid;gap:clamp(18px,3vw,32px);padding-block:var(--aiwa-section-cinematic);border-top:1px solid var(--cr-rule);background:var(--cr-paper);color:var(--cr-ink)}
+.cr-finale__line{font:400 var(--type-portfolio-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
+.cr-finale__body{margin:0;max-width:54ch;font-size:var(--type-body-large);line-height:var(--leading-body);color:var(--cr-muted)}
+.cr-finale__links{display:flex;flex-wrap:wrap;gap:6px 28px}
+.cr-finale__note{color:var(--cr-muted)}
+
+/* Jump buttons */
+.cr-reelnav{display:flex;flex-wrap:wrap;gap:8px;padding:clamp(14px,2vw,24px) var(--aiwa-gutter,clamp(17px,3vw,48px)) 0}
+.cr-reelnav__btn{--lane:var(--cr-accent);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--cr-rule);background:transparent;color:var(--cr-ink);font:500 var(--type-ui-size)/1.2 var(--type-body);cursor:pointer}
+.cr-reelnav__btn .cr-meta{color:var(--cr-muted)}
+.cr-reelnav__btn[aria-current="true"]{border-color:var(--lane);box-shadow:inset 0 -3px 0 var(--lane)}
+
+/* Pinned mode: the track travels sideways while the page scrolls. */
+.cr-track{position:relative}
+.cr-root[data-reel-mode="pinned"] .cr-viewport{overflow:clip;overflow-anchor:none;height:calc(100svh - var(--cr-header,84px) - 72px);padding-block:clamp(12px,2vh,28px);display:flex;align-items:center}
+.cr-root[data-reel-mode="pinned"] .cr-track{will-change:transform}
+.cr-root[data-reel-mode="pinned"] .cr-panel{flex:0 0 min(30vw,420px);opacity:.72;transition:opacity .3s}
+.cr-root[data-reel-mode="pinned"] .cr-panel[data-lead="true"]{flex-basis:min(56vw,840px)}
+.cr-root[data-reel-mode="pinned"] .cr-panel[data-active]{opacity:1}
+.cr-root[data-reel-mode="pinned"] .cr-panel__media img{max-height:30svh;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.cr-root[data-reel-mode="pinned"] .cr-panel{transition:none}}
+
+/* Panel motifs: 4s loops, paused unless the panel is on screen, still under reduced motion. */
+.cr-art{position:absolute;right:14px;bottom:14px;width:64px;height:64px;color:#fff;opacity:.9}
+.cr-loop{transform-box:fill-box;transform-origin:center;animation:var(--cr-anim) 4s ease-in-out infinite;animation-play-state:paused}
+.cr-panel[data-inview="true"] .cr-loop{animation-play-state:running}
+.cr-ring{--cr-anim:cr-ring;opacity:.9}
+.cr-ring--2{animation-delay:-2s}
+.cr-bar{--cr-anim:cr-bar;transform-origin:bottom}
+.cr-frame{--cr-anim:cr-spin}
+.cr-dot{--cr-anim:cr-pulse}.cr-dot--2{animation-delay:-1.3s}.cr-dot--3{animation-delay:-2.6s}
+@keyframes cr-ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes cr-bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes cr-spin{0%{transform:rotate(0)}100%{transform:rotate(90deg)}}
+@keyframes cr-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.cr-loop{animation:none}}

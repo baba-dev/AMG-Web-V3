@@ -13,6 +13,7 @@ assert.equal(serviceSlugs.length,6);
 assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,6);
 assert.ok(routes.has("/services/development"));
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/creatives")?.index,true,"creatives portfolio is published and indexed");
+assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/campaigns")?.index,true,"campaigns portfolio is published and indexed");
 assert.ok(reservedRoutes.includes("/products/website"));
 assert.ok(!routes.has("/products/de"));
 assert.equal(publishedRoutes.find(r=>r.path==="/work/best-genetco")?.index,false);

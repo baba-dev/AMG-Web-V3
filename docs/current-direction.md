@@ -232,3 +232,15 @@ Design: `docs/superpowers/specs/2026-12-09-portfolio-creatives-design.md`; plan:
 - **Wiring:** `/portfolio` directory list, public route registry (indexed), search catalogue, one link from the Creatives service page. The mega-menu is unchanged.
 - **Tests:** `scripts/creatives-portfolio-qa.cjs` (sections 1 to 5, registered in `scripts/ci-browser.cjs`) and an entry in `scripts/all-pages-theme-qa.cjs`.
 - **Open items:** owner approval of the copy; real footage and stills to replace the placeholders; no real-device scroll or GPU check was run.
+
+## Campaigns portfolio (`/portfolio/campaigns`)
+
+Design: `docs/superpowers/specs/2026-12-09-portfolio-campaigns-design.md`; plan: `docs/superpowers/plans/2026-12-09-portfolio-campaigns.md`. "The Campaign Reel": an ogl hero (audience points that gather into a beam and fan into four lanes) and a pinned horizontal reel of four programs (Marketing, Digital advertising, Brand & identity, Events). Goal: book a consultation; Marketing leads (first, about twice as wide, the only panel with its own CTA).
+
+- **Content and rules:** `src/lib/campaigns-portfolio.ts` is the single source; `scripts/campaigns-portfolio-data-check.mjs` enforces plain copy (banned filler phrases, no digits, claims or invented results), link targets against the public route registry, and valid placeholder SVGs. Copy is a proposal until the owner approves it.
+- **Links:** every panel links to its page. Digital advertising has no page of its own and links to `/services/marketing`. The booking CTA (`/contact/book`) appears in the hero, the Marketing panel and the finale only.
+- **Media (owner instruction, 9 Dec 2026):** original labelled placeholder SVGs in `public/media/campaigns-portfolio/`. No archive or client media; real campaign work replaces them when cleared.
+- **Motion:** the ogl field (`src/components/campaigns-portfolio/scene/`) loads only with motion allowed and WebGL available, pauses offscreen and in hidden tabs, and falls back to an SVG poster on any failure. The reel pins only at `WIDGET_WIDE_QUERY` with motion allowed (GSAP ScrollTrigger on native scroll); otherwise it is a scroll-snap swipe row (stacked below 640px) with identical content. No new dependency.
+- **Wiring:** `/portfolio` directory, public route registry (indexed), search catalogue, one link from the Marketing service page. The mega-menu is unchanged. Branding and Events render their own experiences, so they carry no link back yet.
+- **Tests:** `scripts/campaigns-portfolio-qa.cjs` (sections 1 to 5, registered in `scripts/ci-browser.cjs`) and an entry in `scripts/all-pages-theme-qa.cjs`.
+- **Open items:** owner approval of the copy; real campaign media; no real-device scroll or GPU check was run (headless Chromium with SwiftShader only).
