@@ -57,7 +57,9 @@
 @keyframes cp-draw{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
 @keyframes cp-drift{50%{transform:translateY(-10px)}}
 @keyframes cp-sweep{50%{transform:rotate(14deg);transform-origin:50% 0}}
-[data-motion="paused"] .cp-loop{animation-play-state:paused}
+.cp-chapter .cp-loop{animation-play-state:paused}
+.cp-chapter[data-inview="true"] .cp-loop{animation-play-state:running}
+[data-motion="paused"] .cp-chapter[data-inview] .cp-loop{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.cp-loop{animation:none}.cp-loop--draw{stroke-dasharray:none}}
 .cp-page .cp-motion{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;width:fit-content;padding:0 16px;border:1px solid var(--cp-rule);background:transparent;color:var(--cp-ink);font:500 var(--type-ui-size)/1.2 var(--type-body);cursor:pointer}
 .cp-page .cp-motion:hover{border-color:var(--cp-ink)}

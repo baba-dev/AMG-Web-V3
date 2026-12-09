@@ -29,7 +29,7 @@ export function CreativesStory() {
         <Rail />
         {content.chapters.map((chapter, i) => <Chapter key={chapter.id} chapter={chapter} index={i} />)}
       </div>
-      <section className="spec-detail__contact spec-pad cp-finale cp-gutter" aria-labelledby="cp-finale-heading">
+      <section className="cp-finale cp-gutter" aria-labelledby="cp-finale-heading">
         <h2 id="cp-finale-heading" className="cp-finale__line">{content.finale.line}</h2>
         <div className="cp-finale__links">
           {content.finale.links.map(link => <Link key={link.href} href={link.href} className="cp-link">{link.label} <ArrowUpRight size={20} aria-hidden="true" /></Link>)}

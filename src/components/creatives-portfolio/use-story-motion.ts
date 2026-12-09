@@ -12,6 +12,13 @@ export function useStoryMotion(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    // Looping art runs only while its chapter is on screen (no endless offscreen animation).
+    const chapters = el.querySelectorAll<HTMLElement>("[data-chapter]");
+    let watcher: IntersectionObserver | null = null;
+    if ("IntersectionObserver" in window) {
+      watcher = new IntersectionObserver(entries => entries.forEach(e => { (e.target as HTMLElement).dataset.inview = String(e.isIntersecting); }), { rootMargin: "80px 0px" });
+      chapters.forEach(chapter => watcher?.observe(chapter));
+    } else chapters.forEach(chapter => { chapter.dataset.inview = "true"; });
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     let count = 0;
     if (new URLSearchParams(location.search).has("cpdebug")) window.__cpDebug = { triggers: () => count };
@@ -45,6 +52,6 @@ export function useStoryMotion(root: RefObject<HTMLElement | null>) {
     const onChange = () => { if (query.matches) stop(); else void start(); };
     query.addEventListener("change", onChange);
     void start();
-    return () => { disposed = true; query.removeEventListener("change", onChange); stop(); };
+    return () => { watcher?.disconnect(); disposed = true; query.removeEventListener("change", onChange); stop(); };
   }, [root]);
 }

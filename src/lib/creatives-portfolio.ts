@@ -5,7 +5,7 @@ export type CreativesMedia = { src: string; alt: string; width: number; height: 
 
 export type CreativesChapter = {
   id: ChapterId; number: string; verb: string; discipline: string; headline: string;
-  body: readonly [string, string]; media: CreativesMedia | null; slot: string;
+  body: readonly [string, string]; media: CreativesMedia; slot: string;
 };
 
 const placeholder = (id: ChapterId, alt: string): CreativesMedia => ({
