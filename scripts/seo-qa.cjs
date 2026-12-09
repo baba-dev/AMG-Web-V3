@@ -26,7 +26,8 @@ const fs=require("node:fs");
    assert.equal(await page.locator("main h1").count(),1);
    const links=await page.locator(".search-directory__groups a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
    assert.deepEqual([...links].sort(),inventory.entries.filter(e=>e.path!=="/resources/sitemap").map(e=>e.path).sort());
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"directory overflow at "+width);
+   const overflow=await page.evaluate(()=>({distance:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll("body *")].filter(el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return rect.right>innerWidth+2&&rect.width>0&&style.display!=="none"&&style.visibility!=="hidden"&&style.position!=="fixed";}).slice(0,12).map(el=>({tag:el.tagName,class:typeof el.className==="string"?el.className:"",right:Math.round(el.getBoundingClientRect().right)}))}));
+    assert.ok(overflow.distance<=2,"directory overflow at "+width+": "+JSON.stringify(overflow));
    await page.screenshot({path:"test-artifacts/seo/directory-"+scheme+"-"+width+".png",fullPage:true});await ctx.close();
   }}
   // Bounded local lab sample; not field CWV, not a ranking claim.

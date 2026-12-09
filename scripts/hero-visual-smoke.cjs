@@ -511,7 +511,7 @@ async function testMegaLayer(browser,theme){
  await panel.locator("a").first().waitFor({state:"visible"});
  await page.waitForFunction(()=>document.activeElement===document.querySelector("#aiwa-mega-panel-about a"));
  await page.keyboard.press("End");
- assert(await panel.locator("a").last().evaluate(el=>el===document.activeElement),"End reaches last submenu link");
+ assert(await panel.locator('a:not([aria-disabled="true"])').last().evaluate(el=>el===document.activeElement),"End reaches last actionable submenu link");
  await page.keyboard.press("Home");
  assert(await panel.locator("a").first().evaluate(el=>el===document.activeElement),"Home reaches first submenu link");
  await page.keyboard.press("Escape");

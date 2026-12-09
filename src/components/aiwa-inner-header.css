@@ -97,3 +97,11 @@
 /* Keep scrolling text from showing faintly behind the sticky navigation. */
 .aiwa-inner-header{background:#0a0a0a;}
 .light .aiwa-inner-header{background:#f5f5f3;}
+
+/* Keep logo, commerce, theme and navigation controls within 320px without clipping. */
+@media (max-width: 350px) {
+  .aiwa-inner-header { padding-inline: 14px; gap: 8px; }
+  .aiwa-inner-header .aiwa-brand--header { width: 108px; }
+  .aiwa-inner-header__tools { gap: 4px; }
+  .aiwa-inner-header__menu { width: 44px; }
+}

@@ -70,7 +70,7 @@ async function assertGlobalStructure(page, pathname) {
   assert.equal(data.footerOwned,true,pathname+": footer must live inside global ending");
   assert.equal(data.wrapperAfterRoute,true,pathname+": ending must follow the route content");
   assert.ok(near(data.seam,0,5),pathname+": space before global ending "+data.seam);
-  assert.equal(data.footerLinks,18,pathname+": global footer navigation unavailable");
+  assert.equal(data.footerLinks,19,pathname+": global footer navigation unavailable");
   const typeMatches=await page.evaluate(()=>{
     const reference=document.querySelector(".aiwa-footer__bottom a");
     const properties=["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","fontStyle"];
@@ -83,7 +83,7 @@ async function assertGlobalStructure(page, pathname) {
   assert.equal(typeMatches,true,pathname+": footer links and contact details must match Privacy Notes typography");
 
   assert.deepEqual(data.footerHrefs,{
-    "About Us":"/about","Brochures & Guides":"/resources/downloads","Contact Us":"/contact","Book a Meeting":"/contact/book",
+    "About Us":"/about","Resources":"/resources","Brochures & Guides":"/resources/downloads","Contact Us":"/contact","Book a Meeting":"/contact/book",
     "Digital Marketing":"/services/marketing","Social Media":"/services/marketing","I.T Development":"/services/development",
     "Video Production":"/services/creative-production","Digital Branding":"/services/branding","Events Orchestration":"/services/events","IT Support":"/services/it-support",
     "Our Clients":"/about/clients","Case Studies":"/work/case-studies","Customer Testimonials":"/about/testimonials","Portfolio":"/portfolio","Shop":"/shop","Products & SaaS":"/products","Our Office":"/contact/office",

@@ -199,7 +199,8 @@ async function geometry(page){return page.evaluate(()=>{
       check(await page.locator(".aiwa-mega--inner .aiwa-mega__triggers").isVisible(),width+": desktop nav missing");
     }
     const footerLinks=page.locator(".aiwa-footer__links a");
-    assert.equal(await footerLinks.count(),18,width+": public footer links missing");
+    assert.equal(await footerLinks.count(),19,width+": public footer links missing");
+    assert.equal(await footerLinks.filter({hasText:"Resources"}).first().getAttribute("href"),"/resources",width+": resources must remain discoverable");
     assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>/^\/[a-z]/.test(link.getAttribute("href")||""))),width+": footer links must be published routes");
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:folder+"/"+width+"x"+height+"-hero.png"});

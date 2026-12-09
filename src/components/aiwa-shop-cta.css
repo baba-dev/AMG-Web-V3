@@ -30,8 +30,9 @@
 }
 @media (max-width: 720px) {
   .aiwa-shop-cta {
-    width: 42px;
-    min-width: 42px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0;
     gap: 0;
   }
