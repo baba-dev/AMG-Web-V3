@@ -91,7 +91,7 @@ export function WorkHeroFrame({ items }: { items: readonly WorkHeroItem[] }) {
           <span className="work-hero__frame-corner" aria-hidden="true"><ArrowUpRight size={22}/></span>
         </Link>
       </div>
-      <div className="work-hero__source">{item.source}</div>
+      <div className="work-hero__source work-hero__sr">{item.source}</div>
       <div className="work-hero__frame-meta">
         <div className="work-hero__project" aria-live={running ? "off" : "polite"} aria-atomic="true">
           <span className="work-hero__category">{item.discipline}</span>
