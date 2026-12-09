@@ -40,3 +40,15 @@ assert.deepEqual((await (await handleAcceptance(request({action:"queue"}),env,de
 assert.equal((await (await handleAcceptance(request({action:"health"}),{...env,SMTP_PASSWORD:undefined},deliver)).json()).smtpConfigured,false);
 assert.equal((await handleAcceptance(request({...sample,run:"no-smtp-123"}),{...env,SMTP_PASSWORD:undefined},deliver)).status,503);
 assert.equal(sent.length,22);
+
+const accessRequest=(token,body,origin=env.SITE_ORIGIN)=>new Request(env.SITE_ORIGIN+"/api/email-acceptance",{
+ method:"POST",headers:{"content-type":"application/json","cf-access-jwt-assertion":token,origin},body:JSON.stringify(body)
+});
+const accessEnv={...env,EMAIL_ACCEPTANCE_SECRET:undefined};
+const verify=async token=>token==="signed-operator";
+assert.equal((await handleAcceptance(accessRequest("not-authorized",{action:"health"}),accessEnv,deliver,verify)).status,403);
+assert.equal((await handleAcceptance(accessRequest("signed-operator",{action:"health"}),accessEnv,deliver,verify)).status,200,"signed Access works without browser password");
+assert.equal((await handleAcceptance(accessRequest("signed-operator",{action:"health"},"https://evil.example"),accessEnv,deliver,verify)).status,403,"cross-origin browser request denied");
+assert.equal((await handleAcceptance(accessRequest("signed-operator",{action:"preview",...sample}),accessEnv,deliver,verify)).status,200);
+assert.equal((await handleAcceptance(accessRequest("signed-operator",{action:"send",...sample,run:"access-run-123"}),accessEnv,deliver,verify)).status,200);
+assert.equal(sent.length,23,"Cloudflare identity route can send only fixed-recipient acceptance messages");
