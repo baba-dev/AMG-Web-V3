@@ -12,6 +12,7 @@ import { BookingPass } from "./booking-pass";
 import { ProgressRail, stepLabels } from "./progress-rail";
 import { useStepMotion } from "./use-step-motion";
 import { usePassMotion } from "./use-pass-motion";
+import { IntroFieldLoader } from "./intro-field-loader";
 
 export type BookingState = {
   agent: AgentId; dayIso?: string; time?: string;
@@ -133,6 +134,7 @@ export function BookingExperience() {
         <p className="bk-kicker">BOOK A MEETING</p>
         <h1 id="bk-title"><span>LET&apos;S</span><span>TALK.</span></h1>
         <p className="bk-lead">Pick a time with the right person. We will draft the request for you to send.</p>
+        <IntroFieldLoader />
       </header>
       <div className="bk-layout">
         <div className="bk-panel" onKeyDown={onKeyDown} onFocusCapture={() => setPassOpen(false)}>
