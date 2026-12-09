@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type RefObject } from "react";
+import { WIDGET_MOTION_QUERY, WIDGET_WIDE_QUERY } from "@/lib/widget-kit";
 import type { CampaignProgress } from "./scene/create-campaign-stage";
 
 export type SceneProps = { host: HTMLElement; progress: RefObject<CampaignProgress>; motion: boolean; onFail: () => void };
@@ -16,11 +17,12 @@ export function useScene(cinema: RefObject<HTMLElement | null>) {
   const [motion, setMotion] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const q = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setMotion(!q.matches);
+    // The field runs only where the reel can pin (wide, tall, motion allowed); everything else keeps the poster.
+    const queries = [matchMedia(WIDGET_WIDE_QUERY), matchMedia(WIDGET_MOTION_QUERY)];
+    const sync = () => setMotion(queries.every(q => q.matches));
     sync();
-    q.addEventListener("change", sync);
-    return () => q.removeEventListener("change", sync);
+    queries.forEach(q => q.addEventListener("change", sync));
+    return () => queries.forEach(q => q.removeEventListener("change", sync));
   }, []);
 
   useEffect(() => {

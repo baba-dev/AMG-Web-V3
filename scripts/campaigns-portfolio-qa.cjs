@@ -95,10 +95,18 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
      assert.deepEqual(errors,[],label+": no console errors");
      await context.close();
     }
+    // Narrow screens are below WIDGET_WIDE_QUERY: poster, no canvas (spec).
+    {
+     const {context,page,errors}=await open({},"?crdebug",{width:390,height:844});await page.waitForTimeout(700);
+     assert.equal(await page.locator("#campaigns-portfolio").getAttribute("data-scene"),"poster","phone: poster state");
+     assert.equal(await page.locator("[data-cr-canvas-host] canvas").count(),0,"phone: no canvas");
+     assert.deepEqual(errors,[],"phone: no console errors");
+     await context.close();
+    }
     // No WebGL at all: poster, no errors.
     const context=await browser.newContext({viewport:{width:1440,height:900}});
     await context.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...r){return /webgl/.test(t)?null:g.call(this,t,...r);};});
-    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+    const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
     await page.goto(origin+route,{waitUntil:"networkidle"});await page.waitForTimeout(500);
     assert.equal(await page.locator("[data-cr-canvas-host] canvas").count(),0,"no WebGL: no canvas left behind");
     assert.equal(await page.locator("#campaigns-portfolio").getAttribute("data-scene"),"poster","no WebGL: poster state");
@@ -152,6 +160,21 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
     await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(1200);
     assert.equal(await mode(page),"pinned");
     assert.equal(await page.evaluate(()=>window.__crReel.triggers()),1,"exactly one trigger after resizing back");
+    assert.deepEqual(errors,[],"no console errors");
+    await context.close();
+   }
+   {
+    const {context,page,errors}=await open();
+    await page.waitForFunction(()=>window.__crReel&&window.__crReel.mode()==="pinned",null,{timeout:8000});
+    const start=await page.evaluate(()=>{const sp=document.querySelector(".cr-reel").parentElement;return scrollY+sp.getBoundingClientRect().top-84;});
+    await page.evaluate(v=>window.scrollTo(0,v),Math.max(start-120,0));await page.waitForTimeout(800);
+    // Real Tab presses through every panel link and out the other side, then back to the start of the reel.
+    for(let i=0;i<14;i++){await page.keyboard.press("Tab");await page.waitForTimeout(120);}
+    await page.evaluate(v=>window.scrollTo(0,v),Math.max(start-120,0));await page.waitForTimeout(1000);
+    const state=await page.evaluate(()=>({left:document.querySelector(".cr-viewport").scrollLeft,first:document.querySelector(".cr-panel").getBoundingClientRect().left,p:window.__crReel.progress()}));
+    assert.equal(state.left,0,"tabbing through the reel never scrolls the viewport itself (scrollLeft "+state.left+")");
+    assert.ok(state.first>=0&&state.first<=200,"first panel is back at the left edge after tabbing and scrolling up ("+Math.round(state.first)+")");
+    assert.ok(state.p<0.1,"progress follows the scroll after tabbing ("+state.p+")");
     assert.deepEqual(errors,[],"no console errors");
     await context.close();
    }
@@ -213,7 +236,7 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true,tag+" no horizontal overflow");
     const h1=await page.locator("h1").boundingBox();
     assert.ok(h1.x>=0&&h1.x+h1.width<=width+1,tag+" headline inside viewport");
-    for(const sel of [".cr-hero__aside p",".cr-panel__body p",".cr-finale__body"]){
+    for(const sel of [".cr-hero__aside p",".cr-panel__body p",".cr-finale__body",".cr-panel__label span",".cr-reelnav__btn .cr-meta"]){
      const c=await page.evaluate(s=>{const p=document.querySelector(s);let bg=p;let b="rgba(0, 0, 0, 0)";while(bg&&/rgba\(0, 0, 0, 0\)|transparent/.test(b)){b=getComputedStyle(bg).backgroundColor;bg=bg.parentElement;}return {fg:getComputedStyle(p).color,bg:b};},sel);
      assert.ok(ratio(parse(c.fg),parse(c.bg))>=4.5,tag+" "+sel+" contrast "+ratio(parse(c.fg),parse(c.bg)).toFixed(2));
     }

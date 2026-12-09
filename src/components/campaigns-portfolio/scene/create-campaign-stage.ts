@@ -26,6 +26,9 @@ export function readCampaignColors(host: HTMLElement, lanes: readonly string[]):
  * DPR cap, IntersectionObserver and visibility pause, full disposal. Returns null when WebGL is unavailable.
  */
 export function createCampaignStage(host: HTMLElement, initial: CampaignColors, progress: CampaignProgress, options: { motion: boolean }): CampaignStage | null {
+  // ogl logs a console error instead of throwing when no context can be made, so probe quietly first.
+  const probe = document.createElement("canvas");
+  if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return null;
   let renderer: Renderer;
   try { renderer = new Renderer({ alpha: true, premultipliedAlpha: true, dpr: Math.min(window.devicePixelRatio, 1.5), antialias: false, depth: false }); } catch { return null; }
   const gl = renderer.gl;
