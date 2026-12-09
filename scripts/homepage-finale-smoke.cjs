@@ -201,7 +201,7 @@ async function fallback(browser) {
     assert.equal(await noJs.locator("#office").count(),0,pathname+": no-JS office returned");
     assert.equal(await noJs.locator("#site-footer").count(),1,pathname+": no-JS footer missing");
     assert.equal(await noJs.locator(".aiwa-office").count(),0);
-    assert.equal(await noJs.locator(".aiwa-footer__links a").count(),18);
+    assert.equal(await noJs.locator(".aiwa-footer__links a").count(),19,pathname+": no-JS footer must preserve Resources discoverability");
   }
   await plain.close();
 }
