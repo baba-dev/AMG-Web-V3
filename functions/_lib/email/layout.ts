@@ -25,10 +25,12 @@ export function renderEmail(spec: EmailSpec): RenderedEmail {
     "",
     "Reply to this email to contact our team.",
     emailBrand.name,
+    "Operated by "+emailBrand.legalName,
     emailBrand.address.join(", "),
     emailBrand.telephone+" · "+(spec.contactEmail??"imaad@aiwamediagroup.com"),
     emailBrand.website,
     emailBrand.privacy,
+    ...emailBrand.socials.map(s=>s.label+": "+s.url),
     spec.purpose,
     "© "+year+" Aiwa Media Group",
   ].filter(Boolean).join("\n");

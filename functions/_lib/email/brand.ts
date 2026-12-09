@@ -16,6 +16,7 @@ export const emailBrand = {
   socials: [
     { label: "Instagram", url: "https://www.instagram.com/aiwamediagroup.om/" },
     { label: "Facebook", url: "https://www.facebook.com/aiwamediagroup.om/" },
+    { label: "WhatsApp", url: "https://wa.link/emp9fe" },
     { label: "YouTube", url: "https://www.youtube.com/channel/UCw2v7Jnvb8qrrgaTNkTuVbQ" },
   ],
 } as const;
