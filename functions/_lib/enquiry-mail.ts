@@ -60,6 +60,7 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
 }
 export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof fetch}={}):Promise<Response> {
   const db=env.EMAIL_DB;
+  if (env.SITE_ORIGIN==="https://aiwamediagroup.com" && env.EMAIL_TEST_TO) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   if (!mailReady(env) || !env.TURNSTILE_SECRET_KEY || !db) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   const origin=env.SITE_ORIGIN?.replace(/\/+$/,"");
   if (!origin || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin) return json({error:"Forbidden"},403);

@@ -6,7 +6,7 @@ const {validateEnquiry,handleEnquiry,processEnquiry}=await import("../functions/
 const message={to:"user@example.com",subject:"مرحبا — Aiwa enquiry",text:"hello",html:"<p>hello</p>",replyTo:"visitor@example.com"};
 const wire=mime("website@aiwamediagroup.com",message);
 assert.match(wire,/Reply-To: <visitor@example.com>/);
-assert.match(wire,/multipart\/alternative/);
+assert.match(wire,/multipart\/alternative/);assert.match(wire,/Auto-Submitted: auto-generated/);
 assert.match(wire,/aGVsbG8=/);
 for(const to of ["a@example.com,b@example.com","a@example.com\r\nBcc: x@y.z","<x@y.z>"]) {assert.equal(mailbox(to),false);assert.throws(()=>mime("website@aiwamediagroup.com",{...message,to}));}
 assert.throws(()=>mime("website@aiwamediagroup.com",{...message,subject:"a\r\nBcc: x@y.z"}));
@@ -32,12 +32,12 @@ const sql=new DatabaseSync(":memory:");
 sql.exec(readFileSync(new URL("../migrations/0002_enquiry_mail.sql",import.meta.url),"utf8"));
 const wrap=(stmt,args=[])=>({bind:(...a)=>wrap(stmt,a),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}}),first:async()=>stmt.get(...args)??null,all:async()=>({results:stmt.all(...args)})});
 const db={prepare:q=>wrap(sql.prepare(q))};
-const env={EMAIL_DB:db,EMAIL_ENABLED:"true",EMAIL_ENQUIRY_ENABLED:"true",EMAIL_BOOKING_ENABLED:"true",SITE_ORIGIN:"https://aiwamediagroup.com",SMTP_HOST:"aiwamail.com",SMTP_PORT:"465",SMTP_SECURE:"true",SMTP_USER:"website@aiwamediagroup.com",EMAIL_FROM:"website@aiwamediagroup.com",SMTP_PASSWORD:"fixture",TURNSTILE_SECRET_KEY:"fixture",EMAIL_INTERNAL_TO:"team@example.com,second@example.com",EMAIL_CONTACT_TO:"legacy@example.com",EMAIL_CAREERS_TO:"hr@example.com"};
+const env={EMAIL_DB:db,EMAIL_ENABLED:"true",EMAIL_ENQUIRY_ENABLED:"true",EMAIL_BOOKING_ENABLED:"true",SITE_ORIGIN:"https://aiwamediagroup.com",SMTP_HOST:"aiwamail.com",SMTP_PORT:"465",SMTP_SECURE:"true",SMTP_USER:"website@aiwamediagroup.com",EMAIL_FROM:"website@aiwamediagroup.com",EMAIL_REPLY_TO:"imaad@aiwamediagroup.com",SMTP_PASSWORD:"fixture",TURNSTILE_SECRET_KEY:"fixture",EMAIL_INTERNAL_TO:"team@example.com,second@example.com",EMAIL_CONTACT_TO:"legacy@example.com",EMAIL_CAREERS_TO:"hr@example.com"};
 assert.deepEqual(recipientList("imaad@example.com, sameer@example.com, IMAAD@example.com"),["IMAAD@example.com","sameer@example.com"]);
 assert.equal(recipientList("a@example.com\r\nBcc: b@example.com"),null);
 assert.equal(teamAddress({...env,EMAIL_INTERNAL_TO:"website@aiwamediagroup.com"}),null);
 assert.deepEqual(teamAddress({...env,EMAIL_INTERNAL_TO:"imaad@example.com,sameer@example.com"}),{to:"imaad@example.com",cc:["sameer@example.com"]});
-assert.ok(mailReady(env));assert.equal(mailReady({...env,SITE_ORIGIN:"https://preview.example.com"}),false);
+assert.ok(mailReady(env));assert.equal(mailReady({...env,EMAIL_REPLY_TO:"nobody\r\nBcc: test@example.com"}),false);assert.equal(mailReady({...env,SITE_ORIGIN:"https://preview.example.com"}),false);
 const good=async()=>Response.json({success:true,hostname:"aiwamediagroup.com",action:"enquiry"});
 const id=crypto.randomUUID();
 const payload={id,token:"fixture",kind:"project",name:"Visitor",email:"a@example.com",message:"A valid enquiry"};
