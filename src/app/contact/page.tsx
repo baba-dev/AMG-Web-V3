@@ -1,6 +1,7 @@
 import { SearchJsonLd } from "@/components/search-jsonld";
 import { breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
+import { websiteEnquiryMailto } from "@/lib/aiwa-presence";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
@@ -53,7 +54,7 @@ export default function AiwaContactPage() {
         <section className="contact-outro contact-pad" data-contact-reveal aria-labelledby="contact-outro-title">
           <span>STILL HERE? WE LIKE YOUR ENERGY.</span>
           <h2 id="contact-outro-title">MAKE<br /><em>IT HAPPEN.</em></h2>
-          <a href="mailto:info@aiwamediagroup.com?subject=Hello%20Aiwa">
+          <a href={websiteEnquiryMailto + "&subject=Hello%20Aiwa"}>
             SAY HELLO <ArrowUpRight size={30} aria-hidden="true" />
           </a>
         </section>

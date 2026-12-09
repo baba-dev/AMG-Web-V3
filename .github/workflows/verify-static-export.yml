@@ -81,6 +81,8 @@ jobs:
             scripts/downloads-data-check.mjs
             scripts/shop-data-check.mjs
             scripts/mail-data-check.mjs
+            scripts/email-design-check.mjs
+            scripts/email-preview.mjs
             scripts/booking-data-check.mjs
             scripts/ia-route-data-check.mjs
             scripts/seo-policy-data-check.mjs
@@ -129,6 +131,7 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next/static
+          test -s out/branding/email/aiwa-logo.png
           # The checkout API is Pages Functions; the static export must never contain server output.
           test ! -d out/api
           node scripts/ia-export-check.mjs
@@ -222,7 +225,19 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+          if [ "${{ matrix.shard }}" = "1" ]; then
+            node scripts/email-preview.mjs
+            node scripts/email-visual-qa.mjs
+          fi
           node scripts/ci-browser.cjs --run "$SUITES"
+      - name: Retain email design gallery
+        if: always() && github.event_name == 'pull_request' && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-design-review
+          path: test-artifacts/email/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Retain technology portfolio visual review
         uses: actions/upload-artifact@v4
         if: success() && github.event_name == 'pull_request' && hashFiles('test-artifacts/technology-portfolio/**') != ''

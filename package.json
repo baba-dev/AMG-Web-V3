@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/prepare-private-roc-font.cjs",
+    "prebuild": "node scripts/prepare-private-roc-font.cjs && node scripts/prepare-email-logo.cjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useProjectEnquiry } from "./contact-project-context";
 import { enquiryEmailHref } from "@/lib/work/enquiry";
 import { emitEnquiryIntent } from "./work-enquiry-link";
-import { salesEmailHref } from "@/lib/aiwa-presence";
+import { websiteEnquiryMailto } from "@/lib/aiwa-presence";
 
 const enquiries = [
   {
@@ -16,7 +16,7 @@ const enquiries = [
     heading: "LET'S BUILD SOMETHING.",
     description: "Tell us what you're planning. We'll connect you with the right people in the team.",
     action: "START A PROJECT",
-    href: `${salesEmailHref}?subject=New%20project%20enquiry%20for%20Aiwa`,
+    href: `${websiteEnquiryMailto}&subject=New%20project%20enquiry%20for%20Aiwa`,
   },
   {
     id: "collaboration",
@@ -26,7 +26,7 @@ const enquiries = [
     heading: "MAKE ROOM FOR IDEAS.",
     description: "Creators, studios and fellow agencies: we'd like to hear what you have in mind.",
     action: "GET IN TOUCH",
-    href: "mailto:info@aiwamediagroup.com?subject=Creative%20collaboration%20with%20Aiwa",
+    href: websiteEnquiryMailto + "&subject=Creative%20collaboration%20with%20Aiwa",
   },
   {
     id: "careers",
@@ -46,7 +46,7 @@ const enquiries = [
     heading: "WE'RE ALL EARS.",
     description: "Questions, ideas or just a hello. Here's how to reach our Muscat team.",
     action: "EMAIL AIWA",
-    href: "mailto:info@aiwamediagroup.com?subject=Hello%20Aiwa",
+    href: websiteEnquiryMailto + "&subject=Hello%20Aiwa",
   },
 ] as const;
 

@@ -1,0 +1,24 @@
+export type EmailDetail = Readonly<{ label: string; value: string }>;
+export type EmailAction = Readonly<{ label: string; url: string }>;
+export type EmailTone = "standard" | "meeting" | "operations" | "financial" | "warning";
+export type EmailSpec = Readonly<{
+  category: string;
+  headline: string;
+  intro: string;
+  purpose: string;
+  issuedAt: string;
+  tone?: EmailTone;
+  reference?: string;
+  status?: string;
+  details?: readonly EmailDetail[];
+  message?: string;
+  notice?: string;
+  primary?: EmailAction;
+  secondary?: EmailAction;
+  contactEmail?: string;
+  orderLines?: readonly Readonly<{ title: string; quantity: number; total: string }>[];
+  subtotal?: string;
+  vat?: string;
+  total?: string;
+}>;
+export type RenderedEmail = Readonly<{ text: string; html: string }>;

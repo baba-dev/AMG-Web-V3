@@ -2,12 +2,13 @@ import { bookingAgents, nextWorkingDays, slotsFor, topics } from "../../src/lib/
 import type { Env } from "./types";
 import { mailbox } from "./smtp";
 import { sendMail, mailReady, teamAddress, type SendMail } from "./mail";
-import { escapeHtml, shell } from "./mail-templates";
+import { buildCustomerEnquiry, type EnquiryPayload } from "./email/enquiries";
+import { buildInternalEnquiry } from "./email/internal";
 
 const kinds = ["project","general","collaboration","careers","product","booking"] as const;
 type Kind = typeof kinds[number];
-type Enquiry = { kind: Kind; name: string; email: string; message: string; agent?: string };
-type Row = { id:string; payload:string; fingerprint:string; team_sent:number; customer_sent:number; attempts:number };
+type Enquiry = EnquiryPayload;
+type Row = { id:string; payload:string; fingerprint:string; created_at:number; team_sent:number; customer_sent:number; attempts:number };
 const json = (body:unknown,status=200) => Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const hash = async (s:string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,"0")).join("");
 function field(x:unknown,max:number):string { return typeof x==="string" && x.length<=max ? x.trim() : ""; }
@@ -19,7 +20,7 @@ export function validateEnquiry(x:unknown):Enquiry|null {
     if (!agent || !topic || !nextWorkingDays(now).some(d=>d.iso===day) || !slotsFor(day,now).some(s=>s.time===time)) return null;
     if (!name || /[\r\n\x00]/.test(name) || !mailbox(email) || v.website) return null;
     const details=["Requested agent: "+agent.name,"Requested meeting (not confirmed): "+day+" "+time+" Muscat time (UTC+4)","Topic: "+topic,field(v.company,100)?"Company: "+field(v.company,100):"",field(v.phone,40)?"Phone: "+field(v.phone,40):"",field(v.note,500)?"Note: "+field(v.note,500):""].filter(Boolean).join("\n");
-    return {kind,name,email,message:details,agent:agent.id};
+    return {kind,name,email,message:details,agent:agent.id,meeting:{agentName:agent.name,dayIso:day,time,topic,company:field(v.company,100),phone:field(v.phone,40),note:field(v.note,500)}};
   }
   return kind && name && !/[\r\n\x00]/.test(name) && mailbox(email) && message.length>=10 && !message.includes("\0") && !v.website ? {kind,name,email,message} : null;
 }
@@ -39,13 +40,13 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
     const e=JSON.parse(row.payload) as Enquiry, team=teamAddress(env,recipient(env,e.kind,e.agent));
     if (!team) throw new Error("recipient_configuration");
     if (!row.team_sent) {
-      const text = ["New "+e.kind+" enquiry", "Reference: "+id, "Name: "+e.name, "Email: "+e.email, "", e.message].join("\n");
-      await mail(env,{...team,replyTo:e.email,subject:"New Aiwa "+e.kind+" enquiry",text,html:shell("New enquiry", "<p>"+escapeHtml(text).replace(/\n/g,"<br>")+"</p>"),id:id+"-team"});
+      const internal=buildInternalEnquiry(e,id,new Date(row.created_at).toISOString(),team.to);
+      await mail(env,{...internal,...team});
       await db.prepare("UPDATE enquiry_mail SET team_sent=1 WHERE id=? AND lease_until=?").bind(id,lease).run();
     }
     if (!row.customer_sent) {
-      const text=e.kind==="booking" ? "Aiwa Media Group has received your meeting request. Your appointment is not confirmed until the team replies. Reference: "+id : "Aiwa Media Group has received your enquiry. Our team will be in touch. Reference: "+id;
-      await mail(env,{to:e.email,replyTo:team.to,subject:"We received your enquiry",text,html:shell("Great things start with a conversation.", "<p>"+escapeHtml(text)+"</p>"),id:id+"-customer"});
+      const customer=buildCustomerEnquiry(e,id,new Date(row.created_at).toISOString(),env.EMAIL_REPLY_TO ?? team.to);
+      await mail(env,customer);
       await db.prepare("UPDATE enquiry_mail SET customer_sent=1, payload='' WHERE id=? AND lease_until=?").bind(id,lease).run();
     }
     return true;
@@ -59,6 +60,7 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
 }
 export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof fetch}={}):Promise<Response> {
   const db=env.EMAIL_DB;
+  if (env.SITE_ORIGIN==="https://aiwamediagroup.com" && env.EMAIL_TEST_TO) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   if (!mailReady(env) || !env.TURNSTILE_SECRET_KEY || !db) return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   const origin=env.SITE_ORIGIN?.replace(/\/+$/,"");
   if (!origin || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin) return json({error:"Forbidden"},403);
