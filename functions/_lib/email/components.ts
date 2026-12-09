@@ -31,7 +31,7 @@ export function footer(purpose:string,year:number,contactEmail?:string){
   const contact=contactEmail&&/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(contactEmail)?contactEmail:"imaad@aiwamediagroup.com";
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background-color:#f1eef4;"><tr><td style="padding:28px 32px 30px;color:#494253;'+base+'font-size:12px;line-height:21px;">'
     +'<strong style="color:#231534;font-size:14px;">Aiwa Media Group</strong><br>'+e(brand.tagline)+'<br>'
-    +brand.address.map(e).join('<br>')+'<br>'
+    +'Operated by '+e(brand.legalName)+'<br>'+brand.address.map(e).join('<br>')+'<br>'
     +'<a href="'+brand.telephoneHref+'" style="color:#3e0d70;text-decoration:underline;">'+e(brand.telephone)+'</a>'
     +' &nbsp;·&nbsp; <a href="mailto:'+e(contact)+'" style="color:#3e0d70;text-decoration:underline;">'+e(contact)+'</a><br>'
     +'<a href="'+brand.website+'" style="color:#3e0d70;text-decoration:underline;">Website</a> &nbsp;·&nbsp; <a href="'+brand.contact+'" style="color:#3e0d70;text-decoration:underline;">Contact</a> &nbsp;·&nbsp; <a href="'+brand.privacy+'" style="color:#3e0d70;text-decoration:underline;">Privacy notes</a><br>'

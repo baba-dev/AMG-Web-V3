@@ -15,7 +15,7 @@ export const emailBrand = {
   logo: "https://aiwamediagroup.com/branding/email/aiwa-logo.png",
   socials: [
     { label: "Instagram", url: "https://www.instagram.com/aiwamediagroup.om/" },
-    { label: "Linked channels", url: "https://www.facebook.com/aiwamediagroup.om/" },
+    { label: "Facebook", url: "https://www.facebook.com/aiwamediagroup.om/" },
     { label: "YouTube", url: "https://www.youtube.com/channel/UCw2v7Jnvb8qrrgaTNkTuVbQ" },
   ],
 } as const;
