@@ -132,7 +132,7 @@ export function BookingExperience() {
       <header className="bk-intro">
         <p className="bk-kicker">BOOK A MEETING</p>
         <h1 id="bk-title"><span>LET&apos;S</span><span>TALK.</span></h1>
-        <p className="bk-lead">Pick a time with the right person. We will draft the request for you to send.</p>
+        <p className="bk-lead">Choose a representative and request a time. Our team must confirm your appointment.</p>
       </header>
       <div className="bk-layout">
         <div className="bk-panel" onKeyDown={onKeyDown} onFocusCapture={() => setPassOpen(false)}>

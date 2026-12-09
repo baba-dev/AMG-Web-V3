@@ -38,3 +38,9 @@ Use docs/email-setup.md for activation and rollback. Production environment secr
 - DMARC TXT on `_dmarc.aiwamediagroup.com`: `v=DMARC1; p=quarantine;`.
 - SMTP host `aiwamail.com` has a DNS-only A record. PTR, HELO, actual TLS/auth and SPF/DKIM/DMARC alignment on a **delivered** message still need explicit verification.
 - No DNS records were modified.
+
+## Published email fallback scope
+
+The website-originated direct *enquiry* mailto CTAs on Contact and Work direct messages to Imaad with Sameer in CC via a shared public constant. Published sales, legal, footer, privacy and individual employee contact identities remain unchanged. The booking wizard's optional mail-app draft deliberately retains its selected employee recipient; the protected online booking submission sends a separate dual-recipient internal notification. This exception preserves an employee-specific address and is not a website-generated transactional message.
+
+The Privacy Notes page now truthfully describes protected online submissions, D1 queue processing, and direct-email alternatives. The older website metadata implying that bookings are only drafted has been updated.

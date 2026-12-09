@@ -19,3 +19,6 @@ export const aiwaSocialProfiles = [
 export const aiwaProfileIdentityUrls = aiwaSocialProfiles
   .filter((profile) => profile.name !== "WhatsApp")
   .map((profile) => profile.href);
+
+/** Explicit direct-email fallback for website-originated enquiries; not a replacement for published departmental contacts. */
+export const websiteEnquiryMailto = "mailto:imaad@aiwamediagroup.com?cc=sameer@aiwamediagroup.com" as const;

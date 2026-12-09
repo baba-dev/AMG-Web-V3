@@ -19,20 +19,17 @@ export default function PrivacyNotes() {
       <main className="aiwa-legal" id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Legal","/legal"],["Privacy","/legal/privacy"]])}/>
       <article className="aiwa-legal__main">
         <Link href="/" className="aiwa-legal__back">← BACK TO THE SITE</Link>
-        <span className="aiwa-legal__date">WEBSITE INFORMATION / 21 NOV 2026</span>
+        <span className="aiwa-legal__date">WEBSITE INFORMATION / 09 DEC 2026</span>
         <h1>PRIVACY NOTES.</h1>
         <p>These notes describe the current Aiwa V3 presentation website.
           They are not a replacement for the privacy terms of other websites
           that you choose to visit.</p>
         <h2>THE WEBSITE ITSELF</h2>
-        <p>This portfolio has no user accounts. Project enquiries and meeting requests use links and browser-generated email drafts; the site itself does not transmit the completed enquiry to a server. The shop is the one exception, described below.</p>
+        <p>This portfolio has no visitor accounts. When an online enquiry form is enabled and you submit it, the website sends the information you provide to Aiwa through Cloudflare Pages Functions, validates the request with Cloudflare Turnstile and anti-abuse limits, stores an accepted submission in a durable Cloudflare D1 delivery queue, and emails the relevant team and a private acknowledgement through our own mail server. Direct email links instead open your own mail application. The shop processes orders separately, as described below.</p>
         <h2>BOOKING A MEETING</h2>
-        <p>The Book a Meeting page collects your choices in your browser only. It
-          sends nothing to a server: when you finish, it opens your own email
-          app with a drafted request addressed to the team member you chose, and
-          nothing is sent until you press send there. Only your chosen agent, day
-          and time may be kept for the current browser tab so a refresh does not
-          lose them; your name and contact details are never stored by the site.</p>
+        <p>The Book a Meeting page prepares a request, not a confirmed appointment. Where online submissions are available, the form sends your selected representative, requested day and Muscat time, your name, email and any optional details you enter to our protected enquiry endpoint. Alternatively, you may open a draft in your own email app, where nothing is sent until you press send. Your selected representative, day and time may be kept in the current browser tab to make a refresh easier; your name and contact details are not stored in that booking-draft browser storage.</p>
+        <h2>ENQUIRY DELIVERY AND RETENTION</h2>
+        <p>Accepted enquiry details are used to process your request and deliver the corresponding transactional emails. Successfully delivered message content is cleared from the queue; necessary delivery metadata and unsuccessfully delivered items follow the current queue retention and diagnostic rules. D1 removes fully delivered queue records after 30 days and clears exhausted payloads older than 30 days. Security and rate-limit data are handled to prevent abuse. Email replies are managed through approved human mailboxes. We do not place tracking pixels in transactional emails.</p>
         <h2>SHOP ORDERS AND PAYMENTS</h2>
         <p>When you buy from the shop we record your name, email address,
           phone number, any note you add, the items ordered and the payment

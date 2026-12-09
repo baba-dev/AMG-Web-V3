@@ -9,7 +9,7 @@ import "@/components/booking/booking.css";
 
 export const metadata: Metadata = pageMetadata("/contact/book", {
   title: "Book a Meeting | Aiwa Media Group",
-  description: "Request a 30-minute meeting with Aiwa's sales or project team. Choose a day and time and we will draft the email for you.",
+  description: "Request a 30-minute meeting with Aiwa's sales or project team. Choose a day and time, submit a request online where available or use your own email app; the team must confirm.",
   openGraph: { title: "Book a Meeting | Aiwa Media Group", description: "Request a 30-minute meeting with the Aiwa team." },
 });
 
