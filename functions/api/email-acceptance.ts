@@ -16,8 +16,21 @@ export async function handleAcceptance(request:Request,env:Env,deliver:SendMail=
  let raw="",size=0;const decoder=new TextDecoder();
  try{while(true){const p=await reader.read();if(p.done)break;size+=p.value.length;if(size>1024){void reader.cancel();return reply({error:"Too large"},413);}raw+=decoder.decode(p.value,{stream:true});}raw+=decoder.decode();}catch{return reply({error:"Invalid request"},400);}
  let v:Record<string,unknown>;try{v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v))throw Error();}catch{return reply({error:"Invalid request"},400);}
+ if(v.action==="health")return reply({smtpConfigured:mailReady(env),templates:transactionalTemplateIds,recipients:acceptanceRecipients,publicEnquiry:env.EMAIL_ENQUIRY_ENABLED==="true",publicBooking:env.EMAIL_BOOKING_ENABLED==="true",testRouting:Boolean(env.EMAIL_TEST_TO)});
+ if(v.action==="history"){
+  try{
+   await db.prepare("CREATE TABLE IF NOT EXISTS email_acceptance (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, status TEXT NOT NULL)").run();
+   const result=await db.prepare("SELECT id,created_at,status FROM email_acceptance ORDER BY created_at DESC LIMIT 100").all();
+   return reply({history:result.results});
+  }catch{return reply({error:"History unavailable"},503);}
+ }
  const id=transactionalTemplateIds.find(x=>x===v.template),to=acceptanceRecipients.find(x=>x===v.recipient),run=v.run;
  if(!id||!to||typeof run!=="string"||!/^[a-zA-Z0-9-]{8,40}$/.test(run))return reply({error:"Invalid test selection"},400);
+ if(v.action==="preview"){
+  const message=acceptanceMessage(id,to,run);
+  return reply({subject:message.subject,html:message.html,text:message.text});
+ }
+ if(v.action!==undefined&&v.action!=="send")return reply({error:"Invalid action"},400);
  const key=run+":"+id+":"+to;
  try{
   await db.prepare("CREATE TABLE IF NOT EXISTS email_acceptance (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, status TEXT NOT NULL)").run();
