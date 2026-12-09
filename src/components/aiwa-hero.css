@@ -829,3 +829,11 @@
  .aiwa-header{grid-template-columns:1fr auto;min-height:74px;}
  .aiwa-header__menu-toggle{display:inline-flex;margin-left:8px;}
 }
+
+/* Retain three 44px+ actions without horizontal scrolling on very narrow phones. */
+@media (max-width: 350px) {
+  .aiwa-sequence .aiwa-header { padding-inline: 12px; gap: 6px; }
+  .aiwa-header .aiwa-brand--header { width: 108px; }
+  .aiwa-header__utility { gap: 4px; }
+  .aiwa-header__menu-toggle { margin-left: 0; }
+}
