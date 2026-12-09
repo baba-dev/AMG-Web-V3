@@ -336,8 +336,10 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
     const context=await browser.newContext({viewport:{width:1440,height:900}});
     const page=await context.newPage();
     await page.goto(origin+"/contact/",{waitUntil:"domcontentloaded"});
-    const link=page.locator(".contact-intro__secondary");
+    await page.locator('input[data-channel="meeting"]').check({force:true});
+    const link=page.locator(".cs-booklink");
     assert.equal(await link.count(),1,"contact page links to the booking page");
+    await link.scrollIntoViewIfNeeded();
     assert.equal(await link.getAttribute("href"),"/contact/book");
     assert.ok((await link.boundingBox()).height>=44,"44px target");
     await page.goto(origin+"/legal/privacy",{waitUntil:"domcontentloaded"});

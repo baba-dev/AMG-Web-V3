@@ -37,7 +37,7 @@ Aiwa should feel like a bold, finished, Muscat-rooted creative agency: confident
 | Work | Editorial project directory, List default, Grid optional and explicit preferences retained. Case-study templates and relevant work connections. |
 | Specialisms | Creatives, Marketing, Development, IT Support, Branding, Events in this order. Creatives is the redesigned detail and motion lab; Development is the choreographed fly-through experience at /specialisms/tech (PR #60; see the section below). Marketing, IT Support, Events and Branding have their own signature experiences (sections below); the remaining detail experiences need migration. Consumer retired. |
 | About | Beyond the Noise narrative, real Aiwa content, editorial story/values/capabilities. |
-| Contact | Muscat Signal hero (approved Find Us / Start Here direction), local illustrative cartography, coherent enquiry and office sections. |
+| Contact | Muscat Signal hero (approved Find Us / Start Here direction) followed by the Contact Console, see below. The enquiry tabs, office map and closing poster were retired from `/contact`; the office lives at `/contact/office`. |
 | Footer | One shared ending; no redundant homepage CTA or shared office gallery. Unified legal-link typography for footer text/contact, four-column desktop rhythm, accessible responsive accordion, compact social icon strip and inline Arabic Optical Echo artwork. |
 | Motion | Consistent Signal Cut / route transition language, deliberate easing, reduced motion and offscreen pause. Preserve interaction over spectacle. |
 | Assets | Real Aiwa archive and original illustration. Responsive WebP and SVG preferred. Source records and rights required; no invented client work or results. |
@@ -211,3 +211,13 @@ Owner decision (December 2026): sell Aiwa services, professional email accounts 
 - Fallback: a server-rendered CSS dot grid (`.tech-hero__stack`, not the portfolio page's `.tech-hero__field`) until the first frame draws and when WebGL is unavailable or lost. Reduced motion draws one still frame; the loop pauses offscreen and in hidden tabs.
 - Tests: `scripts/tech-flight-qa.cjs` sections 3, 9, 14 and 15 cover the slot, canvas, still frame, pause/resume, pointer reaction and the absence of PCB/calligraphy.
 - Open items: no real-device GPU measurement; owner approval of the visual direction.
+
+## Contact Console — 9 December 2026
+
+Owner decision: everything below the `/contact` hero is replaced by one scroll-driven, ogl-backed form that covers every way to reach Aiwa. Implementation: `src/components/contact/contact-console.tsx` (+ `console-scene.tsx`, `contact-console.css`), pure logic and validation in `src/lib/contact-console.ts`.
+
+- Six channels (project, meeting, question, collaboration, careers, product) are one radio group; they map onto the existing `/api/enquiry` kinds, including `booking`, so the Pages Function, Turnstile check and email templates are unchanged. Reply preference (email, WhatsApp, phone) and optional project details (services, budget band, timeline) are appended to the message text; budget bands and timeline options are reversible UI defaults, not claims.
+- Sticky stage plus four chapters (Frequency, Signal, You, Transmit). Native scroll only, no scroll hijack. Scroll progress rotates the field and drives the rail; the chapter crossing the viewport middle is full strength. The ogl field changes pattern per channel, brightens with form completeness, answers pointer, keystrokes and channel picks, and floods outward when the server confirms receipt. It is decorative, pauses offscreen/hidden/reduced motion, and falls back to a CSS pattern if WebGL is unavailable.
+- Online sending only appears when `/api/enquiry-config` reports it enabled. Otherwise the primary action is an honest email draft (carrying the typed content and any Work/Technology reference), with WhatsApp and copy-message alternatives; nothing claims a message was sent. Working days and slots are computed in the browser (static export), in Muscat time.
+- Official direct lines (call, info/sales email, WhatsApp, directions) stay in the console; `/contact/book` remains the full booking experience and is linked from the meeting channel.
+- QA: `scripts/contact-page-qa.cjs` covers the responsive/theme matrix, hero choreography, field lifecycle, channel/keyboard behaviour, validation, email draft, no-JS and project-context flows. Online delivery needs a configured preview with Turnstile and mail secrets and has not been exercised from this repository.

@@ -10,6 +10,6 @@ export function ContactHeroV2(){
    <p className="contact-signal__copy">From Muscat to everywhere your brand needs to go. Let&apos;s begin the next move.</p>
    <a className="contact-signal__cta" href="#enquiries">CONTACT AIWA <ArrowRight size={23} aria-hidden="true"/></a>
   </div>
-  <div className="contact-signal__foot"><span>BASED IN MUSCAT. CREATING EVERYWHERE.</span><a href="#contact-office" aria-label="Find our Muscat office"><ArrowDown size={24} aria-hidden="true"/></a></div>
+  <div className="contact-signal__foot"><span>BASED IN MUSCAT. CREATING EVERYWHERE.</span><a href="#cs-4" aria-label="Jump to the send step of the contact form"><ArrowDown size={24} aria-hidden="true"/></a></div>
  </section>;
 }

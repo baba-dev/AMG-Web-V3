@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { aiwaWhatsAppHref } from "@/lib/aiwa-presence";
-import { enquiryEmailHref, enquiryInterests, enquiryProjectName, parseEnquiryContext } from "@/lib/work/enquiry";
+import { enquiryInterests, enquiryProjectName, parseEnquiryContext } from "@/lib/work/enquiry";
 import { emitEnquiryIntent } from "@/components/work-enquiry-link";
 
 const subscribe = (notify:()=>void) => {
@@ -16,12 +16,6 @@ const serverSnapshot = ()=>"";
 
 export function useProjectEnquiry() {
   return parseEnquiryContext(useSyncExternalStore(subscribe,snapshot,serverSnapshot));
-}
-
-export function ContactProjectPrimary() {
-  const context = useProjectEnquiry();
-  return <a href={enquiryEmailHref(context)} className="contact-intro__primary"
-    onClick={()=>emitEnquiryIntent("email_intent",context,"contact-intro")}>LET&apos;S TALK <ArrowUpRight size={27} strokeWidth={1.5} aria-hidden="true"/></a>;
 }
 
 export function ContactProjectContext() {
