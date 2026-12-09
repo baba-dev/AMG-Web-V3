@@ -46,3 +46,4 @@ next-env.d.ts
 
 # QA screenshots are CI artifacts, never committed
 test-artifacts/
+/public/branding/email/aiwa-logo.png
