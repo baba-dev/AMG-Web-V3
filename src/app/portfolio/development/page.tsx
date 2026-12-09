@@ -4,6 +4,7 @@ import Link from "next/link";
 import { WorkEnquiryLink } from "@/components/work-enquiry-link";
 import { ArrowDown, ArrowUpRight, Plus, ArrowDownRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
+import { HeroFieldLoader } from "@/components/technology/hero-field-loader";
 import { TechPair } from "@/components/technology/tech-media";
 import { TechnologyGallery, TechnologyReel, TechnologyCapabilityAnchors } from "@/components/technology/tech-interactions";
 import { EngineeringArt, CapabilityArt } from "@/components/technology/tech-art";
@@ -30,10 +31,11 @@ export default function TechnologyPortfolio(){
     <AiwaInnerHeader/>
     <main id="main-content">
       <section className="tech-hero tech-gutter" aria-labelledby="tech-title">
+        <HeroFieldLoader/>
         <div className="tech-hero__top tech-meta"><span><Link href="/portfolio">PORTFOLIO</Link> / DEVELOPMENT</span><span>MUSCAT / OMAN</span></div>
         <div className="tech-hero__body">
           <h1 id="tech-title" className="tech-poster"><span>MADE FOR</span>{" "}<span>THE REAL</span>{" "}<em>WORLD<span className="tech-dot">.</span></em></h1>
-          <div className="tech-hero__aside"><span className="tech-hero__mark" aria-hidden="true"><ArrowDownRight strokeWidth={1.1}/></span><div><p className="tech-meta">WEB DEVELOPMENT / SOFTWARE / CLOUD</p><p>Websites, software and cloud services that make business easier. Designed, developed and supported by our team in Muscat, Oman.</p><Link href="#tech-projects" className="tech-link">Explore our work <ArrowDown size={20}/></Link></div></div>
+          <div className="tech-hero__aside"><div><p className="tech-meta">WEB DEVELOPMENT / SOFTWARE / CLOUD</p><p>Websites, software and cloud services that make business easier. Designed, developed and supported by our team in Muscat, Oman.</p><Link href="#tech-projects" className="tech-link">Explore our work <ArrowDown size={20}/></Link></div></div>
         </div>
         <div className="tech-hero__bottom tech-meta"><span>BEYOND THE NOISE / BEAUTIFULLY ENGINEERED.</span><span>01 — 10</span></div>
       </section>

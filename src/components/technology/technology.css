@@ -20,7 +20,7 @@
 .tech-page .tech-link{max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center;justify-content:space-between;gap:clamp(16px,3vw,44px);min-height:46px;width:fit-content;border:0;border-bottom:1px solid currentColor;background:none;font:700 var(--type-ui-size)/1.2 var(--type-body);padding:8px 0}
 .tech-link svg,.tech-card__label svg,.tech-index__rows svg{transition:transform var(--aiwa-motion-fast) var(--aiwa-motion-ease)}
 
-.tech-hero{background:var(--tech-paper);color:var(--tech-ink);padding-top:clamp(24px,4vw,64px);padding-bottom:clamp(24px,4vw,60px)}
+.tech-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--tech-paper);color:var(--tech-ink);padding-top:clamp(24px,4vw,64px);padding-bottom:clamp(24px,4vw,60px)}
 .tech-hero__top,.tech-hero__bottom{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--tech-rule);padding-bottom:13px}
 .tech-hero__bottom{border-bottom:0;border-top:1px solid var(--tech-rule);padding:13px 0 0}
 .tech-hero__body{min-height:clamp(480px,59vw,850px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);align-items:end;gap:clamp(24px,4vw,75px);padding-block:clamp(36px,5vw,82px)}
@@ -31,8 +31,6 @@
 
 @keyframes tech-headline{from{opacity:0;transform:translateY(20px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 -10% 0)}}
 .tech-hero__aside{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;min-width:0;gap:36px}
-.tech-hero__mark{align-self:end;color:var(--tech-ink)}
-.tech-hero__mark svg{width:clamp(88px,15vw,240px);height:auto}
 .tech-hero__aside p:not(.tech-meta){font-size:var(--type-body-large);max-width:36ch;margin:16px 0 25px}
 .tech-chapter{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.55fr);gap:clamp(20px,5vw,84px);align-items:end;margin-bottom:var(--aiwa-chapter-gap)}
 .tech-chapter h2{margin-top:18px}
@@ -159,8 +157,6 @@
  .tech-poster{font-size:var(--type-portfolio-hero);line-height:.99}
  .tech-hero__aside{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:15px}
  .tech-hero__aside>div{grid-row:1;grid-column:1}
- .tech-hero__mark{grid-row:1;grid-column:2;align-self:start}
- .tech-hero__mark svg{width:clamp(44px,14vw,100px)}
  .tech-hero__aside p:not(.tech-meta){margin:12px 0 14px;font-size:var(--type-body-size)}
  .tech-hero__top,.tech-hero__bottom{gap:10px;flex-wrap:wrap}
  .tech-chapter,.tech-flagship__intro,.tech-capability__body,.tech-engineering__grid,.tech-detail__header,.tech-detail__context{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -189,7 +185,6 @@
 @media(max-width:360px){
  .tech-poster{font-size:var(--type-portfolio-hero)}
  .tech-hero__aside{grid-template-columns:minmax(0,1fr)}
- .tech-hero__mark{display:none}
  .tech-ecosystem__grid,.tech-expertise__grid{grid-template-columns:minmax(0,1fr)}
  .tech-filter button{padding-inline:9px}
  .tech-controls button,.tech-icon-link{width:44px;height:44px}
@@ -218,7 +213,6 @@
 .tech-poster{font-size:var(--type-portfolio-hero);line-height:.99}
 .tech-poster>span,.tech-poster>em{max-width:100%;width:fit-content;overflow-wrap:anywhere}
 @keyframes tech-headline{from{opacity:0;transform:translateY(20px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:none}}
-.tech-hero__mark svg{width:clamp(64px,8vw,116px)}
 .tech-hero__aside{gap:20px}
 .tech-chapter{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:end}
 .tech-page main .tech-chapter h2{font-size:var(--type-portfolio-chapter);text-wrap:balance}
@@ -257,7 +251,6 @@
 }
 @media(max-width:767px){
  .tech-hero__body{display:flex;min-height:0;padding-block:32px;gap:22px}
- .tech-hero__mark svg{width:clamp(44px,10vw,64px)}
  .tech-chapter,.tech-flagship__intro{grid-template-columns:minmax(0,1fr)}
  .tech-page main .tech-chapter h2{font-size:var(--type-portfolio-chapter)}
  .tech-page main .tech-flagship__intro h2{font-size:var(--type-portfolio-feature)}
@@ -379,7 +372,6 @@ html.light .aiwa-site.tech-page{color-scheme:light}
 @media(max-width:767px){
  .tech-hero__body{padding-block:clamp(24px,6vw,44px);gap:clamp(18px,5vw,28px)}
  .tech-hero__aside{display:block}
- .tech-hero__mark{display:none}
  .tech-hero__aside p:not(.tech-meta){max-width:48ch}
  .tech-hero__top,.tech-hero__bottom{align-items:baseline}
  .tech-page main .tech-chapter h2,.tech-flagship__intro h2{margin-top:12px}
@@ -440,3 +432,14 @@ html.light .aiwa-site.tech-page{color-scheme:light}
 @media(prefers-reduced-motion:reduce){
  .tech-page main *,.tech-page main *::before,.tech-page main *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Development hero: ogl circuit field over a CSS lattice (the lattice is the no-JS and no-WebGL fallback). */
+.tech-hero>:not(.tech-hero__field){position:relative;z-index:1}
+.tech-hero__field{position:absolute;inset:0;z-index:0;pointer-events:none;color:var(--tech-ink);
+ background-image:radial-gradient(circle,currentColor 1.1px,transparent 1.6px);background-size:64px 64px;opacity:.2;
+ -webkit-mask-image:linear-gradient(100deg,transparent 12%,currentColor 80%);mask-image:linear-gradient(100deg,transparent 12%,currentColor 80%)}
+.tech-hero__field[data-field="ready"]{background:none;opacity:1;-webkit-mask-image:none;mask-image:none}
+.tech-hero__gl,.tech-hero__gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:767px){.tech-hero__field{background-size:48px 48px}}
+.tech-hero__aside>div{position:relative;isolation:isolate}
+.tech-hero__aside>div::before{content:"";position:absolute;inset:-26px;z-index:-1;background:var(--tech-paper);opacity:.8;filter:blur(16px);pointer-events:none}

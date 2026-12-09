@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -228,6 +227,32 @@ async function run(){
         assert(await detailPage.locator('link[rel="canonical"]').getAttribute("href").then(v=>v.endsWith("/"+slug)),slug+" canonical");
       }
       await detailContext.close();
+    }
+    {
+      // Hero circuit field: mounts, is decorative, keeps the hero legible, and degrades without WebGL or with reduced motion.
+      for(const [label,opts,init] of [["webgl",{},null],["reduced motion",{reducedMotion:"reduce"},null],["no webgl",{},()=>{const real=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){return /webgl/.test(type)?null:real.call(this,type,...rest);};}]]){
+        const heroContext=await browser.newContext({viewport:{width:1280,height:800},...opts});
+        const hero=await heroContext.newPage();const heroErrors=[];hero.on("pageerror",e=>heroErrors.push(e.message));
+        if(init)await hero.addInitScript(init);
+        await hero.goto(origin+route+"/",{waitUntil:"domcontentloaded"});
+        await hero.waitForSelector(".tech-hero__field");
+        const expected=label==="no webgl"?"failed":"ready";
+        await hero.waitForFunction(state=>document.querySelector(".tech-hero__field")?.dataset.field===state,expected,{timeout:15000}).catch(()=>{throw new Error("hero field "+label+" never reached "+expected);});
+        const state=await hero.evaluate(()=>{const f=document.querySelector(".tech-hero__field");const h1=document.querySelector("#tech-title");const r=h1.getBoundingClientRect();return{canvas:f.querySelectorAll("canvas").length,hidden:f.getAttribute("aria-hidden"),events:getComputedStyle(f).pointerEvents,heading:r.width>200&&r.height>100,topmost:document.elementFromPoint(r.left+20,r.top+r.height/2)?.closest("h1")!==null};});
+        assert.equal(state.hidden,"true",label+": field is decorative");
+        assert.equal(state.events,"none",label+": field never takes pointer input");
+        assert(state.heading&&state.topmost,label+": headline stays visible and on top");
+        assert.equal(state.canvas,label==="no webgl"?0:1,label+": canvas count");
+        await checkOverflow(hero,"hero "+label);
+        if(label!=="no webgl"){
+          const frames=()=>hero.evaluate(()=>Number(document.querySelector(".tech-hero__gl").dataset.frames||0));
+          const first=await frames();await hero.waitForTimeout(700);const second=await frames();
+          if(label==="reduced motion")assert(second-first<=1,"reduced motion renders a still field, frames "+first+"→"+second);
+          else assert(second-first>=3,"the field animates in view, frames "+first+"→"+second);
+        }
+        assert.deepEqual(heroErrors,[],label+": no page errors");
+        await heroContext.close();
+      }
     }
     console.log("AIWA_TECHNOLOGY_PORTFOLIO_PASS projects="+slugs.length+" themes=2 responsive=320..1440");
   }finally{await browser.close();}
