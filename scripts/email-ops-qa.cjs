@@ -38,8 +38,9 @@ const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/
    await page.getByRole("button",{name:"Download JSON report"}).click();
    assert.match((await download).suggestedFilename(),/aiwa-email-acceptance\.json/);
    page.on("dialog",dialog=>dialog.accept());
+   const sentResponse=page.waitForResponse(res=>res.url().endsWith("/api/email-acceptance")&&res.request().postDataJSON()?.action==="send");
    await page.getByRole("button",{name:"Send test",exact:true}).click();
-   await page.getByText("smtp-accepted",{exact:true}).first().waitFor();
+   assert.equal((await sentResponse).status(),200);
    assert.equal(sendCount,1);
    assert.ok(authorizationCorrect,"Bearer header must match");
    await page.getByRole("button",{name:"Disconnect"}).click();
