@@ -15,6 +15,7 @@ export const publishedRoutes = [
   // Transactional pages: published for users, never indexed.
   { path: r.checkout, index: false },
   { path: r.thanks, index: false },
+  { path: r.intake, index: false },
   ...serviceSlugs.map(slug => ({ path: servicePath(slug), index: true })),
   ...projectRegistry.map(record => ({
     path: projectPath(record.slug),

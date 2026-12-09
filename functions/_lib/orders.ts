@@ -5,6 +5,8 @@ export type OrderRow = {
   ref: string;
   status: "pending" | "paid" | "failed";
   total_baisa: number;
+  subtotal_baisa: number;
+  vat_baisa: number;
   currency: string;
   customer_name: string | null;
   customer_email: string | null;
@@ -18,9 +20,13 @@ export type OrderRow = {
   receipt_sent_at: string | null;
   created_at: string;
   paid_at: string | null;
+  intake_json: string | null;
+  intake_at: string | null;
 };
 export type NewOrder = {
   ref: string;
+  subtotalBaisa: number;
+  vatBaisa: number;
   totalBaisa: number;
   currency: string;
   customer: { name: string; email: string; phone: string; note?: string };
@@ -39,9 +45,9 @@ const now = () => new Date().toISOString();
 export async function createOrder(db: D1Like, o: NewOrder): Promise<void> {
   await db
     .prepare(
-      "INSERT INTO orders (ref, status, total_baisa, currency, customer_name, customer_email, customer_phone, customer_note, items_json, created_at) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO orders (ref, status, subtotal_baisa, vat_baisa, total_baisa, currency, customer_name, customer_email, customer_phone, customer_note, items_json, created_at) VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(o.ref, o.totalBaisa, o.currency, o.customer.name, o.customer.email, o.customer.phone, o.customer.note ?? "", JSON.stringify(o.items), now())
+    .bind(o.ref, o.subtotalBaisa, o.vatBaisa, o.totalBaisa, o.currency, o.customer.name, o.customer.email, o.customer.phone, o.customer.note ?? "", JSON.stringify(o.items), now())
     .run();
 }
 
@@ -98,4 +104,8 @@ export async function releaseEmailClaim(db: D1Like, ref: string, which: "work_or
 export async function countRecentPending(db: D1Like, sinceIso: string): Promise<number> {
   const row = await db.prepare("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending' AND created_at > ?").bind(sinceIso).first<{ n: number }>();
   return Number(row?.n ?? 0);
+}
+
+export async function saveIntake(db: D1Like, ref: string, json: string): Promise<void> {
+  await db.prepare("UPDATE orders SET intake_json = ?, intake_at = ? WHERE ref = ?").bind(json, now(), ref).run();
 }

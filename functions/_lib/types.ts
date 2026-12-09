@@ -20,6 +20,8 @@ export type Env = {
   PAYMOB_INTEGRATION_IDS: string;
   PAYMOB_BASE_URL?: string;
   SHOP_ORDER_EMAIL?: string;
+  /** Printed on receipts when set (Omani VAT registration number). */
+  SHOP_VAT_NUMBER?: string;
   SITE_ORIGIN: string;
   EMAIL_ENABLED?: string;
   SMTP_HOST?: string;
@@ -29,7 +31,6 @@ export type Env = {
   SMTP_PASSWORD?: string;
   EMAIL_FROM?: string;
   EMAIL_INTERNAL_TO?: string;
-  EMAIL_REPLY_TO?: string;
   EMAIL_CONTACT_TO?: string;
   EMAIL_CAREERS_TO?: string;
   EMAIL_COLLABORATION_TO?: string;

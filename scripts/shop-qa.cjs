@@ -18,8 +18,15 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await page.locator(`html.${scheme}`).waitFor();
    assert.equal(await page.locator("h1").count(),1,tag+": one h1");
    assert.equal((await page.locator("h1").innerText()).replace(/\s+/g," ").trim(),"THE SHOP.",tag+": h1");
-   assert.ok(await page.locator(".shop-item").count()>=9,tag+": catalog items");
-   for(const kind of ["service","email","credits"]) assert.ok(await page.locator(`.shop-group[data-kind="${kind}"] .shop-item`).count()>=1,tag+": group "+kind);
+   assert.equal(await page.locator(".shop-item").count(),48,tag+": the 48 launch items");
+   assert.equal(await page.locator('.shop-item[data-mode="checkout"] button.shop-add').count(),32,tag+": 32 buyable items");
+   assert.equal(await page.locator('.shop-item[data-mode="whatsapp"] a.shop-add--chat').count(),16,tag+": 16 WhatsApp items");
+   assert.ok(await page.locator(".shop-group").count()>=15,tag+": grouped by category");
+   assert.equal(await page.locator(".shop-cats a").count(),await page.locator(".shop-group").count(),tag+": a nav chip per category");
+   assert.equal(await page.locator('.shop-thumb[aria-hidden="true"]').count(),48,tag+": placeholder artwork is decorative");
+   const chat=page.locator("a.shop-add--chat").first();
+   assert.match(await chat.getAttribute("href"),/^https:\/\/wa\.me\/96896138461\?text=Hello%20Aiwa/,tag+": WhatsApp link with drafted message");
+   assert.equal(await chat.getAttribute("target"),"_blank");assert.match(await chat.getAttribute("rel"),/noopener/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,tag+": no horizontal overflow");
    for(const b of await page.locator(".shop-add").all()){assert.ok((await b.boundingBox()).height>=44,tag+": touch-friendly add button");}
    await page.locator(".shop-add").first().focus();
@@ -39,32 +46,34 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
   const item=id=>page.locator(`.shop-item[data-item-id="${id}"]`);
   assert.equal(await page.locator(".shop-basket__line").count(),0,"empty basket");
   assert.equal(await page.locator("a.shop-checkout-link").count(),0,"no checkout link when empty");
-  await item("credits-100").locator(".shop-add").click();
-  await item("credits-100").locator(".shop-add").click();
+  await item("AMG-SE-011").locator(".shop-add").click();
+  await item("AMG-SE-011").locator(".shop-add").click();
   assert.equal((await page.locator("[data-basket-count]").first().innerText()).trim(),"2","count");
-  assert.equal((await page.locator("[data-basket-total]").first().innerText()).trim(),"OMR 10.000","total");
+  assert.equal((await page.locator("[data-basket-total]").first().innerText()).trim(),"OMR 84.000","total includes 5% VAT on OMR 80.000");
+  assert.equal((await page.locator("[data-basket-subtotal]").first().innerText()).trim(),"OMR 80.000","subtotal");
+  assert.equal((await page.locator("[data-basket-vat]").first().innerText()).trim(),"OMR 4.000","VAT");
   assert.equal(await page.locator("a.shop-checkout-link").getAttribute("href"),"/shop/checkout","checkout link");
   // max quantity respected
-  await item("email-domain-setup").locator(".shop-add").click();
-  assert.ok(await item("email-domain-setup").locator(".shop-add").isDisabled(),"add disabled at max");
-  assert.equal(await page.locator('.shop-basket__line[data-line-id="email-domain-setup"] input').inputValue(),"1");
+  for(let n=0;n<5;n++) await item("AMG-WB-006").locator(".shop-add").click();
+  assert.ok(await item("AMG-WB-006").locator(".shop-add").isDisabled(),"add disabled at max");
+  assert.equal(await page.locator('.shop-basket__line[data-line-id="AMG-WB-006"] input').inputValue(),"5");
   // stepper and manual quantity
-  await page.locator('.shop-basket__line[data-line-id="credits-100"] .shop-qty__inc').click();
-  assert.equal(await page.locator('.shop-basket__line[data-line-id="credits-100"] input').inputValue(),"3");
-  await page.locator('.shop-basket__line[data-line-id="credits-100"] input').fill("999");
-  await page.locator('.shop-basket__line[data-line-id="credits-100"] input').blur();
-  assert.equal(await page.locator('.shop-basket__line[data-line-id="credits-100"] input').inputValue(),"20","clamped to max");
+  await page.locator('.shop-basket__line[data-line-id="AMG-SE-011"] .shop-qty__inc').click();
+  assert.equal(await page.locator('.shop-basket__line[data-line-id="AMG-SE-011"] input').inputValue(),"3");
+  await page.locator('.shop-basket__line[data-line-id="AMG-SE-011"] input').fill("999");
+  await page.locator('.shop-basket__line[data-line-id="AMG-SE-011"] input').blur();
+  assert.equal(await page.locator('.shop-basket__line[data-line-id="AMG-SE-011"] input').inputValue(),"5","clamped to max");
   // reload keeps basket
   await page.reload({waitUntil:"load"});
   await hydrated(page);
   assert.equal(await page.locator(".shop-basket__line").count(),2,"basket survives reload");
   // remove
-  await page.locator('.shop-basket__line[data-line-id="email-domain-setup"] .shop-basket__remove').click();
+  await page.locator('.shop-basket__line[data-line-id="AMG-WB-006"] .shop-basket__remove').click();
   assert.equal(await page.locator(".shop-basket__line").count(),1);
   await context.close();
   // Stale basket: unknown id dropped with a visible notice
   const ctx2=await browser.newContext({viewport:{width:1440,height:900}});
-  await ctx2.addInitScript(([k])=>{ if(!sessionStorage.getItem("seeded")){localStorage.setItem(k,JSON.stringify([{id:"gone",qty:1},{id:"credits-100",qty:1},{id:"credits-500",qty:-4}]));sessionStorage.setItem("seeded","1");} },[KEY]);
+  await ctx2.addInitScript(([k])=>{ if(!sessionStorage.getItem("seeded")){localStorage.setItem(k,JSON.stringify([{id:"gone",qty:1},{id:"AMG-SE-011",qty:1},{id:"AMG-BR-001",qty:-4}]));sessionStorage.setItem("seeded","1");} },[KEY]);
   const p2=await ctx2.newPage();
   await p2.goto(origin+"/shop/",{waitUntil:"load"});
   await hydrated(p2);
@@ -90,7 +99,7 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
   }
   { // validation blocks submit; success sends only ids/qty; double click sends one request
    const c=await browser.newContext({viewport:{width:1280,height:900}});
-   await seed(c,[{id:"credits-100",qty:2},{id:"email-domain-setup",qty:1}]);
+   await seed(c,[{id:"AMG-SE-011",qty:2},{id:"AMG-WB-006",qty:1}]);
    const p=await c.newPage();const requests=[];
    await p.route("**/api/checkout",async route=>{requests.push(route.request().postDataJSON());await new Promise(r=>setTimeout(r,400));await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({checkoutUrl:origin+"/__paymob_mock?cs=1",ref:"AIWA-ABCDEFGHIJ"})});});
    await p.route("**/__paymob_mock*",route=>route.fulfill({status:200,contentType:"text/html",body:"<h1>PAYMOB MOCK</h1>"}));
@@ -112,14 +121,14 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await p.waitForURL(/__paymob_mock/);
    assert.equal(requests.length,1,"double submit sends one request");
    assert.deepEqual(Object.keys(requests[0]).sort(),["customer","items"]);
-   assert.deepEqual(requests[0].items,[{id:"credits-100",qty:2},{id:"email-domain-setup",qty:1}],"only ids and quantities");
+   assert.deepEqual(requests[0].items,[{id:"AMG-SE-011",qty:2},{id:"AMG-WB-006",qty:1}],"only ids and quantities");
    assert.equal(requests[0].customer.email,"sara@example.com");
    assert.equal(JSON.stringify(requests[0]).includes("Baisa"),false,"no prices sent");
    await c.close();
   }
   { // server error is shown and the form stays usable
    const c=await browser.newContext({viewport:{width:1280,height:900}});
-   await seed(c,[{id:"credits-100",qty:1}]);
+   await seed(c,[{id:"AMG-SE-011",qty:1}]);
    const p=await c.newPage();
    await p.route("**/api/checkout",route=>route.fulfill({status:502,contentType:"application/json",body:JSON.stringify({error:"We could not start the payment. Please try again in a moment."})}));
    await p.goto(origin+"/shop/checkout/",{waitUntil:"load"});
@@ -134,7 +143,7 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
   // ---- Thanks page (API mocked) ----
   const thanks=async (statuses,own=false,query="?ref=AIWA-ABCDEFGHIJ")=>{
    const c=await browser.newContext({viewport:{width:1280,height:900}});
-   await seed(c,[{id:"credits-100",qty:1}]);
+   await seed(c,[{id:"AMG-SE-011",qty:1}]);
    if(own) await c.addInitScript(()=>{sessionStorage.setItem("aiwa-shop-last-ref","AIWA-ABCDEFGHIJ");});
    const p=await c.newPage();let n=0;
    await p.route("**/api/order-status*",route=>{const st=statuses[Math.min(n++,statuses.length-1)];route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({status:st,totalBaisa:5000,items:[{title:"100 tool credits",qty:1}]})});});
@@ -201,6 +210,37 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await p.getByText(/order reference/i).first().waitFor();
    assert.equal(await p.locator('a[href="/shop"]').count()>=1,true,"link to shop without ref");
    await c.close();
+  }
+  // ---- Intake page (API mocked) ----
+  {
+   const c=await browser.newContext({viewport:{width:390,height:800}});
+   const p=await c.newPage();const posts=[];
+   await p.route("**/api/intake*",async route=>{
+    if(route.request().method()==="POST"){posts.push(route.request().postDataJSON());return route.fulfill({status:200,contentType:"application/json",body:"{\"ok\":true}"});}
+    return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ref:"AIWA-ABCDEFGHIJ",submitted:false,items:[{id:"AMG-SE-011",title:"Google Business Profile setup",qty:1,requirements:"Business name, address and category",timeline:"3 days"}]})});
+   });
+   await p.goto(origin+"/shop/intake/?ref=AIWA-ABCDEFGHIJ&t="+"a".repeat(40),{waitUntil:"load"});
+   await p.locator("form").waitFor();
+   assert.equal(await p.locator("h1").count(),1);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,"intake: no overflow at 390");
+   assert.match(await p.locator(".shop-field__hint").first().innerText(),/Business name, address and category/,"requirements shown as the hint");
+   await p.getByRole("button",{name:/send to the team/i}).click();
+   assert.equal(posts.length,0,"empty form sends nothing");
+   assert.match(await p.locator('#intake-error[role="alert"]').innerText(),/business name/i);
+   await p.getByLabel("Business or brand name").fill("Acme LLC");
+   await p.getByRole("button",{name:/send to the team/i}).click();
+   assert.match(await p.locator('#intake-error[role="alert"]').innerText(),/answer at least one question/i);
+   await p.locator("#intake-AMG-SE-011").fill("Name: Acme");
+   await p.getByRole("button",{name:/send to the team/i}).click();
+   await p.getByText(/our team has your brief/i).waitFor();
+   assert.equal(posts.length,1);assert.equal(posts[0].t,"a".repeat(40));assert.equal(posts[0].answers.items[0].answer,"Name: Acme");
+   await c.close();
+   const c2=await browser.newContext({viewport:{width:390,height:800}});
+   const p2=await c2.newPage();
+   await p2.route("**/api/intake*",route=>route.fulfill({status:404,contentType:"application/json",body:"{}"}));
+   await p2.goto(origin+"/shop/intake/?ref=AIWA-ABCDEFGHIJ&t=bad",{waitUntil:"load"});
+   await p2.getByText(/link is not valid/i).waitFor();
+   await c2.close();
   }
   console.log("SHOP_QA_PASS");
  }finally{await browser.close();}

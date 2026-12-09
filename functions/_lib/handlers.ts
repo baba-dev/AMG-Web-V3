@@ -1,6 +1,7 @@
 import { validateCustomer } from "../../src/lib/shop/customer";
 import { priceBasket } from "../../src/lib/shop/pricing";
 import { sendMail as defaultSendMail, teamAddress, type SendMail } from "./mail";
+import { intakeUrl } from "./intake";
 import { buildAlertEmail, buildReceiptEmail, buildWorkOrderEmail } from "./mail-templates";
 import { claimEmail, countRecentPending, createOrder, getOrder, markEmailSent, markFailed, markPaid, newOrderRef, releaseEmailClaim, setIntentionId, type OrderItem, type OrderRow } from "./orders";
 import { createIntention, parseCallback, verifyCallbackHmac } from "./paymob";
@@ -41,9 +42,9 @@ export async function handleCheckout(req: Request, env: Env, deps: Deps = {}): P
 
   const ref = newOrderRef();
   const items: OrderItem[] = priced.lines.map(l => ({ id: l.item.id, title: l.item.title, qty: l.qty, lineBaisa: l.lineBaisa }));
-  await createOrder(env.DB, { ref, totalBaisa: priced.totalBaisa, currency: "OMR", customer: cust.customer, items });
+  await createOrder(env.DB, { ref, subtotalBaisa: priced.subtotalBaisa, vatBaisa: priced.vatBaisa, totalBaisa: priced.totalBaisa, currency: "OMR", customer: cust.customer, items });
   try {
-    const { checkoutUrl, paymobIntentionId, paymobOrderId } = await createIntention(env, { orderRef: ref, totalBaisa: priced.totalBaisa, items: priced.lines, customer: cust.customer, fetchImpl: deps.fetchImpl });
+    const { checkoutUrl, paymobIntentionId, paymobOrderId } = await createIntention(env, { orderRef: ref, totalBaisa: priced.totalBaisa, vatBaisa: priced.vatBaisa, items: priced.lines, customer: cust.customer, fetchImpl: deps.fetchImpl });
     await setIntentionId(env.DB, ref, paymobIntentionId, paymobOrderId);
     return json({ checkoutUrl, ref });
   } catch (err) {
@@ -89,7 +90,7 @@ export async function handleWebhook(req: Request, env: Env, deps: Deps = {}): Pr
       await markEmailSent(env.DB, paid.ref, "work_order");
     }
     if (await claimEmail(env.DB, paid.ref, "receipt")) {
-      try { await mail(env, { ...buildReceiptEmail(paid), replyTo: env.EMAIL_REPLY_TO ?? team.to }); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "receipt"); throw e; }
+      try { await mail(env, { ...buildReceiptEmail(paid, { vatNumber: env.SHOP_VAT_NUMBER, intakeUrl: await intakeUrl(env, paid.ref) }), replyTo: team.to }); } catch (e) { await releaseEmailClaim(env.DB, paid.ref, "receipt"); throw e; }
       await markEmailSent(env.DB, paid.ref, "receipt");
     }
   } catch (err) {

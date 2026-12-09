@@ -13,6 +13,7 @@ const baseUrl = (env: Pick<Env, "PAYMOB_BASE_URL">) => (env.PAYMOB_BASE_URL || D
 export type IntentionInput = {
   orderRef: string;
   totalBaisa: number;
+  vatBaisa?: number;
   items: PricedLine[];
   customer: { name: string; email: string; phone: string };
   fetchImpl?: typeof fetch;
@@ -30,7 +31,10 @@ export async function createIntention(
     currency: "OMR",
     payment_methods: env.PAYMOB_INTEGRATION_IDS.split(",").map(s => Number(s.trim())).filter(n => Number.isInteger(n) && n > 0),
     // One item per line at its line total, so the item amounts always sum to the order amount.
-    items: input.items.map(l => ({ name: `${l.item.title} x ${l.qty}`.slice(0, 50), amount: toMinor(l.lineBaisa), description: l.item.title.slice(0, 255), quantity: 1 })),
+    items: [
+      ...input.items.map(l => ({ name: `${l.item.title} x ${l.qty}`.slice(0, 50), amount: toMinor(l.lineBaisa), description: l.item.title.slice(0, 255), quantity: 1 })),
+      ...(input.vatBaisa ? [{ name: "VAT 5%", amount: toMinor(input.vatBaisa), description: "Value added tax", quantity: 1 }] : []),
+    ],
     billing_data: {
       first_name: first || "Customer",
       last_name: rest.join(" ") || "NA",

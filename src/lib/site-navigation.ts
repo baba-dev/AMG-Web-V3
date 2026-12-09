@@ -77,7 +77,7 @@ export const megaMenuGroups = [
     items: [
       { label: "Contact Us", href: r.contact, description: "Tell us what you are making and where you are stuck." },
       { label: "Book a Meeting", href: r.book, description: "Request a focused conversation with the right team." },
-      ...(shopLaunched ? [{ label: "Shop", href: r.shop, description: "Pay online for services, professional email and tool credits." }] : []),
+      ...(shopLaunched ? [{ label: "Shop", href: r.shop, description: "Pay online for Aiwa services, or start a plan on WhatsApp." }] : []),
       { label: "Resources & Downloads", href: r.resources, description: "Product brochures and useful reading." },
       { label: "Visit Our Office", href: r.office, description: "Find our Muscat office and directions." },
     ],
