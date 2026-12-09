@@ -1,0 +1,40 @@
+/* Creatives portfolio. Canonical tokens only (aiwa-polish.css, typography.css); art may use discipline colours. */
+.aiwa-site.cp-page{--cp-paper:var(--aiwa-paper);--cp-raised:var(--aiwa-paper-raised);--cp-ink:var(--aiwa-paper-ink);--cp-muted:var(--aiwa-paper-muted);--cp-rule:var(--aiwa-paper-rule);--cp-accent:#f2ad67;background:var(--cp-paper);color:var(--cp-ink);min-width:0;font-family:var(--type-body);font-synthesis:none}
+.light .aiwa-site.cp-page{--cp-accent:color-mix(in srgb,#f2ad67 55%,#6b3a12)}
+.cp-page main{min-width:0;overflow-x:clip}
+.cp-gutter{padding-inline:var(--aiwa-gutter,clamp(17px,3vw,48px))}
+.cp-meta{font:500 var(--type-meta-size)/1.5 var(--type-mono);letter-spacing:var(--tracking-label);text-transform:uppercase}
+.cp-page .cp-link{display:inline-flex;align-items:center;gap:12px;min-height:46px;width:fit-content;max-width:100%;color:var(--cp-ink);font:500 var(--type-ui-size)/1.3 var(--type-body);text-decoration:underline;text-underline-offset:.3em;text-decoration-color:var(--cp-rule)}
+.cp-page .cp-link:hover{text-decoration-color:var(--cp-accent)}
+.cp-page :focus-visible{outline:2px solid var(--cp-ink);outline-offset:3px}
+
+.cp-hero{display:grid;gap:clamp(24px,4vw,56px);padding-top:clamp(24px,4vw,64px);padding-bottom:var(--aiwa-section-standard);min-height:min(88svh,900px);align-content:space-between}
+.cp-hero__top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--cp-rule);padding-bottom:13px;margin:0}
+.cp-poster{font:400 var(--type-portfolio-hero)/.99 var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;min-width:0;overflow-wrap:anywhere}
+.cp-poster>span,.cp-poster>em{display:block;width:fit-content;max-width:100%}
+.cp-poster em{font:italic 900 1em/.94 var(--type-emphasis);letter-spacing:-.045em;color:var(--cp-accent)}
+.cp-hero__aside{display:grid;gap:14px;max-width:56ch}
+.cp-hero__aside p{margin:0;font-size:var(--type-body-large);line-height:var(--leading-body);color:var(--cp-muted)}
+
+.cp-story{position:relative;display:grid;gap:var(--aiwa-section-standard);padding-block:var(--aiwa-section-compact)}
+.cp-chapter{display:grid;gap:clamp(20px,4vw,48px);min-width:0;scroll-margin-top:100px}
+.cp-chapter__text{display:grid;gap:14px;align-content:start;min-width:0}
+.cp-chapter__text .cp-meta{margin:0;color:var(--cp-muted)}
+.cp-chapter__text h2{font:400 var(--type-portfolio-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere;font-size:var(--type-about-heading)}
+.cp-chapter__body{display:grid;gap:12px;max-width:54ch}
+.cp-chapter__body p{margin:0;font-size:var(--type-body-size);line-height:var(--leading-body);color:var(--cp-muted)}
+.cp-chapter__media{margin:0;display:grid;gap:10px;min-width:0}
+.cp-chapter__media img{display:block;width:100%;height:auto;border:1px solid var(--cp-rule);background:var(--cp-raised)}
+.cp-chapter__media figcaption,.cp-slot{margin:0;color:var(--cp-muted)}
+.cp-slot{border-top:1px solid var(--cp-rule);padding-top:10px}
+@media (min-width:900px){
+ .cp-chapter{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}
+ .cp-chapter[data-side="right"] .cp-chapter__text{order:2}
+}
+
+.cp-finale{display:grid;gap:clamp(18px,3vw,32px);padding-block:var(--aiwa-section-cinematic);border-top:1px solid var(--cp-rule)}
+.cp-finale__line{font:400 var(--type-portfolio-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;font-size:var(--type-display-l)}
+.cp-finale__links{display:flex;flex-wrap:wrap;gap:6px 28px}
+.cp-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;width:fit-content;max-width:100%;padding:0 22px;border:1px solid var(--cp-ink);color:var(--cp-ink);font:500 var(--type-ui-size)/1.2 var(--type-mono);letter-spacing:var(--tracking-label);text-decoration:none}
+.cp-cta:hover{background:var(--cp-ink);color:var(--cp-paper)}
+.cp-finale__note{margin:0;color:var(--cp-muted)}

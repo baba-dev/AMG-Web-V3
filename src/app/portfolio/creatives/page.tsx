@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { siteUrl } from "@/lib/seo";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { creativesPortfolio } from "@/lib/creatives-portfolio";
+import { CreativesStory } from "@/components/creatives-portfolio/creatives-story";
 import "@/components/aiwa-polish.css";
 
 const title = "Creatives Portfolio | Film, Photography & Design in Oman | Aiwa";
@@ -28,7 +29,7 @@ export default function CreativesPortfolioPage() {
     <div className="aiwa-site cp-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <AiwaInnerHeader />
-      <main id="main-content"><h1>{creativesPortfolio.heroHeadline.join(" ")}</h1></main>
+      <main id="main-content"><CreativesStory /></main>
     </div>
   );
 }
