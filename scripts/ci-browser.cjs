@@ -1,4 +1,7 @@
-/* One preview, one execution per unique suite. Full QA on manual runs or CI changes. */
+/* One preview, one execution per unique suite. Full QA on manual runs or CI changes.
+ * Modes: (default) run every selected suite locally; --plan[=N] print a balanced shard matrix (CI plan job);
+ * --run "a.cjs b.cjs" run exactly those suites (one CI shard). */
+const fs = require("node:fs");
 const { execFileSync, spawnSync } = require("node:child_process");
 const base=process.env.CI_BASE_SHA, head=process.env.CI_HEAD_SHA;
 let changed=[];
@@ -45,12 +48,49 @@ const suites=[
  ["shop-qa.cjs",false,[/^src\/(app|components|lib)\/shop\//,/^functions\//,/^migrations\//,/^scripts\/shop/,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/,...shared]],
  ["aiwa-route-transition-qa.cjs",false,[...shared,...work,...contact,...specialisms]]
 ];
-const failures=[];
-for(const [file,always,patterns] of suites){
-  if(!full&&!always&&!matches(patterns)&&!changed.includes("scripts/"+file)){console.log("SKIP (unchanged): "+file);continue;}
+// Rough relative cost of a suite (default 3). Used only to balance shards; tune from the per-suite timings in the job summary.
+const weights={"all-pages-theme-qa.cjs":7,"work-release-qa.cjs":6,"homepage-design-audit.cjs":5,"homepage-fidelity-player.cjs":5,"it-support-qa.cjs":5,"events-qa.cjs":5,"tech-flight-qa.cjs":5,"branding-qa.cjs":5,"technology-portfolio-qa.cjs":5,"specialisms-p2c-qa.cjs":4,"aiwa-route-transition-qa.cjs":4,"ia-route-qa.cjs":2,"seo-qa.cjs":2,"hero-visual-smoke.cjs":2};
+const selected=suites.filter(([file,always,patterns])=>full||always||matches(patterns)||changed.includes("scripts/"+file)).map(([file])=>file);
+const selectedSet=new Set(selected);
+for(const [file] of suites)if(!selectedSet.has(file))console.error("SKIP (unchanged): "+file);
+const arg=name=>process.argv.find(a=>a===name||a.startsWith(name+"="));
+const planArg=arg("--plan");
+if(planArg){
+  // Greedy longest-processing-time balancing into at most MAX shards, ~TARGET weight each.
+  const MAX=Number(process.env.CI_MAX_SHARDS||8),TARGET=Number(process.env.CI_SHARD_TARGET||12);
+  const cost=f=>weights[f]||3;
+  const total=selected.reduce((n,f)=>n+cost(f),0);
+  const count=selected.length?Math.max(1,Math.min(MAX,selected.length,Math.ceil(total/TARGET))):0;
+  const bins=Array.from({length:count},()=>({weight:0,suites:[]}));
+  for(const f of [...selected].sort((a,b)=>cost(b)-cost(a)||a.localeCompare(b))){
+    const bin=bins.reduce((m,b)=>b.weight<m.weight?b:m);bin.weight+=cost(f);bin.suites.push(f);
+  }
+  const matrix={include:bins.map((b,i)=>({shard:i+1,total:count,suites:b.suites.join(" ")}))};
+  const lines=["matrix="+JSON.stringify(matrix),"count="+count,"full="+full];
+  console.log(lines.join("\n"));
+  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,lines.join("\n")+"\n");
+  process.exit(0);
+}
+const runArg=arg("--run");
+let toRun=selected;
+if(runArg){
+  const value=runArg.includes("=")?runArg.slice(runArg.indexOf("=")+1):process.argv[process.argv.indexOf("--run")+1];
+  toRun=String(value||"").split(/\s+/).filter(Boolean);
+  const known=new Set(suites.map(([f])=>f));
+  for(const f of toRun)if(!known.has(f)){console.error("Unknown suite: "+f);process.exit(2);}
+}
+const failures=[],timings=[];
+for(const file of toRun){
   console.log("::group::"+file);
+  const started=Date.now();
   const result=spawnSync(process.execPath,["scripts/"+file],{stdio:"inherit",timeout:300000});
+  const seconds=Math.round((Date.now()-started)/1000);
   console.log("::endgroup::");
+  timings.push([file,seconds,result.status===0]);
   if(result.status!==0){failures.push(file);if(result.error)console.error(result.error);}
+}
+if(process.env.GITHUB_STEP_SUMMARY&&timings.length){
+  const rows=timings.map(([f,s,ok])=>"| "+f+" | "+s+"s | "+(ok?"pass":"FAIL")+" |").join("\n");
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"### Browser suites\n| Suite | Time | Result |\n|---|---|---|\n"+rows+"\n");
 }
 if(failures.length){console.error("Failed suites: "+failures.join(", "));process.exitCode=1;}

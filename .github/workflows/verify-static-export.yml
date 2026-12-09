@@ -1,5 +1,11 @@
 name: Verify Cloudflare Pages static build
 
+# Pipeline shape (wall-clock = slowest lane, not the sum):
+#   plan ─────────────┐
+#   pure checks ──────┤
+#   export (build) ───┴─> browser shards (matrix, parallel) ──> "Next.js static export" (required-check gate)
+# The final gate keeps the original job name so branch protection keeps working.
+
 on:
   pull_request:
     branches: [main]
@@ -14,19 +20,24 @@ concurrency:
   group: aiwa-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Validate the same build-time publication policy as Cloudflare production.
+  # This is a build-only rehearsal; it does not validate the legacy archive host
+  # and does not enable the separate Pages Functions commerce gate.
+  AIWA_SITE_ORIGIN: https://aiwamediagroup.com
+  AIWA_LEGACY_ARCHIVE_ORIGIN: https://legacy.aiwamediagroup.com
+  AIWA_INDEXING: enabled
+  AIWA_AI_TRAINING: block
+
 jobs:
-  build:
-    name: Next.js static export
+  # Chooses browser suites from the diff and balances them into shards. Needs no dependencies (node builtins only).
+  plan:
+    name: Plan browser shards
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    # Validate the same build-time publication policy as Cloudflare production.
-    # This is a build-only rehearsal; it does not validate the legacy archive host
-    # and does not enable the separate Pages Functions commerce gate.
-    env:
-      AIWA_SITE_ORIGIN: https://aiwamediagroup.com
-      AIWA_LEGACY_ARCHIVE_ORIGIN: https://legacy.aiwamediagroup.com
-      AIWA_INDEXING: enabled
-      AIWA_AI_TRAINING: block
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,27 +45,84 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - id: plan
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci-browser.cjs --plan
+
+  # Pure safety and consistency checks run in parallel with each other and with the build.
+  checks:
+    name: Pure safety checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Pure safety and consistency checks
+      - name: Run pure checks in parallel
+        shell: bash
         run: |
-          node scripts/ci-guards-check.mjs
-          node scripts/widget-kit-data-check.mjs
-          node scripts/pillar-stage-data-check.mjs
-          node scripts/it-support-data-check.mjs
-          node scripts/events-data-check.mjs
-          node scripts/tech-flight-data-check.mjs
-          node scripts/work-media-check.mjs
-          node scripts/branding-data-check.mjs
-          node scripts/testimonials-data-check.mjs
-          node scripts/downloads-data-check.mjs
-          node scripts/shop-data-check.mjs
-          node scripts/mail-data-check.mjs
-          node scripts/booking-data-check.mjs
-          node scripts/ia-route-data-check.mjs
-          node scripts/seo-policy-data-check.mjs
-          node scripts/migration-data-check.mjs
+          checks=(
+            scripts/ci-guards-check.mjs
+            scripts/widget-kit-data-check.mjs
+            scripts/pillar-stage-data-check.mjs
+            scripts/it-support-data-check.mjs
+            scripts/events-data-check.mjs
+            scripts/tech-flight-data-check.mjs
+            scripts/work-media-check.mjs
+            scripts/branding-data-check.mjs
+            scripts/testimonials-data-check.mjs
+            scripts/downloads-data-check.mjs
+            scripts/shop-data-check.mjs
+            scripts/mail-data-check.mjs
+            scripts/booking-data-check.mjs
+            scripts/ia-route-data-check.mjs
+            scripts/seo-policy-data-check.mjs
+            scripts/migration-data-check.mjs
+          )
+          mkdir -p "$RUNNER_TEMP/pure"
+          pids=()
+          for check in "${checks[@]}"; do
+            node "$check" >"$RUNNER_TEMP/pure/$(basename "$check").log" 2>&1 &
+            pids+=($!)
+          done
+          failed=0
+          for i in "${!pids[@]}"; do
+            if wait "${pids[$i]}"; then
+              echo "ok   ${checks[$i]}"
+            else
+              failed=1
+              echo "::error::${checks[$i]} failed"
+              cat "$RUNNER_TEMP/pure/$(basename "${checks[$i]}").log"
+            fi
+          done
+          exit $failed
+
+  export:
+    name: Build static export
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'public/**', 'next.config.*') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Build static site
         run: npm run build
       - name: Verify public Pages output
@@ -73,27 +141,17 @@ jobs:
             test -f "out/work/$slug.html" || test -f "out/work/$slug/index.html" || exit 1
           done
           node scripts/technology-media-check.mjs --require-media
-      - name: Install browser test dependency
+      - name: Package export for browser shards
         if: github.event_name != 'push'
-        run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install chromium --only-shell
-      - name: Run unique browser regressions
+        run: tar --zstd -cf "$RUNNER_TEMP/out.tar.zst" out
+      - name: Share export with browser shards
         if: github.event_name != 'push'
-        env:
-          CI_EVENT: ${{ github.event_name }}
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          node scripts/work-static-preview.cjs >/tmp/aiwa-preview.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:4173/ >/dev/null
-          node scripts/ci-browser.cjs
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-export
+          path: ${{ runner.temp }}/out.tar.zst
+          compression-level: 0
+          retention-days: 1
       - name: Retain migration inventory
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,11 +168,65 @@ jobs:
           path: test-artifacts/seo/
           if-no-files-found: ignore
           retention-days: 14
+
+  # Each shard runs its slice of the selected suites against one shared preview of the same export.
+  browser:
+    name: Browser shard ${{ matrix.shard }}/${{ matrix.total }}
+    needs: [plan, export]
+    if: github.event_name != 'push' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install browser test dependency
+        id: pw
+        run: |
+          npm install --no-save --package-lock=false playwright
+          echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Chromium
+        id: chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Chromium
+        run: npx playwright install chromium --only-shell
+      - uses: actions/download-artifact@v4
+        with:
+          name: static-export
+          path: ${{ runner.temp }}
+      - name: Unpack export
+        run: tar --zstd -xf "$RUNNER_TEMP/out.tar.zst"
+      - name: Run browser suites (shard ${{ matrix.shard }}/${{ matrix.total }})
+        env:
+          SUITES: ${{ matrix.suites }}
+          CI_EVENT: ${{ github.event_name }}
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/work-static-preview.cjs >"$RUNNER_TEMP/aiwa-preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node scripts/ci-browser.cjs --run "$SUITES"
       - name: Retain technology portfolio visual review
         uses: actions/upload-artifact@v4
-        if: success() && github.event_name == 'pull_request'
+        if: success() && github.event_name == 'pull_request' && hashFiles('test-artifacts/technology-portfolio/**') != ''
         with:
-          name: technology-portfolio-review
+          name: technology-portfolio-review-${{ matrix.shard }}
           path: test-artifacts/technology-portfolio/
           if-no-files-found: ignore
           retention-days: 7
@@ -122,7 +234,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: success() && github.event_name == 'pull_request' && hashFiles('test-artifacts/work-directory/**', 'test-artifacts/work-case-studies/**') != ''
         with:
-          name: work-w3-visual-review
+          name: work-w3-visual-review-${{ matrix.shard }}
           path: |
             test-artifacts/work-directory/
             test-artifacts/work-case-studies/
@@ -131,7 +243,29 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure() || github.event_name == 'workflow_dispatch'
         with:
-          name: aiwa-browser-diagnostics
+          name: aiwa-browser-diagnostics-${{ matrix.shard }}
           path: test-artifacts/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Single required-check name (kept from the original single-job workflow). Passes only when every lane passed;
+  # browser shards may be skipped (push to main) but never failed.
+  gate:
+    name: Next.js static export
+    needs: [plan, checks, export, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every lane
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CHECKS: ${{ needs.checks.result }}
+          EXPORT: ${{ needs.export.result }}
+          BROWSER: ${{ needs.browser.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "plan=$PLAN checks=$CHECKS export=$EXPORT browser=$BROWSER event=$EVENT"
+          [ "$PLAN" = success ] && [ "$CHECKS" = success ] && [ "$EXPORT" = success ] || exit 1
+          # Main pushes verify the export only; every other event must have passed its browser shards.
+          if [ "$EVENT" = push ]; then [ "$BROWSER" = skipped ] || [ "$BROWSER" = success ]; else [ "$BROWSER" = success ]; fi
