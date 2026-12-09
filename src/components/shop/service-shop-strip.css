@@ -17,8 +17,8 @@
 .svc-shop__price span { font: 500 clamp(18px, 1.5vw, 24px)/1 var(--type-mono); }
 @media (max-width: 899px) { .svc-shop__list { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: no-preference) {
-  .svc-shop__card[data-reveal="pending"] { opacity: 0; transform: translateY(24px); }
-  .svc-shop__card[data-reveal="in"] { animation: svc-shop-rise 600ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms) both; }
+  .svc-shop__card[data-svc-reveal="pending"] { opacity: 0; transform: translateY(24px); }
+  .svc-shop__card[data-svc-reveal="in"] { animation: svc-shop-rise 600ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms) both; }
 }
 @keyframes svc-shop-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .svc-shop__card { transition: none; } .svc-shop__card:hover, .svc-shop__card:focus-within { transform: none; } }

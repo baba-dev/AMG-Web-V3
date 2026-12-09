@@ -17,9 +17,9 @@ export function ServiceShopStrip({ service }: { service: string }) {
     const node = root.current;
     if (!node || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cards = [...node.querySelectorAll<HTMLElement>(".svc-shop__card")].filter(el => el.getBoundingClientRect().top > window.innerHeight * 0.9);
-    cards.forEach((el, i) => { el.dataset.reveal = "pending"; el.style.setProperty("--reveal-delay", `${i * 90}ms`); });
+    cards.forEach((el, i) => { el.dataset.svcReveal = "pending"; el.style.setProperty("--reveal-delay", `${i * 90}ms`); });
     const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.reveal = "in"; io.unobserve(e.target); }
+      for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.svcReveal = "in"; io.unobserve(e.target); }
     }, { rootMargin: "0px 0px -10% 0px" });
     cards.forEach(el => io.observe(el));
     return () => io.disconnect();
