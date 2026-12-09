@@ -30,7 +30,7 @@ export function buildWorkOrderEmail(o: OrderRow, to: string): MailMessage {
   message:o.customer_note??"",orderLines:rows(o),subtotal:formatOmr(o.subtotal_baisa??o.total_baisa),vat:formatOmr(o.vat_baisa??0),total:formatOmr(o.total_baisa),
   purpose:"Internal fulfilment notification for a verified paid Aiwa website order.",
  });
- return {to,subject:cleanSubject("Work order "+o.ref),text,html,id:cleanSubject(o.ref)+"-work",sentAt:date(o)};
+ return {to,subject:cleanSubject("Work order "+o.ref),text,html,id:cleanSubject(o.ref)+"-work",sentAt:date(o),deliveryClass:"commerce"};
 }
 export function buildReceiptEmail(o: OrderRow, opts: {vatNumber?:string;intakeUrl?:string} = {}): MailMessage {
  assertPaid(o);
@@ -45,7 +45,7 @@ export function buildReceiptEmail(o: OrderRow, opts: {vatNumber?:string;intakeUr
   secondary:opts.intakeUrl && safeSiteUrl(opts.intakeUrl)?{label:"Contact the team",url:emailBrand.contact}:undefined,
   purpose:"You received this transactional receipt because a payment was verified for an order placed on the Aiwa Media Group website.",
  });
- return {to:o.customer_email??"",subject:cleanSubject("Receipt for order "+o.ref),text,html,id:cleanSubject(o.ref)+"-receipt",sentAt:date(o)};
+ return {to:o.customer_email??"",subject:cleanSubject("Receipt for order "+o.ref),text,html,id:cleanSubject(o.ref)+"-receipt",sentAt:date(o),deliveryClass:"commerce"};
 }
 /** The mismatch alert never implies a successful order or sends the customer a receipt. */
 export function buildAlertEmail(to:string,o:OrderRow,txnId:string,got:{amountBaisa:number;currency:string}):MailMessage {
@@ -63,5 +63,5 @@ export function buildAlertEmail(to:string,o:OrderRow,txnId:string,got:{amountBai
   notice:"Review the signed transaction in the Paymob dashboard, and reconcile or refund manually. Do not fulfil or issue a receipt until reconciled.",
   purpose:"Internal security and financial exception notice for a website payment.",
  });
- return {to,subject:cleanSubject("ATTENTION: payment mismatch for "+o.ref),text,html,id:cleanSubject(o.ref)+"-alert-"+txnId.replace(/[^A-Za-z0-9_-]/g,"_").slice(0,30)};
+ return {to,subject:cleanSubject("ATTENTION: payment mismatch for "+o.ref),text,html,id:cleanSubject(o.ref)+"-alert-"+txnId.replace(/[^A-Za-z0-9_-]/g,"_").slice(0,30),deliveryClass:"commerce"};
 }

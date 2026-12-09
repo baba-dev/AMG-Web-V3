@@ -84,7 +84,7 @@ export function buildIntakeEmail(to: MailMessage["to"], cc: string[] | undefined
     message:lines.slice(2).join("\n"),
     purpose:"Internal operational notification for an Aiwa shop order intake.",
   });
-  return {to,...(cc?.length?{cc}:{}),subject:oneLine("Intake for order "+order.ref),...rendered,id:order.ref+"-intake",sentAt:order.created_at};
+  return {to,...(cc?.length?{cc}:{}),subject:oneLine("Intake for order "+order.ref),...rendered,id:order.ref+"-intake",sentAt:order.created_at,deliveryClass:"commerce"};
 
 }
 

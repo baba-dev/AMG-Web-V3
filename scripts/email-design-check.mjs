@@ -7,6 +7,7 @@ const {buildCustomerEnquiry}=await import("../functions/_lib/email/enquiries.ts"
 const {buildInternalEnquiry}=await import("../functions/_lib/email/internal.ts");
 const {buildReceiptEmail,buildWorkOrderEmail,buildAlertEmail}=await import("../functions/_lib/mail-templates.ts");
 const {mime}=await import("../functions/_lib/smtp.ts");
+const {routeMail}=await import("../functions/_lib/mail.ts");
 const stamp="2026-12-09T08:00:00.000Z",ref="7cf39da0-70c2-4a3e-a5d1-f11d327cc011";
 const bad='<img src=x onerror=alert(1)> & " \u0633\u0644\u0627\u0645';
 const common={name:"Mina",email:"mina@example.org",message:bad,kind:"general"};
@@ -48,6 +49,13 @@ const row={
  work_order_sent_at:null,receipt_sent_at:null,created_at:stamp,paid_at:stamp,
 };
 const receipt=buildReceiptEmail(row),work=buildWorkOrderEmail(row,"imaad@aiwamediagroup.com");
+const prod={SITE_ORIGIN:"https://aiwamediagroup.com",EMAIL_TEST_TO:"imaad@aiwamediagroup.com,sameer@aiwamediagroup.com"};
+assert.equal(receipt.deliveryClass,"commerce");
+assert.equal(work.deliveryClass,"commerce");
+assert.equal(routeMail(prod,receipt).to,"mina@example.org");
+assert.deepEqual(routeMail(prod,work).cc,undefined);
+assert.equal(routeMail({...prod,SITE_ORIGIN:"https://preview.aiwamediagroup.com"},receipt).to,"imaad@aiwamediagroup.com");
+assert.equal(routeMail(prod,samples[0]).to,"imaad@aiwamediagroup.com");
 assert.match(receipt.text,/OMR 12.500/);
 assert.match(receipt.text,/Subtotal: OMR 11.900/);
 assert.match(receipt.text,/VAT 5%: OMR 0.600/);
@@ -58,6 +66,7 @@ assert.ok(buildReceiptEmail(row,{intakeUrl:"https://aiwamediagroup.com/shop/inta
 assert.throws(()=>buildReceiptEmail({...row,status:"pending"}),/verified/);
 assert.throws(()=>buildWorkOrderEmail({...row,paid_at:null}),/verified/);
 const alert=buildAlertEmail("imaad@aiwamediagroup.com",row,"transaction-1",{amountBaisa:9500,currency:"OMR"});
+assert.equal(alert.deliveryClass,"commerce");
 assert.match(alert.text,/manual review/i);
 assert.match(alert.text,/9500/);
 assert.ok(!alert.html.includes("Payment received"));

@@ -27,7 +27,7 @@ assert.equal((await handleEnquiry(new Request("https://example.com/api/enquiry",
 const { DatabaseSync } = await import("node:sqlite");
 const {readFileSync}=await import("node:fs");
 const {nextWorkingDays,slotsFor}=await import("../src/lib/booking.ts");
-const {mailReady,teamAddress}=await import("../functions/_lib/mail.ts");
+const {mailReady,teamAddress,routeMail}=await import("../functions/_lib/mail.ts");
 const sql=new DatabaseSync(":memory:");
 sql.exec(readFileSync(new URL("../migrations/0002_enquiry_mail.sql",import.meta.url),"utf8"));
 const wrap=(stmt,args=[])=>({bind:(...a)=>wrap(stmt,a),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}}),first:async()=>stmt.get(...args)??null,all:async()=>({results:stmt.all(...args)})});
@@ -37,6 +37,14 @@ assert.deepEqual(recipientList("imaad@example.com, sameer@example.com, IMAAD@exa
 assert.equal(recipientList("a@example.com\r\nBcc: b@example.com"),null);
 assert.equal(teamAddress({...env,EMAIL_INTERNAL_TO:"website@aiwamediagroup.com"}),null);
 assert.deepEqual(teamAddress({...env,EMAIL_INTERNAL_TO:"imaad@aiwamediagroup.com,sameer@aiwamediagroup.com"}),{to:"imaad@aiwamediagroup.com",cc:["sameer@aiwamediagroup.com"]});
+const redirectTest={...env,EMAIL_TEST_TO:"imaad@aiwamediagroup.com,sameer@aiwamediagroup.com"};
+const realReceipt={...message,id:"AIWA-DEMORECEIPT-receipt",deliveryClass:"commerce"};
+assert.equal(routeMail(redirectTest,realReceipt).to,"user@example.com","live verified commerce receipts must reach paying customer");
+assert.equal(routeMail(redirectTest,realReceipt).replyTo,"visitor@example.com","live customer Reply-To must survive");
+assert.deepEqual(routeMail(redirectTest,message).cc,["sameer@aiwamediagroup.com"],"enquiry test redirect still covers both internal mailboxes");
+assert.equal(routeMail(redirectTest,message).to,"imaad@aiwamediagroup.com");
+assert.equal(routeMail({...redirectTest,SITE_ORIGIN:"https://preview.example.com"},realReceipt).to,"imaad@aiwamediagroup.com","preview commerce stays in controlled override");
+assert.throws(()=>routeMail({...redirectTest,EMAIL_TEST_TO:"bad\r\nBcc:evil@example.com"},message),/email_configuration/);
 assert.ok(mailReady(env));assert.equal(mailReady({...env,EMAIL_REPLY_TO:"nobody\r\nBcc: test@example.com"}),false);assert.equal(mailReady({...env,SITE_ORIGIN:"https://preview.example.com"}),false);
 const good=async()=>Response.json({success:true,hostname:"aiwamediagroup.com",action:"enquiry"});
 const id=crypto.randomUUID();
