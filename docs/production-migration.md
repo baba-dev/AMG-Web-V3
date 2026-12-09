@@ -2,7 +2,10 @@
 
 Status: **apex cutover executed; legacy continuity still unresolved** (observed 8 December 2026). Canonical production origin: https://aiwamediagroup.com. The owner deferred old WordPress work and authorized the apex cutover before the original gates were fully satisfied. Cloudflare Pages reported successful production deployment of Git commit `5a405e6b72b1cb22e793465d12770774cba19304` (deployment `ff33942a-0cb4-4283-a6b7-15ba9bda4ab4`) while the GitHub Actions static-export job on that same commit failed its migration route check. This is **not** production acceptance. The WordPress archive, original commerce flows, accounts, staff access, payment callbacks and backup/restore remain unverified. The proposed archive origin is https://legacy.aiwamediagroup.com, not evidence of a working archive.
 
-## P0 — separate legacy /shop from the unlaunched V3 shop
+## P0 — legacy /shop retired; V3 shop launched
+
+**Update (owner decision, December 2026):** the legacy WooCommerce `/shop` hold was retired and the V3 shop launched (`shopLaunched = true`). The new shop does not preserve old orders, accounts or checkout. The hold inventory is now 23 paths; the bullets below are the historical rationale.
+
 
 PRs #90 (IA), #92 (SEO), #93 (migration) and #91 (new shop) are merged. PR #93 recorded the previous WooCommerce `/shop` as one of 24 unresolved historical paths; PR #91 later registered a new static `/shop` on the same pathname. The old migration checker rejected the new route unconditionally, even though `shopLaunched=false` prevents shop navigation/indexing and the independent Pages Functions gate requires `SHOP_ENABLED=true` for checkout.
 
@@ -21,7 +24,7 @@ The original migration requirements below remain evidence and safety controls, n
 
 The exact public-path records live in `src/lib/legacy-site-migration.ts`. Twelve legacy marketing aliases are integrated into the existing route registry and Pages _redirects. This adds 36 exact rules for slashless, trailing slash and .html variants. Original V3 migration aliases remain intact. Use permanent redirects only for relevant successors, not homepage catchalls. The case-study collection consolidates documented work but is not a complete reproduction of the old case study; preserve the original publication separately.
 
-Known unresolved inventory: 24 exact paths (3 editorial, 1 staff portal, 19 commerce/account/product paths, 1 historical PDF). Additional WordPress API, query-based content, category/tag/archive, checkout/cart, payment callbacks and uploaded asset families need authoritative enumeration. Do not treat these 24 as the full legacy site. V3 /shop is now an exported, disabled/noindex shop route introduced by PR #91. The historical /shop hold is still unresolved: neither old checkout nor customer/order account data is migrated by the new route.
+Known unresolved inventory: 23 exact paths (3 editorial, 1 staff portal, 18 commerce/account/product paths, 1 historical PDF). Additional WordPress API, query-based content, category/tag/archive, checkout/cart, payment callbacks and uploaded asset families need authoritative enumeration. Do not treat these 24 as the full legacy site. V3 /shop is now an exported, disabled/noindex shop route introduced by PR #91. The historical /shop hold is still unresolved: neither old checkout nor customer/order account data is migrated by the new route.
 
 ## Outstanding operational and release acceptance gates (cutover already occurred)
 

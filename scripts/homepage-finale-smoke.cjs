@@ -70,7 +70,7 @@ async function assertGlobalStructure(page, pathname) {
   assert.equal(data.footerOwned,true,pathname+": footer must live inside global ending");
   assert.equal(data.wrapperAfterRoute,true,pathname+": ending must follow the route content");
   assert.ok(near(data.seam,0,5),pathname+": space before global ending "+data.seam);
-  assert.equal(data.footerLinks,17,pathname+": global footer navigation unavailable");
+  assert.equal(data.footerLinks,18,pathname+": global footer navigation unavailable");
   const typeMatches=await page.evaluate(()=>{
     const reference=document.querySelector(".aiwa-footer__bottom a");
     const properties=["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","fontStyle"];
@@ -86,7 +86,7 @@ async function assertGlobalStructure(page, pathname) {
     "About Us":"/about","Brochures & Guides":"/resources/downloads","Contact Us":"/contact","Book a Meeting":"/contact/book",
     "Digital Marketing":"/services/marketing","Social Media":"/services/marketing","I.T Development":"/services/development",
     "Video Production":"/services/creative-production","Digital Branding":"/services/branding","Events Orchestration":"/services/events","IT Support":"/services/it-support",
-    "Our Clients":"/about/clients","Case Studies":"/work/case-studies","Customer Testimonials":"/about/testimonials","Portfolio":"/portfolio","Products & SaaS":"/products","Our Office":"/contact/office",
+    "Our Clients":"/about/clients","Case Studies":"/work/case-studies","Customer Testimonials":"/about/testimonials","Portfolio":"/portfolio","Shop":"/shop","Products & SaaS":"/products","Our Office":"/contact/office",
   },pathname+": footer links must match the public route contract");
   const profiles = [
     ["Facebook","https://www.facebook.com/aiwamediagroup.om/"],
@@ -201,7 +201,7 @@ async function fallback(browser) {
     assert.equal(await noJs.locator("#office").count(),0,pathname+": no-JS office returned");
     assert.equal(await noJs.locator("#site-footer").count(),1,pathname+": no-JS footer missing");
     assert.equal(await noJs.locator(".aiwa-office").count(),0);
-    assert.equal(await noJs.locator(".aiwa-footer__links a").count(),17);
+    assert.equal(await noJs.locator(".aiwa-footer__links a").count(),18);
   }
   await plain.close();
 }

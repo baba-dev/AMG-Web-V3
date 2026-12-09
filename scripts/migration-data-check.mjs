@@ -10,7 +10,7 @@ const {shopLaunched}=await import("../src/lib/shop/launch.ts");
 const {reservedRoutes}=await import("../src/lib/routes.ts");
 const routes=new Set(publishedRoutes.map(r=>r.path)),redirects=new Map(redirectEntries);
 assert.equal(oldSiteRedirectRecords.length,12);
-assert.equal(migrationHoldPaths.length,24);
+assert.equal(migrationHoldPaths.length,23);
 assert.equal(new Set(migrationHoldPaths.map(r=>r.path)).size,migrationHoldPaths.length);
 for(const r of oldSiteRedirectRecords){
  assert.ok(!routes.has(r.from)&&routes.has(r.to),r.from);
@@ -19,22 +19,15 @@ for(const r of oldSiteRedirectRecords){
  assert.ok(r.to!=="/","no soft-404 homepage catchall");
 }
 /**
- * A held legacy WooCommerce URL and the new V3 static route share /shop.
- * This is the sole intentional collision: the V3 route must be exported but
- * unindexed and unlaunched; the old commerce/account migration is still held.
- * When the new shop is launched, /shop must first be explicitly removed from
- * the legacy hold inventory as part of a separately reviewed continuity decision.
+ * The owner retired the legacy WooCommerce /shop hold when launching the V3 shop, so /shop is now
+ * a normal published route. Every other held legacy path must stay unpublished and unredirected.
  */
 function assertMigrationHoldStates({holds,routeMap,aliases,launched}){
  const shop=routeMap.get("/shop");
  assert.ok(shop,"V3 /shop must remain registered for static export");
  assert.equal(shop.index,launched,"/shop indexability must match shopLaunched");
+ assert.ok(!holds.some(h=>h.path==="/shop"),"/shop hold was retired at launch");
  for(const {path} of holds){
-  if(path==="/shop"){
-   assert.ok(!aliases.has(path),"held legacy /shop must not redirect");
-   assert.ok(!launched && shop.index===false,"legacy /shop hold must be resolved before V3 shop launch");
-   continue;
-  }
   assert.ok(!routeMap.has(path)&&!aliases.has(path),"unresolved path silently published/redirected "+path);
  }
 }
@@ -44,16 +37,15 @@ for(const path of reservedRoutes) assert.ok(!routeMap.has(path)&&!redirects.has(
 
 // Exercise disabled, reserved, published, and legacy-conflicting transitions.
 // These fixtures must not mutate the production source-of-truth registries.
-const held=[{path:"/shop"},{path:"/my-account/orders"}];
+const held=[{path:"/my-account/orders"}];
 const disabled=new Map([["/shop",{path:"/shop",index:false}]]);
 const launched=new Map([["/shop",{path:"/shop",index:true}]]);
 const check=(holds,routeMap,aliases,launched)=>assertMigrationHoldStates({holds,routeMap,aliases,launched});
-assert.doesNotThrow(()=>check(held,disabled,new Map(),false),"disabled V3 shop may coexist with legacy hold");
-assert.throws(()=>check(held,launched,new Map(),true),/legacy \/shop hold must be resolved/);
+assert.doesNotThrow(()=>check(held,launched,new Map(),true),"launched shop with remaining holds is valid");
+assert.doesNotThrow(()=>check(held,disabled,new Map(),false));
 assert.throws(()=>check(held,launched,new Map(),false),/indexability must match/);
-assert.throws(()=>check(held,disabled,new Map([["/shop","/"]]),false),/must not redirect/);
-assert.throws(()=>check(held,new Map([...disabled,["/my-account/orders",{path:"/my-account/orders",index:false}]]),new Map(),false),/unresolved path silently published/);
-assert.doesNotThrow(()=>check([{path:"/my-account/orders"}],launched,new Map(),true),"publishing /shop requires explicit disposition of old /shop hold");
+assert.throws(()=>check([{path:"/shop"},...held],launched,new Map(),true),/hold was retired/);
+assert.throws(()=>check(held,new Map([...launched,["/my-account/orders",{path:"/my-account/orders",index:false}]]),new Map(),true),/unresolved path silently published/);
 assert.ok(reservedRoutes.includes("/products/website"),"website product route remains reserved");
 
 assert.ok(!redirects.has("/specialisms/corporate"));
