@@ -30,3 +30,7 @@ After investigating exhausted records, reset attempts and next_attempt for the s
 
 ### Retry runtime compatibility
 Use `redirect: "manual"` and reject non-2xx responses rather than relying on the optional `fetch_redirect_error` compatibility flag. Validate the JSON result before recording success. Production retry endpoint is fixed to the canonical HTTPS site. On 2026-12-09 production logs confirmed that the old redirect option threw before the request; the Worker was patched and its existing secret retained.
+
+## Email Experience 2.0 release process
+
+For PR #99, use [`docs/email-release-runbook.md`](email-release-runbook.md) as the acceptance and rollback source. `EMAIL_REPLY_TO` is required and validated. `EMAIL_TEST_TO` remaining on the canonical production site prevents public forms from accepting submissions; keep both public feature flags false until controlled evidence passes. The authoritative email-layout brand configuration and documented address discrepancy are in [`docs/email-design-acceptance.md`](email-design-acceptance.md). Email screenshot previews are offline fixtures only, not inbox compatibility proof.

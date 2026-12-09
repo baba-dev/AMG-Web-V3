@@ -29,3 +29,12 @@ The owner-supplied identity is deliberately isolated in email/brand.ts pending o
 - [ ] Publish only after public end-to-end browser and reply-routing acceptance.
 
 Use docs/email-setup.md for activation and rollback. Production environment secrets are never dumped into logs or PR comments.
+
+## DNS observation (Cloudflare account, 2026-12-09)
+
+- `aiwamediagroup.com` MX points to `aiwamail.com`.
+- SPF TXT exists: `v=spf1 mx -all`.
+- DKIM TXT selector `mail._domainkey.aiwamediagroup.com` exists.
+- DMARC TXT on `_dmarc.aiwamediagroup.com`: `v=DMARC1; p=quarantine;`.
+- SMTP host `aiwamail.com` has a DNS-only A record. PTR, HELO, actual TLS/auth and SPF/DKIM/DMARC alignment on a **delivered** message still need explicit verification.
+- No DNS records were modified.

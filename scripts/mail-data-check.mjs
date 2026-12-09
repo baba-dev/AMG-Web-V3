@@ -16,7 +16,7 @@ const emit=s=>controller.enqueue(encoder.encode(s));
 const socket={readable:new ReadableStream({start(c){controller=c;emit("220 hello\r\n");}}),writable:new WritableStream({write(bytes){const s=new TextDecoder().decode(bytes);commands.push(s);if(s.startsWith("EHLO")){emit("250-example\r\n250 AUTH PLAIN\r\n");}else if(s.startsWith("AUTH"))emit("235 ok\r\n");else if(s==="DATA\r\n")emit("354 go\r\n");else emit("250 ok\r\n");}}),closed:Promise.resolve(),close:async()=>{}};
 await deliverSmtp(()=>socket,{user:"website@aiwamediagroup.com",password:"fixture",from:"website@aiwamediagroup.com",message});
 assert.equal(commands.length,6);assert.match(commands[3],/^RCPT TO:<user@example.com>/);assert.ok(commands[5].endsWith("\r\n.\r\n"));
-assert.match(mime("website@aiwamediagroup.com",{...message,cc:["sameer@aiwamediagroup.com"]}),/Cc: <second@example.com>/);
+assert.match(mime("website@aiwamediagroup.com",{...message,cc:["sameer@aiwamediagroup.com"]}),/Cc: <sameer@aiwamediagroup.com>/);
 assert.throws(()=>mime("website@aiwamediagroup.com",{...message,cc:["second@example.com\r\nBcc: bad@example.com"]}));
 assert.ok(validateEnquiry({kind:"project",name:"Visitor",email:"a@example.com",message:"A valid enquiry"}));
 assert.equal(validateEnquiry({kind:"unknown",name:"Visitor",email:"a@example.com",message:"A valid enquiry"}),null);
