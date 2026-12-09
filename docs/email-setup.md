@@ -27,3 +27,6 @@ Set EMAIL_INTERNAL_TO=imaad@aiwamediagroup.com,sameer@aiwamediagroup.com in prod
 ## Recovery
 Inspect counts without printing payloads: SELECT team_sent,customer_sent,attempts,COUNT(*) FROM enquiry_mail GROUP BY 1,2,3;
 After investigating exhausted records, reset attempts and next_attempt for the specific reference only if the payload remains present and the unsent message has not already arrived. SMTP logs contain status categories, not credentials or message bodies.
+
+### Retry runtime compatibility
+Use `redirect: "manual"` and reject non-2xx responses rather than relying on the optional `fetch_redirect_error` compatibility flag. Validate the JSON result before recording success. Production retry endpoint is fixed to the canonical HTTPS site. On 2026-12-09 production logs confirmed that the old redirect option threw before the request; the Worker was patched and its existing secret retained.

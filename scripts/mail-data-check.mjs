@@ -84,3 +84,5 @@ const cfg={user:"website@aiwamediagroup.com",password:"fixture",from:"website@ai
 const multi=fakeSmtp();await deliverSmtp(()=>multi.socket,cfg);
 assert.deepEqual(multi.commands.filter(c=>c.startsWith("RCPT")),["RCPT TO:<user@example.com>\r\n","RCPT TO:<second@example.com>\r\n"]);
 const reject=fakeSmtp(true);await assert.rejects(()=>deliverSmtp(()=>reject.socket,cfg),/smtp_status_550/);assert.ok(!reject.commands.includes("DATA\r\n"));
+
+await import("./mail-retry-worker-check.mjs");
