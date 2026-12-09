@@ -53,7 +53,7 @@
 .work-hero__browse:is(:hover,:focus-visible) svg { transform: translateY(3px); }
 .work-hero__project-link:is(:hover,:focus-visible) svg { transform: translate(3px,-3px); }
 .work-hero__frame { min-width: 0; width: 100%; max-width: 760px; justify-self: end; }
-.work-hero__frame-inner { position: relative; aspect-ratio: 1.55; overflow: hidden; background: var(--aiwa-paper-raised); }
+.work-hero__frame-inner { position: relative; aspect-ratio: 1.55; overflow: hidden; border-radius: clamp(14px, 1.6vw, 24px); background: var(--aiwa-paper-raised); }
 .work-hero__frame-link { position: absolute; inset: 0; display: block; color: inherit; }
 .work-hero__frame-link:focus-visible { outline-offset: -5px; z-index: 3; }
 .work-hero__frame-inner .work-hero__slide {
@@ -64,7 +64,7 @@
 .work-hero__frame-inner .work-hero__slide[data-active="true"] { opacity: 1; visibility: visible; }
 .work-hero__frame-corner {
   position: absolute; z-index: 2; right: 12px; bottom: 12px; display: grid; place-items: center;
-  width: 44px; height: 44px; background: var(--aiwa-paper); color: var(--aiwa-paper-ink);
+  width: 44px; height: 44px; border-radius: 50%; background: var(--aiwa-paper); color: var(--aiwa-paper-ink);
   border: 1px solid var(--aiwa-paper-rule-strong);
 }
 .work-hero__source, .work-hero__category, .work-hero__pagination, .work-hero__total {
@@ -107,6 +107,41 @@
   .work-hero h1 > span:nth-child(2) { animation-delay: 70ms; }
   .work-hero h1 > span:nth-child(3) { animation-delay: 140ms; }
   .work-hero__slide[data-active="true"] { animation: work-hero-cut var(--aiwa-motion-reveal) var(--aiwa-motion-ease) both; }
+}
+/* Signal: the waveform strip under the spread. Resting state is the SSR heights. */
+.work-hero__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.work-hero__signal {
+  position: absolute; inset: auto 0 0 0; z-index: -1; height: min(58%, 480px);
+  pointer-events: none; overflow: hidden;
+  mask-image: linear-gradient(to top, #000 35%, transparent 100%);
+}
+.work-hero__bars { display: flex; align-items: flex-end; gap: clamp(2px, .4vw, 6px); height: 100%; }
+.work-hero__bars span {
+  flex: 1 1 0; min-width: 0; height: 100%;
+  background: var(--work-cover-ink); opacity: .1;
+  transform-origin: bottom;
+}
+.work-hero__bars span[data-hot="true"] { background: var(--work-accent); opacity: .3; }
+
+/* Featured frame: pointer depth, cursor chip, slow push-in while playing. */
+.work-hero__chip { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-hero__frame-inner { --px: 0; --py: 0; }
+  .work-hero__frame-inner .work-hero__slide {
+    transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0) scale(1.035);
+    transition: transform 380ms var(--aiwa-motion-ease);
+  }
+  .work-hero__frame-inner .work-hero__slide[data-media-provenance="published-aiwa-archive"] { transform: translate3d(calc(var(--px) * -8px), calc(var(--py) * -6px), 0); }
+  .work-hero__chip {
+    display: grid; place-items: center; position: absolute; z-index: 4; left: 0; top: 0;
+    width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+    background: var(--work-accent); color: var(--aiwa-paper);
+    font: 700 var(--type-meta-size)/1 var(--type-mono); letter-spacing: var(--tracking-label);
+    pointer-events: none; opacity: 0; transform: translate3d(var(--cx, 50%), var(--cy, 50%), 0) scale(.4);
+    transition: opacity 200ms var(--aiwa-motion-ease), scale 280ms var(--aiwa-motion-ease);
+  }
+  .work-hero__frame-inner:hover .work-hero__chip { opacity: 1; scale: 2.2; transform: translate3d(var(--cx, 50%), var(--cy, 50%), 0) scale(.45); }
+  .work-hero__frame-inner:hover .work-hero__frame-corner { opacity: 0; }
 }
 @keyframes work-hero-rise { from { opacity: 0; transform: translateY(.14em); } to { opacity: 1; transform: none; } }
 @keyframes work-hero-cut { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }

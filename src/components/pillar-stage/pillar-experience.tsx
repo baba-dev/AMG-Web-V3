@@ -47,8 +47,10 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
 }
 
 /** A pillar page: pinned WebGL stage in fly mode, a calm static layout everywhere else (and whenever the scene fails). */
-export function PillarExperience({ content, Poster, Art, Scene }: {
+export function PillarExperience({ content, Poster, Art, Scene, After }: {
   content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; Scene: ComponentType<SceneProps>;
+  /** Optional reader-first sections rendered after the stage (or static layout) and before the finale. */
+  After?: ComponentType;
 }) {
   const { mode, release, webglMissing } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
@@ -94,6 +96,7 @@ export function PillarExperience({ content, Poster, Art, Scene }: {
           </PinnedStage>
         </div>
       ) : <StaticTree content={content} Poster={Poster} Art={Art} />}
+      {After && <After />}
       <Finale content={content} showLine={!fly} />
     </section>
   );

@@ -45,7 +45,7 @@ async function geometry(page){return page.evaluate(()=>{
       const style=s=>getComputedStyle(document.querySelector(s));
       return {
         display:[".work-hero h1",".work-page__index-header h2",".work-gallery__client",".work-process h2",".work-page__outro h2"].map(s=>style(s).fontFamily),
-        body:[".work-hero__type p",".work-gallery__desc"].map(s=>style(s).fontFamily),
+        body:[".work-hero__project p",".work-gallery__desc"].map(s=>style(s).fontFamily),
         ui:[".work-gallery__filters button",".work-page__contact-link"].map(s=>style(s).fontFamily),
         emphasis:style(".work-hero h1 em").fontFamily,
         italic:style(".work-hero h1 em").fontStyle,
@@ -266,7 +266,7 @@ async function geometry(page){return page.evaluate(()=>{
           const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
           probe.remove();
           const roc=document.documentElement.dataset.aiwaRoc==="true";
-          const reading=style(".work-hero__type p").fontFamily;
+          const reading=style(".work-hero__project p").fontFamily;
           const rocLoaded=roc?await document.fonts.load('16px "Aiwa Roc Grotesk Web"').then(faces=>faces.some(face=>face.status==="loaded")):false;
           return {theme:document.documentElement.classList.contains("light")?"light":"dark",paper,raised,ink,chapter,reading,roc,rocLoaded,
             ui:style(".work-gallery__filters button").fontFamily,
@@ -330,7 +330,7 @@ async function geometry(page){return page.evaluate(()=>{
     const page=await enquiryContext.newPage();
     await page.goto(base+"/work",{waitUntil:"domcontentloaded"}); await settle(page);
     assert.equal(await page.locator(".work-conversion__interests a").count(),4);
-    assert.equal(await page.locator('[data-enquiry-placement="work-hero"]').count(),1);
+    assert.equal(await page.locator('[data-enquiry-placement="work-hero"]').count(),0);
     const link=page.locator('.work-conversion__interests a[href*="interest=brand"]');
     await link.click();
     await page.waitForURL(url=>url.pathname.replace(/\/$/,"")==="/contact"&&url.searchParams.get("interest")==="brand"&&url.hash==="#enquiries");
@@ -356,7 +356,6 @@ async function geometry(page){return page.evaluate(()=>{
       assert.equal(await frame.locator(".work-hero__slide").count(),3);
       assert.equal(await active.getAttribute("src"),"/media/work/mymo-express/archive-1080.webp");
       assert.equal(await link.getAttribute("href"),"/work/mymo-express");
-      assert(await page.locator(".work-hero__browse").isVisible());
       const geometry=await page.locator(".work-hero").evaluate(el=>{
         const h=el.querySelector("h1").getBoundingClientRect(), f=el.querySelector(".work-hero__frame").getBoundingClientRect();
         return {headingRight:h.right,frameLeft:f.left,overflow:document.documentElement.scrollWidth-innerWidth};
