@@ -1,16 +1,20 @@
 import type { Env } from "../_lib/types";
 import { mailReady, sendMail, type SendMail } from "../_lib/mail";
 import { acceptanceMessage, acceptanceRecipients, transactionalTemplateIds } from "../_lib/email/acceptance";
+import { verifyAccessJwt } from "../_lib/email/access-auth";
 
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow"}});
 async function equal(a:string,b:string){
  const enc=new TextEncoder(),[x,y]=await Promise.all([crypto.subtle.digest("SHA-256",enc.encode(a)),crypto.subtle.digest("SHA-256",enc.encode(b))]);
  let diff=0;const u=new Uint8Array(x),v=new Uint8Array(y);for(let i=0;i<u.length;i++)diff|=u[i]^v[i];return diff===0;
 }
-export async function handleAcceptance(request:Request,env:Env,deliver:SendMail=sendMail){
+export async function handleAcceptance(request:Request,env:Env,deliver:SendMail=sendMail,verifyJwt:typeof verifyAccessJwt=verifyAccessJwt){
  const db=env.EMAIL_DB;
- if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db||!env.EMAIL_ACCEPTANCE_SECRET||env.EMAIL_ACCEPTANCE_SECRET.length<32)return reply({error:"Unavailable"},503);
- if(!await equal(request.headers.get("authorization")??"","Bearer "+env.EMAIL_ACCEPTANCE_SECRET))return reply({error:"Forbidden"},403);
+ if(new URL(request.url).origin!=="https://aiwamediagroup.com"||env.SITE_ORIGIN!=="https://aiwamediagroup.com"||!db)return reply({error:"Unavailable"},503);
+ const credential=env.EMAIL_ACCEPTANCE_SECRET;
+ const passwordOk=typeof credential==="string"&&credential.length>=32&&await equal(request.headers.get("authorization")??"","Bearer "+credential);
+ const jwt=request.headers.get("cf-access-jwt-assertion");
+ if(!passwordOk&&(!jwt||!await verifyJwt(jwt)))return reply({error:"Forbidden"},403);
  if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")??""))return reply({error:"Unsupported content type"},415);
  const reader=request.body?.getReader();if(!reader)return reply({error:"Invalid request"},400);
  let raw="",size=0;const decoder=new TextDecoder();
