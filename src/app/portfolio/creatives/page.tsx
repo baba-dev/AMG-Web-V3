@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteUrl } from "@/lib/seo";
+import { pageMetadata, siteUrl } from "@/lib/seo";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { creativesPortfolio } from "@/lib/creatives-portfolio";
 import { CreativesStory } from "@/components/creatives-portfolio/creatives-story";
@@ -8,11 +8,10 @@ import "@/components/aiwa-polish.css";
 const title = "Creatives Portfolio | Film, Photography & Design in Oman | Aiwa";
 const description = "A day at the Aiwa creative studio: how design, photography, film, motion, social and event work gets made, told chapter by chapter.";
 const url = siteUrl("/portfolio/creatives");
-export const metadata: Metadata = {
-  title, description, alternates: { canonical: url },
-  openGraph: { title, description, url, type: "website" },
-  twitter: { card: "summary_large_image", title, description },
-};
+export const metadata: Metadata = pageMetadata("/portfolio/creatives", {
+  title, description,
+  openGraph: { title, description, type: "website" },
+});
 
 export default function CreativesPortfolioPage() {
   const schema = { "@context": "https://schema.org", "@graph": [
