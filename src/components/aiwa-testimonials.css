@@ -6,7 +6,31 @@
 .aiwa-voices__all:focus-visible, .aiwa-voices__controls button:focus-visible { outline: 2px solid var(--aiwa-paper-ink); outline-offset: 3px; }
 .aiwa-voices__heading { margin: clamp(15px, 1.7vw, 26px) 0 0; text-transform: uppercase; }
 .aiwa-voices__stage { margin-top: clamp(28px, 4vw, 56px); }
-.aiwa-voices__slide { margin: 0; display: grid; gap: 18px; max-width: 34em; animation: aiwa-voice-in .45s ease-out both; }
+.aiwa-voices { --voices-p: 1; --voices-s: .5; overflow-x: clip; }
+.aiwa-voices__slide { margin: 0; display: grid; gap: clamp(28px, 4vw, 48px); align-items: center; }
+.aiwa-voices__copy { display: grid; gap: 18px; max-width: 34em; }
+.aiwa-voices__logo { position: relative; width: min(72%, 320px); aspect-ratio: 1; display: grid; place-items: center; background: #fff; border: 1px solid var(--aiwa-paper-rule); border-radius: 4px; overflow: hidden; }
+.aiwa-voices__logo img { width: 78%; height: 78%; object-fit: contain; }
+.aiwa-voices__no { position: absolute; top: 10px; left: 14px; font: 500 12px/1 var(--type-mono); letter-spacing: var(--tracking-label); color: #6b6b66; }
+@media (min-width: 900px) {
+  .aiwa-voices__slide { grid-template-columns: minmax(0, 34em) minmax(0, 1fr); }
+  .aiwa-voices__logo { justify-self: end; width: min(100%, 440px); margin-right: clamp(0px, 4vw, 72px); }
+}
+/* Entrance and parallax are scroll-linked; the vars are only written when motion is allowed (see component). */
+.aiwa-voices[data-motion="on"] .aiwa-voices__heading span { display: inline-block; opacity: var(--voices-p); transform: translateY(calc((1 - var(--voices-p)) * 42px)); }
+.aiwa-voices[data-motion="on"] .aiwa-voices__top { opacity: var(--voices-p); }
+.aiwa-voices[data-motion="on"] .aiwa-voices__logo { opacity: calc(.15 + var(--voices-p) * .85); transform: translateY(calc((.5 - var(--voices-s)) * 72px)) rotate(calc((1 - var(--voices-p)) * -5deg)) scale(calc(.9 + var(--voices-p) * .1)); will-change: transform; }
+.aiwa-voices[data-motion="on"] .aiwa-voices__controls { opacity: var(--voices-p); transform: translateY(calc((1 - var(--voices-p)) * 24px)); }
+/* Slide change: direction-aware (the stage carries data-dir = 1 forward, -1 back). */
+.aiwa-voices__slide:not([hidden]) .aiwa-voices__copy blockquote { animation: aiwa-voice-quote-fwd .6s cubic-bezier(.2, .7, .2, 1) both; }
+.aiwa-voices__slide:not([hidden]) .aiwa-voices__copy figcaption { animation: aiwa-voice-in .5s .18s ease-out both; }
+.aiwa-voices__slide:not([hidden]) .aiwa-voices__logo { animation: aiwa-voice-wipe-fwd .7s cubic-bezier(.2, .7, .2, 1) both; }
+.aiwa-voices__slide:not([hidden]) .aiwa-voices__logo img { animation: aiwa-voice-settle .9s cubic-bezier(.2, .7, .2, 1) both; }
+.aiwa-voices__stage[data-dir="-1"] .aiwa-voices__slide:not([hidden]) .aiwa-voices__copy blockquote { animation-name: aiwa-voice-quote-back; }
+.aiwa-voices__stage[data-dir="-1"] .aiwa-voices__slide:not([hidden]) .aiwa-voices__logo { animation-name: aiwa-voice-wipe-back; }
+.aiwa-voices__count { margin: 0 0 0 auto; font: 500 var(--type-eyebrow-size)/1 var(--type-mono); letter-spacing: var(--tracking-label); color: var(--aiwa-paper-muted); }
+.aiwa-voices__rail { flex: 0 0 100%; height: 2px; background: var(--aiwa-paper-rule); }
+.aiwa-voices__rail i { display: block; height: 100%; background: var(--aiwa-paper-ink); transform-origin: left; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
 .aiwa-voices__slide[hidden] { display: none; }
 .aiwa-voices__slide blockquote { margin: 0; text-transform: uppercase; }
 .aiwa-voices__slide figcaption { color: var(--aiwa-paper-muted); }
@@ -19,4 +43,12 @@
 .aiwa-voices__dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--aiwa-paper-ink); transition: background .2s ease; }
 .aiwa-voices__dots button[aria-current="true"] span { background: var(--aiwa-paper-ink); }
 @keyframes aiwa-voice-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .aiwa-voices__slide { animation: none; } .aiwa-voices__dots span { transition: none; } }
+@keyframes aiwa-voice-quote-fwd { from { opacity: 0; transform: translateX(36px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(-4px -4px -4px -4px); } }
+@keyframes aiwa-voice-quote-back { from { opacity: 0; transform: translateX(-36px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(-4px -4px -4px -4px); } }
+@keyframes aiwa-voice-wipe-fwd { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes aiwa-voice-wipe-back { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes aiwa-voice-settle { from { transform: scale(1.18); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .aiwa-voices__slide *, .aiwa-voices__slide { animation: none !important; }
+  .aiwa-voices__dots span, .aiwa-voices__rail i { transition: none; }
+}

@@ -144,6 +144,9 @@ export const forWork = (slug: string) => testimonials.filter(t => t.workSlug ===
 /** The most relevant statement for a specialism page, in data order. */
 export const forSpecialism = (slug: string) => testimonials.find(t => t.specialisms.includes(slug));
 export const homepageShorts = () => testimonials.filter(t => t.short);
+/** Homepage carousel: only statements whose client has a supplied logo (public/media/client-logos/web). */
+export const homepageVoices = () => testimonials.filter(t => t.short && t.clientId);
+export const voiceLogo = (clientId: string, size: 300 | 600) => "/media/client-logos/web/" + size + "/" + clientId + ".webp";
 
 export const testimonialsContent = {
   rootId: "testimonials",
