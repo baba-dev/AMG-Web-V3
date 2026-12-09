@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ShopHeroField } from "@/components/shop/hero-field-loader";
 import { SearchJsonLd } from "@/components/search-jsonld";
 import { breadcrumbSchema } from "@/lib/organization-schema";
+import { ShopSteps } from "@/components/shop/shop-steps";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { IntakeForm } from "@/components/shop/intake-form";
 
@@ -20,6 +21,7 @@ export default function IntakePage() {
         <SearchJsonLd data={breadcrumbSchema([["Home","/"],["Shop","/shop"],["Order brief","/shop/intake"]])} />
         <section className="shop-hero" aria-labelledby="shop-intake-title">
           <ShopHeroField variant="checkout" />
+          <ShopSteps current={3} />
           <p className="shop-kicker">SHOP / BRIEF</p>
           <h1 id="shop-intake-title">ORDER BRIEF.</h1>
         </section>
