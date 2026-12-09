@@ -30,6 +30,22 @@ const banned = /[0-9%]|ticket|venue|cater|audio.?visual|\bav\b|staffing|sponsor|
 for (const p of eventPillars) for (const text of [p.label, p.hook, p.line]) assert.ok(!banned.test(text.replace(/\d\d \/ \d\d/, "")), "banned term in: " + text);
 for (const text of [eventsContent.closingLine, eventsContent.conceptNote, eventsContent.kicker, ...eventsContent.heroHeadline]) assert.ok(!banned.test(text), "banned term in: " + text);
 
+// The sections below the stage follow the same owner rules: no digits, banned offerings, named clients or events.
+const { eventsSections } = await import("../src/lib/events-sections.ts");
+const sectionText = [];
+const collect = (value, key = "") => {
+  if (typeof value === "string") { if (key !== "href") sectionText.push(value); }
+  else if (Array.isArray(value)) value.forEach(item => collect(item));
+  else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => collect(v, k));
+};
+collect(eventsSections);
+assert.ok(sectionText.length > 20, "section copy collected: " + sectionText.length);
+for (const text of sectionText) assert.ok(!banned.test(text), "banned term in section copy: " + text);
+assert.deepEqual(eventsSections.idea.nodes.map(n => n.id), ["idea", "brand", "format", "production", "capture"]);
+assert.deepEqual(eventsSections.scope.rows.map(r => r.id), eventPillars.map(p => p.id), "scope rows follow the five confirmed pillars");
+assert.equal(eventsSections.process.steps.length, 3);
+assert.deepEqual([eventsSections.brief.primary.href, eventsSections.brief.secondary.href, eventsSections.proof.link.href], ["/contact#enquiries", "/contact/book", "/work/case-studies"]);
+
 // Photosensitivity: nothing pulses or blinks faster than 3 Hz.
 assert.ok(beatHz > 0 && beatHz <= 3, "beat rate " + beatHz);
 assert.ok(flashRatesHz.length > 0 && flashRatesHz.every(r => r > 0 && r <= 3), "every flash rate is at most 3 Hz");
