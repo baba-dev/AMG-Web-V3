@@ -82,6 +82,8 @@ const ids=["design","photography","film","motion","social","events"];
    for(let i=1;i<seen.length;i++)assert.ok(seen[i]>=seen[i-1]-0.001,"rail progress never goes backwards");
    assert.ok(seen.at(-1)>0.9,"rail is drawn by the end, got "+seen.at(-1));
    await page.waitForTimeout(1200);
+   const broken=await page.evaluate(()=>[...document.querySelectorAll(".cp-chapter__media img")].filter(i=>!i.complete||i.naturalWidth===0).map(i=>i.src));
+   assert.deepEqual(broken,[],"every placeholder image loads");
    const hidden=await page.evaluate(()=>[...document.querySelectorAll("[data-reveal]")].filter(n=>Number(getComputedStyle(n).opacity)<1).length);
    assert.equal(hidden,0,"every reveal ends at opacity 1");
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true,"no horizontal overflow");
@@ -118,6 +120,42 @@ const ids=["design","photography","film","motion","social","events"];
    await context.close();
    console.log("creatives-portfolio-qa: section 4 ok");
   }
-  // section 5 is added by a later task
+  // --- Section 5: theme and layout
+  if(!skip(5)){
+   const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)};
+   const parse=c=>c.match(/[\d.]+/g).slice(0,3).map(Number);
+   const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+0.05)/(y+0.05)};
+   for(const theme of ["dark","light"])for(const width of [320,390,768,1440]){
+    const {context,page,errors}=await open({viewport:{width,height:900},colorScheme:theme});
+    await page.evaluate(t=>{document.documentElement.classList.toggle("light",t==="light");try{localStorage.setItem("theme",t);}catch{}},theme);
+    await page.waitForTimeout(150);
+    const tag=theme+"@"+width;
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true,tag+" no horizontal overflow");
+    const h1=await page.locator("h1").boundingBox();
+    assert.ok(h1.x>=0&&h1.x+h1.width<=width+1,tag+" headline inside viewport");
+    const colours=await page.evaluate(()=>{const p=document.querySelector(".cp-chapter__body p"),site=document.querySelector(".cp-page");return {fg:getComputedStyle(p).color,bg:getComputedStyle(site).backgroundColor};});
+    assert.ok(ratio(parse(colours.fg),parse(colours.bg))>=4.5,tag+" body contrast "+ratio(parse(colours.fg),parse(colours.bg)).toFixed(2));
+    for(const sel of [".cp-motion",".cp-finale .cp-link",".cp-cta"]){
+     for(const el of await page.locator(sel).all()){const b=await el.boundingBox();assert.ok(b.height>=44,tag+" "+sel+" 44px target");}
+    }
+    assert.deepEqual(errors,[],tag+" no console errors");
+    await context.close();
+   }
+   const {context,page}=await open();
+   const reached=new Set();
+   for(let i=0;i<60&&reached.size<4;i++){
+    await page.keyboard.press("Tab");
+    const label=await page.evaluate(()=>{const a=document.activeElement;return a?(a.className||"")+"|"+(a.getAttribute("href")||""):"";});
+    if(label.includes("cp-motion"))reached.add("motion");
+    if(label.includes("|/work/case-studies"))reached.add("case-studies");
+    if(label.includes("|/work")&&!label.includes("case-studies"))reached.add("work");
+    if(label.includes("|/contact#enquiries")&&label.includes("cp-cta"))reached.add("cta");
+   }
+   assert.deepEqual([...reached].sort(),["case-studies","cta","motion","work"],"keyboard reaches the pause control, both links and the CTA");
+   const focus=await page.locator(".cp-cta").evaluate(el=>{el.focus();return getComputedStyle(el).outlineStyle;});
+   assert.notEqual(focus,"none","visible focus style");
+   await context.close();
+   console.log("creatives-portfolio-qa: section 5 ok");
+  }
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

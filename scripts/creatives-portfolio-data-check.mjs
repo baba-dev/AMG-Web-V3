@@ -38,6 +38,7 @@ for (const ch of c.chapters) {
   assert.ok(existsSync("public" + m.src), m.src + " missing");
   const svg = readFileSync("public" + m.src, "utf8");
   assert.match(svg, new RegExp(`viewBox="0 0 ${m.width} ${m.height}"`), m.src + " viewBox must match dimensions");
+  assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;|#)/.test(svg), m.src + " has an unescaped & (invalid XML, the browser will not draw it)");
   assert.ok(m.alt.length >= 20, ch.id + " alt too short");
   assert.match(m.caption, /^Placeholder image/, ch.id + " caption must say placeholder");
   assert.match(ch.slot, /^Your footage here/, ch.id + " slot text");
