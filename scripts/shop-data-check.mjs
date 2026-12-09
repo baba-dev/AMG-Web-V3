@@ -340,7 +340,7 @@ async function seedOrder(env, total) {
 // ---- Intake (post-payment brief) ----
 const { handleIntakeGet, handleIntakePost, intakeToken } = await import("../functions/_lib/intake.ts");
 {
-  const env = { ...mkEnv(), SITE_ORIGIN:"https://aiwamediagroup.com", SHOP_VAT_NUMBER: "OM1100000000" };
+  const env = { ...mkEnv(), SITE_ORIGIN:"https://aiwamediagroup.com", EMAIL_INTERNAL_TO:"imaad@aiwamediagroup.com,sameer@aiwamediagroup.com", SHOP_VAT_NUMBER: "OM1100000000" };
   const ref = await seedOrder(env);
   const mails = [];
   const keep = async (_e, m) => { mails.push(m); };
