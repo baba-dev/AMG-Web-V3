@@ -156,9 +156,9 @@
 
 .shop-pop { display: inline-block; animation: shop-pop .45s cubic-bezier(.2,1.4,.4,1); }
 @keyframes shop-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes shop-card-enter { from { transform: translateY(12px); } to { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .shop-item[data-reveal="pending"] { opacity: 0; transform: translateY(28px); }
-  .shop-item[data-reveal="in"] { animation: shop-rise 640ms cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms) both; }
+  .shop-item[data-reveal="in"]:not(:focus-within):not(:hover) { animation: shop-card-enter 480ms cubic-bezier(.2,.7,.2,1); }
   .shop-basket__line { animation: shop-rise .4s cubic-bezier(.2,.7,.2,1) both; }
 }
 @media (prefers-reduced-motion: reduce) {

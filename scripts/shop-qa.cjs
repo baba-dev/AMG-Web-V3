@@ -47,6 +47,41 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    assert.deepEqual(errors,[],tag+": no page errors");
    await context.close();
   }
+  // Regression: normal motion must never hide cards, even if observer delivery stalls.
+  for(const stalled of [false,true]){
+   const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+   if(stalled) await ctx.addInitScript(()=>{
+    const Native=window.IntersectionObserver;
+    window.IntersectionObserver=class extends Native {
+     observe(target){if(!target.matches(".shop-item")) super.observe(target);}
+    };
+   });
+   const p=await ctx.newPage();
+   const assertCards=async(count,label)=>{
+    await hydrated(p);
+    assert.equal(await p.locator(".shop-item").count(),count,label+": count");
+    const hidden=await p.locator(".shop-item").evaluateAll(cards=>cards.filter(el=>{
+     const style=getComputedStyle(el);
+     return Number(style.opacity)<0.99||style.visibility!=="visible"||style.display==="none";
+    }).map(el=>el.dataset.itemId));
+    assert.deepEqual(hidden,[],label+": all cards visually available");
+   };
+   await p.goto(origin+"/shop/",{waitUntil:"load"});
+   await assertCards(24,"direct entry");
+   await p.reload({waitUntil:"load"});
+   await assertCards(24,"hard refresh");
+   await p.locator(".shop-item h3 a").first().click();
+   await p.waitForURL(/\/shop\/[^/?]+\/?$/);
+   await p.goBack({waitUntil:"load"});
+   await assertCards(24,"back navigation");
+   await p.locator(".shop-chip",{hasText:"Creative & Production"}).click();
+   await p.locator(".shop-filter__row--sub .shop-chip",{hasText:"Photography"}).click();
+   await assertCards(21,"category filter");
+   await p.locator(".shop-filter__clear").click();
+   await p.locator(".shop-more .shop-back").click();
+   await assertCards(48,"load more");
+   await ctx.close();
+  }
   // Product pages: one static page per service, buyable and shareable.
   {
    const ctx=await browser.newContext({viewport:{width:390,height:844}});const pp=await ctx.newPage();
