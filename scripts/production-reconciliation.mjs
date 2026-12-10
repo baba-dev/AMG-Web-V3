@@ -18,6 +18,8 @@ const digest = s => createHash("sha256").update(s).digest("hex");
 const headers = ["cache-control","cf-cache-status","age","etag","last-modified","vary","content-type","x-robots-tag","cf-ray"];
 const files = html => [...new Set([...html.matchAll(/(?:src|href)="([^"]*\/_next\/static\/[^"]+)"/g)].map(m => m[1]))].sort();
 const canon = html => html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1] ?? html.match(/<link\b[^>]*href="([^"]+)"[^>]*rel="canonical"/i)?.[1] ?? null;
+// Keep raw hashes as forensic evidence. Compare user-facing HTML independently of request-specific injected scripts/nonces.
+const semantic = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/\snonce=(?:"[^"]*"|'[^']*')/gi, "").replace(/\sdata-cf-beacon=(?:"[^"]*"|'[^']*')/gi, "").replace(/>\s+</g, "><").trim();
 const noindex = html => /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html) || /<meta\b[^>]*content="[^"]*noindex[^"]*"[^>]*name="robots"/i.test(html);
 async function probe(origin, path, options = {}) {
   try {
@@ -33,7 +35,7 @@ async function probe(origin, path, options = {}) {
       destination = url.origin + url.pathname;
     }
     return {origin,path,status:response.status,location:destination,headers:Object.fromEntries(headers.map(k=>[k,response.headers.get(k)])),
-      htmlHash:html?digest(html):null, assetHash:html?digest(JSON.stringify(files(html))):null,assetCount:files(html).length,
+      htmlHash:html?digest(html):null, semanticHash:html?digest(semantic(html)):null, assetHash:html?digest(JSON.stringify(files(html))):null,assetCount:files(html).length,
       canonical:canon(html),noindex:noindex(html),hasFooter:html.includes("aiwa-footer"),hasHeader:html.includes("aiwa-inner-header")||html.includes("aiwa-header")};
   } catch(error) { return {origin,path,error:String(error.message)}; }
 }
@@ -75,8 +77,11 @@ const comparisons=await pool(sample,async path=>{
   const sameAssets=normal.status===200&&deployed.status===200&&normal.assetCount>0&&normal.assetHash===deployed.assetHash;
   const sameHtml=normal.htmlHash!==null&&normal.htmlHash===deployed.htmlHash;
   const stable=normal.htmlHash!==null&&normal.htmlHash===revalidated.htmlHash;
-  if(!sameAssets||!stable) issues.push({kind:"version-or-response-drift",path,sameAssets,stable});
-  return {path,normal,revalidated,deployed,alternate,sameAssets,sameHtml,stable};
+  const semanticStable=normal.status===200&&revalidated.status===200&&normal.semanticHash!==null&&normal.semanticHash===revalidated.semanticHash&&normal.assetHash===revalidated.assetHash&&normal.canonical===revalidated.canonical;
+  const semanticDeployment=normal.semanticHash!==null&&normal.semanticHash===deployed.semanticHash&&normal.canonical===deployed.canonical;
+  const alternateRedirect=alternate.status===301&&alternate.location===production+path;
+  if(!sameAssets||!semanticStable||!semanticDeployment||!alternateRedirect) issues.push({kind:"version-or-response-drift",path,sameAssets,stable,semanticStable,semanticDeployment,alternateRedirect});
+  return {path,normal,revalidated,deployed,alternate,sameAssets,sameHtml,stable,semanticStable,semanticDeployment,alternateRedirect};
 },2);
 writeFileSync(resolve(output,"cache-and-html.json"),JSON.stringify(comparisons,null,2)+"\n");
 
@@ -109,6 +114,8 @@ try {
         const name=(path==="/"?"home":path.slice(1).replaceAll("/","-"))+"-"+theme+"-"+viewport.width;
         await page.screenshot({path:resolve(output,name+"-top.png"),animations:"disabled",timeout:15000});
         await page.locator(".aiwa-footer").scrollIntoViewIfNeeded();
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        if(path==="/") await page.waitForFunction(()=>{const hero=document.querySelector(".aiwa-hero__center");return !!hero&&Number(getComputedStyle(hero).opacity)<0.02;},{},{timeout:8000});
         await page.screenshot({path:resolve(output,name+"-footer.png"),animations:"disabled",timeout:15000});
         if(reference===null) reference=shell;
         const footerMatch=JSON.stringify(reference.footer)===JSON.stringify(shell.footer);
