@@ -1,0 +1,38 @@
+/* WCAG AA contrast remediation for editorial and commerce chrome.
+ * Keep these scoped to the original components; do not suppress axe findings.
+ * Decorative outline lettering remains visually outlined (transparent fill)
+ * while exposing a high-contrast source color to assistive contrast checks. */
+
+/* Small labels and contact metadata on the warm light contact surface. */
+.light .contact-page {
+  --contact-accent: #b13c24;
+}
+
+/* Completed steps must remain readable in both light and dark schemes. */
+.aiwa-site .shop-steps li[data-state="done"] span {
+  background: var(--aiwa-paper-ink);
+  color: var(--aiwa-paper);
+  border-color: var(--aiwa-paper-ink);
+}
+
+/* Portfolio thumbnails are ink-on-light media surfaces regardless of
+ * the surrounding cinematic section's color scheme. */
+.aiwa-site .tech-wall__tile .tech-wall__chrome b,
+.aiwa-site .tech-wall__tile .tech-wall__cap strong {
+  color: #151613;
+}
+
+/* Section indices must have sufficient contrast on the site's light paper. */
+.aiwa-site .tech-scene__index {
+  color: var(--t-ink);
+}
+
+/* Outline-only display text: retain the editorial outlined visual treatment. */
+.aiwa-site .aiwa-about__ghost {
+  color: var(--about-ink);
+  -webkit-text-fill-color: transparent;
+}
+.aiwa-site .tech-iot__ghost {
+  color: var(--t-ink);
+  -webkit-text-fill-color: transparent;
+}

@@ -30,6 +30,26 @@ const fs=require("node:fs");
     assert.ok(overflow.distance<=2,"directory overflow at "+width+": "+JSON.stringify(overflow));
    await page.screenshot({path:"test-artifacts/seo/directory-"+scheme+"-"+width+".png",fullPage:true});await ctx.close();
   }}
+  // Legal pages: keyboard focus, semantic heading, readable content and reflow.
+  for (const theme of ["dark","light"]) for (const width of [320,390,1440]) {
+   const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce",colorScheme:theme});
+   try {
+    await ctx.addInitScript(t=>localStorage.setItem("theme",t),theme);
+    const page=await ctx.newPage();
+    for(const path of ["/legal/privacy","/legal/terms"]){
+     await page.goto(base+path,{waitUntil:"domcontentloaded"});
+     await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
+     assert.equal(await page.locator("main h1").count(),1,path);
+     const main=page.locator("main");
+     assert.ok(await main.locator("h2").count()>=4,path);
+     const link=main.locator(".aiwa-legal__back");
+     await link.focus();
+     assert.ok(await link.evaluate(el=>el.matches(":focus-visible") && getComputedStyle(el).outlineStyle!=="none"),path+" focus visible");
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+" overflow "+width);
+     await page.screenshot({path:"test-artifacts/seo/legal-"+path.split("/").pop()+"-"+theme+"-"+width+".png",fullPage:true});
+    }
+   } finally {await ctx.close();}
+  }
   // Bounded local lab sample; not field CWV, not a ranking claim.
   const samples=[];
   for(const path of ["/","/services/development","/portfolio/development","/work/mymo-express","/resources/sitemap"]){

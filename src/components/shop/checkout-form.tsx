@@ -81,6 +81,7 @@ export function CheckoutForm() {
           );
         })}
         {formError && <p id="shop-form-error" className="shop-form-error" role="alert">{formError}</p>}
+        <p className="shop-field__hint">Before paying, read our <Link href="/legal/terms">Site Terms</Link> and <Link href="/legal/privacy">Privacy Notes</Link>. We use your details to process payment, fulfil your order and issue your receipt. Do not enter passwords or sensitive personal information.</p>
         <button type="submit" className="shop-submit" disabled={busy}>{busy ? "REDIRECTING TO PAYMENT…" : "PAY SECURELY WITH PAYMOB"}</button>
         <p className="shop-field__hint">You will be taken to Paymob to pay by card. Prices are in Omani rials (OMR).</p>
       </form>

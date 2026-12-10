@@ -15,15 +15,19 @@ assert.ok(!renderRobots(off).includes("Sitemap:"));
 const on=searchPolicy({AIWA_INDEXING:"enabled",AIWA_SITE_ORIGIN:siteOrigin,CF_PAGES_BRANCH:"main"});
 assert.equal(on.enabled,true);
 assert.ok(renderRobots(on).includes("Sitemap: "+siteOrigin+"/sitemap.xml"));
-assert.ok(!renderSearchHeaders(on).includes("\n/*\n"));
+assert.ok(!/^\/\*\n  X-Robots-Tag: noindex/m.test(renderSearchHeaders(on)), "production must not have global noindex; host-scoped preview rules remain");
 assert.ok(renderSearchHeaders(on).includes("/downloads/brochures/*"));
 assert.ok(renderSearchHeaders(on).includes("https://:version.:project.pages.dev/*"));
 const shop=publishedRoutes.find(route=>route.path==="/shop");
 assert.ok(shop,"shop is statically exported");
 assert.equal(shop.index,shopLaunched,"shop registry must track launch flag");
 const headers=renderSearchHeaders(on);
+assert.ok(headers.includes("/ops/email*\n  X-Robots-Tag: noindex, nofollow, noarchive"));
+assert.ok(!headers.includes("/ops/email*\\n"));
+for(const header of ["X-Content-Type-Options: nosniff","X-Frame-Options: DENY","Referrer-Policy: no-referrer","Permissions-Policy:","Content-Security-Policy-Report-Only:"])assert.ok(headers.includes(header),header);
+assert.ok(headers.includes("/shop/intake\n  Cache-Control: no-store"));
 assert.equal(headers.includes("/shop\n  X-Robots-Tag: noindex, nofollow"),!shopLaunched,"only an unlaunched shop gets an HTTP noindex header");
-for(const path of ["/shop/checkout","/shop/thanks"]){
+for(const path of ["/shop/checkout","/shop/thanks","/shop/intake"]){
  assert.equal(publishedRoutes.find(r=>r.path===path)?.index,false,"transactional routes must never index");
  assert.ok(headers.includes(path+"\n  X-Robots-Tag: noindex, nofollow"),path+" needs an HTTP noindex header");
 }
