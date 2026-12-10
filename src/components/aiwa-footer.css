@@ -471,3 +471,9 @@
   .aiwa-footer__tagline { margin:0; max-width:34ch; font-size:14px; }
   .aiwa-footer__legal { gap:18px; flex-wrap:wrap; }
 }
+
+/* The owner-approved Legal entry is inert until its destination is authorised. */
+.aiwa-footer .aiwa-footer__links a[aria-disabled="true"],
+.aiwa-footer .aiwa-footer__links a[aria-disabled="true"]:hover { color:var(--footer-muted); cursor:default; transform:none; text-decoration:none; }
+.aiwa-footer .aiwa-footer__links a[aria-disabled="true"]::after { transform:scaleX(0); }
+.aiwa-footer .aiwa-footer__links a[aria-disabled="true"] svg { visibility:hidden; }
