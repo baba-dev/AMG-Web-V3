@@ -13,6 +13,7 @@ export function useScrollRuntime() { return useContext(RuntimeContext); }
 export type WidgetDebug = {
   triggers?: () => number; lenis?: () => boolean; stopLenis?: () => void;
   stage?: () => { start: number; end: number };
+  stages?: Record<string, () => { start: number; end: number }>;
 };
 declare global { interface Window { __widgetDebug?: WidgetDebug } }
 export function widgetDebug(): WidgetDebug | null {
@@ -37,6 +38,7 @@ export function ScrollRuntime({ children, requireWebgl = false }: { children: Re
   const pending = useRef<{ y: number; from: Box | null } | null>(null);
   const savedY = useRef<number | null>(null);
   const pinned = useRef(false);
+  const pinsReady = useRef(0);
   const released = useRef(false);
   const restorationRef = useRef<ScrollRestoration | null>(null);
   const measure = useCallback((): Box | null => {
@@ -56,6 +58,8 @@ export function ScrollRuntime({ children, requireWebgl = false }: { children: Re
   const pinReady = useCallback(() => {
     const wait = pending.current;
     if (!wait) return;
+    // A page can pin more than one stage: re-anchor only once the last pin spacer exists, or the reader lands against a half-built page.
+    if (++pinsReady.current < document.querySelectorAll("[data-widget-stage]").length) return;
     pending.current = null;
     const saved = savedY.current;
     savedY.current = null;
@@ -119,7 +123,7 @@ export function ScrollRuntime({ children, requireWebgl = false }: { children: Re
     modeRef.current = mode;
     const from = anchor.current;
     const y = window.scrollY;
-    if (mode === "fly") pending.current = { y, from };
+    if (mode === "fly") { pending.current = { y, from }; pinsReady.current = 0; }
     else { pending.current = null; reanchor(y, from); }
   }, [mode, reanchor]);
 

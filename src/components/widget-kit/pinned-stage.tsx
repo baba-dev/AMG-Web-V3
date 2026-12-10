@@ -15,8 +15,10 @@ export function useStage() { return useContext(StageContext); }
  * `--stage-p` (0..1), `data-phase` and `data-active-layer`, and `data-active` on `[data-layer-index]` descendants.
  * Everything else is CSS, so scrolling never causes a React render.
  */
-export function PinnedStage({ id, label, scrollLength, window: stageWindow, layerCount, onProgress, children }: {
-  id: string; label: string; scrollLength: string; window: StageWindow; layerCount: number; onProgress?: (p: number) => void; children: ReactNode;
+export function PinnedStage({ id, label, scrollLength, window: stageWindow, layerCount, onProgress, debugPrimary = true, children }: {
+  id: string; label: string; scrollLength: string; window: StageWindow; layerCount: number; onProgress?: (p: number) => void;
+  /** With `?widgetdebug`, a page's main stage answers `__widgetDebug.stage()`; a secondary one is reachable only via `stages[id]`. */
+  debugPrimary?: boolean; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { mode, lenis, pinReady } = useScrollRuntime();
@@ -69,11 +71,15 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
       triggerRef.current = trigger;
       pinReady(); // the pin spacer now exists, so the reader's place can be re-anchored
       const debug = widgetDebug();
-      if (debug) debug.stage = () => ({ start: trigger.start, end: trigger.end });
+      if (debug) {
+        const range = () => ({ start: trigger.start, end: trigger.end });
+        (debug.stages ??= {})[id] = range;
+        if (debugPrimary) debug.stage = range;
+      }
       kill = () => { triggerRef.current = null; trigger.kill(true); };
     })();
     return () => { disposed = true; kill(); };
-  }, [mode, lenis, pinReady, scrollLength, stageWindow, layerCount]);
+  }, [mode, lenis, pinReady, scrollLength, stageWindow, layerCount, id, debugPrimary]);
 
   const vars = { "--w0": stageWindow.wholeEnd, "--w1": stageWindow.dissectEnd, "--w2": stageWindow.expandEnd, "--stage-p": 0 } as CSSProperties;
   return (

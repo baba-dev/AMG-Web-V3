@@ -10,7 +10,7 @@ import { PillarRail } from "./pillar-rail";
 import type { SceneProps } from "./scene-loader";
 import "./pillar-stage.css";
 
-function StaticTree({ content, Poster, Art }: { content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }> }) {
+function StaticTree({ content, Poster, Art, note }: { content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; note: boolean }) {
   return (
     <>
       <header className="ps-hero spec-pad">
@@ -30,6 +30,7 @@ function StaticTree({ content, Poster, Art }: { content: StageContent; Poster: C
           </li>
         ))}
       </ol>
+      {note && <p className="ps-concept ps-concept--static spec-pad">{content.conceptNote}</p>}
     </>
   );
 }
@@ -47,10 +48,16 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
 }
 
 /** A pillar page: pinned WebGL stage in fly mode, a calm static layout everywhere else (and whenever the scene fails). */
-export function PillarExperience({ content, Poster, Art, Scene, After }: {
+export function PillarExperience({ content, Poster, Art, Scene, After, finale = true, debugPrimary = true, scrollAnchor = true }: {
   content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; Scene: ComponentType<SceneProps>;
   /** Optional reader-first sections rendered after the stage (or static layout) and before the finale. */
   After?: ComponentType;
+  /** False when the page supplies its own ending: the concept note then sits with the stage instead. */
+  finale?: boolean;
+  /** False when another pinned stage on the page is the one the QA hooks should drive. */
+  debugPrimary?: boolean;
+  /** False when a later widget on the page owns scroll re-anchoring (the runtime tracks the first anchor). */
+  scrollAnchor?: boolean;
 }) {
   const { mode, release, webglMissing } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
@@ -78,11 +85,11 @@ export function PillarExperience({ content, Poster, Art, Scene, After }: {
   }, [failed]);
   const fly = mode === "fly" && !failed;
   return (
-    <section ref={sectionRef} id={content.rootId} className="ps-root" data-scroll-anchor="" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
+    <section ref={sectionRef} id={content.rootId} className="ps-root" {...(scrollAnchor ? { "data-scroll-anchor": "" } : {})} data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">{content.headingText}</h1>
       {fly ? (
         <div className="kit-stage-wrap">
-          <PinnedStage id={content.rootId + "-stage"} label={content.headingText + ": five service pillars"} scrollLength={content.scrollLength} window={content.window} layerCount={content.pillars.length} onProgress={p => { progressRef.current = p; }}>
+          <PinnedStage id={content.rootId + "-stage"} label={content.headingText + ": five service pillars"} scrollLength={content.scrollLength} window={content.window} layerCount={content.pillars.length} debugPrimary={debugPrimary} onProgress={p => { progressRef.current = p; }}>
             <div className="ps-stage__scene" data-control-room=""><Scene progress={progressRef} onFail={onFail} /></div>
             <div className="ps-stage__scrim" aria-hidden="true" />
             <div className="ps-hero ps-hero--stage">
@@ -93,11 +100,12 @@ export function PillarExperience({ content, Poster, Art, Scene, After }: {
             <PillarOverlays pillars={content.pillars} />
             <PillarRail pillars={content.pillars} />
             <div className="ps-closing"><p className="ps-closing__line">{content.closingLine}</p></div>
+            {!finale && <p className="ps-concept">{content.conceptNote}</p>}
           </PinnedStage>
         </div>
-      ) : <StaticTree content={content} Poster={Poster} Art={Art} />}
+      ) : <StaticTree content={content} Poster={Poster} Art={Art} note={!finale} />}
       {After && <After />}
-      <Finale content={content} showLine={!fly} />
+      {finale && <Finale content={content} showLine={!fly} />}
     </section>
   );
 }
