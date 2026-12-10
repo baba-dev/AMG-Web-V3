@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDown, Play, VolumeX } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Play, VolumeX } from "lucide-react";
 import { AiwaSpecialisms } from "@/components/aiwa-specialisms";
 import { AiwaAbout } from "@/components/aiwa-about";
 import { AiwaWorkShowcase } from "@/components/aiwa-work";
@@ -257,10 +257,10 @@ export function AiwaHero() {
           </div>
 
           <div ref={footerRef} className="aiwa-hero__bottom">
-            <p className="aiwa-hero__location">Find us in Muscat, Oman.<span>Creating everywhere.</span></p>
-            <button className="aiwa-hero__scroll" type="button" onClick={scrollToFilm} aria-label="Scroll to Aiwa showreel">
+            <p className="aiwa-hero__location">Creative, digital &amp; technology.<span>Based in Muscat, Oman.</span></p>
+            <div className="aiwa-hero__actions"><Link href="/contact#enquiries" className="aiwa-hero__project">START A PROJECT <ArrowUpRight size={17} aria-hidden="true"/></Link><button className="aiwa-hero__scroll" type="button" onClick={scrollToFilm} aria-label="Scroll to Aiwa showreel">
               <ArrowDown size={24} strokeWidth={1.8} aria-hidden="true" />
-            </button>
+            </button></div>
           </div>
         </section>
 
