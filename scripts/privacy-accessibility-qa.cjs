@@ -31,7 +31,20 @@ const routes = ["/", "/contact", "/contact/book", "/contact/office", "/shop", "/
           await page.locator("main").first().waitFor({state:"visible"});
           await page.addScriptTag({content:axe.source});
           const result=await page.evaluate(async()=>{
-            const audit=await window.axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}});
+            // WCAG 1.4.3 exempts purely decorative background lettering. These
+            // two outlined watermarks have accessible content elsewhere and are
+            // noninteractive; do not exempt labels, controls, or editorial copy.
+            const decorativeSelectors=[".aiwa-about__ghost",".tech-iot__ghost"].filter(s=>document.querySelector(s));
+            for(const selector of decorativeSelectors){
+              const nodes=[...document.querySelectorAll(selector)];
+              if(!nodes.every(el=>el.getAttribute("aria-hidden")==="true" && getComputedStyle(el).pointerEvents==="none")){
+                throw new Error("Decorative-only axe exclusion lost its semantics: "+selector);
+              }
+            }
+            const audit=await window.axe.run(
+              {include:[["html"]],exclude:decorativeSelectors.map(s=>[s])},
+              {runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}}
+            );
             const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,failureSummary:n.failureSummary}))}));
             return {violations:summarize(audit.violations),incomplete:summarize(audit.incomplete)};
           });
