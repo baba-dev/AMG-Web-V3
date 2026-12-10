@@ -47,6 +47,9 @@ assert.equal(navGroup("development").items.at(-1).href,"/products/saas");
 assert.deepEqual(navGroup("start").items.map(item => item.label),[
  "Contact Us","Book a Meeting","Visit Our Office",
 ]);
+const footerPlaceholders = footerGroups.flatMap(g => g.links).filter(item => item.href === "#");
+assert.deepEqual(footerPlaceholders,[{label:"Legal",href:"#"}],"only owner-approved footer placeholder");
+assert.deepEqual(footerGroups.find(g=>g.title==="Learn about Aiwa").links.slice(0,2).map(item=>item.label),["Portfolio","Our Office"],"owner-approved footer priority");
 const placeholders = megaMenuGroups.flatMap(g => g.items).filter(item => item.href === "#");
 assert.deepEqual(placeholders.map(item => item.label),["Our Team"],"only owner-approved team placeholder");
 for(const link of [...megaMenuGroups.flatMap(g=>g.items),...footerGroups.flatMap(g=>g.links),footerStart,...footerLegal]){

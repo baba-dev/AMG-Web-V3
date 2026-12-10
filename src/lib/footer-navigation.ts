@@ -2,32 +2,30 @@ import { shopLaunched } from "./shop/launch";
 import { iaRoutes as r, servicePath } from "./routes";
 
 export type FooterLink = Readonly<{ label: string; href: string }>;
-/** Every link resolves to published content. No placeholder destinations. */
+/** Published destinations, except the owner-approved Legal placeholder. */
 export const footerGroups: readonly Readonly<{ title: string; links: readonly FooterLink[] }>[] = [
   { title: "Get Started", links: [
     { label: "About Us", href: r.about },
     { label: "Resources", href: r.resources },
-    { label: "Brochures & Guides", href: r.downloads },
-    ...(shopLaunched ? [{ label: "Shop", href: r.shop }] : []),
+    ...(shopLaunched ? [{ label: "Aiwa Shop", href: r.shop }] : []),
     { label: "Contact Us", href: r.contact },
-    { label: "Book a Meeting", href: r.book },
+    { label: "Legal", href: "#" },
   ] },
   { title: "Promote your business", links: [
     { label: "Digital Marketing", href: servicePath("marketing") },
-    { label: "Social Media", href: servicePath("marketing") },
     { label: "I.T Development", href: servicePath("development") },
+    { label: "I.T Support", href: servicePath("it-support") },
     { label: "Video Production", href: servicePath("creative-production") },
     { label: "Digital Branding", href: servicePath("branding") },
     { label: "Events Orchestration", href: servicePath("events") },
-    { label: "IT Support", href: servicePath("it-support") },
   ] },
   { title: "Learn about Aiwa", links: [
+    { label: "Portfolio", href: r.portfolio },
+    { label: "Our Office", href: r.office },
     { label: "Our Clients", href: r.clients },
     { label: "Case Studies", href: r.caseStudies },
-    { label: "Customer Testimonials", href: r.testimonials },
-    { label: "Portfolio", href: r.portfolio },
     { label: "Products & SaaS", href: r.products },
-    { label: "Our Office", href: r.office },
+    { label: "Customer Testimonials", href: r.testimonials },
   ] },
 ];
 export const footerStart: FooterLink = { label: "WORK WITH AIWA", href: r.contact + "#enquiries" };

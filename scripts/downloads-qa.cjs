@@ -36,8 +36,11 @@ const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/
     for(const img of await page.locator(".dl-item__cover img").all()){await img.scrollIntoViewIfNeeded();}
     await page.waitForTimeout(300);
     assert.ok(await page.locator(".dl-item__cover img").evaluateAll(a=>a.every(i=>i.complete&&i.naturalWidth>0)),"covers load");
-    // footer and menu link here
-    assert.equal(await page.locator('.aiwa-footer a[href="/resources/downloads"]').count(),1,"footer links to Downloadables");
+    // Owner removed the direct footer link; the Resources hub remains discoverable.
+    assert.equal(await page.locator('.aiwa-footer a[href="/resources/downloads"]').count(),0,"no direct footer link to Downloadables");
+    assert.equal(await page.locator('.aiwa-footer a[href="/resources"]').count(),1,"footer retains the Resources hub");
+    await page.goto(origin+"/resources",{waitUntil:"load"});
+    assert.ok(await page.locator('main a[href="/resources/downloads"]').count()>0,"Resources hub links to Downloadables");
    }
    await context.close();
   }
