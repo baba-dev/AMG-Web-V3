@@ -29,6 +29,7 @@ const publicRoutes = read("src/lib/public-routes.ts");
 for (const key of ["r.shop", "r.checkout", "r.thanks", "r.intake"]) assert.ok(publicRoutes.includes(key), "the IA registry publishes " + key + " (verified in the export by ia-export-check)");
 assert.ok(!read("src/lib/routes.ts").includes('reservedRoutes = [iaRoutes.websiteProducts, "/shop"]'), "/shop is no longer reserved");
 assert.ok(ci.includes('"shop-qa.cjs"'), "shop-qa.cjs is registered in ci-browser");
+assert.ok(workflow.includes("scripts/shop-media-check.mjs"), "shop product media is a required pure check");
 assert.ok(/^\.dev\.vars$/m.test(read(".gitignore")), ".dev.vars is git-ignored");
 const setup = read("docs/shop-setup.md");
 assert.ok(setup.includes("DB") && setup.includes("migrations/0001_orders.sql") && setup.includes("PAYMOB_HMAC_SECRET"), "shop setup doc covers the D1 binding, migration and secrets");

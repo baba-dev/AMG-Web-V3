@@ -10,6 +10,7 @@ import { getItem, getItemBySlug, productPath, shopItems } from "@/lib/shop/catal
 import { getDetail } from "@/lib/shop/catalog-detail";
 import { shopLaunched } from "@/lib/shop/launch";
 import { VAT_PERCENT, formatOmr } from "@/lib/shop/pricing";
+import { hasProductMedia, productMediaPath } from "@/lib/shop/product-media";
 import { CATEGORY_IMAGE_SIZE, categoryImagePath, productDescription, productSchema, productTitle } from "@/lib/shop/product-seo";
 import { siteUrl } from "@/lib/seo";
 
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = getItemBySlug((await params).slug);
   if (!item) return { title: "Service not found | Aiwa Media Group", robots: { index: false } };
   const title = productTitle(item), description = productDescription(item);
-  const image = { url: siteUrl(categoryImagePath(item)), width: CATEGORY_IMAGE_SIZE, height: CATEGORY_IMAGE_SIZE, alt: `${item.category} artwork by Aiwa Media Group` };
+  const bespoke = hasProductMedia(item.slug);
+  const image = { url: siteUrl(bespoke ? productMediaPath(item.slug) : categoryImagePath(item)), width: bespoke ? 1600 : CATEGORY_IMAGE_SIZE, height: bespoke ? 700 : CATEGORY_IMAGE_SIZE, alt: `${item.title} artwork by Aiwa Media Group` };
   return pageMetadata(productPath(item), {
     title: { absolute: title }, description,
     ...(shopLaunched ? {} : { robots: { index: false, follow: false } }),
@@ -46,6 +48,7 @@ export default async function ProductPage({ params }: Props) {
     ...(d.options.length ? [{ q: "What can change the final cost?", a: `Options include ${d.options.join("; ").toLowerCase()}. We confirm inclusions, quantities and separate charges before work begins.` }] : []),
   ];
   const priced = item.unitBaisa !== null;
+  const bespoke = hasProductMedia(item.slug);
   return (
     <div className="aiwa-site shop-page shop-product-page">
       <AiwaInnerHeader />
@@ -70,9 +73,9 @@ export default async function ProductPage({ params }: Props) {
             {priced && <p className="shop-product__vat">Excludes {VAT_PERCENT}% VAT, added at checkout. {item.mode === "checkout" ? "Our team confirms the final scope with you after you order." : "Plans and quotes are agreed on WhatsApp before anything is charged."}</p>}
             <ProductBuy item={item} />
           </div>
-          <figure className="shop-product__art">
+          <figure className={`shop-product__art${bespoke ? " shop-product__art--bespoke" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={categoryImagePath(item)} width={CATEGORY_IMAGE_SIZE} height={CATEGORY_IMAGE_SIZE} alt={`${item.category} artwork by Aiwa Media Group`} decoding="async" />
+            <img src={bespoke ? productMediaPath(item.slug) : categoryImagePath(item)} width={bespoke ? 1600 : CATEGORY_IMAGE_SIZE} height={bespoke ? 700 : CATEGORY_IMAGE_SIZE} alt={`${item.title} artwork by Aiwa Media Group`} decoding="async" />
           </figure>
         </section>
         <section className="shop-product__facts" aria-label="At a glance">

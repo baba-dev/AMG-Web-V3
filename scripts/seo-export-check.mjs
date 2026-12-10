@@ -70,6 +70,7 @@ for(const {path} of indexable.filter(r=>r.path!=="/resources/sitemap"))check(dir
 // Shop: every catalogue service has its own indexable page, a matching schema.org entity and a Merchant feed entry when priced.
 const {shopItems,productPath}=await import("../src/lib/shop/catalog.ts");
 const {productSchema}=await import("../src/lib/shop/product-seo.ts");
+const {hasProductMedia,productMediaPath}=await import("../src/lib/shop/product-media.ts");
 const feed=read("merchant/google-products.xml");
 for(const item of shopItems){
  const page=byPath.get(productPath(item));
@@ -78,7 +79,8 @@ for(const item of shopItems){
  check(entity&&entity["@type"]===(item.unitBaisa===null?"Service":"Product"),item.slug+" wrong or missing product schema");
  if(item.unitBaisa!==null)check(entity?.offers?.price===(item.unitBaisa/1000).toFixed(3)&&entity.offers.priceCurrency==="OMR",item.slug+" offer price mismatch");
  check(page.canonical.length===1&&page.canonical[0]===siteUrl(productPath(item)),item.slug+" canonical");
- check(page.ogImages.every(i=>/\/media\/shop\/[a-z0-9-]+\.jpg$/.test(i)),item.slug+" social image should be the category artwork");
+ const expectedSocialPath=hasProductMedia(item.slug)?productMediaPath(item.slug):`/media/shop/${item.categorySlug}.jpg`;
+ check(page.ogImages.every(i=>new URL(i,siteOrigin).pathname===expectedSocialPath),item.slug+" social image should use the canonical available artwork");
  check((feed.includes("<g:id>"+item.id+"</g:id>"))===(item.unitBaisa!==null),item.id+" Merchant feed membership");
 }
 check(!/<g:id>/.test(feed.replace(/<g:id>AMG-[A-Z]{2}-\d{3}<\/g:id>/g,"")),"Merchant feed has an unexpected id");

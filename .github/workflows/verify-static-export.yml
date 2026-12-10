@@ -86,6 +86,7 @@ jobs:
             scripts/testimonials-data-check.mjs
             scripts/downloads-data-check.mjs
             scripts/shop-data-check.mjs
+            scripts/shop-media-check.mjs
             scripts/mail-data-check.mjs
             scripts/email-design-check.mjs
             scripts/email-acceptance-check.mjs
@@ -254,6 +255,14 @@ jobs:
           path: test-artifacts/technology-portfolio/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Retain shop artwork visual review
+        if: always() && github.event_name == 'pull_request' && hashFiles('test-artifacts/shop-media/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-media-review-${{ matrix.shard }}
+          path: test-artifacts/shop-media/
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain W3 portfolio visual review
         uses: actions/upload-artifact@v4
         if: success() && github.event_name == 'pull_request' && hashFiles('test-artifacts/work-directory/**', 'test-artifacts/work-case-studies/**') != ''
