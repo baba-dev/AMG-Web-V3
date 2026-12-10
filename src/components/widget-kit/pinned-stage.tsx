@@ -67,7 +67,11 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
         trigger: el, start: () => "top top+=" + headerH(), end: "+=" + scrollLength, pin: true, invalidateOnRefresh: true,
         onRefresh: self => { el.style.setProperty("--stage-h", window.innerHeight - headerH() + "px"); write(self.progress); },
         onUpdate: self => write(self.progress),
+        // Pins must be measured top to bottom. Stages mount asynchronously, so rank them by document order, not by creation order.
+        refreshPriority: -Array.from(document.querySelectorAll("[data-widget-stage]")).indexOf(el),
       });
+      ScrollTrigger.sort();
+      if (ScrollTrigger.getAll().length > 1) ScrollTrigger.refresh();
       triggerRef.current = trigger;
       pinReady(); // the pin spacer now exists, so the reader's place can be re-anchored
       const debug = widgetDebug();
