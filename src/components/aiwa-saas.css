@@ -47,3 +47,8 @@
  .aiwa-saas__card{flex:0 0 min(82vw,360px);scroll-snap-align:start}
  .aiwa-saas__art{max-width:300px}
 }
+
+.aiwa-saas__capture{display:block;position:absolute;inset:8% 8% auto;width:84%;height:auto;max-height:84%;object-fit:cover;object-position:top;border:1px solid #ffffff33;box-shadow:0 18px 40px #0006;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.aiwa-saas__card a:is(:hover,:focus-visible) .aiwa-saas__capture{transform:scale(1.05) translateY(-2%)}
+.aiwa-saas__status{display:block;margin-top:6px;font:600 var(--type-meta-size)/1.4 var(--type-body);color:var(--aiwa-paper-ink)}
+@media(prefers-reduced-motion:reduce){.aiwa-saas__capture{transition:none}}
