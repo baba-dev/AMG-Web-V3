@@ -17,7 +17,7 @@ export function IaDirectory({ path, label, headline, emphasis, description, item
     "@context": "https://schema.org",
     "@type": "CollectionPage", name: label + " | Aiwa Media Group", url: siteUrl(path), description,
     mainEntity: { "@type": "ItemList", itemListElement: items.map((item, i) => ({
-      "@type": "ListItem", position: i + 1, name: item.label, url: siteUrl(item.href),
+      "@type": "ListItem", position: i + 1, name: item.label, url: new URL(item.href, siteUrl(path)).href,
     })) },
   };
   return <div className="aiwa-site ia-directory">
