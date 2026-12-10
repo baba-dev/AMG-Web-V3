@@ -123,6 +123,7 @@ register("./ts-extless-loader.mjs",pathToFileURL(__filename));
    await page.goto(base+"/work/menu-minute",{waitUntil:"domcontentloaded"});
    assert.equal(await page.locator('main a[href="/products/saas?offering=menu-minute#saas-products"]').count(),1,"reciprocal offering link");
   }finally{await context.close();}
+  await require("./f2-design-contract.cjs")(browser,base);
  }finally{await browser.close();}
  console.log("F1 navigation browser contract passed");
 
