@@ -4,14 +4,14 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 40px;
+  min-height: var(--aiwa-target);
   padding: 0 13px;
   border: 1px solid currentColor;
   color: inherit;
   background: transparent;
   text-decoration: none;
   white-space: nowrap;
-  font: 600 var(--type-ui-size, 13px)/1 var(--type-body, sans-serif);
+  font: 600 var(--type-control)/1 var(--type-body, sans-serif);
   letter-spacing: .015em;
   transition: background-color .2s ease, border-color .2s ease;
 }
@@ -19,8 +19,8 @@
   background: color-mix(in srgb, currentColor 11%, transparent);
 }
 .aiwa-shop-cta:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline: var(--aiwa-focus-width) solid currentColor;
+  outline-offset: var(--aiwa-focus-offset);
 }
 .aiwa-shop-cta__arrow {
   transition: transform .2s ease;
