@@ -86,3 +86,29 @@ export function resolveSiteHref(href: string, path: string): string {
   if (href === "#contact" && path !== "/") return r.contact;
   return href.startsWith("#") && path !== "/" ? "/" + href : href;
 }
+
+/** Canonical paths for static-export entry, trailing slash and .html aliases. */
+export function navigationPath(path: string) {
+  return (path.split(/[?#]/,1)[0].replace(/\.html$/, "").replace(/\/+$/, "") || "/");
+}
+export function currentNavigationGroup(path: string): MegaMenuGroup["id"] | undefined {
+  const current = navigationPath(path);
+  if (current === "/products" || current.startsWith("/products/")) return "development";
+  // Prefer the most specific published destination. A service detail is not
+  // simultaneously the Work group's generic /services directory.
+  let match: { id: MegaMenuGroup["id"]; length: number } | undefined;
+  for (const group of megaMenuGroups) for (const item of group.items) {
+    if (!item.href.startsWith("/")) continue;
+    const target = navigationPath(item.href);
+    if (current === target || (target !== "/" && current.startsWith(target + "/"))) {
+      if (!match || target.length > match.length) match = { id: group.id, length: target.length };
+    }
+  }
+  return match?.id;
+}
+export function isCurrentNavigationItem(group: MegaMenuGroup, index: number, path: string) {
+  const item = group.items[index];
+  return item.href.startsWith("/") && !item.href.includes("#") &&
+    navigationPath(item.href) === navigationPath(path) &&
+    group.items.findIndex(candidate => candidate.href === item.href) === index;
+}

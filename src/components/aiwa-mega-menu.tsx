@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { megaMenuGroups, type MegaMenuGroup } from "@/lib/site-navigation";
+import { megaMenuGroups, currentNavigationGroup, isCurrentNavigationItem, type MegaMenuGroup } from "@/lib/site-navigation";
 import "./aiwa-mega-menu.css";
 
 type AiwaMegaMenuProps = {
@@ -11,12 +11,6 @@ type AiwaMegaMenuProps = {
   mobileOpen: boolean;
   onMobileClose: () => void;
 };
-
-function isGroupCurrent(group: MegaMenuGroup, pathname: string) {
-  return group.items.some((item) => item.href.startsWith("/") &&
-    (pathname === item.href.split("#")[0] ||
-      (item.href !== "/" && pathname.startsWith(item.href.split("#")[0] + "/"))));
-}
 
 function MenuSketch({ kind }: { kind: MegaMenuGroup["id"] }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -62,7 +56,8 @@ function MenuSketch({ kind }: { kind: MegaMenuGroup["id"] }) {
 }
 
 export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMenuProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
+  const currentGroup = currentNavigationGroup(pathname);
   const rootRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [active, setActive] = useState<MegaMenuGroup["id"] | null>(null);
@@ -122,9 +117,13 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
   useEffect(() => {
     if (!mobileOpen) return;
     const oldOverflow = document.body.style.overflow;
+    const desktop = window.matchMedia("(min-width: 1121px)");
+    const onResize = () => { if (desktop.matches) onMobileClose(); };
+    desktop.addEventListener("change", onResize);
+    if (desktop.matches) onMobileClose();
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = oldOverflow; };
-  }, [mobileOpen]);
+    return () => { document.body.style.overflow = oldOverflow; desktop.removeEventListener("change", onResize); };
+  }, [mobileOpen, onMobileClose]);
 
   return (
     <div ref={rootRef} className={`aiwa-mega aiwa-mega--${variant}`} onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
@@ -133,7 +132,7 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
       }}>
       <nav className="aiwa-mega__triggers" aria-label="Primary navigation">
         {megaMenuGroups.map((group) => {
-          const current = isGroupCurrent(group, pathname);
+          const current = currentGroup === group.id;
           const openNow = active === group.id;
           return <button key={group.id} type="button" className="aiwa-mega__trigger"
             aria-expanded={openNow} aria-controls={`aiwa-mega-panel-${group.id}`}
@@ -175,6 +174,7 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
             <div className="aiwa-mega__links">
               <div className="aiwa-mega__link-list">
                 {group.items.map((item, index) => <a key={item.label} href={item.href}
+                  aria-current={isCurrentNavigationItem(group, index, pathname) ? "page" : undefined}
                   aria-disabled={item.href === "#" ? true : undefined}
                   tabIndex={item.href === "#" ? -1 : undefined}
                   target={"external" in item && item.external ? "_blank" : undefined}
@@ -203,13 +203,14 @@ export function AiwaMegaMenu({ variant, mobileOpen, onMobileClose }: AiwaMegaMen
           {megaMenuGroups.map((group, groupIndex) => {
             const expanded = mobileGroup === group.id;
             return <section key={group.id} style={{ "--mega-accent": group.accent } as CSSProperties}>
-              <button type="button" aria-expanded={expanded} aria-controls={`aiwa-mobile-group-${group.id}`}
+              <button type="button" aria-expanded={expanded} data-current={currentGroup === group.id || undefined} aria-controls={`aiwa-mobile-group-${group.id}`}
                 onClick={() => setMobileGroup(expanded ? null : group.id)}>
                 <span>0{groupIndex + 1}</span><strong>{group.label}</strong><ChevronDown size={20} aria-hidden="true"/>
               </button>
               <div id={`aiwa-mobile-group-${group.id}`} className="aiwa-mega-mobile__items" hidden={!expanded}>
                 <div className="aiwa-mega-mobile__sketch"><MenuSketch kind={group.id}/></div>
-                {group.items.map((item) => <a key={item.label} href={item.href}
+                {group.items.map((item, index) => <a key={item.label} href={item.href}
+                  aria-current={isCurrentNavigationItem(group, index, pathname) ? "page" : undefined}
                   aria-disabled={item.href === "#" ? true : undefined}
                   tabIndex={item.href === "#" ? -1 : undefined}
                   target={"external" in item && item.external ? "_blank" : undefined} rel={"external" in item && item.external ? "noreferrer" : undefined}
