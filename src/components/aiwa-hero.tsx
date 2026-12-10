@@ -143,6 +143,10 @@ export function AiwaHero() {
       header.style.opacity = (1 - ease((progress - 0.45) / 0.42)).toFixed(3);
       const hideHeroControls = progress > 0.94;
       header.style.pointerEvents = hideHeroControls ? "none" : "auto";
+      // An invisible header must not retain keyboard focus targets over later content.
+      header.inert = hideHeroControls;
+      title.inert = hideHeroControls;
+      footer.inert = hideHeroControls;
       title.style.pointerEvents = hideHeroControls ? "none" : "auto";
       footer.style.pointerEvents = hideHeroControls ? "none" : "auto";
       poster.style.transform = "scale(" + (1.34 + expansion * 0.08).toFixed(3) + ")";
