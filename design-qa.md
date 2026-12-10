@@ -17,8 +17,8 @@
 
 1. Reviewed the 48-up local contact sheet against the selected reference for palette, tactile paper, registration details, dimensional subjects, duplicate concepts and thumbnail clarity.
 2. Recompressed the complete set to 8,782,262 bytes and re-reviewed the sheet; no visible subject or edge failures were introduced.
-3. Static export completed for all 569 pages. Final responsive browser evidence is delegated to the required GitHub shop QA lane because the local executor has no usable Chromium binary.
+3. Static export completed for all 569 pages. GitHub run 515 then passed the required responsive shop lane at the final implementation head, including decoded bespoke media, category fallbacks, both themes, reduced motion and the viewport matrix.
 
 ## Final result
 
-Pending required GitHub browser QA at the final PR head.
+passed
