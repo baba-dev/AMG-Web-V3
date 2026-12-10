@@ -1,3 +1,5 @@
+import { ContextNavigation } from "@/components/context-navigation";
+import { divisionContext } from "@/lib/context-navigation";
 import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -83,6 +85,7 @@ export default function TechnologyPortfolio(){
         <ol>{[["Discover","Understand the business, users and priorities."],["Design","Define the experience, content and technical direction."],["Develop","Build the product with performance and accessibility in mind."],["Deploy","Test, release and establish a reliable operating foundation."],["Evolve","Support, maintain and improve the experience as needs change."]].map(([name,copy],i)=><li key={name}><span className="tech-meta">0{i+1}</span><h3>{name}.</h3><p>{copy}</p><ArrowDownRight size={26} aria-hidden="true"/></li>)}</ol>
       </section>
       <div className="tech-gutter tech-contact-note"><p>Have a website, business application, cloud or connected hardware project in mind?</p><div className="tech-contact-note__links"><Link href="/services/development" className="tech-link">Explore development services <ArrowUpRight size={22}/></Link><WorkEnquiryLink context={{origin:"technology",interest:"digital"}} placement="technology-closing" className="tech-link">Discuss your technology project <ArrowUpRight size={22}/></WorkEnquiryLink></div></div>
+    <ContextNavigation trail={[{href:"/",label:"Home"},{href:"/portfolio",label:"Portfolio"},{href:"/portfolio/development",label:"Development"}]} links={divisionContext("development")}/>
     </main>
   </div>;
 }
