@@ -837,3 +837,15 @@
   .aiwa-header__utility { gap: 4px; }
   .aiwa-header__menu-toggle { margin-left: 0; }
 }
+
+/* F3: compact opening conversion action beside the existing film control. */
+.aiwa-hero__actions{display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);min-width:0;margin-inline-start:auto}
+.aiwa-hero__project{display:inline-flex;min-height:45px;align-items:center;justify-content:center;gap:8px;padding:0 clamp(12px,1.4vw,22px);border:1px solid currentColor;border-radius:999px;font:600 var(--type-ui-size)/1.1 var(--type-body);letter-spacing:var(--tracking-label);white-space:nowrap;color:inherit;background:transparent;text-decoration:none;transition:background-color .28s,color .28s}
+.aiwa-hero__project:is(:hover,:focus-visible){background:var(--aiwa-ink);color:var(--aiwa-bg);border-color:var(--aiwa-ink)}
+.aiwa-hero__project:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.aiwa-hero__project svg{transition:transform .28s;flex:none}
+.aiwa-hero__project:is(:hover,:focus-visible) svg{transform:translate(2px,-2px)}
+@media(max-width:767px){.aiwa-hero__project{font-size:var(--type-meta-size);padding-inline:11px}.aiwa-hero__actions{gap:8px}.aiwa-hero__location{max-width:24ch;font-size:var(--type-meta-size)}}
+@media(max-width:380px){.aiwa-hero__location{display:none}.aiwa-hero__actions{margin-inline-start:auto}}
+@media(prefers-reduced-motion:no-preference){.aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__project{animation:aiwa-opening-footer .5s 2.65s cubic-bezier(.22,1,.36,1) backwards}}
+@media(prefers-reduced-motion:reduce){.aiwa-hero__project,.aiwa-hero__project svg{transition:none}}
