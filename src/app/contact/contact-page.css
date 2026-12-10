@@ -1,10 +1,9 @@
 /* Contact enquiry, office and closing sections. Hero V2 owns its own styles. */
 .contact-page{
-  --aiwa-gutter:clamp(18px,2.5vw,48px);
   --aiwa-font-interface:var(--type-body);
   --aiwa-font-body:var(--type-body);
   --contact-paper:#f4f3ef;--contact-ink:#0a0a0b;--contact-muted:#565653;
-  --contact-accent:#d94f31;--contact-rule:rgba(14,15,16,.22);
+  --contact-accent:var(--aiwa-accent-warm);--contact-rule:rgba(14,15,16,.22);
   --contact-outro:#dedbd4;--contact-outro-ink:#0a0a0b;--contact-outro-accent:#b43f25;
   width:100%;min-width:0;overflow:clip;
   background:var(--contact-paper);color:var(--contact-ink);
@@ -12,7 +11,7 @@
 }
 html.dark .contact-page{
   --contact-paper:#151618;--contact-ink:#f6f4ef;--contact-muted:#bebcb6;
-  --contact-accent:#ff926e;--contact-rule:rgba(246,244,239,.23);
+  --contact-accent:var(--aiwa-accent-warm);--contact-rule:rgba(246,244,239,.23);
   --contact-outro:#090909;--contact-outro-ink:#f6f4ef;--contact-outro-accent:#ef7852;
 }
 .contact-page *, .contact-page *::before, .contact-page *::after {box-sizing:border-box;}
@@ -177,7 +176,6 @@ html.dark .contact-page{
   .contact-office__details :is(h2,h3){;}
 }
 @media(max-width:767px){
-  .contact-page{--aiwa-gutter:17px;}
   .contact-page .aiwa-inner-header{min-height:56px;padding-block:5px;}
   .contact-page .aiwa-inner-header__brand{font-size:33px;}
   .contact-page .aiwa-inner-header__menu{height:44px;width:44px;}

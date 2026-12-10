@@ -131,3 +131,13 @@
 
 /* Touch text-entry size avoids iOS focus zoom; shared for portfolio search. */
 :root{--type-touch-input:max(1rem,var(--type-ui-size))}
+
+/* Shared directory and form roles. Keep fit-specific hero scales intact. */
+:root {
+  --type-index-hero: var(--type-directory-hero);
+  --type-index-title: var(--type-project-title);
+  --type-index-description: var(--type-body-size);
+  --type-field-label: var(--type-eyebrow-size);
+  --type-field-value: var(--type-touch-input);
+  --type-control: var(--type-ui-size);
+}

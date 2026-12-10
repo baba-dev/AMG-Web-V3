@@ -82,12 +82,12 @@
 .bk-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px 18px; margin-bottom: 18px; }
 .bk-field { position: relative; display: grid; gap: 8px; min-width: 0; margin: 0 0 18px; padding: 0; border: 0; }
 .bk-fields .bk-field { margin: 0; }
-.bk-field > label, .bk-field > legend { padding: 0; font: 600 var(--type-eyebrow-size)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.bk-field > label, .bk-field > legend { padding: 0; font: 600 var(--type-field-label)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .bk-field > label span { color: var(--aiwa-paper-muted); text-transform: none; letter-spacing: 0; font-weight: 400; }
-.bk-field input[type="text"], .bk-field input[type="email"], .bk-field input[type="tel"], .bk-field textarea { width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid var(--aiwa-paper-rule); border-radius: 14px; background: transparent; color: inherit; font: 400 var(--type-touch-input)/1.4 var(--type-body); letter-spacing: var(--tracking-body); transition: border-color .2s, box-shadow .2s; }
+.bk-field input[type="text"], .bk-field input[type="email"], .bk-field input[type="tel"], .bk-field textarea { width: 100%; min-height: var(--aiwa-control-height); padding: 12px var(--aiwa-field-padding); border: 1px solid var(--aiwa-control-border); border-radius: var(--aiwa-control-radius); background: transparent; color: inherit; font: 400 var(--type-field-value)/1.4 var(--type-body); letter-spacing: var(--tracking-body); transition: border-color .2s, box-shadow .2s; }
 .bk-field textarea { resize: vertical; min-height: 120px; }
 .bk-field input:hover, .bk-field textarea:hover { border-color: var(--aiwa-paper-muted); }
-.bk-field input:focus-visible, .bk-field textarea:focus-visible { outline: 0; border-color: var(--aiwa-paper-ink); box-shadow: 0 0 0 3px var(--aiwa-paper-rule); }
+.bk-field input:focus-visible, .bk-field textarea:focus-visible { outline: var(--aiwa-focus-width) solid var(--aiwa-paper-ink); outline-offset: var(--aiwa-focus-offset); border-color: var(--aiwa-paper-ink); }
 .bk-field[data-invalid="true"] input, .bk-field[data-invalid="true"] textarea { border: 2px solid var(--aiwa-paper-ink); }
 .bk-error { margin: 0; font: 600 var(--type-ui-size)/1.35 var(--type-body); }
 .bk-error::before { content: "! "; display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; margin-right: 6px; border-radius: 50%; background: var(--aiwa-paper-ink); color: var(--aiwa-paper); font-size: .8em; }
@@ -184,3 +184,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bk *, .bk *::before, .bk *::after { transition: none !important; animation: none !important; }
 }
+
+.bk-field :is(input,textarea)::placeholder {color:var(--aiwa-paper-muted);opacity:1;}

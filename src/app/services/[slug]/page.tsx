@@ -1,5 +1,5 @@
 import { legacyEvidenceHref } from "@/lib/legacy-evidence";
-import { serviceSlugs, servicePathForContent } from "@/lib/routes";
+import { serviceSlugs, servicePathForContent, type ServiceSlug } from "@/lib/routes";
 import { siteUrl, pageMetadata } from "@/lib/seo";
 import { Fragment, type CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -24,6 +24,8 @@ import { PullQuote } from "@/components/testimonials/pull-quote";
 import { forSpecialism } from "@/lib/testimonials";
 import { BrandingExperience } from "@/components/branding/branding-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
+import { ContextNavigation } from "@/components/context-navigation";
+import { serviceContext } from "@/lib/context-navigation";
 import { ServiceShopStrip } from "@/components/shop/service-shop-strip";
 import {
  specialisms, getSpecialismForRoute, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -175,6 +177,8 @@ export default async function SpecialismDetail({params}:Props){
       <span className="spec-kicker">04 / RELATED WORK</span>
       <h2 id="service-related-heading" {...reveal()}>SEE IT<br/><em>IN PRACTICE.</em></h2>
       <p>{service.evidenceNote}</p>
+      {service.slug==="creatives"&&<Link href="/portfolio/creatives">SEE THE CREATIVES STORY <ArrowUpRight size={20} aria-hidden="true"/></Link>}
+      {service.slug==="marketing"&&<Link href="/portfolio/campaigns">SEE THE CAMPAIGN REEL <ArrowUpRight size={20} aria-hidden="true"/></Link>}
      </header>
      {related.length>0?
        <div className="spec-detail__work-list">
@@ -216,6 +220,7 @@ export default async function SpecialismDetail({params}:Props){
      <h2 id="specialism-contact-heading">READY FOR<br/><em>THE NEXT MOVE?</em></h2>
      <Link href="/contact">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true"/></Link>
     </section>}
+    <ContextNavigation trail={[{href:"/",label:"Home"},{href:"/services",label:"Services"},{href:servicePathForContent(slug),label:service.name}]} links={serviceContext(routeSlug as ServiceSlug)}/>
    </main></Runtime>
   </div>;
 }

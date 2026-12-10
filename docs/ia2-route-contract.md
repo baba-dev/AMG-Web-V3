@@ -31,7 +31,7 @@ The 8 December integrated registry contains 53 public HTML routes, including thr
 | Services | /services and the six approved service slugs |
 | Shop | /shop, /shop/checkout (noindex), /shop/thanks (noindex); API under /api/* is Pages Functions, not static HTML |
 | Work | /work, /work/case-studies, /work/[slug] |
-| Portfolio | /portfolio, /portfolio/development |
+| Portfolio | /portfolio, /portfolio/development, /portfolio/creatives, /portfolio/campaigns |
 | Products | /products, /products/saas |
 | Company | /about, /about/clients, /about/testimonials |
 | Contact | /contact, /contact/book, /contact/office |

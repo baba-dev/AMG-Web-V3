@@ -188,3 +188,8 @@
 .aiwa-mega__link-list > a[aria-disabled="true"]:hover > svg {
   transform: none;
 }
+
+/* Exact destination and active group remain recognisable without relying on colour. */
+.aiwa-mega__link-list>a[aria-current="page"] .aiwa-mega__link-copy strong,
+.aiwa-mega-mobile__items>a[aria-current="page"]>span { text-decoration:underline; text-underline-offset:.2em; }
+.aiwa-mega-mobile__groups>section>button[data-current]>strong { text-decoration:underline; text-underline-offset:.2em; }

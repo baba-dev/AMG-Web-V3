@@ -1,12 +1,12 @@
 /* Service page shop strip: compact, theme-aware via the shared paper tokens. */
-.svc-shop { padding-block: clamp(40px, 5vw, 72px); background: var(--aiwa-paper); color: var(--aiwa-paper-ink); border-top: 1px solid var(--aiwa-paper-rule); }
+.svc-shop { padding-block: var(--aiwa-section-compact); background: var(--aiwa-paper); color: var(--aiwa-paper-ink); border-top: 1px solid var(--aiwa-paper-rule); }
 .svc-shop__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: clamp(18px, 2vw, 28px); }
 .svc-shop__kicker { display: block; margin-bottom: 8px; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.2 var(--type-mono); letter-spacing: .08em; }
 .svc-shop h2 { margin: 0; font: 400 clamp(28px, 3.4vw, 52px)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); }
-.svc-shop__all { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid currentColor; color: inherit; text-decoration: none; font: 600 var(--type-ui-size)/1.2 var(--type-body); }
+.svc-shop__all { display: inline-flex; align-items: center; gap: 10px; min-height: var(--aiwa-target); border-bottom: 1px solid currentColor; color: inherit; text-decoration: none; font: 600 var(--type-ui-size)/1.2 var(--type-body); }
 .svc-shop__all:focus-visible, .svc-shop__card h3 a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.svc-shop__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); margin: 0; padding: 0; list-style: none; }
-.svc-shop__card { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: clamp(16px, 1.6vw, 22px); border: 1px solid var(--aiwa-paper-rule-strong); border-radius: 14px; background: var(--aiwa-paper-raised); transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .25s; }
+.svc-shop__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--aiwa-card-gap); margin: 0; padding: 0; list-style: none; }
+.svc-shop__card { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: var(--aiwa-card-padding); border: 1px solid var(--aiwa-paper-rule-strong); border-radius: var(--aiwa-card-radius); background: var(--aiwa-paper-raised); transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .25s; }
 .svc-shop__card:hover, .svc-shop__card:focus-within { transform: translateY(-3px); border-color: var(--aiwa-paper-ink); }
 .svc-shop__card h3 { margin: 0; font: 400 clamp(22px, 2vw, 30px)/1.05 var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; overflow-wrap: anywhere; }
 .svc-shop__card h3 a { color: inherit; text-decoration: none; }

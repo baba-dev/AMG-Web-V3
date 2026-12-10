@@ -328,7 +328,7 @@ const settle=page=>page.waitForFunction(()=>document.querySelector("#booking")?.
    {
     const {context,page}=await open(browser);
     assert.equal(await page.locator("#aiwa-mega-panel-start a[href='/contact/book']").count(),1,"menu item points to /contact/book");
-    assert.equal(await page.locator(".aiwa-footer a[href='/contact/book']").count(),1,"footer links to /contact/book");
+    assert.equal(await page.locator(".aiwa-footer a[href='/contact/book']").count(),0,"booking is intentionally discoverable via Start Here and Contact, not the footer");
     assert.equal(await page.locator("a[href^='mailto:'][href*='Meeting%20request']").count(),0,"no leftover meeting mailto link");
     await context.close();
    }

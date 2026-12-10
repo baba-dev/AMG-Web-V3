@@ -9,6 +9,9 @@ import "./aiwa-footer.css";
 
 /** Internal destinations use next/link (route transition); placeholders stay plain anchors. */
 function FooterAnchor({ link, className, children }: { link: FooterLink; className?: string; children: React.ReactNode }) {
+  if (link.href === "#") {
+    return <a href="#" className={className} aria-disabled="true" tabIndex={-1} onClick={event => event.preventDefault()}>{children}</a>;
+  }
   return link.href.startsWith("/")
     ? <Link href={link.href} className={className}>{children}</Link>
     : <a href={link.href} className={className}>{children}</a>;

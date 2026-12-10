@@ -2,16 +2,14 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDown, Menu, Play, VolumeX, X } from "lucide-react";
+import { ArrowDown, Play, VolumeX } from "lucide-react";
 import { AiwaSpecialisms } from "@/components/aiwa-specialisms";
 import { AiwaAbout } from "@/components/aiwa-about";
 import { AiwaWorkShowcase } from "@/components/aiwa-work";
 import { AiwaSaas } from "@/components/aiwa-saas";
 import { AiwaTestimonials } from "@/components/aiwa-testimonials";
-import { ModeToggle } from "@/components/mode-toggle";
-import { AiwaMegaMenu } from "@/components/aiwa-mega-menu";
-import { AiwaBrand } from "@/components/aiwa-brand";
-import { AiwaShopCta } from "@/components/aiwa-shop-cta";
+import { AiwaHeader } from "@/components/aiwa-header";
+import "./aiwa-inner-header.css";
 import { AiwaFilmPlayer, type FilmOrigin } from "@/components/aiwa-film-player";
 import "./aiwa-hero.css";
 // Editorial typography, spacing and touch-target harmonization.
@@ -145,6 +143,10 @@ export function AiwaHero() {
       header.style.opacity = (1 - ease((progress - 0.45) / 0.42)).toFixed(3);
       const hideHeroControls = progress > 0.94;
       header.style.pointerEvents = hideHeroControls ? "none" : "auto";
+      // An invisible header must not retain keyboard focus targets over later content.
+      header.inert = hideHeroControls;
+      title.inert = hideHeroControls;
+      footer.inert = hideHeroControls;
       title.style.pointerEvents = hideHeroControls ? "none" : "auto";
       footer.style.pointerEvents = hideHeroControls ? "none" : "auto";
       poster.style.transform = "scale(" + (1.34 + expansion * 0.08).toFixed(3) + ")";
@@ -226,28 +228,8 @@ export function AiwaHero() {
   return (
     <main className="aiwa-site">
       <div className="aiwa-sequence" data-hero-intro="playing" ref={sequenceRef}>
-          <header ref={headerRef} className="aiwa-header">
-            <AiwaBrand />
-
-            <AiwaMegaMenu variant="hero" mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
-
-            <div className="aiwa-header__utility">
-              <AiwaShopCta />
-              <ModeToggle />
-              <button
-                className="aiwa-header__menu-toggle"
-                type="button"
-                aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
-                aria-controls="aiwa-mega-mobile-hero"
-                aria-expanded={mobileNavOpen}
-                onClick={() => setMobileNavOpen((x) => !x)}
-              >
-                {mobileNavOpen ? <X size={25} aria-hidden="true" /> : <Menu size={25} aria-hidden="true" />}
-              </button>
-            </div>
-
-          </header>
-        <section ref={heroRef} className="aiwa-hero" aria-labelledby="aiwa-hero-heading">
+          <AiwaHeader variant="hero" headerRef={headerRef} mobileOpen={mobileNavOpen} onMobileOpenChange={setMobileNavOpen}/>
+        <section id="main-content" tabIndex={-1} ref={heroRef} className="aiwa-hero" aria-labelledby="aiwa-hero-heading">
           <div ref={titleRef} className="aiwa-hero__center">
             <h1 className="aiwa-hero__headline" id="aiwa-hero-heading">
               <span className="aiwa-hero__line">

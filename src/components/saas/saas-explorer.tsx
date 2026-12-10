@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CloudCog, FileText, Mail, QrCode, ReceiptText, Sparkles, Store } from "lucide-react";
+import { offeringProject } from "@/lib/context-navigation";
 import type { SaasProduct } from "@/lib/saas-products";
 import { SaasScene } from "./saas-scene";
 
@@ -20,6 +21,7 @@ export function SaasExplorer({ products }: { products: readonly SaasProduct[] })
   const ref = useRef<HTMLDivElement>(null);
   const shown = cleanHost(domain);
   const product = products[active];
+  const evidence = offeringProject(product.id);
 
   useEffect(() => {
     // Deep link from the homepage: /products/saas?offering=menu-minute
@@ -75,6 +77,7 @@ export function SaasExplorer({ products }: { products: readonly SaasProduct[] })
         {product.link.kind === "internal"
           ? <Link className="saas-visit" href={product.link.href}>{product.link.label} <ArrowUpRight size={20} aria-hidden="true"/></Link>
           : <a className="saas-visit" href={product.link.href} {...linkProps}>{product.link.label} <ArrowUpRight size={20} aria-hidden="true"/></a>}
+        {evidence && <Link className="saas-visit" href={evidence}>SEE THE PRODUCT EXPERIENCE <ArrowUpRight size={20} aria-hidden="true"/></Link>}
       </div>
     </div>
   );
