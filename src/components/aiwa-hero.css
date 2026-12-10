@@ -16,7 +16,7 @@
   --aiwa-hover: #e6e8d9;
   --aiwa-toggle-track: #181a18;
   --aiwa-film-canvas: #101010;
-  --aiwa-gutter: clamp(20px, 3.65vw, 72px);
+  /* Shared page gutter is supplied by editorial-tokens.css on :root. */
   background: var(--aiwa-bg);
   color: var(--aiwa-ink);
   font-family:var(--type-body);

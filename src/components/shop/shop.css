@@ -69,11 +69,11 @@
 .shop-form h2 { margin: 0 0 20px; font: 400 var(--type-display-s)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); }
 .shop-field { margin-bottom: 20px; }
 .shop-field label { display: block; margin-bottom: 8px; font: 600 var(--type-meta-size)/1.2 var(--type-body); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.shop-field input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--aiwa-paper-rule-strong); border-radius: 8px; background: transparent; color: inherit; font: 400 16px/1.2 var(--type-body); }
+.shop-field input { width: 100%; min-height: var(--aiwa-control-height); padding: 0 var(--aiwa-field-padding); border: 1px solid var(--aiwa-control-border); border-radius: var(--aiwa-control-radius); background: transparent; color: inherit; font: 400 var(--type-field-value)/1.2 var(--type-body); }
 .shop-field input[aria-invalid="true"] { border-color: var(--aiwa-accent-warm); }
 .shop-field__hint { margin: 8px 0 0; color: var(--aiwa-paper-muted); font: 400 var(--type-meta-size)/var(--leading-body) var(--type-body); }
 .shop-field__error, .shop-form-error { margin: 8px 0 0; color: var(--aiwa-accent-warm); font: 600 var(--type-body-size)/var(--leading-body) var(--type-body); }
-.shop-submit { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 0 22px; border: 1px solid var(--aiwa-paper-ink); border-radius: 999px; cursor: pointer; font: 600 var(--type-ui-size)/1 var(--type-body); letter-spacing: var(--tracking-label); }
+.shop-submit { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: var(--aiwa-control-height); padding: 0 22px; border: 1px solid var(--aiwa-paper-ink); border-radius: var(--aiwa-pill-radius); cursor: pointer; font: 600 var(--type-ui-size)/1 var(--type-body); letter-spacing: var(--tracking-label); }
 .shop-submit:disabled { opacity: .6; cursor: progress; }
 .shop-form-wrap { padding-block: clamp(32px, 5vw, 80px); }
 .shop-empty { max-width: 52ch; margin: 0 0 16px; color: var(--aiwa-paper-muted); font: 400 var(--type-body-large)/var(--leading-body) var(--type-body); }
@@ -92,7 +92,7 @@
 .shop-basket__sums { margin: 16px 0 0; display: grid; gap: 6px; }
 .shop-basket__sums div { display: flex; justify-content: space-between; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.2 var(--type-mono); }
 .shop-basket__sums dt, .shop-basket__sums dd { margin: 0; }
-.shop-field textarea { width: 100%; min-height: 120px; padding: 12px 14px; border: 1px solid var(--aiwa-paper-rule-strong); border-radius: 8px; background: transparent; color: inherit; font: 400 16px/1.5 var(--type-body); resize: vertical; }
+.shop-field textarea { width: 100%; min-height: 120px; padding: 12px var(--aiwa-field-padding); border: 1px solid var(--aiwa-control-border); border-radius: var(--aiwa-control-radius); background: transparent; color: inherit; font: 400 var(--type-field-value)/1.5 var(--type-body); resize: vertical; }
 .shop-intake-item { margin: 0 0 28px; padding: 0; border: 0; }
 .shop-intake-item legend { padding: 0; font: 400 var(--type-display-s)/var(--leading-display) var(--type-display); letter-spacing: var(--tracking-display); text-transform: uppercase; }
 
@@ -102,7 +102,7 @@
 .shop-steps li span { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; }
 .shop-steps li[data-state="now"] { color: var(--aiwa-paper-ink); }
 .shop-steps li[data-state="now"] span { background: var(--aiwa-paper-ink); color: var(--aiwa-paper); border-color: var(--aiwa-paper-ink); }
-.shop-steps li[data-state="done"] span { background: var(--aiwa-paper-rule-strong); }
+.shop-steps li[data-state="done"] span { background: var(--aiwa-paper-raised); color: var(--aiwa-paper-ink); border-color: var(--aiwa-paper-ink); }
 
 .shop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; }
 .shop-search { position: relative; flex: 1 1 240px; min-width: 0; }
@@ -250,3 +250,5 @@
 .shop-note { margin: 0 0 16px; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.4 var(--type-mono); }
 .shop-product__body ul { list-style: disc; }
 .shop-product__steps { list-style: decimal; }
+
+.shop-field :is(input,textarea)::placeholder { color:var(--aiwa-paper-muted); opacity:1; }

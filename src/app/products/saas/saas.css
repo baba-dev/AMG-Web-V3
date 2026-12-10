@@ -1,8 +1,7 @@
 /* /saas: vibrant product page. Chrome uses shared tokens; illustration surfaces keep their own colour. */
-.aiwa-site.saas-page{--saas-accent:#ff8c69;--saas-accent-ink:#111316;--saas-bg:var(--aiwa-paper);--saas-raised:var(--aiwa-paper-raised);--saas-ink:var(--aiwa-paper-ink);--saas-muted:var(--aiwa-paper-muted);--saas-rule:var(--aiwa-paper-rule);
+.aiwa-site.saas-page{--saas-accent:var(--aiwa-accent-warm);--saas-accent-ink:var(--aiwa-accent-on-warm);--saas-bg:var(--aiwa-paper);--saas-raised:var(--aiwa-paper-raised);--saas-ink:var(--aiwa-paper-ink);--saas-muted:var(--aiwa-paper-muted);--saas-rule:var(--aiwa-paper-rule);
  --work-accent:var(--saas-accent);--work-active-ink:var(--saas-accent-ink);--work-surface:var(--saas-bg);--work-ink:var(--saas-ink);--work-muted:var(--saas-muted);--work-line:var(--saas-rule);--work-line-strong:var(--saas-rule);
- --aiwa-gutter:clamp(18px,2.5vw,48px);background:var(--saas-bg);color:var(--saas-ink);min-width:0;overflow:clip}
-.light .aiwa-site.saas-page{--saas-accent:#af381e;--saas-accent-ink:#f7f5ef}
+ background:var(--saas-bg);color:var(--saas-ink);min-width:0;overflow:clip}
 .saas-page :is(a,button,input):focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .saas-gutter{padding-inline:var(--aiwa-gutter)}
 .saas-eyebrow{display:block;font:600 var(--type-eyebrow-size)/1.3 var(--type-body);letter-spacing:var(--tracking-label)}
@@ -58,7 +57,7 @@
 .saas-explorer__detail .saas-chips{margin:0}
 .saas-domain{border:1px solid var(--saas-rule);padding:16px;background:var(--saas-raised)}
 .saas-domain label{display:block;font:600 var(--type-eyebrow-size)/1.3 var(--type-body);letter-spacing:var(--tracking-label);margin-bottom:10px}
-.saas-domain input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--saas-rule);background:var(--saas-bg);color:var(--saas-ink);font:400 16px/1.3 var(--type-body)}
+.saas-domain input{width:100%;min-height:var(--aiwa-control-height);padding:0 var(--aiwa-field-padding);border:1px solid var(--aiwa-control-border);background:var(--saas-bg);color:var(--saas-ink);font:400 var(--type-field-value)/1.3 var(--type-body)}
 .saas-domain ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .saas-domain li{padding:10px 12px;background:var(--saas-bg);border-left:3px solid #f59abb;font:500 var(--type-ui-size)/1.3 var(--type-mono);overflow-wrap:anywhere;animation:saas-pop .4s both cubic-bezier(.22,1,.36,1)}
 .saas-domain li strong{color:var(--saas-accent);font-weight:500}

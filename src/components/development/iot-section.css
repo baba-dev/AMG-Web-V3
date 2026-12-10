@@ -13,7 +13,7 @@
 @media (max-width:760px){.tech-iot__head{grid-template-columns:minmax(0,1fr)}}
 
 .tech-iot__stage{position:relative;margin-inline:calc(-1 * var(--aiwa-gutter));min-width:0}
-.tech-iot__ghost{position:absolute;left:0;bottom:-4%;z-index:0;white-space:nowrap;font:400 clamp(110px,15vw,240px)/1 var(--type-display);letter-spacing:var(--tracking-display);color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--t-ink) 20%,transparent);pointer-events:none;user-select:none}
+.tech-iot__ghost{position:absolute;left:0;bottom:-4%;z-index:0;white-space:nowrap;font:400 clamp(110px,15vw,240px)/1 var(--type-display);letter-spacing:var(--tracking-display);color:var(--t-ink);-webkit-text-fill-color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--t-ink) 20%,transparent);pointer-events:none;user-select:none}
 .tech-iot__track{position:relative;z-index:1;display:flex;gap:clamp(14px,2vw,28px);padding:10px var(--aiwa-gutter) 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--aiwa-gutter);scrollbar-width:thin;overscroll-behavior-x:contain}
 .tech-iot__track::after{content:"";flex:0 0 1px}
 .tech-iot__track:focus-visible{outline:3px solid var(--t-blue);outline-offset:-3px}

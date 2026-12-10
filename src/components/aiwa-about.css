@@ -151,7 +151,8 @@
   bottom: -4%;
   z-index: 0;
   white-space: nowrap;
-  color: transparent;
+  color: var(--about-ink);
+  -webkit-text-fill-color: transparent;
   font: 400 clamp(110px, 15vw, 240px)/1 var(--type-display);
   letter-spacing: var(--tracking-display);
   -webkit-text-stroke: 1px color-mix(in srgb, var(--about-ink) 16%, transparent);
