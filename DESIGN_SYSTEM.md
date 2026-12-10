@@ -5,7 +5,7 @@ The approved homepage is the visual authority. Inner routes may vary composition
 ## Canonical sources
 
 - `src/styles/typography.css`: Anton 400 display, Barlow Condensed 900 italic emphasis, Space Grotesk reading and UI, Geist Mono true technical/index metadata. Use semantic sizes and shared tracking. No route-level font palettes or arbitrary heading clamps.
-- `src/components/aiwa-polish.css`: shared editorial paper, raised surface, ink, muted text, rule and gutter. Dark paper #0f0f0f, raised #171716, ink #f5f5f3, muted #aaa9a2; light paper #f5f5f3, raised #e9e7df, ink #0a0a0a, muted #4f514a. Homepage film and art may have intentional image-specific colors.
+- `src/styles/editorial-tokens.css`: root-loaded editorial paper, raised surface, ink, muted text, rule, spacing and control roles. `src/components/aiwa-polish.css` applies them to the existing components. Dark paper #0f0f0f, raised #171716, ink #f5f5f3, muted #aaa9a2; light paper #f5f5f3, raised #e9e7df, ink #0a0a0a, muted #4f514a. Homepage film and art may have intentional image-specific colors.
 - Shared global header, mega menu, global ending and footer remain authoritative. No duplicate page-ending sales poster.
 - Use neutral inverse controls, hairline rules, visible focus, 44px touch targets and the editorial arrow/link vocabulary. Do not introduce a dashboard theme for a portfolio.
 
@@ -15,7 +15,7 @@ Keep the established horizontal gutter. Choose compact, standard or cinematic se
 
 ## Exceptions and verification
 
-Project media, client artwork, logos and bespoke illustrations can use their own colors; they do not define page chrome. Device bezels and screenshot mattes are media-specific exceptions. Any new UI role belongs in the canonical source, with documented rationale. Existing unrelated routes are not automatically normalized by this change.
+Project media, client artwork, logos and bespoke illustrations can use their own colors; they do not define page chrome. Device bezels and screenshot mattes are media-specific exceptions. Any new UI role belongs in the canonical source, with documented rationale. Existing route-local artistic and fit-specific exceptions are not automatically normalized by this change.
 
 For every changed route inspect light/dark at 320, 390, 768, 1024 and 1440px; verify computed typography and palette, overflow, focus, and representative motion. Compare homepage screenshots against the base revision in the same browser and review portfolio screenshots; never claim visual parity from source inspection alone. Preserve the current static export and browser regression gates.
 
@@ -68,3 +68,11 @@ A local `aiwa:enquiry-intent` CustomEvent exposes click intent (enquiry_open, em
 The upstream Branding and Testimonials routes are retained; the project testimonial (when present in the approved registry) precedes project navigation and the enquiry invitation. Collection and project metadata carry dedicated social imagery and breadcrumb JSON-LD; no new ratings or performance claims. Work's closing text is static and process descriptions are never animation-dependent. Enquiry events use the same normalized public context as the email draft, and restored pages resubscribe on pageshow. The media guard checks publication status against provenance and project-local paths.
 
 The release browser suite runs within the single existing export preview. It verifies all six Work and every registered Technology project enquiry, collection routes, social media references and canonical/structured data, keyboard focus, no-JS fallback, screenshots and local navigation performance samples. Lab LCP/CLS are diagnostic, not field p75 Core Web Vitals; the latter require real traffic and are an operational release follow-up. No unapproved client assets are added.
+
+## F2 shared interface contract
+
+Root editorial tokens are loaded by the static layout in every route, including the generic directory and global footer. Keep the shadcn operational palette and media-specific surfaces distinct. Prefer `--aiwa-paper`, `--aiwa-paper-raised`, `--aiwa-paper-ink`, `--aiwa-paper-muted` and the warm accent pair for text and surfaces. Do not use translucent decorative rules as the only visible boundary for input controls; use `--aiwa-control-border`. Use `--aiwa-media-ink` on the fixed light project-thumbnail chrome regardless of theme. Decorative outline-only words are aria-hidden artwork, not reading text.
+
+Use `--aiwa-gutter`, the section rhythm roles, `--aiwa-reading-width`, `--aiwa-card-gap` and `--aiwa-card-padding` for editorial directories and generic UI. `--type-index-hero`, `--type-index-title`, `--type-index-description`, `--type-field-label`, `--type-field-value` and `--type-control` alias the canonical scale. The target role is 44px, field height 52px and field value at least 16px; use shared border, radius, focus width and offset tokens. An underline contact field and boxed checkout/booking field are intentional geometry variants, not separate design systems.
+
+F2's computed-style regression runs inside the existing IA browser lane and writes `test-artifacts/design-f2/report.json` plus representative screenshots. Existing site-wide theme checks and specialist tests remain authoritative. The new checks are targeted, not a WCAG conformance statement. Full manual visual comparison is still required; see docs/f2-design-system.md.
