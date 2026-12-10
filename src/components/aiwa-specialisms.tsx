@@ -11,15 +11,16 @@ type Specialism = {
   side: "left" | "right";
   tint: string;
   image?: string;
+  promise?: string;
 };
 
 const categories: Specialism[] = [
-  { name: "Creatives", slug: "creative-production", side: "right", tint: "studio", image: "/media/specialisms/creatives.svg" },
-  { name: "Marketing", slug: "marketing", side: "left", tint: "social", image: "/media/specialisms/social.svg" },
-  { name: "Development", slug: "development", side: "right", tint: "tech", image: "/media/specialisms/tech.svg" },
-  { name: "IT Support", slug: "it-support", side: "left", tint: "global", image: "/media/specialisms/global.svg" },
-  { name: "Branding", slug: "branding", side: "right", tint: "consumer", image: "/media/specialisms/consumer.svg" },
-  { name: "Events", slug: "events", side: "left", tint: "sports", image: "/media/specialisms/sports.svg" },
+  { name: "Creatives", promise: "Film, photography and design that give ideas form.", slug: "creative-production", side: "right", tint: "studio", image: "/media/specialisms/creatives.svg" },
+  { name: "Marketing", promise: "Campaigns designed around the people you need to reach.", slug: "marketing", side: "left", tint: "social", image: "/media/specialisms/social.svg" },
+  { name: "Development", promise: "Websites, software and connected digital experiences.", slug: "development", side: "right", tint: "tech", image: "/media/specialisms/tech.svg" },
+  { name: "IT Support", promise: "Practical support for the systems your business relies on.", slug: "it-support", side: "left", tint: "global", image: "/media/specialisms/global.svg" },
+  { name: "Branding", promise: "Identity and visual language that make you recognisable.", slug: "branding", side: "right", tint: "consumer", image: "/media/specialisms/consumer.svg" },
+  { name: "Events", promise: "Experiences planned, produced and captured.", slug: "events", side: "left", tint: "sports", image: "/media/specialisms/sports.svg" },
 ];
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -141,7 +142,7 @@ export function AiwaSpecialisms() {
               className={"aiwa-specialisms__row aiwa-specialisms__row--" + category.tint}
               href={servicePath(category.slug)}
               aria-label={"Explore " + category.name + " specialism"}
-              data-visible="false"
+              data-visible="false" title={category.promise}
             >
               {category.side === "left" && <VisualTile category={category} index={index} />}
               <span className="aiwa-specialisms__name">{category.name}</span>
@@ -152,8 +153,7 @@ export function AiwaSpecialisms() {
       </ol>
       <div className="aiwa-specialisms__footer">
         <p>
-          No ordinary ideas. No ordinary results. Everything we make is built
-          to move culture, shape conversation and make brands impossible to ignore.
+          From a distinct identity to the systems behind your business. Explore six connected specialisms, then see the work, scope and services behind each one.
         </p>
         <a href="#about" className="aiwa-specialisms__why" onClick={scrollToAbout}>
           THIS IS WHY <ArrowUpRight size={19} strokeWidth={2} aria-hidden="true" />
