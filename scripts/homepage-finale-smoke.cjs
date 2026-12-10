@@ -44,7 +44,8 @@ async function assertGlobalStructure(page, pathname) {
 
       phone:document.querySelector('.aiwa-footer__contact a[href="tel:+96896138461"]')!==null,
       footerLinks:document.querySelectorAll(".aiwa-footer__links a").length,
-      footerHrefs:Object.fromEntries([...document.querySelectorAll(".aiwa-footer__links a")].map(a=>[a.textContent.trim(),a.getAttribute("href")])),
+      footerGroups:[...document.querySelectorAll(".aiwa-footer__group")].map(group=>({title:group.getAttribute("aria-label"),links:[...group.querySelectorAll(".aiwa-footer__links a")].map(a=>[a.textContent.trim(),a.getAttribute("href")])})),
+      legalPlaceholder:[...document.querySelectorAll('.aiwa-footer__links a[href="#"]')].map(a=>({label:a.textContent.trim(),disabled:a.getAttribute("aria-disabled"),tabIndex:a.tabIndex})),
       footerSocials:[...document.querySelectorAll(".aiwa-footer__social-icons a")].map(a=>({
         name:a.querySelector("title")?.textContent || a.getAttribute("aria-label"),
         href:a.getAttribute("href"),
@@ -70,7 +71,7 @@ async function assertGlobalStructure(page, pathname) {
   assert.equal(data.footerOwned,true,pathname+": footer must live inside global ending");
   assert.equal(data.wrapperAfterRoute,true,pathname+": ending must follow the route content");
   assert.ok(near(data.seam,0,5),pathname+": space before global ending "+data.seam);
-  assert.equal(data.footerLinks,19,pathname+": global footer navigation unavailable");
+  assert.equal(data.footerLinks,17,pathname+": global footer navigation unavailable");
   const typeMatches=await page.evaluate(()=>{
     const reference=document.querySelector(".aiwa-footer__bottom a");
     const properties=["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","textTransform","fontStyle"];
@@ -82,12 +83,12 @@ async function assertGlobalStructure(page, pathname) {
   });
   assert.equal(typeMatches,true,pathname+": footer links and contact details must match Privacy Notes typography");
 
-  assert.deepEqual(data.footerHrefs,{
-    "About Us":"/about","Resources":"/resources","Brochures & Guides":"/resources/downloads","Contact Us":"/contact","Book a Meeting":"/contact/book",
-    "Digital Marketing":"/services/marketing","Social Media":"/services/marketing","I.T Development":"/services/development",
-    "Video Production":"/services/creative-production","Digital Branding":"/services/branding","Events Orchestration":"/services/events","IT Support":"/services/it-support",
-    "Our Clients":"/about/clients","Case Studies":"/work/case-studies","Customer Testimonials":"/about/testimonials","Portfolio":"/portfolio","Shop":"/shop","Products & SaaS":"/products","Our Office":"/contact/office",
-  },pathname+": footer links must match the public route contract");
+  assert.deepEqual(data.footerGroups,[
+    {title:"Get Started",links:[["About Us","/about"],["Resources","/resources"],["Aiwa Shop","/shop"],["Contact Us","/contact"],["Legal","#"]]},
+    {title:"Promote your business",links:[["Digital Marketing","/services/marketing"],["I.T Development","/services/development"],["Video Production","/services/creative-production"],["Digital Branding","/services/branding"],["Events Orchestration","/services/events"],["I.T Support","/services/it-support"]]},
+    {title:"Learn about Aiwa",links:[["Portfolio","/portfolio"],["Our Office","/contact/office"],["Our Clients","/about/clients"],["Case Studies","/work/case-studies"],["Customer Testimonials","/about/testimonials"],["Products & SaaS","/products"]]},
+  ],pathname+": footer groups, order and destinations must match the owner-approved contract");
+  assert.deepEqual(data.legalPlaceholder,[{label:"Legal",disabled:"true",tabIndex:-1}],pathname+": only the approved Legal placeholder is unavailable");
   const profiles = [
     ["Facebook","https://www.facebook.com/aiwamediagroup.om/"],
     ["X","https://x.com/aiwamediagroup/"],
@@ -203,7 +204,7 @@ async function fallback(browser) {
     assert.equal(await noJs.locator("#office").count(),0,pathname+": no-JS office returned");
     assert.equal(await noJs.locator("#site-footer").count(),1,pathname+": no-JS footer missing");
     assert.equal(await noJs.locator(".aiwa-office").count(),0);
-    assert.equal(await noJs.locator(".aiwa-footer__links a").count(),19,pathname+": no-JS footer must preserve Resources discoverability");
+    assert.equal(await noJs.locator(".aiwa-footer__links a").count(),17,pathname+": no-JS footer must preserve Resources discoverability");
   }
   await plain.close();
 }
