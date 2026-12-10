@@ -9,7 +9,7 @@ const { publishedRoutes } = await import("../src/lib/public-routes.ts");
 const { retiredRoutes, reservedRoutes } = await import("../src/lib/routes.ts");
 
 const production = "https://aiwamediagroup.com";
-const immutable = process.env.AIWA_IMMUTABLE_ORIGIN || "https://8bd876fe.amg-web-v3.pages.dev";
+const immutable = process.env.AIWA_IMMUTABLE_ORIGIN || "https://b7666d1e.amg-web-v3.pages.dev";
 if (!/^https:\/\/[a-f0-9]{8}\.amg-web-v3\.pages\.dev$/.test(immutable)) throw new Error("Expected immutable Aiwa Pages deployment origin");
 const output = resolve("test-artifacts/production-reconciliation");
 mkdirSync(output, {recursive:true});
@@ -18,8 +18,24 @@ const digest = s => createHash("sha256").update(s).digest("hex");
 const headers = ["cache-control","cf-cache-status","age","etag","last-modified","vary","content-type","x-robots-tag","cf-ray"];
 const files = html => [...new Set([...html.matchAll(/(?:src|href)="([^"]*\/_next\/static\/[^"]+)"/g)].map(m => m[1]))].sort();
 const canon = html => html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1] ?? html.match(/<link\b[^>]*href="([^"]+)"[^>]*rel="canonical"/i)?.[1] ?? null;
-// Keep raw hashes as forensic evidence. Compare user-facing HTML independently of request-specific injected scripts/nonces.
-const semantic = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/\snonce=(?:"[^"]*"|'[^']*')/gi, "").replace(/\sdata-cf-beacon=(?:"[^"]*"|'[^']*')/gi, "").replace(/>\s+</g, "><").trim();
+// Cloudflare email obfuscation uses a randomized XOR key. Decode only the
+// recognized public email markup, retaining the actual address in the semantic
+// comparison. Never persist the decoded HTML; store hashes and counts only.
+function decodeEmail(hex) {
+  if (!/^(?:[a-f0-9]{2}){2,}$/i.test(hex)) return null;
+  const bytes=Buffer.from(hex,"hex"),key=bytes[0];
+  return Buffer.from(bytes.subarray(1).map(byte=>byte^key)).toString("utf8");
+}
+const semantic = html => html
+  .replace(/href="\/cdn-cgi\/l\/email-protection#([a-f0-9]+)"/gi,(whole,hex)=>{
+    const address=decodeEmail(hex);return address ? 'href="mailto:'+address+'"' : whole;
+  })
+  .replace(/<span\b(?=[^>]*\bclass="__cf_email__")(?=[^>]*\bdata-cfemail="([a-f0-9]+)")[^>]*>[\s\S]*?<\/span>/gi,(whole,hex)=>decodeEmail(hex)??whole)
+  .replace(/<a\b[^>]*href="\/cdn-cgi\/l\/email-protection"[^>]*data-cfemail="([a-f0-9]+)"[^>]*>[\s\S]*?<\/a>/gi,(whole,hex)=>decodeEmail(hex)??whole)
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"")
+  .replace(/\snonce=(?:"[^"]*"|'[^']*')/gi,"")
+  .replace(/\sdata-cf-beacon=(?:"[^"]*"|'[^']*')/gi,"")
+  .replace(/>\s+</g,"><").trim();
 const noindex = html => /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html) || /<meta\b[^>]*content="[^"]*noindex[^"]*"[^>]*name="robots"/i.test(html);
 async function probe(origin, path, options = {}) {
   try {
@@ -35,7 +51,7 @@ async function probe(origin, path, options = {}) {
       destination = url.origin + url.pathname;
     }
     return {origin,path,status:response.status,location:destination,headers:Object.fromEntries(headers.map(k=>[k,response.headers.get(k)])),
-      htmlHash:html?digest(html):null, semanticHash:html?digest(semantic(html)):null, assetHash:html?digest(JSON.stringify(files(html))):null,assetCount:files(html).length,
+      emailObfuscationMarkers:(html.match(/data-cfemail=/g)||[]).length, htmlHash:html?digest(html):null, semanticHash:html?digest(semantic(html)):null, assetHash:html?digest(JSON.stringify(files(html))):null,assetCount:files(html).length,
       canonical:canon(html),noindex:noindex(html),hasFooter:html.includes("aiwa-footer"),hasHeader:html.includes("aiwa-inner-header")||html.includes("aiwa-header")};
   } catch(error) { return {origin,path,error:String(error.message)}; }
 }
