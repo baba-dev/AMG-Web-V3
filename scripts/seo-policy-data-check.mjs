@@ -15,7 +15,7 @@ assert.ok(!renderRobots(off).includes("Sitemap:"));
 const on=searchPolicy({AIWA_INDEXING:"enabled",AIWA_SITE_ORIGIN:siteOrigin,CF_PAGES_BRANCH:"main"});
 assert.equal(on.enabled,true);
 assert.ok(renderRobots(on).includes("Sitemap: "+siteOrigin+"/sitemap.xml"));
-assert.ok(!renderSearchHeaders(on).includes("/*\n  X-Robots-Tag: noindex"));
+assert.ok(!/^\/\*\n  X-Robots-Tag: noindex/m.test(renderSearchHeaders(on)), "production must not have global noindex; host-scoped preview rules remain");
 assert.ok(renderSearchHeaders(on).includes("/downloads/brochures/*"));
 assert.ok(renderSearchHeaders(on).includes("https://:version.:project.pages.dev/*"));
 const shop=publishedRoutes.find(route=>route.path==="/shop");
