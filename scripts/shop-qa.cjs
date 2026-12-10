@@ -1,14 +1,21 @@
 /* Shop QA: catalog, basket behaviour, responsive/theme safety. API calls are mocked; Paymob is never contacted. */
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
+const {mkdirSync}=require("node:fs");
+const reviewDir="test-artifacts/shop-media";
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const KEY="aiwa-shop-basket-v1";
 const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor();
 (async()=>{
- const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
+ const {catalogueRecords}=await import("../src/lib/shop/catalogue.generated.ts");
+ const {productMediaSlugs}=await import("../src/lib/shop/product-media.ts");
+ const byId=new Map(catalogueRecords.map(item=>[item.id,item]));
+ mkdirSync(reviewDir,{recursive:true});
+ const mediaFailures=[];
+ const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})});
  try{
   // Responsive + theme sweep
-  for(const [width,height] of [[320,700],[390,844],[1440,900]]) for(const scheme of ["light","dark"]){
+  for(const [width,height] of [[320,700],[390,844],[768,900],[1024,900],[1440,900]]) for(const scheme of ["light","dark"]){
    const tag=width+" "+scheme;
    const context=await browser.newContext({viewport:{width,height},colorScheme:scheme,reducedMotion:"reduce"});
    await context.addInitScript(t=>localStorage.setItem("theme",t),scheme);
@@ -34,7 +41,18 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    assert.equal(await page.locator(".shop-item").count(),24,tag+": cleared back to the first page");
    await page.locator(".shop-more .shop-back").click();
    assert.equal(await page.locator(".shop-item").count(),48,tag+": show more adds a page");
-   assert.equal(await page.locator('.shop-thumb[aria-hidden="true"]').count(),48,tag+": placeholder artwork is decorative");
+   assert.equal(await page.locator('.shop-thumb[aria-hidden="true"]').count(),48,tag+": artwork is decorative");
+   const media=await page.locator(".shop-item").evaluateAll(cards=>cards.map(card=>{
+    const thumb=card.querySelector(".shop-thumb"),img=thumb?.querySelector("img");
+    return {slug:card.dataset.itemSlug,kind:thumb?.dataset.media,src:img?.getAttribute("src"),alt:img?.getAttribute("alt"),transition:img?getComputedStyle(img).transitionDuration:null};
+   }));
+   for(const m of media){
+    const bespoke=productMediaSlugs.includes(m.slug);
+    assert.equal(m.kind,bespoke?"product":"category",tag+": correct media kind for "+m.slug);
+    if(bespoke) assert.equal(m.src,"/media/shop/products/"+m.slug+".webp",tag+": canonical product artwork");
+    assert.equal(m.alt,"",tag+": decorative media has no redundant alternative text");
+    assert.ok(m.transition?.split(",").every(value=>parseFloat(value)===0),tag+": image reduced motion");
+   }
    const chat=page.locator("a.shop-add--chat").first();
    assert.match(await chat.getAttribute("href"),/^https:\/\/wa\.me\/96896138461\?text=Hello%20Aiwa/,tag+": WhatsApp link with drafted message");
    assert.equal(await chat.getAttribute("target"),"_blank");assert.match(await chat.getAttribute("rel"),/noopener/);
@@ -45,8 +63,49 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    assert.notEqual(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),"none",tag+": visible focus");
    assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length),0,tag+": reduced motion has no running animations");
    assert.deepEqual(errors,[],tag+": no page errors");
+   const firstImage=page.locator(".shop-thumb img").first();
+   await firstImage.scrollIntoViewIfNeeded();
+   await firstImage.evaluate(img=>img.decode()).catch(error=>mediaFailures.push(tag+": "+error.message));
+   await page.screenshot({path:reviewDir+"/"+width+"-"+scheme+".png",animations:"disabled"});
+   if(width===1440 && scheme==="dark"){
+    const decoded=await page.locator(".shop-thumb img").evaluateAll(async images=>Promise.all(images.map(async img=>{
+     try { img.loading="eager"; await img.decode(); return {src:img.getAttribute("src"),width:img.naturalWidth,height:img.naturalHeight}; }
+     catch { return {src:img.getAttribute("src"),width:0,height:0}; }
+    })));
+    for(const result of decoded) if(result.width!==1600 || result.height!==700) mediaFailures.push("Invalid or missing exported artwork: "+result.src);
+    const search=page.getByRole("searchbox",{name:"Search services"});
+    await search.fill("logo design");
+    const matching=catalogueRecords.filter(i=>(i.title+" "+i.summary+" "+i.category).toLowerCase().includes("logo design")).map(i=>i.id).sort();
+    await page.waitForFunction(count=>document.querySelectorAll(".shop-item").length===count,matching.length);
+    assert.deepEqual((await page.locator(".shop-item").evaluateAll(cards=>cards.map(card=>card.dataset.itemId))).sort(),matching,"search preserves catalogue mapping");
+    await search.fill("");
+    await page.getByRole("button",{name:"Buy online",exact:true}).click();
+    await page.waitForFunction(()=>document.querySelectorAll(".shop-item").length===24);
+    assert.equal(await page.locator('.shop-item[data-mode="checkout"] .shop-thumb img').count(),24);
+    await page.getByRole("button",{name:"Via WhatsApp",exact:true}).click();
+    await page.waitForFunction(()=>document.querySelectorAll(".shop-item").length===24);
+    assert.equal(await page.locator('.shop-item[data-mode="whatsapp"] .shop-thumb img').count(),24);
+    await page.getByRole("button",{name:"All",exact:true}).click();
+    await page.waitForFunction(()=>document.querySelectorAll(".shop-item").length===24);
+   }
    await context.close();
   }
+  // Labelled contact sheet is review evidence, not automated aesthetic approval.
+  const sheet=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+  try{
+   await sheet.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Shop media contact sheet</title><style>*{box-sizing:border-box}body{margin:0;background:#171716;color:#f5f5f3;font:14px system-ui;padding:24px}main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}h1{font-size:24px;margin:0 0 16px}figure{margin:0;background:#252524;padding:8px}img{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;background:#111}figcaption{padding-top:8px;min-height:38px}</style></head><body><h1>Signal Collage — launch product artwork</h1><main></main></body></html>');
+   await sheet.evaluate(async ({records,base})=>{
+    const grid=document.querySelector("main");
+    const images=records.map(record=>{
+     const figure=document.createElement("figure"),img=document.createElement("img"),caption=document.createElement("figcaption");
+     img.src=base+"/media/shop/products/"+record.slug+".webp";img.alt="";
+     caption.textContent=record.title;figure.append(img,caption);grid.append(figure);
+     return img;
+    });
+    await Promise.allSettled(images.map(img=>img.decode()));
+   },{records:catalogueRecords.filter(record=>productMediaSlugs.includes(record.slug)),base:origin});
+   await sheet.screenshot({path:reviewDir+"/contact-sheet.png",fullPage:true,animations:"disabled"});
+  }finally{await sheet.close();}
   // Product pages: one static page per service, buyable and shareable.
   {
    const ctx=await browser.newContext({viewport:{width:390,height:844}});const pp=await ctx.newPage();
@@ -295,6 +354,7 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await p2.getByText(/link is not valid/i).waitFor();
    await c2.close();
   }
+  assert.deepEqual(mediaFailures,[],"all exported product artwork must decode at the canonical size");
   console.log("SHOP_QA_PASS");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

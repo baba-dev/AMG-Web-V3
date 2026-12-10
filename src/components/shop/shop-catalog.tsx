@@ -167,13 +167,12 @@ export function ShopCatalog() {
           </header>
           <ul className="shop-list">
             {group.items.map(item => {
-              const idx = shopItems.indexOf(item);
               const inBasket = basket.lines.find(l => l.id === item.id)?.qty ?? 0;
               const atMax = inBasket >= item.maxQty;
               return (
-                <li key={item.id} className="shop-item" data-item-id={item.id} data-mode={item.mode}>
+                <li key={item.id} className="shop-item" data-item-id={item.id} data-item-slug={item.slug} data-mode={item.mode}>
                   <div className="shop-item__art">
-                    <ShopThumb seed={idx} label={item.id} />
+                    <ShopThumb slug={item.slug} fallbackSrc={`/media/shop/${item.categorySlug}.jpg`} />
                     <span className="shop-badge">{item.mode === "checkout" ? "BUY ONLINE" : item.unitBaisa === null ? "QUOTE" : "PLAN"}</span>
                     {inBasket > 0 && <span className="shop-inbasket">{inBasket} IN BASKET</span>}
                   </div>

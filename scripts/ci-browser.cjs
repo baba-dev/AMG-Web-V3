@@ -48,7 +48,7 @@ const suites=[
  ["about-page-qa.cjs",false,[/^src\/app\/about\//,/^src\/components\/about\//,...shared]],
  ["contact-page-qa.cjs",false,[...contact,...shared]],
  ["email-ops-qa.cjs",false,[/^src\/app\/ops\/email\//,/^functions\/api\/email-acceptance\.ts$/,/^scripts\/email-ops-qa\.cjs$/]],
- ["shop-qa.cjs",false,[/^src\/(app|components|lib)\/shop\//,/^functions\//,/^migrations\//,/^scripts\/shop/,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/,...shared]],
+ ["shop-qa.cjs",false,[/^public\/media\/shop\//,/^src\/(app|components|lib)\/shop\//,/^functions\//,/^migrations\//,/^scripts\/shop/,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/,...shared]],
  ["aiwa-route-transition-qa.cjs",false,[...shared,...work,...contact,...specialisms]]
 ];
 // Rough relative cost of a suite (default 3). Used only to balance shards; tune from the per-suite timings in the job summary.
