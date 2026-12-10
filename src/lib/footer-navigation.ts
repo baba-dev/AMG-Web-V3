@@ -14,18 +14,18 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
   { title: "Promote your business", links: [
     { label: "Digital Marketing", href: servicePath("marketing") },
     { label: "I.T Development", href: servicePath("development") },
+    { label: "I.T Support", href: servicePath("it-support") },
     { label: "Video Production", href: servicePath("creative-production") },
     { label: "Digital Branding", href: servicePath("branding") },
     { label: "Events Orchestration", href: servicePath("events") },
-    { label: "I.T Support", href: servicePath("it-support") },
   ] },
   { title: "Learn about Aiwa", links: [
     { label: "Portfolio", href: r.portfolio },
     { label: "Our Office", href: r.office },
     { label: "Our Clients", href: r.clients },
     { label: "Case Studies", href: r.caseStudies },
-    { label: "Customer Testimonials", href: r.testimonials },
     { label: "Products & SaaS", href: r.products },
+    { label: "Customer Testimonials", href: r.testimonials },
   ] },
 ];
 export const footerStart: FooterLink = { label: "WORK WITH AIWA", href: r.contact + "#enquiries" };

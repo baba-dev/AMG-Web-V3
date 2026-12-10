@@ -17,8 +17,8 @@ The six primary groups remain Work, About, Creatives, Campaigns, Development and
 ## Owner-approved footer navigation — 10 December 2026
 
 - **Get Started:** About Us, Resources, Aiwa Shop (existing launch gate), Contact Us, Legal (`#`, deliberately unavailable). Remove Brochures & Guides and Book a Meeting from this group only.
-- **Promote your business:** Digital Marketing, I.T Development, Video Production, Digital Branding, Events Orchestration, I.T Support. Remove the redundant Social Media entry.
-- **Learn about Aiwa:** Portfolio, Our Office, Our Clients, Case Studies, Customer Testimonials, Products & SaaS, in that order.
+- **Promote your business:** Digital Marketing, I.T Development, I.T Support, Video Production, Digital Branding, Events Orchestration. Remove the redundant Social Media entry.
+- **Learn about Aiwa:** Portfolio, Our Office, Our Clients, Case Studies, Products & SaaS, Customer Testimonials, in that order.
 - Preserve the main navigation, existing destination routes and the working Privacy Notes and Site Terms links. Legal is an explicit placeholder, not a new route.
 
 ## IA 2.0 route policy — 8 December 2026

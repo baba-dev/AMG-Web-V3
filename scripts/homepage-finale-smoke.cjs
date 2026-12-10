@@ -85,8 +85,8 @@ async function assertGlobalStructure(page, pathname) {
 
   assert.deepEqual(data.footerGroups,[
     {title:"Get Started",links:[["About Us","/about"],["Resources","/resources"],["Aiwa Shop","/shop"],["Contact Us","/contact"],["Legal","#"]]},
-    {title:"Promote your business",links:[["Digital Marketing","/services/marketing"],["I.T Development","/services/development"],["Video Production","/services/creative-production"],["Digital Branding","/services/branding"],["Events Orchestration","/services/events"],["I.T Support","/services/it-support"]]},
-    {title:"Learn about Aiwa",links:[["Portfolio","/portfolio"],["Our Office","/contact/office"],["Our Clients","/about/clients"],["Case Studies","/work/case-studies"],["Customer Testimonials","/about/testimonials"],["Products & SaaS","/products"]]},
+    {title:"Promote your business",links:[["Digital Marketing","/services/marketing"],["I.T Development","/services/development"],["I.T Support","/services/it-support"],["Video Production","/services/creative-production"],["Digital Branding","/services/branding"],["Events Orchestration","/services/events"]]},
+    {title:"Learn about Aiwa",links:[["Portfolio","/portfolio"],["Our Office","/contact/office"],["Our Clients","/about/clients"],["Case Studies","/work/case-studies"],["Products & SaaS","/products"],["Customer Testimonials","/about/testimonials"]]},
   ],pathname+": footer groups, order and destinations must match the owner-approved contract");
   assert.deepEqual(data.legalPlaceholder,[{label:"Legal",disabled:"true",tabIndex:-1}],pathname+": only the approved Legal placeholder is unavailable");
   const profiles = [
