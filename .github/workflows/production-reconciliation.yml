@@ -1,0 +1,47 @@
+name: Production reconciliation evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/production-reconciliation.mjs
+      - .github/workflows/production-reconciliation.yml
+  workflow_dispatch:
+    inputs:
+      immutable_origin:
+        description: "Verified immutable Pages deployment URL (must match registry revision)"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: aiwa-production-reconciliation
+  cancel-in-progress: false
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AIWA_IMMUTABLE_ORIGIN: ${{ inputs.immutable_origin || 'https://8bd876fe.amg-web-v3.pages.dev' }}
+      AIWA_SITE_ORIGIN: https://aiwamediagroup.com
+      AIWA_LEGACY_ARCHIVE_ORIGIN: https://legacy.aiwamediagroup.com
+      AIWA_INDEXING: enabled
+      AIWA_AI_TRAINING: block
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install chromium --only-shell
+      - run: node --check scripts/production-reconciliation.mjs
+      - name: Probe production and capture visual baseline (read only)
+        run: node scripts/production-reconciliation.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-reconciliation-evidence
+          path: test-artifacts/production-reconciliation/
+          if-no-files-found: error
+          retention-days: 14
