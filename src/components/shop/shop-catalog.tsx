@@ -76,7 +76,7 @@ export function ShopCatalog() {
     return { byDept, byCat };
   }, [base]);
   const filtered = useMemo(() => base.filter(i => (!cats.length || cats.includes(i.categorySlug)) && (!dept || i.departmentSlug === dept)), [base, dept, cats]);
-  const visible = filtered.slice(0, limit);
+  const visible = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
   const groups = useMemo(() => {
     const out: { slug: string; title: string; items: ShopItem[] }[] = [];
     for (const i of visible) {
@@ -88,15 +88,18 @@ export function ShopCatalog() {
   const activeDept = departments.find(d => d.slug === dept);
   const activeCats = cats.map(c => categoryIndex.get(c)!.title);
 
-  // Reveal cards as they scroll in. Cards are visible by default; this only adds a one-off entrance when motion is allowed.
+  // Progressive enhancement: never hide cards while waiting for an observer.
   useEffect(() => {
     const node = root.current;
     if (!node || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cards = [...node.querySelectorAll<HTMLElement>(".shop-item:not([data-reveal])")].filter(el => el.getBoundingClientRect().top > window.innerHeight * 0.9);
-    cards.forEach((el, i) => { el.dataset.reveal = "pending"; el.style.setProperty("--reveal-delay", `${(i % 3) * 70}ms`); });
+    const cards = [...node.querySelectorAll<HTMLElement>(".shop-item:not([data-reveal])")].filter(el => el.getBoundingClientRect().top > window.innerHeight);
     const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.reveal = "in"; io.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -8% 0px" });
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        (e.target as HTMLElement).dataset.reveal = "in";
+        io.unobserve(e.target);
+      }
+    });
     cards.forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [groups]);
