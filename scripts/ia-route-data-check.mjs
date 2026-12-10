@@ -5,7 +5,7 @@ register("./ts-extless-loader.mjs",import.meta.url);
 const {publishedRoutes,redirectEntries}=await import("../src/lib/public-routes.ts");
 const {retiredRoutes,reservedRoutes,serviceSlugs}=await import("../src/lib/routes.ts");
 const {siteUrl,siteOrigin}=await import("../src/lib/seo.ts");
-const {megaMenuGroups}=await import("../src/lib/site-navigation.ts");
+const {megaMenuGroups,currentNavigationGroup,isCurrentNavigationItem,navigationPath}=await import("../src/lib/site-navigation.ts");
 const {footerGroups,footerStart,footerLegal}=await import("../src/lib/footer-navigation.ts");
 const routes=new Set(publishedRoutes.map(r=>r.path));
 assert.equal(routes.size,publishedRoutes.length,"unique canonical routes");
@@ -55,5 +55,32 @@ assert.deepEqual(placeholders.map(item => item.label),["Our Team"],"only owner-a
 for(const link of [...megaMenuGroups.flatMap(g=>g.items),...footerGroups.flatMap(g=>g.links),footerStart,...footerLegal]){
  if(link.href === "#") continue;
  assert.ok(routes.has(link.href.split("#")[0]),link.label+": "+link.href);
+}
+const {divisionLinks,serviceContext,divisionContext,offeringEvidence,projectOffering}=await import("../src/lib/context-navigation.ts");
+const {saasProducts}=await import("../src/lib/saas-products.ts");
+const {featuredFor}=await import("../src/lib/shop/featured.ts");
+const {serviceContentSlugs}=await import("../src/lib/routes.ts");
+for(const [path,group] of [["/services","work"],["/services/branding","campaigns"],["/services/creative-production","creatives"],["/services/development.html","development"],["/work/mymo-express","work"],["/about/clients/","about"],["/products","development"],["/contact/book","start"]]){
+ assert.equal(currentNavigationGroup(path),group,path+" active navigation");
+}
+assert.equal(currentNavigationGroup("/"),undefined);
+assert.equal(navigationPath("/products/saas?offering=menu-minute#saas-products"),"/products/saas");
+const creative=navGroup("creatives");
+assert.equal(creative.items.filter((_,i)=>isCurrentNavigationItem(creative,i,"/services/creative-production")).length,1,"duplicate links must not claim multiple current items");
+for(const slug of serviceSlugs){
+ const context=serviceContext(slug);
+ assert.equal(new Set(context.map(x=>x.href)).size,context.length);
+ assert.ok(context.every(x=>routes.has(x.href)));
+ const feature=featuredFor(serviceContentSlugs[slug]);
+ assert.ok(feature&&feature.items.length===3,slug+" has catalogue connections");
+}
+for(const key of Object.keys(divisionLinks)){
+ const links=divisionContext(key);
+ assert.ok(links.every(x=>routes.has(x.href)&&x.href!==divisionLinks[key].href),key+" contextual destinations");
+ assert.equal(links.filter(x=>x.href.startsWith("/portfolio/")).length,2);
+}
+for(const [id,path] of Object.entries(offeringEvidence)){
+ assert.ok(saasProducts.some(x=>x.id===id)&&routes.has(path),id+" approved evidence");
+ assert.match(projectOffering(path.split("/").at(-1)),new RegExp("offering="+id));
 }
 console.log("IA route data verified:",routes.size,"routes;",aliases.size,"aliases");
