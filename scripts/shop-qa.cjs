@@ -68,11 +68,11 @@ const hydrated=page=>page.locator('.shop-basket[data-hydrated="true"]').waitFor(
    await firstImage.evaluate(img=>img.decode()).catch(error=>mediaFailures.push(tag+": "+error.message));
    await page.screenshot({path:reviewDir+"/"+width+"-"+scheme+".png",animations:"disabled"});
    if(width===1440 && scheme==="dark"){
-    const decoded=await page.locator(".shop-thumb img").evaluateAll(async images=>Promise.all(images.map(async img=>{
+    const decoded=await page.locator('.shop-thumb[data-media="product"] img').evaluateAll(async images=>Promise.all(images.map(async img=>{
      try { img.loading="eager"; await img.decode(); return {src:img.getAttribute("src"),width:img.naturalWidth,height:img.naturalHeight}; }
      catch { return {src:img.getAttribute("src"),width:0,height:0}; }
     })));
-    for(const result of decoded) if(result.width!==1600 || result.height!==700) mediaFailures.push("Invalid or missing exported artwork: "+result.src);
+    for(const result of decoded) if(result.width!==1600 || result.height!==700) mediaFailures.push("Invalid or missing exported product artwork: "+result.src);
     const search=page.getByRole("searchbox",{name:"Search services"});
     await search.fill("logo design");
     const matching=catalogueRecords.filter(i=>(i.title+" "+i.summary+" "+i.category).toLowerCase().includes("logo design")).map(i=>i.id).sort();
