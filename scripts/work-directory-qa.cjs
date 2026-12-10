@@ -199,9 +199,10 @@ async function geometry(page){return page.evaluate(()=>{
       check(await page.locator(".aiwa-mega--inner .aiwa-mega__triggers").isVisible(),width+": desktop nav missing");
     }
     const footerLinks=page.locator(".aiwa-footer__links a");
-    assert.equal(await footerLinks.count(),19,width+": public footer links missing");
+    assert.equal(await footerLinks.count(),17,width+": approved footer links missing");
     assert.equal(await footerLinks.filter({hasText:"Resources"}).first().getAttribute("href"),"/resources",width+": resources must remain discoverable");
-    assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>/^\/[a-z]/.test(link.getAttribute("href")||""))),width+": footer links must be published routes");
+    assert.ok(await footerLinks.evaluateAll(links=>links.every(link=>/^\/[a-z]/.test(link.getAttribute("href")||"") || (link.getAttribute("href")==="#" && link.textContent.trim()==="Legal" && link.getAttribute("aria-disabled")==="true"))),width+": footer links must be published routes or the approved disabled Legal placeholder");
+    assert.equal(await footerLinks.filter({hasText:/^Legal$/}).count(),1,width+": one Legal placeholder");
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:folder+"/"+width+"x"+height+"-hero.png"});
     await page.evaluate(()=>document.getElementById("work-index").scrollIntoView({behavior:"instant",block:"start"}));
