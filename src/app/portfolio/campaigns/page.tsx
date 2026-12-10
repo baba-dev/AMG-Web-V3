@@ -1,3 +1,5 @@
+import { ContextNavigation } from "@/components/context-navigation";
+import { divisionContext } from "@/lib/context-navigation";
 import type { Metadata } from "next";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -28,7 +30,7 @@ export default function CampaignsPortfolioPage() {
     <div className="aiwa-site cr-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <AiwaInnerHeader />
-      <main id="main-content"><CampaignsStory /></main>
+      <main id="main-content"><CampaignsStory /><ContextNavigation trail={[{href:"/",label:"Home"},{href:"/portfolio",label:"Portfolio"},{href:"/portfolio/campaigns",label:"Campaigns"}]} links={divisionContext("campaigns")}/></main>
     </div>
   );
 }
