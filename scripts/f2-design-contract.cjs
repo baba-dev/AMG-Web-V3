@@ -4,13 +4,14 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 
 const cases=[
+ {path:"/",surface:".aiwa-about",sample:true},
  {path:"/products",surface:".ia-directory",heading:".ia-directory h1",gutter:".ia-directory__main"},
  {path:"/portfolio",surface:".ia-directory",heading:".ia-directory h1",gutter:".ia-directory__main",sample:true},
  {path:"/products/saas",surface:".saas-page",heading:".saas-hero h1",sample:true},
  {path:"/contact",surface:".contact-console",pairs:[[".cs-eyebrow span:first-child",".contact-console"]]},
  {path:"/contact/office",surface:".contact-office",pairs:[[".contact-office__address>span",".contact-office"]],sample:true},
  {path:"/contact/book",surface:".bk-intro",heading:".bk-intro h1",sample:true},
- {path:"/services/development",surface:".tech-hero",pairs:[[".tech-wall__chrome b",".tech-wall__chrome"],[".tech-wall__cap strong",".tech-wall__cap"],[".tech-scene__index",".tech-scene"]]},
+ {path:"/services/development",surface:".tech-hero",pairs:[[".tech-wall__chrome b",".tech-wall__chrome"],[".tech-wall__cap strong",".tech-wall__cap"],[".tech-scene__index",".tech-services"]]},
  {path:"/shop/checkout",surface:".shop-form-wrap",pairs:[['.shop-steps li[data-state="done"] span', '.shop-steps li[data-state="done"] span']]},
  {path:"/shop/thanks",surface:".shop-form-wrap",pairs:[['.shop-steps li[data-state="done"] span', '.shop-steps li[data-state="done"] span']],sample:true},
  {path:"/shop/intake",surface:".shop-form-wrap",pairs:[['.shop-steps li[data-state="done"] span', '.shop-steps li[data-state="done"] span']],sample:true},
@@ -46,7 +47,7 @@ module.exports=async function verifyF2(browser,base){
        const heading=c.heading?document.querySelector(c.heading):null;
        const gutter=c.gutter?document.querySelector(c.gutter):null;
        const shop=document.querySelector(".aiwa-shop-cta");
-       const fields=[...document.querySelectorAll(".bk-field input:not([type=radio]):not([type=checkbox]),.bk-field textarea,.cs-field input,.cs-field textarea,.shop-field input,.shop-field textarea,.saas-domain input")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({fontSize:parseFloat(getComputedStyle(e).fontSize),height:e.getBoundingClientRect().height}));
+       const fields=[...document.querySelectorAll(".bk-field input:not([type=radio]):not([type=checkbox]),.bk-field textarea,.cs-field input:not([type=radio]):not([type=checkbox]),.cs-field textarea,.shop-field input:not([type=radio]):not([type=checkbox]),.shop-field textarea,.saas-domain input")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({fontSize:parseFloat(getComputedStyle(e).fontSize),height:e.getBoundingClientRect().height}));
        const pairs=(c.pairs||[]).flatMap(([selector,bgSelector])=>[...document.querySelectorAll(selector)].map(el=>{
         const bg=el.matches(bgSelector)?el:el.closest(bgSelector)||document.querySelector(bgSelector);
         if(!bg)return {selector,missing:true};
@@ -80,7 +81,7 @@ module.exports=async function verifyF2(browser,base){
       if(width===390||width===1440){
        await page.locator(c.surface).first().scrollIntoViewIfNeeded();
        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-       await page.screenshot({path:output+"/"+c.path.slice(1).replaceAll("/","-")+"-"+theme+"-"+width+".png",animations:"disabled"});
+       await page.screenshot({path:output+"/"+(c.path==="/"?"home":c.path.slice(1).replaceAll("/","-"))+"-"+theme+"-"+width+".png",animations:"disabled"});
       }
      }catch(e){failures.push(label+": "+e.message);}
     }
