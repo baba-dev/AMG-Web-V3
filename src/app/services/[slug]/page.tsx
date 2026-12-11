@@ -14,6 +14,7 @@ import { ScrubStatement } from "@/components/work-manifesto";
 import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { specialismPolish } from "@/lib/specialism-polish";
 import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
+import { MarketingHero } from "@/components/marketing/hero/marketing-hero";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
@@ -63,6 +64,7 @@ export default async function SpecialismDetail({params}:Props){
  const isItSupport=slug==="it-support";
  const isEvents=slug==="events";
  const isBranding=slug==="branding";
+ const isMarketing=slug==="marketing";
  const isBespoke=isDevelopment||isItSupport||isEvents||isBranding;
  const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding)?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
@@ -97,6 +99,7 @@ export default async function SpecialismDetail({params}:Props){
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
     {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:<>
+    {isMarketing?<MarketingHero/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
@@ -115,12 +118,14 @@ export default async function SpecialismDetail({params}:Props){
      {!isEnhanced&&<div className="spec-detail__hero-foot"><span>{service.position}</span><span>CREATIVE / MUSCAT</span></div>}
     </section>
 
+    </>}
+
     {isEnhanced&&<WorkTicker words={tickerWords.map(word=>word.toUpperCase())}/>}
 
-    <figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
+    {!isMarketing&&<figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
      <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
      <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
-    </figure>
+    </figure>}
 
     {polish&&<ScrubStatement id="specialism-statement-title" ink={polish.ink} gutterClass="spec-pad" eyebrowClass="spec-kicker"
       eyebrow={polish.eyebrow} lead={polish.lead} emphasis={polish.emphasis}

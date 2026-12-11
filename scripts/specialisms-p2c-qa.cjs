@@ -36,8 +36,8 @@ const sample=async page=>page.evaluate(()=>{
   overflow:document.documentElement.scrollWidth-innerWidth,
   bg:getComputedStyle(document.querySelector(".spec-site")).backgroundColor,
   font:getComputedStyle(document.querySelector(".spec-site")).fontFamily,
-  hero:rect(".spec-directory__hero,.spec-detail__hero"),
-  headline:rect(".spec-directory__hero h1,.spec-detail__hero-headline"),
+  hero:rect(".spec-directory__hero,.spec-detail__hero,#marketing-hero"),
+  headline:rect(".spec-directory__hero h1,.spec-detail__hero-headline,#marketing-hero .ps-hero__headline"),
   header:rect(".aiwa-inner-header"),
  };
 });
@@ -154,7 +154,7 @@ const sample=async page=>page.evaluate(()=>{
       })));
       check(references.length>=1 && references.every(x=>x.protocol==="https:"&&x.domain===legacySourceHost&&x.target==="_blank"&&x.rel.includes("noopener")),
         slug+": unsupported source URL");
-      check(/conceptual/i.test(await page.locator("#specialism-art-caption").innerText()),
+      check(/conceptual/i.test(await page.locator(slug==="marketing"?"#marketing-hero .ps-concept":"#specialism-art-caption").innerText()),
         slug+": original conceptual media not disclosed");
       assert.equal(await page.locator(".spec-detail__pager a").count(),2);
       // RootLayout publishes an Organization identity as well; select this
@@ -170,11 +170,11 @@ const sample=async page=>page.evaluate(()=>{
       const state=await sample(page);
       check(state.overflow<=2,width+"/"+slug+": horizontal overflow "+state.overflow);
       check(state.hero.height>=200,width+"/"+slug+": hero collapsed");
-      if(width>=1280){
+      if(width>=1280&&slug!=="marketing"){ // marketing opens on its own stage + static tree (covered by marketing-widget-qa)
         check(state.hero.height<=height-83+20,
           width+"/"+slug+": first hero extends below the viewport "+state.hero.height);
       }
-      {
+      if(slug!=="marketing"){
        const heroImage=page.locator(".spec-detail__art img");
        const imageDecoded=await heroImage.evaluate(async img=>{
         try{await img.decode();return img.naturalWidth>0 && img.naturalHeight>0;}
@@ -188,8 +188,10 @@ const sample=async page=>page.evaluate(()=>{
         ".spec-detail__hero-nav a,.spec-detail__hero-bottom a,.spec-detail__sources a,.spec-detail__pager a,.spec-detail__contact a"
        )].map(x=>({label:(x.textContent||"").trim().slice(0,25),height:x.getBoundingClientRect().height})));
       check(minHeights.every(x=>x.height>=43.5),width+"/"+slug+": undersized CTA "+JSON.stringify(minHeights));
-      const motion=await page.locator(".spec-detail__hero-headline>span").first().evaluate(x=>getComputedStyle(x).animationName);
-      assert.equal(motion,"none",slug+": reduced-motion should disable animations");
+      if(slug!=="marketing"){
+       const motion=await page.locator(".spec-detail__hero-headline>span").first().evaluate(x=>getComputedStyle(x).animationName);
+       assert.equal(motion,"none",slug+": reduced-motion should disable animations");
+      }
       await page.evaluate(()=>document.getElementById("service-thinking").scrollIntoView({behavior:"instant",block:"start"}));
       const anchors=await page.evaluate(()=>{
        const header=document.querySelector(".aiwa-inner-header").getBoundingClientRect();
@@ -202,8 +204,10 @@ const sample=async page=>page.evaluate(()=>{
       if(width===390 || width===1440){
         await page.evaluate(()=>scrollTo(0,0));
         await page.screenshot({path:output+"/"+width+"x"+height+"-"+slug+"-hero.png"});
-        await page.evaluate(()=>document.querySelector(".spec-detail__art").scrollIntoView({behavior:"instant",block:"start"}));
-        await page.screenshot({path:output+"/"+width+"x"+height+"-"+slug+"-art.png"});
+        if(slug!=="marketing"){
+         await page.evaluate(()=>document.querySelector(".spec-detail__art").scrollIntoView({behavior:"instant",block:"start"}));
+         await page.screenshot({path:output+"/"+width+"x"+height+"-"+slug+"-art.png"});
+        }
         await page.evaluate(()=>document.getElementById("service-thinking").scrollIntoView({behavior:"instant",block:"start"}));
         await page.screenshot({path:output+"/"+width+"x"+height+"-"+slug+"-thinking.png"});
         await page.evaluate(()=>document.querySelector(".spec-detail__related").scrollIntoView({behavior:"instant",block:"start"}));
