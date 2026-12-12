@@ -154,7 +154,10 @@ const sample=async page=>page.evaluate(()=>{
       })));
       check(references.length>=1 && references.every(x=>x.protocol==="https:"&&x.domain===legacySourceHost&&x.target==="_blank"&&x.rel.includes("noopener")),
         slug+": unsupported source URL");
-      check(/conceptual/i.test(await page.locator(slug==="marketing"?"#marketing-hero .ps-concept":"#specialism-art-caption").innerText()),
+      if(slug==="marketing"){
+        assert.equal(await page.locator("#marketing-hero .ps-concept, .work-manifesto .work-ink").count(),0);
+        assert.equal(await page.locator(".marketing-signal").count(),1);
+      } else check(/conceptual/i.test(await page.locator("#specialism-art-caption").innerText()),
         slug+": original conceptual media not disclosed");
       assert.equal(await page.locator(".spec-detail__pager a").count(),2);
       // RootLayout publishes an Organization identity as well; select this

@@ -16,14 +16,13 @@ export const marketingStages = [
 
 export const marketingHeadline = ["STORIES THAT", "TRAVEL."] as const;
 export const marketingClosingLine = "Scope agreed for each campaign.";
-export const marketingConceptNote = "Conceptual illustration, not client campaign media.";
 
 /** Hero, four stages (layer index = stage) and the pull-back. */
 export const marketingWindow: StageWindow = { wholeEnd: 0.1, dissectEnd: 0.12, expandEnd: 0.9 };
 
 export const marketingContent: StageContent = {
   rootId: "marketing-hero", headingText: "Marketing", kicker: "MARKETING / MUSCAT", heroHeadline: marketingHeadline,
-  closingLine: marketingClosingLine, conceptNote: marketingConceptNote,
+  closingLine: marketingClosingLine,
   pillars: marketingStages, window: marketingWindow, scrollLength: "700%",
 };
 

@@ -30,7 +30,7 @@ function StaticTree({ content, Poster, Art, note }: { content: StageContent; Pos
           </li>
         ))}
       </ol>
-      {note && <p className="ps-concept ps-concept--static spec-pad">{content.conceptNote}</p>}
+      {note && content.conceptNote && <p className="ps-concept ps-concept--static spec-pad">{content.conceptNote}</p>}
     </>
   );
 }
@@ -42,7 +42,7 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
     <section className="spec-detail__contact spec-pad ps-finale" {...(showLine ? { "aria-labelledby": headingId } : { "aria-label": "Contact" })}>
       {showLine && <h2 id={headingId} className="ps-finale__line">{content.closingLine}</h2>}
       <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
-      <p className="ps-finale__note">{content.conceptNote}</p>
+      {content.conceptNote && <p className="ps-finale__note">{content.conceptNote}</p>}
     </section>
   );
 }
@@ -100,7 +100,7 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
             <PillarOverlays pillars={content.pillars} />
             <PillarRail pillars={content.pillars} />
             <div className="ps-closing"><p className="ps-closing__line">{content.closingLine}</p></div>
-            {!finale && <p className="ps-concept">{content.conceptNote}</p>}
+            {!finale && content.conceptNote && <p className="ps-concept">{content.conceptNote}</p>}
           </PinnedStage>
         </div>
       ) : <StaticTree content={content} Poster={Poster} Art={Art} note={!finale} />}
