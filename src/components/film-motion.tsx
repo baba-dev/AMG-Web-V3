@@ -1,3 +1,4 @@
+import { FilmEquipment } from "./film-equipment";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -61,6 +62,7 @@ export function FilmMotion({ service }: { service: Specialism }) {
           </li>
         ))}</ol>
       </section>
+      <FilmEquipment/>
       <section className="fm-row">
         <h2>{service.question}</h2>
         <div><p>{service.answer}</p>
