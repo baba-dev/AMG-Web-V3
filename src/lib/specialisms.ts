@@ -12,7 +12,7 @@ import { serviceSlugs, serviceContentSlugs, type ServiceSlug } from "@/lib/route
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding" | "digital-advertising" | "audio";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding" | "digital-advertising" | "audio" | "film-motion";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -379,9 +379,31 @@ const serviceRecords = [
     evidenceNote:"Scope follows Aiwa's service catalogue; there is no published audio case study yet. Scope is agreed for each project.",
     sources:[],
   },
+  {
+    slug:"film-motion", name:"Film & Motion", index:8, kicker:"FILM & MOTION / MUSCAT",
+    headline:["FILM &","MOTION."], title:"Video production and animation",
+    lead:"We make brand films, product videos and motion graphics in Muscat, Oman. From the first storyboard to the vertical cut, we plan each shot around where people will watch it.",
+    position:"FROM SCRIPT TO SCREEN.",
+    question:"Where will your film play?",
+    answer:"Tell us about the audience, the screens you have in mind and the date you need the final cut. A rough idea is enough to start.",
+    art:"/media/specialisms/film-motion.svg", alt:"A dhow under sail between coastal headlands at sunset",
+    accent:"#f2ad67",ink:"#201717",
+    approach:[
+      {name:"Storyboard",copy:"We map the opening shot, the turning point and the last frame. A shot list gives the crew and your team a shared plan for the day."},
+      {name:"Production",copy:"We direct the action, light the scene and record sound. For animation, we test the timing with a rough sequence before drawing the final frames."},
+      {name:"Final cut",copy:"We edit for pace, balance colour and sound, then adapt titles, captions and crops for each screen."},
+    ],
+    capabilities:[
+      {name:"Brand films",copy:"Give people a way into your business. A conversation with the founder can lead into the workshop, the people and the decisions behind the product."},
+      {name:"Motion graphics",copy:"Show how a service works with animated type, diagrams and product details. We time each movement to the voiceover or the beat."},
+      {name:"Social edits",copy:"Open on the payoff. We recut the sequence for vertical screens and bring the essentials into the captions so the story works with sound off."},
+    ],
+    workSlugs:[], evidenceNote:"Original framing study.",
+    sources:[{label:"Video production",href:"https://aiwamediagroup.com/video-production/"}],
+  },
 ] as const satisfies readonly Specialism[];
 
-/** Only approved six disciplines are public. Legacy content stays private for provenance. */
+/** Only approved disciplines are public. Legacy content stays private for provenance. */
 export const specialisms: readonly Specialism[] = serviceSlugs.map((slug, index) => {
   const item = serviceRecords.find(record => record.slug === serviceContentSlugs[slug]);
   if (!item) throw new Error("Missing service content: " + slug);

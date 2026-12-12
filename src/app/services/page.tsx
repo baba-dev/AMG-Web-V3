@@ -11,12 +11,12 @@ import "@/components/aiwa-polish.css";
 import "./specialisms-directory.css";
 
 export const metadata: Metadata = pageMetadata("/services", {
-  title:"Specialisms | Creatives, Marketing, Development, IT Support, Branding, Events, Digital Advertising & Audio | Aiwa Media Group",
-  description:"Explore eight connected disciplines at Aiwa Media Group: creatives, marketing, development, IT support, branding, events, digital advertising and audio.",
+  title:"Specialisms | Creatives, Marketing, Development, IT Support, Branding, Events, Digital Advertising, Audio & Film | Aiwa Media Group",
+  description:"Explore nine connected disciplines at Aiwa Media Group: creatives, marketing, development, IT support, branding, events, digital advertising, audio and film production.",
 
   openGraph:{
     title:"What we do — Aiwa Media Group",
-    description:"Eight ways to make a real difference. Creative, social, production and technology from Muscat.",
+    description:"Nine ways to make a real difference. Creative, social, production and technology from Muscat.",
     type:"website",
   },
 });
@@ -31,8 +31,8 @@ export default function SpecialismsDirectory(){
      <p>CREATIVE MINDS. MANY DISCIPLINES.</p>
      <h1 id="spec-directory-title">EVERYTHING<br/><em>CONNECTS.</em></h1>
      <div className="spec-directory__hero-bottom">
-      <p>A brand doesn’t live in one channel. Neither do we. Explore the thinking, craft and technical work behind our eight specialisms.</p>
-      <a href="#all-services" aria-label="Explore eight specialisms">EXPLORE <ArrowDown size={22} aria-hidden="true"/></a>
+      <p>A brand doesn’t live in one channel. Neither do we. Explore the thinking, craft and technical work behind our nine specialisms.</p>
+      <a href="#all-services" aria-label="Explore nine specialisms">EXPLORE <ArrowDown size={22} aria-hidden="true"/></a>
      </div>
     </div>
     <div className="spec-directory__hero-footer"><span>01 — 08 / AN EDITORIAL DIRECTORY</span><span>SCROLL TO EXPLORE</span></div>

@@ -68,7 +68,7 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     assert.ok(await reel.page.locator('main a[href="/services/digital-advertising"]').count()>=1,"campaigns reel links to Digital Advertising");
     await reel.context.close();
     const dir=await open(browser,{width:1440,height:900,path:"/services"});
-    assert.equal(await dir.page.locator("[data-specialism-card]").count(),8,"directory lists eight");
+    assert.equal(await dir.page.locator("[data-specialism-card]").count(),9,"directory lists nine");
     await dir.context.close();
    }
   }

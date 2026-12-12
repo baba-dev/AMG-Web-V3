@@ -25,6 +25,7 @@ import { EventsExperience } from "@/components/events/events-experience";
 import { PullQuote } from "@/components/testimonials/pull-quote";
 import { forSpecialism } from "@/lib/testimonials";
 import { BrandingExperience } from "@/components/branding/branding-experience";
+import { FilmMotion } from "@/components/film-motion";
 import { AudioExperience } from "@/components/audio/audio-experience";
 import { DigitalAdvertisingExperience } from "@/components/digital-advertising/digital-advertising-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
@@ -73,7 +74,8 @@ export default async function SpecialismDetail({params}:Props){
  const isAdvertising=slug==="digital-advertising";
  const isAudio=slug==="audio";
  const isMarketing=slug==="marketing";
- const isBespoke=isDevelopment||isItSupport||isEvents||isBranding||isAdvertising||isAudio;
+ const isFilm=slug==="film-motion";
+ const isBespoke=isFilm||isDevelopment||isItSupport||isEvents||isBranding||isAdvertising||isAudio;
  const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio||slug==="creatives")?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
@@ -92,6 +94,7 @@ export default async function SpecialismDetail({params}:Props){
   provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/"),"@id":siteUrl("/")+"#organization"},
   areaServed:{"@type":"Place",name:"Oman"},
   ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
+  ...(isFilm?{serviceType:["Video production","Motion graphics","Film editing"]}:{}),
   ...(isAdvertising?{serviceType:["Digital advertising","Paid and organic advertising creative","Advertising campaign management"]}:{}),
   ...(isAudio?{serviceType:["Voiceover","Podcast production and editing","Sound design","Sonic branding","Jingles and original music"]}:{}),
   ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),
@@ -109,7 +112,7 @@ export default async function SpecialismDetail({params}:Props){
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
-    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
+    {isFilm?<FilmMotion service={service}/>:isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
     {isMarketing?<MarketingHero/>:isCreatives?<CreativesHero/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}

@@ -6,6 +6,7 @@ import { getItem, type ShopItem } from "./catalog";
  * Picks reflect broad market demand for each division, chosen by the owner's brief; change them here only.
  */
 export const serviceShopFeatures = {
+  "film-motion": { label: "film and motion", ids: ["AMG-VD-005", "AMG-VD-008", "AMG-VD-001"], query: "category=video-and-film-production,audio-animation-and-motion" },
   creatives: {
     label: "creative", ids: ["AMG-GD-001", "AMG-PH-001", "AMG-VD-001"],
     // Narrower than the whole department so Branding is not repeated: its four non-branding categories.
