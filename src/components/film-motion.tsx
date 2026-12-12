@@ -11,13 +11,13 @@ const shots = [
   ["Close", "Isolate the curve of the sail against the sun."],
 ] as const;
 
-export function FilmMotion({ service }: { service: Specialism }) {
+export function FilmMotion({ service, hero = false }: { service: Specialism; hero?: boolean }) {
   return (
     <article id="film-motion" className="fm spec-pad">
       <header className="fm-intro">
         <div>
           <Link className="fm-link" href="/services">← All services</Link>
-          <h1 id="specialism-heading">Film &amp;{" "}<br/><em>Motion</em></h1>
+          {hero?<h2>Frame <em>the shot</em></h2>:<h1 id="specialism-heading">Film &amp;{" "}<br/><em>Motion</em></h1>}
           <p>{service.lead}</p>
           <Link className="fm-link" href="/contact#enquiries">Brief us <ArrowUpRight aria-hidden="true"/></Link>
         </div>

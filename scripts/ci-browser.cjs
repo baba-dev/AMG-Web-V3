@@ -39,6 +39,7 @@ const suites=[
  ["specialisms-p2c-qa.cjs",false,[...specialisms,...shared]],
  ["marketing-widget-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|marketing)\//,/^src\/lib\/(widget-kit|pillar-stage|marketing-hero|marketing-anatomy)\.ts$/,/^src\/app\/services\//,/^scripts\/marketing-widget/]],
  ["creatives-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|creatives-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|creatives-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(creatives-hero|lib)/]],
+ ["film-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|film-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|film-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(film-hero|lib)/]],
  ["it-support-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|it-support)\//,/^src\/lib\/(widget-kit|pillar-stage|it-support)\.ts$/,/^src\/app\/services\//,/^scripts\/(it-support|lib)/]],
  ["events-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|events)\//,/^src\/lib\/(widget-kit|pillar-stage|events)\.ts$/,/^src\/app\/services\//,/^scripts\/(events|lib)/]],
  ["events-sections-qa.cjs",false,[/^src\/components\/(events|pillar-stage)\//,/^src\/lib\/events(-sections)?\.ts$/,/^src\/app\/services\//,/^scripts\/events/]],
