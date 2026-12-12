@@ -27,6 +27,10 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
       setStatus(ok ? "copied" : "copyfail");
     }
   };
+  const sendOnline = () => {
+    if (validateBooking(booking, new Date()).time) { onStale(); return; }
+    void online.submit({ ...booking, kind: "booking", tz });
+  };
   const send = async () => {
     if (validateBooking(booking, new Date()).time) { onStale(); return; }
     if ((await bookingSender.send(draft)).ok) setStatus("sent");
@@ -52,17 +56,19 @@ export function ReviewStep({ state, tz, startsAt, onEdit, onStale }: { state: Bo
         </dl>
         <pre className="bk-mail__body" data-mail-body>{shown}</pre>
       </figure>
-      {online.available && <div data-stagger-item><p>We use your details to arrange this meeting request and protect the submission from abuse. Read our <a href="/legal/privacy">Privacy Notes</a>. Do not include sensitive personal information.</p><div ref={online.container}/><button type="button" className="bk-btn bk-btn--solid" disabled={online.busy||!online.token||online.done} onClick={()=>{if(validateBooking(booking,new Date()).time){onStale();return;}void online.submit({...booking,kind:"booking"});}}>{online.busy?"SENDING…":"SEND MEETING REQUEST"}</button><p role="status">{online.status}</p></div>}
+      {online.available && <div data-stagger-item className="bk-consent"><p>We use your details to arrange this meeting request and protect the submission from abuse. Read our <a href="/legal/privacy">Privacy Notes</a>. Do not include sensitive personal information.</p><div ref={online.container}/></div>}
       <div className="bk-actions" data-stagger-item>
-        <button type="button" className="bk-btn bk-btn--solid" data-bk-send onClick={send}>OPEN IN MAIL APP <ArrowUpRight size={18} aria-hidden="true" /></button>
+        {online.available
+          ? <button type="button" className="bk-btn bk-btn--solid" data-bk-send disabled={online.busy || !online.token || online.done} onClick={sendOnline}>{online.done ? "REQUEST SENT" : online.busy ? "SENDING…" : "SEND MEETING REQUEST"} <ArrowUpRight size={18} aria-hidden="true" /></button>
+          : <button type="button" className="bk-btn bk-btn--solid" data-bk-send onClick={send}>OPEN IN MAIL APP <ArrowUpRight size={18} aria-hidden="true" /></button>}
         <button type="button" className="bk-btn" data-bk-copy onClick={copy}><Copy size={18} aria-hidden="true" /> COPY DRAFT</button>
       </div>
-      {draft.shortened && <p className="bk-shortened">The draft above was shortened to fit an email link. Use Copy draft to keep everything you wrote.</p>}
+      {!online.available && draft.shortened && <p className="bk-shortened">The draft above was shortened to fit an email link. Use Copy draft to keep everything you wrote.</p>}
       <p className="bk-status" role="status" data-status={status}>
         {status === "sent" ? "Draft ready. Send it from your mail app and the team will confirm. If nothing opened, use Copy draft."
           : status === "copied" ? "Copied. Paste it into an email to " + draft.to + "."
           : status === "copyfail" ? "Copy was blocked by your browser. Select the draft above and copy it."
-          : online.available ? "You can send the request online or use your mail app. The team must confirm the meeting." : "Nothing is sent until you press send in your mail app."}
+          : online.available ? (online.status || `We will email this request to ${draft.to} and copy you at ${booking.email.trim()}. The team must confirm the meeting.`) : "Nothing is sent until you press send in your mail app."}
       </p>
     </div>
   );
