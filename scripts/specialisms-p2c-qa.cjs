@@ -1,11 +1,11 @@
-/* P2-C — six public service stories plus directory, source evidence and routing. */
+/* P2-C — eight public service stories plus directory, source evidence and routing. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const output="test-artifacts/specialisms-p2c";
 const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
-const records=[["creatives","CREATIVES",1],["marketing","MARKETING",2],["tech","DEVELOPMENT",2],["it-support","IT SUPPORT",0],["branding","BRANDING",0],["events","EVENTS",0],["digital-advertising","DIGITAL ADVERTISING",2]];
+const records=[["creatives","CREATIVES",1],["marketing","MARKETING",2],["tech","DEVELOPMENT",2],["it-support","IT SUPPORT",0],["branding","BRANDING",0],["events","EVENTS",0],["digital-advertising","DIGITAL ADVERTISING",2],["film-motion","FILM & MOTION",0]];
 const publicSlug=slug=>({creatives:"creative-production",tech:"development"})[slug]||slug;
 const canonicalOrigin=(process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com").replace(/\/+$/,"");
 const apexOrigin="https://aiwamediagroup.com";
@@ -54,15 +54,15 @@ const sample=async page=>page.evaluate(()=>{
     assert.equal(dir?.status(),200,width+": directory failed to load");
     await pause(page);
     assert.equal(await page.locator("[data-specialisms-directory]").count(),1);
-    assert.equal(await page.locator("[data-specialism-card]").count(),7,width+": cards");
-    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising"]);
+    assert.equal(await page.locator("[data-specialism-card]").count(),8,width+": cards");
+    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising","Film & Motion"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising"],width+": wrong project href order");
+      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising", "/services/film-motion"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
     const cards=await page.locator(".spec-directory__card").count();
-    assert.equal(cards,7);
+    assert.equal(cards,8);
     const typography=await page.evaluate(()=>{const style=s=>getComputedStyle(document.querySelector(s));return {display:[".spec-directory__hero h1",".spec-directory__gallery-heading h2",".spec-directory__card-content h3",".spec-directory__promise h2",".spec-directory__contact h2"].map(s=>style(s).fontFamily),body:[".spec-directory__hero-bottom>p",".spec-directory__card-content>p",".spec-directory__contact>a"].map(s=>style(s).fontFamily),italic:style(".spec-directory__hero h1 em").fontFamily,mono:style(".spec-directory__card-line").fontFamily};});
     check(typography.display.every(f=>/anton/i.test(f)),JSON.stringify(typography));
     check(typography.body.every(f=>/space[_ ]?grotesk/i.test(f)),JSON.stringify(typography));
@@ -110,8 +110,14 @@ const sample=async page=>page.evaluate(()=>{
         check((await sample(page)).overflow<=2,width+"/tech: horizontal overflow");
         continue;
       }
-      if(slug==="it-support"||slug==="events"||slug==="branding"||slug==="digital-advertising"){
-        const bespoke={"it-support":"it support",events:"events",branding:"branding","digital-advertising":"digital advertising"}[slug];
+      if(slug==="it-support"||slug==="events"||slug==="branding"||slug==="digital-advertising"||slug==="film-motion"){
+        if(slug==="film-motion"){
+          for(const shot of ["Medium","Close","Wide"]){
+            await page.getByRole("radio",{name:shot,exact:true}).check();
+            assert.equal(await page.locator(".fm-notes p:visible").count(),1);
+          }
+        }
+        const bespoke={"it-support":"it support",events:"events",branding:"branding","digital-advertising":"digital advertising","film-motion":"film & motion"}[slug];
         assert.equal(await page.locator("#"+slug).count(),1,width+"/"+slug+": experience present");
         const schemas=(await page.locator('script[type="application/ld+json"]').allTextContents()).map(text=>JSON.parse(text));
         const schema=schemas.find(item=>item["@type"]==="Service");
@@ -282,7 +288,7 @@ const sample=async page=>page.evaluate(()=>{
   const noJs=await browser.newContext({viewport:{width:360,height:800},javascriptEnabled:false});
   const noJsPage=await noJs.newPage();
   await noJsPage.goto(origin+"/services",{waitUntil:"domcontentloaded"});
-  assert.equal(await noJsPage.locator(".spec-directory__card").count(),7);
+  assert.equal(await noJsPage.locator(".spec-directory__card").count(),8);
   await noJsPage.goto(origin+"/services/development",{waitUntil:"domcontentloaded"});
   assert.equal(await noJsPage.locator("#dev-services .tech-scene").count(),6);
   assert.equal(await noJsPage.locator(".tech-wall__tile").count(),18);
@@ -293,6 +299,6 @@ const sample=async page=>page.evaluate(()=>{
   assert.equal(await noJsPage.locator("[data-specialism]").getAttribute("data-specialism"),"creatives");
   await noJs.close();
   fs.writeFileSync(output+"/measurements.json",JSON.stringify(measurements,null,2));
-  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:7,viewports:viewports.length,serviceChecks:measurements.length}));
+  console.log("AIWA_SPECIALISMS_P2C_PASS",JSON.stringify({routes:8,viewports:viewports.length,serviceChecks:measurements.length}));
  }finally{await browser.close();}
 })().catch(err=>{console.error("AIWA_SPECIALISMS_P2C_FAIL",err);process.exitCode=1;});

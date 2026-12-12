@@ -9,8 +9,8 @@ const {megaMenuGroups,currentNavigationGroup,isCurrentNavigationItem,navigationP
 const {footerGroups,footerStart,footerLegal}=await import("../src/lib/footer-navigation.ts");
 const routes=new Set(publishedRoutes.map(r=>r.path));
 assert.equal(routes.size,publishedRoutes.length,"unique canonical routes");
-assert.equal(serviceSlugs.length,7);
-assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,7);
+assert.equal(serviceSlugs.length,8);
+assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,8);
 assert.ok(routes.has("/services/development"));
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/creatives")?.index,true,"creatives portfolio is published and indexed");
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/campaigns")?.index,true,"campaigns portfolio is published and indexed");
@@ -65,8 +65,9 @@ for(const [path,group] of [["/services","work"],["/services/branding","campaigns
 }
 assert.equal(currentNavigationGroup("/"),undefined);
 assert.equal(currentNavigationGroup("/services/digital-advertising"),"campaigns","Digital Advertising belongs to Campaigns");
-assert.ok(serviceSlugs.includes("digital-advertising")&&serviceSlugs.at(-1)==="digital-advertising","Digital Advertising is the seventh service");
+assert.ok(serviceSlugs.includes("digital-advertising")&&serviceSlugs[6]==="digital-advertising","Digital Advertising is the seventh service");
 assert.equal(navigationPath("/products/saas?offering=menu-minute#saas-products"),"/products/saas");
+assert.equal(currentNavigationGroup("/services/film-motion"),"creatives");
 const creative=navGroup("creatives");
 assert.equal(creative.items.filter((_,i)=>isCurrentNavigationItem(creative,i,"/services/creative-production")).length,1,"duplicate links must not claim multiple current items");
 for(const slug of serviceSlugs){
