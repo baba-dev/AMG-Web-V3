@@ -29,7 +29,9 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
     const trigger = triggerRef.current;
     if (!trigger) return;
     const y = trigger.start + progressForIndex(index, layerCount, stageWindow.dissectEnd, stageWindow.expandEnd) * (trigger.end - trigger.start);
-    if (lenis) lenis.scrollTo(y, { duration: 0.9 });
+    // Pin spacers are added after Lenis first measured the page, so its scroll limit can still be too small and would stop a
+    // long jump short of its layer. Re-measure just before moving.
+    if (lenis) { lenis.resize(); lenis.scrollTo(y, { duration: 0.9 }); }
     else window.scrollTo({ top: y });
   }, [lenis, layerCount, stageWindow]);
   const value = useMemo(() => ({ jumpToLayer }), [jumpToLayer]);
