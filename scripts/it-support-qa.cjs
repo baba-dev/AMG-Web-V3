@@ -7,5 +7,5 @@ runPillarStageSuite({
  lines:["Hosting, deployment and ongoing operations.","Business mailboxes and dedicated environments, set up and migrated.","Updates, troubleshooting and improvements, scope agreed up front.","We assess what you have before recommending changes.","Central monitoring of sensors, power and video."],
  closingLine:"Terms agreed for each engagement.",conceptNote:"Conceptual illustration, not client deployment media.",ctaHref:"/contact#enquiries",
  expectedDrawCalls:9,budget:{perCluster:400,total:1800,drawCalls:12},
- only:process.env.IT_QA_ONLY,outputDir:"test-artifacts/it-support",pagerPrev:"/services/development",
+ only:process.env.IT_QA_ONLY,outputDir:"test-artifacts/it-support",pagerPrev:"/services/management-systems",
 }).catch(error=>{console.error(error);process.exitCode=1;});

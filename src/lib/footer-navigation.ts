@@ -14,10 +14,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
   { title: "Promote your business", links: [
     { label: "Digital Marketing", href: servicePath("marketing") },
     { label: "I.T Development", href: servicePath("development") },
-    { label: "Web Development", href: servicePath("web-development") },
-    { label: "App Development", href: servicePath("app-development") },
-    { label: "Management Systems", href: servicePath("management-systems") },
-    { label: "I.T Support & Cloud", href: servicePath("it-support") },
+    { label: "I.T Support", href: servicePath("it-support") },
     { label: "Video Production", href: servicePath("film-motion") },
     { label: "Digital Branding", href: servicePath("branding") },
     { label: "Events Orchestration", href: servicePath("events") },
