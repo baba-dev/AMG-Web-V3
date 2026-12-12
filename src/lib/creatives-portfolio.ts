@@ -1,7 +1,7 @@
 /** Single source of truth for the /portfolio/creatives story. Checked by scripts/creatives-portfolio-data-check.mjs. */
 export type ChapterId = "design" | "photography" | "film" | "motion" | "social" | "events";
 
-export type CreativesMedia = { src: string; smallSrc: string; alt: string; width: number; height: number; caption: string; provenance: string };
+export type CreativesMedia = { src: string; smallSrc: string; alt: string; width: number; height: number; caption: string };
 
 export type CreativesChapter = {
   id: ChapterId; number: string; verb: string; discipline: string; headline: string;
@@ -12,7 +12,6 @@ const highTide = (id: ChapterId, alt: string, caption: string): CreativesMedia =
   src: `/media/creatives-portfolio/high-tide-${id}-1440.webp`,
   smallSrc: `/media/creatives-portfolio/high-tide-${id}-720.webp`,
   alt, width: 1440, height: 960, caption: `High Tide / ${caption}`,
-  provenance: "AI-generated concept artwork for the Creatives portfolio.",
 });
 
 export const creativesPortfolio = {
@@ -47,5 +46,5 @@ export const creativesPortfolio = {
       { label: "Read the case studies", href: "/work/case-studies" },
     ],
   },
-  conceptNote: "High Tide is a fictional festival. All six images are AI-generated concept studies.",
+  conceptNote: "High Tide is a fictional arts festival inspired by the coast of Oman.",
 } as const satisfies { rootId: string; kicker: string; heroHeadline: readonly [string, string]; intro: string; chapters: readonly CreativesChapter[]; finale: { line: string; links: readonly { label: string; href: string }[] }; conceptNote: string };

@@ -16,7 +16,7 @@ assert.deepEqual(c.chapters.map(x => x.headline), [
 ]);
 assert.equal(c.finale.line, "Roll credits.");
 assert.deepEqual(c.finale.links.map(l => l.href), ["/work", "/work/case-studies"]);
-assert.match(c.conceptNote, /fictional festival.*AI-generated concept studies/);
+assert.match(c.conceptNote, /fictional arts festival/);
 
 // Voice and claim rules: studio "we", no digits or claims.
 const banned = /[0-9%]|award|guarantee|results?\b|revenue|increase|growth|roi\b|leading|sales|\bbest\b/i;
@@ -43,6 +43,5 @@ for (const { id, media } of c.chapters) {
   assert.equal(media.height, 960);
   assert.ok(media.alt.length >= 20, id + " alt too short");
   assert.match(media.caption, /^High Tide \/ .+/);
-  assert.match(media.provenance, /AI-generated concept/);
 }
 console.log("creatives-portfolio data check passed");
