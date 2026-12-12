@@ -28,7 +28,7 @@ export const campaignsPortfolio = {
       media: placeholder("marketing", "Placeholder illustration of concentric rings spreading from a bright centre.") },
     { id: "digital-advertising", number: "02", label: "Digital advertising", headline: "Ads people actually look at.",
       body: ["We make the creative and manage paid campaigns across the channels your customers use.", "We watch what works and move the budget to it."],
-      href: "/services/marketing", linkLabel: "See advertising in Marketing", lane: "#8fd3ff", hasBookingCta: false,
+      href: "/services/digital-advertising", linkLabel: "See Digital advertising", lane: "#8fd3ff", hasBookingCta: false,
       media: placeholder("digital-advertising", "Placeholder illustration of five bars climbing from left to right.") },
     { id: "brand-identity", number: "03", label: "Brand & identity", headline: "A look that is clearly yours.",
       body: ["We build logos, colours, type and the rules that keep them consistent.", "Your brand looks the same on a shopfront, a feed and a stand."],

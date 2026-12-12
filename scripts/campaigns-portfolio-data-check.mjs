@@ -10,7 +10,7 @@ assert.equal(c.bookHref, "/contact/book");
 assert.deepEqual(c.programs.map(p => p.id), ["marketing", "digital-advertising", "brand-identity", "events"]);
 assert.deepEqual(c.programs.map(p => p.number), ["01", "02", "03", "04"]);
 assert.deepEqual(c.programs.map(p => p.hasBookingCta), [true, false, false, false], "only Marketing carries a panel CTA");
-assert.deepEqual(c.programs.map(p => p.href), ["/services/marketing", "/services/marketing", "/services/branding", "/services/events"]);
+assert.deepEqual(c.programs.map(p => p.href), ["/services/marketing", "/services/digital-advertising", "/services/branding", "/services/events"]);
 assert.deepEqual(c.finale.links.map(l => l.href), ["/work", "/work/case-studies"]);
 const routes = new Set(publishedRoutes.map(r => r.path));
 for (const href of [...c.programs.map(p => p.href), ...c.finale.links.map(l => l.href), c.bookHref]) {
