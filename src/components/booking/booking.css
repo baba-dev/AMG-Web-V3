@@ -121,6 +121,9 @@
 .bk-mail__head dd { margin: 0; font: 500 var(--type-ui-size)/1.4 var(--type-body); overflow-wrap: anywhere; }
 .bk-mail__body { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--type-ui-size)/1.6 var(--type-body); letter-spacing: var(--tracking-body); }
 .bk-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.bk-consent { margin-top: 22px; font-size: 0.9rem; opacity: 0.85; }
+.bk-consent p { margin: 0 0 12px; }
+.bk-consent + .bk-actions { margin-top: 14px; }
 .bk-status { margin: 16px 0 0; color: var(--aiwa-paper-muted); font: 400 var(--type-ui-size)/1.45 var(--type-body); }
 .bk-status[data-status="sent"], .bk-status[data-status="copied"] { color: var(--aiwa-paper-ink); }
 

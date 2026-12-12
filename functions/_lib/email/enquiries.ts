@@ -5,7 +5,7 @@ import type { EmailDetail, EmailSpec } from "./types";
 import { cleanText } from "./validation";
 
 export type EnquiryCategory="project"|"general"|"booking"|"careers"|"collaboration"|"product";
-export type MeetingDetails=Readonly<{ agentName:string; dayIso:string; time:string; topic:string; company?:string; phone?:string; note?:string }>;
+export type MeetingDetails=Readonly<{ agentName:string; dayIso:string; time:string; topic:string; company?:string; phone?:string; note?:string; tz?:string }>;
 export type EnquiryPayload=Readonly<{kind:EnquiryCategory;name:string;email:string;message:string;agent?:string;meeting?:MeetingDetails}>;
 
 function customerDefinition(e:EnquiryPayload,reference:string,issuedAt:string,replyTo:string){

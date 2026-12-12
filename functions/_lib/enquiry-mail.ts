@@ -1,7 +1,7 @@
-import { bookingAgents, nextWorkingDays, slotsFor, topics } from "../../src/lib/booking";
+import { bookingAgents, bookingDraft, nextWorkingDays, slotsFor, topics, type AgentId, type Topic } from "../../src/lib/booking";
 import type { Env } from "./types";
 import { mailbox } from "./smtp";
-import { sendMail, mailReady, teamAddress, type SendMail } from "./mail";
+import { sendMail, mailReady, teamAddress, type MailMessage, type SendMail } from "./mail";
 import { buildCustomerEnquiry, type EnquiryPayload } from "./email/enquiries";
 import { buildInternalEnquiry } from "./email/internal";
 
@@ -19,10 +19,29 @@ export function validateEnquiry(x:unknown):Enquiry|null {
     const agent=bookingAgents.find(a=>a.id===v.agent), day=field(v.dayIso,10), time=field(v.time,5), topic=topics.find(t=>t===v.topic), now=new Date();
     if (!agent || !topic || !nextWorkingDays(now).some(d=>d.iso===day) || !slotsFor(day,now).some(s=>s.time===time)) return null;
     if (!name || /[\r\n\x00]/.test(name) || !mailbox(email) || v.website) return null;
+    const tzRaw=field(v.tz,64); let tz="UTC";
+    try { if(tzRaw){ new Intl.DateTimeFormat("en-GB",{timeZone:tzRaw}); tz=tzRaw; } } catch { /* unknown zone: fall back to UTC */ }
     const details=["Requested agent: "+agent.name,"Requested meeting (not confirmed): "+day+" "+time+" Muscat time (UTC+4)","Topic: "+topic,field(v.company,100)?"Company: "+field(v.company,100):"",field(v.phone,40)?"Phone: "+field(v.phone,40):"",field(v.note,500)?"Note: "+field(v.note,500):""].filter(Boolean).join("\n");
-    return {kind,name,email,message:details,agent:agent.id,meeting:{agentName:agent.name,dayIso:day,time,topic,company:field(v.company,100),phone:field(v.phone,40),note:field(v.note,500)}};
+    return {kind,name,email,message:details,agent:agent.id,meeting:{agentName:agent.name,dayIso:day,time,topic,company:field(v.company,100),phone:field(v.phone,40),note:field(v.note,500),tz}};
   }
   return kind && name && !/[\r\n\x00]/.test(name) && mailbox(email) && message.length>=10 && !message.includes("\0") && !v.website ? {kind,name,email,message} : null;
+}
+/** A booking goes to the agent the visitor picked (never to a visitor-supplied address); the visitor is copied. */
+function agentAddress(env:Partial<Env>,agent?:string):string|null {
+  const to=bookingAgents.find(a=>a.id===agent)?.email;
+  return to && mailbox(to) && to.toLowerCase()!==env.EMAIL_FROM?.toLowerCase() ? to : null;
+}
+const escapeHtml=(s:string)=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/** The same message the review step shows, sent from the website mailbox to the agent with the visitor on Cc. */
+export function buildBookingMail(e:Enquiry,reference:string,issuedAt:string,to:string):MailMessage {
+  const m=e.meeting!;
+  const draft=bookingDraft({agent:e.agent as AgentId,dayIso:m.dayIso,time:m.time,name:e.name,email:e.email,topic:m.topic as Topic,company:m.company,phone:m.phone,note:m.note},m.tz||"UTC");
+  const text=draft.fullBody.replace(/\r\n/g,"\n");
+  const clean=(s:string)=>s.replace(/[\x00-\x1f\x7f]/g," ");
+  let subject=clean(draft.subject);
+  if(new TextEncoder().encode(subject).length>200)subject=clean(bookingDraft({agent:e.agent as AgentId,dayIso:m.dayIso,time:m.time,name:Array.from(e.name).slice(0,30).join(""),email:e.email,topic:m.topic as Topic},m.tz||"UTC").subject);
+  const html='<div style="white-space:pre-wrap;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111">'+escapeHtml(text)+"</div>";
+  return {to,cc:[e.email],replyTo:e.email,subject,text,html,id:reference+"-booking",sentAt:issuedAt};
 }
 function recipient(env:Env,kind:Kind,agent?:string) {
   if(kind==="booking")return bookingAgents.find(a=>a.id===agent)?.email;
@@ -37,7 +56,14 @@ export async function processEnquiry(env:Env,id:string,mail:SendMail=sendMail):P
   try {
     const row=await db.prepare("SELECT * FROM enquiry_mail WHERE id=?").bind(id).first<Row>();
     if (!row) throw new Error("enquiry_missing");
-    const e=JSON.parse(row.payload) as Enquiry, team=teamAddress(env,recipient(env,e.kind,e.agent));
+    const e=JSON.parse(row.payload) as Enquiry;
+    if (e.kind==="booking") {
+      const to=agentAddress(env,e.agent); if (!to) throw new Error("recipient_configuration");
+      if (!row.team_sent) await mail(env,buildBookingMail(e,id,new Date(row.created_at).toISOString(),to));
+      await db.prepare("UPDATE enquiry_mail SET team_sent=1, customer_sent=1, payload='' WHERE id=? AND lease_until=?").bind(id,lease).run();
+      return true;
+    }
+    const team=teamAddress(env,recipient(env,e.kind,e.agent));
     if (!team) throw new Error("recipient_configuration");
     if (!row.team_sent) {
       const internal=buildInternalEnquiry(e,id,new Date(row.created_at).toISOString(),team.to);
@@ -73,7 +99,7 @@ export async function handleEnquiry(req:Request,env:Env,deps:{fetchImpl?:typeof 
   if (e.kind==="booking" ? env.EMAIL_BOOKING_ENABLED!=="true" : env.EMAIL_ENQUIRY_ENABLED!=="true") return json({error:"Online enquiries are unavailable. Please email us directly."},503);
   const id=field(v.id,36),token=field(v.token,2048);
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)||!token)return json({error:"Verification required"},400);
-  const team=teamAddress(env,recipient(env,e.kind,e.agent)); if(!team)return json({error:"This enquiry type is unavailable"},503);
+  const team=e.kind==="booking"?agentAddress(env,e.agent):teamAddress(env,recipient(env,e.kind,e.agent)); if(!team)return json({error:"This enquiry type is unavailable"},503);
   const ip=req.headers.get("CF-Connecting-IP"); if(!ip)return json({error:"Verification required"},403);
   try {
     const result=await (deps.fetchImpl??fetch)("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token,remoteip:ip}),signal:AbortSignal.timeout(8000)});
