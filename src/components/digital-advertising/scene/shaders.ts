@@ -72,6 +72,6 @@ void main() {
   float reveal = smoothstep(vT - .06, vT, uAssemble * 1.15) * smoothstep(0., .02, uAssemble);
   float band = fract(vT - uTime * uFlowHz);
   float pulse = uFlow * smoothstep(.0, .12, band) * smoothstep(.32, .12, band);
-  float a = (.5 + .5 * pulse) * reveal * uFade * uAlpha;
+  float a = (.62 + .38 * pulse) * reveal * uFade * uAlpha;
   gl_FragColor = vec4(mix(uColor, uAccent, .55 + .45 * pulse) * a, a);
 }`;
