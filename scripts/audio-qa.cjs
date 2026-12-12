@@ -59,7 +59,7 @@ const bannedText=/spotify|apple music|soundcloud|youtube|anghami|award|guarantee
     assert.ok(await home.page.locator('a[href="/services/audio"]').count()>=1,"Creatives menu links to Audio from the homepage");
     await home.context.close();
     const dir=await open(browser,{width:1440,height:900,path:"/services"});
-    assert.equal(await dir.page.locator("[data-specialism-card]").count(),9,"directory lists nine");
+    assert.equal(await dir.page.locator("[data-specialism-card]").count(),12,"directory lists twelve");
     await dir.context.close();
    }
   }
