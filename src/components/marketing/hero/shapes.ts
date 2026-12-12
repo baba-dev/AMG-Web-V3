@@ -1,4 +1,5 @@
 import { rng } from "@/components/pillar-stage/scene-kit";
+import type { ShapeData } from "@/components/pillar-stage/morph-stage";
 
 /** Deterministic point targets for the Signal Echo morph. Every shape fits roughly a radius-10 volume around the origin. */
 export const POINTS = 3600;
@@ -42,7 +43,6 @@ const echo: Gen = (_, r) => {
 
 const gens: readonly Gen[] = [rings, sphere, ribbon, screens, echo];
 
-export type ShapeData = { shapes: Float32Array[]; scatter: Float32Array; seed: Float32Array };
 export function buildShapes(): ShapeData {
   const shapes = gens.map(gen => {
     const r = rng(11 + gens.indexOf(gen) * 101);
@@ -56,5 +56,5 @@ export function buildShapes(): ShapeData {
     scatter.set([(r() - 0.5) * 70, (r() - 0.5) * 44, (r() - 0.5) * 60 - 10], i * 3);
     seed[i] = r();
   }
-  return { shapes, scatter, seed };
+  return { shapes: shapes as unknown as ShapeData["shapes"], scatter, seed };
 }
