@@ -38,7 +38,7 @@ const sample=async page=>page.evaluate(()=>{
   bg:getComputedStyle(document.querySelector(".spec-site")).backgroundColor,
   font:getComputedStyle(document.querySelector(".spec-site")).fontFamily,
   hero:rect(".spec-directory__hero,.spec-detail__hero,#marketing-hero,#creatives-hero"),
-  headline:rect(".spec-directory__hero h1,.spec-detail__hero-headline,#marketing-hero .ps-hero__headline,#creatives-hero .ps-hero__headline"),
+  headline:rect("#services-hero .ps-hero__headline,.spec-detail__hero-headline,#marketing-hero .ps-hero__headline,#creatives-hero .ps-hero__headline"),
   header:rect(".aiwa-inner-header"),
  };
 });
@@ -56,15 +56,15 @@ const sample=async page=>page.evaluate(()=>{
     await pause(page);
     assert.equal(await page.locator("[data-specialisms-directory]").count(),1);
     assert.equal(await page.locator("[data-specialism-card]").count(),9,width+": cards");
-    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising","Audio","Film & Motion"]);
+    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Film & Motion","Audio","Marketing","Digital Advertising","Branding","Events","Development","IT Support"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising", "/services/audio", "/services/film-motion"],width+": wrong project href order");
+      ["/services/creative-production", "/services/film-motion", "/services/audio", "/services/marketing", "/services/digital-advertising", "/services/branding", "/services/events", "/services/development", "/services/it-support"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
     const cards=await page.locator(".spec-directory__card").count();
     assert.equal(cards,9);
-    const typography=await page.evaluate(()=>{const style=s=>getComputedStyle(document.querySelector(s));return {display:[".spec-directory__hero h1",".spec-directory__gallery-heading h2",".spec-directory__card-content h3",".spec-directory__promise h2",".spec-directory__contact h2"].map(s=>style(s).fontFamily),body:[".spec-directory__hero-bottom>p",".spec-directory__card-content>p",".spec-directory__contact>a"].map(s=>style(s).fontFamily),italic:style(".spec-directory__hero h1 em").fontFamily,mono:style(".spec-directory__card-line").fontFamily};});
+    const typography=await page.evaluate(()=>{const style=s=>getComputedStyle(document.querySelector(s));return {display:["#services-hero .ps-hero__headline",".spec-directory__gallery-heading h2",".spec-directory__card-content h3",".spec-directory__promise h2",".spec-directory__contact h2"].map(s=>style(s).fontFamily),body:[".ps-pillar-row__line",".spec-directory__card-content>p",".spec-directory__contact>a"].map(s=>style(s).fontFamily),italic:style("#services-hero .ps-hero__headline em").fontFamily,mono:style(".spec-directory__card-line").fontFamily};});
     check(typography.display.every(f=>/anton/i.test(f)),JSON.stringify(typography));
     check(typography.body.every(f=>/space[_ ]?grotesk/i.test(f)),JSON.stringify(typography));
     check(/barlow/i.test(typography.italic)&&/geist.*mono/i.test(typography.mono),JSON.stringify(typography));

@@ -11,3 +11,10 @@ export const directorySpecialisms = [
  {slug:"audio",name:"Audio",href:servicePath("audio"),art:"/media/specialisms/audio.svg",accent:"#f2ad67",position:"HEAR IT. FEEL IT.",title:"Voiceover, podcasts, sound design and sonic identity."},
  {slug:"film-motion",name:"Film & Motion",href:servicePath("film-motion"),art:"/media/specialisms/film-motion.svg",accent:"#f2ad67",position:"FROM SCRIPT TO SCREEN.",title:"Brand films, motion graphics and short edits for social channels."},
 ] as const;
+
+/** The three divisions the directory is organised by (the same grouping as the site menu). Order here is the page order. */
+export const directoryGroups = [
+ {id:"creatives",index:"01",label:"CREATIVES",title:["MAKE IT","WORTH WATCHING."],intro:"Original production for every place a brand needs to be felt.",slugs:["creatives","film-motion","audio"]},
+ {id:"campaigns",index:"02",label:"CAMPAIGNS",title:["PUT IT IN FRONT","OF PEOPLE."],intro:"Strategy, advertising, identity and live experiences that work as one conversation.",slugs:["marketing","digital-advertising","branding","events"]},
+ {id:"development",index:"03",label:"DEVELOPMENT",title:["BUILD WHAT","IT RUNS ON."],intro:"Software, cloud and support for connected business operations.",slugs:["development","it-support"]},
+] as const;
