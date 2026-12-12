@@ -47,7 +47,7 @@ export const megaMenuGroups = [
       { label: "Creative Production", href: servicePath("creative-production"), description: "Design, photography, film and motion." },
       { label: "Photography", href: r.photography, description: "Campaign, product, people and editorial imagery." },
       { label: "Film & Motion", href: servicePath("creative-production"), description: "Vibrant films, animation and social-first motion." },
-      { label: "Audio & Sonic", href: servicePath("creative-production"), description: "Immersive audio, voice and sonic storytelling." },
+      { label: "Audio & Sonic", href: servicePath("audio"), description: "Immersive audio, voice and sonic storytelling." },
     ],
   },
   {

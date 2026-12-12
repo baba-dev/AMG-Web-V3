@@ -82,6 +82,7 @@ jobs:
             scripts/work-media-check.mjs
             scripts/branding-data-check.mjs
             scripts/digital-advertising-data-check.mjs
+            scripts/audio-data-check.mjs
             scripts/creatives-portfolio-data-check.mjs
             scripts/campaigns-portfolio-data-check.mjs
             scripts/testimonials-data-check.mjs
