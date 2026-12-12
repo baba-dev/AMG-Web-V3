@@ -7,7 +7,7 @@ export type ScrubStat = Readonly<{ label: string; to?: number; text?: string }>;
 /** Scroll-scrubbed statement + stats, shared by /work and /work/clients. */
 export function ScrubStatement({ eyebrow, lead, emphasis, stats, ink, gutterClass, eyebrowClass, id }: {
   eyebrow: string; lead: string; emphasis: string; stats: readonly ScrubStat[];
-  ink: string; gutterClass: string; eyebrowClass: string; id: string;
+  ink?: string; gutterClass: string; eyebrowClass: string; id: string;
 }) {
   const leadWords = lead.split(" ");
   const emWords = emphasis.split(" ");
@@ -19,7 +19,7 @@ export function ScrubStatement({ eyebrow, lead, emphasis, stats, ink, gutterClas
   );
   return (
     <section className={"work-manifesto " + gutterClass} aria-labelledby={id}>
-      <div className="work-ink work-ink--manifesto" aria-hidden="true"><InkCalligraphy word={ink} variant="background"/></div>
+      {ink && <div className="work-ink work-ink--manifesto" aria-hidden="true"><InkCalligraphy word={ink} variant="background"/></div>}
       <span className={eyebrowClass}>{eyebrow}</span>
       <h2 id={id} className="work-manifesto__text" data-work-scrub style={{ "--n": total } as React.CSSProperties}>
         {leadWords.map((text, index) => word(text, index))}

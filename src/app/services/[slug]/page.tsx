@@ -130,7 +130,7 @@ export default async function SpecialismDetail({params}:Props){
      <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
     </figure>}
 
-    {polish&&<ScrubStatement id="specialism-statement-title" ink={polish.ink} gutterClass="spec-pad" eyebrowClass="spec-kicker"
+    {polish&&<ScrubStatement id="specialism-statement-title" ink={isMarketing ? undefined : polish.ink} gutterClass="spec-pad" eyebrowClass="spec-kicker"
       eyebrow={polish.eyebrow} lead={polish.lead} emphasis={polish.emphasis}
       stats={[
         {to:tickerWords.length,label:polish.countLabel},
@@ -143,6 +143,16 @@ export default async function SpecialismDetail({params}:Props){
     <section id="service-thinking" className="spec-detail__thinking spec-pad" aria-labelledby="service-thinking-heading">
      <div className="spec-detail__thinking-rail">
       <span className="spec-kicker">01 / THE POINT OF VIEW</span>
+      {isMarketing && (
+       <svg className="marketing-signal" viewBox="0 0 300 100" fill="none" stroke="currentColor" aria-hidden="true">
+        <path opacity=".25" d="M0 50H300 M150 0V100" />
+        {[0,1,2,3,4].map(i => (
+         <path key={i} pathLength="1" strokeWidth="2" strokeLinecap="round"
+          opacity={1-i*.16} d={`M2 50 C80 50 90 ${-52+i*22} 150 50 S235 50 298 50`} />
+        ))}
+        <circle cx="150" cy="50" r="5" fill="currentColor" />
+       </svg>
+      )}
       <span>WHAT MAKES THIS SPECIALISM MATTER</span>
      </div>
      <div>
