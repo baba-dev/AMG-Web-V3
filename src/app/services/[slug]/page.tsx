@@ -1,5 +1,5 @@
 import { legacyEvidenceHref } from "@/lib/legacy-evidence";
-import { serviceSlugs, servicePathForContent, type ServiceSlug } from "@/lib/routes";
+import { serviceSlugs, servicePath, servicePathForContent, type ServiceSlug } from "@/lib/routes";
 import { siteUrl, pageMetadata } from "@/lib/seo";
 import { Fragment, type CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -54,7 +54,10 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(slug==="digital-advertising"){const title="Digital Advertising in Oman | Paid & Organic Campaigns | Aiwa",url=siteUrl("/services/digital-advertising");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="audio"){const title="Audio in Oman | Voiceover, Podcasts, Sound Design & Sonic Branding | Aiwa",url=siteUrl("/services/audio");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/services/events");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
- if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="web-development"){const title="Web Development in Oman | Websites, Online Stores & Web Platforms | Aiwa",url=siteUrl("/services/web-development");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url,images:[{url:siteUrl(service.art),alt:service.alt}]},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="app-development"){const title="App Development in Oman | Mobile, Web & Cross-Platform Apps | Aiwa",url=siteUrl("/services/app-development");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url,images:[{url:siteUrl(service.art),alt:service.alt}]},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="management-systems"){const title="Management Systems in Oman | ERP, CRM, POS & Inventory Software | Aiwa",url=siteUrl("/services/management-systems");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url,images:[{url:siteUrl(service.art),alt:service.alt}]},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="it-support"){const title="IT Support & Cloud Operations in Oman | Hosting, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
  return pageMetadata(servicePathForContent(slug), {
   title:service.name+" in Oman | "+service.title+" | Aiwa Media Group",
   description,
@@ -98,7 +101,10 @@ export default async function SpecialismDetail({params}:Props){
   ...(isAdvertising?{serviceType:["Digital advertising","Paid and organic advertising creative","Advertising campaign management"]}:{}),
   ...(isAudio?{serviceType:["Voiceover","Podcast production and editing","Sound design","Sonic branding","Jingles and original music"]}:{}),
   ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),
-  ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"]}:{}),
+  ...(isItSupport?{serviceType:["Cloud operations and hosting","Business email hosting","Application maintenance","Systems review","Connected monitoring"]}:{}),
+  ...(slug==="web-development"?{serviceType:["Website development","Online store development","Arabic and multilingual websites","Website redesign and migration"]}:{}),
+  ...(slug==="app-development"?{serviceType:["Mobile app development","Web application development","Progressive web apps","SaaS and MVP development"]}:{}),
+  ...(slug==="management-systems"?{serviceType:["ERP development","CRM development","Point-of-sale systems","Inventory management software"]}:{}),
   ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"]}:{}),
  };
  return <div className={"aiwa-site spec-site spec-detail spec-detail--"+service.slug}
@@ -235,6 +241,19 @@ export default async function SpecialismDetail({params}:Props){
       <div><span className="spec-kicker">{serviceSales[routeSlug as ServiceSlug]?.kicker??"WHY AIWA"}</span><h2 id="service-sales-heading">{serviceSales[routeSlug as ServiceSlug]?.headline??service.title}</h2><p>{serviceSales[routeSlug as ServiceSlug]?.copy??service.lead}</p></div>
       <div>{service.sources.map(source=><a key={source.href} href={legacyEvidenceHref(source.href)} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
+
+    {isDevelopment&&<section className="dev-hub spec-pad" aria-labelledby="development-services-heading" data-development-services>
+     <header>
+      <span className="spec-kicker">THE DEVELOPMENT SERVICES</span>
+      <h2 id="development-services-heading">FOUR WAYS <em>TO BUILD.</em></h2>
+      <p>Choose the part of the technology your business needs most. Each service has its own page.</p>
+     </header>
+     <ul>
+      {([["web-development","Web Development","Websites, online stores and web platforms."],["app-development","App Development","Mobile, web and cross-platform applications."],["management-systems","Management Systems","ERP, CRM, point-of-sale and inventory systems."],["it-support","IT Support & Cloud Operations","Cloud operations, hosting, email and technical support."]] as const).map(([target,name,copy],i)=><li key={target}>
+       <Link href={servicePath(target)}><span>{String(i+1).padStart(2,"0")} / 04</span><h3>{name}</h3><p>{copy}</p><ArrowUpRight size={22} aria-hidden="true"/></Link>
+      </li>)}
+     </ul>
+    </section>}
 
     <ServiceShopStrip service={slug}/>
 

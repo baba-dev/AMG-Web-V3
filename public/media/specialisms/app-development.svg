@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">App development</title><desc id="desc">Original illustration of overlapping phone and tablet screens with interface cards.</desc>
+<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#251a4d" stroke-opacity=".12"/></pattern><linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ece6ff"/><stop offset="1" stop-color="#bba7ff"/></linearGradient></defs>
+<style>.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}.r2{animation-delay:.15s}.r3{animation-delay:.3s}@keyframes rise{from{opacity:.3;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.rise{animation:none}}</style>
+<rect width="1200" height="900" fill="#a68bff"/><rect width="1200" height="900" fill="url(#grid)"/>
+<g stroke="#251a4d" fill="none" opacity=".32"><circle cx="600" cy="445" r="380"/><circle cx="600" cy="445" r="320" stroke-dasharray="3 12"/><path d="M48 445H1152M600 45V855"/></g>
+<g stroke="#251a4d" stroke-width="3" stroke-linejoin="round">
+<g class="rise"><rect x="170" y="260" width="520" height="380" rx="28" fill="url(#plate)"/><rect x="200" y="290" width="460" height="320" rx="12" fill="#f6f2ff"/><path d="M230 340H420M230 390H340" stroke-linecap="round"/><rect x="230" y="430" width="190" height="140" rx="10" fill="#a68bff" fill-opacity=".5"/><rect x="450" y="330" width="180" height="90" rx="10" fill="none"/><rect x="450" y="450" width="180" height="120" rx="10" fill="none"/></g>
+<g class="rise r2"><rect x="620" y="170" width="270" height="540" rx="42" fill="#fbf9ff"/><rect x="646" y="226" width="218" height="420" rx="12" fill="none"/><path d="M720 198H790" stroke-linecap="round"/><circle cx="755" cy="680" r="10"/><rect x="668" y="262" width="174" height="84" rx="12" fill="#a68bff" fill-opacity=".55"/><path d="M668 384H842M668 424H800M668 464H830" stroke-linecap="round"/><rect x="668" y="510" width="174" height="56" rx="28" fill="#251a4d"/></g>
+<g class="rise r3" fill="none"><path d="M890 330C960 330 990 300 1010 250M890 520C980 520 1030 560 1040 640" stroke-dasharray="4 10" stroke-linecap="round"/><circle cx="1020" cy="224" r="34" fill="#fff"/><circle cx="1050" cy="668" r="34" fill="#fff"/></g>
+</g></svg>
