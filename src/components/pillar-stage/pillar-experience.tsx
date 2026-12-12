@@ -48,7 +48,7 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
 }
 
 /** A pillar page: pinned WebGL stage in fly mode, a calm static layout everywhere else (and whenever the scene fails). */
-export function PillarExperience({ content, Poster, Art, Scene, After, finale = true, debugPrimary = true, scrollAnchor = true }: {
+export function PillarExperience({ content, Poster, Art, Scene, After, finale = true, debugPrimary = true, scrollAnchor = true, variant }: {
   content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; Scene: ComponentType<SceneProps>;
   /** Optional reader-first sections rendered after the stage (or static layout) and before the finale. */
   After?: ComponentType;
@@ -58,6 +58,8 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
   debugPrimary?: boolean;
   /** False when a later widget on the page owns scroll re-anchoring (the runtime tracks the first anchor). */
   scrollAnchor?: boolean;
+  /** Selects a page's own header-block treatment in pillar-stage.css (`data-ps-variant`). */
+  variant?: string;
 }) {
   const { mode, release, webglMissing } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
@@ -85,7 +87,7 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
   }, [failed]);
   const fly = mode === "fly" && !failed;
   return (
-    <section ref={sectionRef} id={content.rootId} className="ps-root" {...(scrollAnchor ? { "data-scroll-anchor": "" } : {})} data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
+    <section ref={sectionRef} id={content.rootId} className="ps-root" data-ps-variant={variant} {...(scrollAnchor ? { "data-scroll-anchor": "" } : {})} data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">{content.headingText}</h1>
       {fly ? (
         <div className="kit-stage-wrap">

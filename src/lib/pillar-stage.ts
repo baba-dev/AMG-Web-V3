@@ -1,4 +1,4 @@
-import { activeIndexAt, clamp01, type StageWindow } from "@/lib/widget-kit";
+import { activeIndexAt, clamp01, progressForIndex, type StageWindow } from "@/lib/widget-kit";
 
 /** Page-independent maths shared by the pillar-stage pages (IT Support, Events). */
 export type Vec3 = readonly [number, number, number];
@@ -48,4 +48,25 @@ export function projectToNdc(point: Vec3, pose: CameraPose, aspect: number, view
 /** Index of the current pillar (0..count-1), or -1 during the hero and the pull-back. */
 export function pillarIndexAt(p: number, count: number, window: StageWindow): number {
   return activeIndexAt(p, count, window.dissectEnd, window.expandEnd);
+}
+
+/**
+ * Scroll progress -> shape index 0..count+1 for the point-morph stage: 0 is the opening shape, i+1 the shape of stage i, and
+ * count+1 returns to the opening shape in the pull-back. Each stage holds its shape for `hold` progress either side of its centre.
+ */
+export function makeMorphPath(window: StageWindow, count: number, hold = 0.045): (p: number) => number {
+  const centre = (i: number) => progressForIndex(i, count, window.dissectEnd, window.expandEnd);
+  const stops: [number, number][] = [[0, 0], [window.wholeEnd, 0]];
+  for (let i = 0; i < count; i++) stops.push([centre(i) - hold, i + 1], [centre(i) + hold, i + 1]);
+  stops.push([1, count + 1]);
+  return p => {
+    const v = clamp01(p);
+    for (let i = 1; i < stops.length; i++) {
+      if (v <= stops[i][0]) {
+        const [a, am] = stops[i - 1], [b, bm] = stops[i];
+        return b > a ? am + ((v - a) / (b - a)) * (bm - am) : bm;
+      }
+    }
+    return count + 1;
+  };
 }

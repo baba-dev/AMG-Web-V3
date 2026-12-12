@@ -15,6 +15,7 @@ import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { specialismPolish } from "@/lib/specialism-polish";
 import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { MarketingHero } from "@/components/marketing/hero/marketing-hero";
+import { CreativesHero } from "@/components/creatives-hero/creatives-hero";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
@@ -66,12 +67,13 @@ export default async function SpecialismDetail({params}:Props){
  const isBranding=slug==="branding";
  const isMarketing=slug==="marketing";
  const isBespoke=isDevelopment||isItSupport||isEvents||isBranding;
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding)?StageRuntime:Fragment;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||slug==="creatives")?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
  const isEnhanced=Boolean(polish);
  const isCreatives=slug==="creatives";
+ const hasStageHero=isMarketing||isCreatives; // these two open on their own pinned WebGL stage instead of the generic hero and art
  const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
  const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
@@ -99,7 +101,7 @@ export default async function SpecialismDetail({params}:Props){
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
     {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:<>
-    {isMarketing?<MarketingHero/>:<>
+    {isMarketing?<MarketingHero/>:isCreatives?<CreativesHero/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
@@ -122,7 +124,7 @@ export default async function SpecialismDetail({params}:Props){
 
     {isEnhanced&&<WorkTicker words={tickerWords.map(word=>word.toUpperCase())}/>}
 
-    {!isMarketing&&<figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
+    {!hasStageHero&&<figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
      <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
      <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
     </figure>}
