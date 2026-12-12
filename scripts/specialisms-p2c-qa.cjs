@@ -55,9 +55,9 @@ const sample=async page=>page.evaluate(()=>{
     await pause(page);
     assert.equal(await page.locator("[data-specialisms-directory]").count(),1);
     assert.equal(await page.locator("[data-specialism-card]").count(),7,width+": cards");
-    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events"]);
+    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events"],width+": wrong project href order");
+      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
@@ -110,8 +110,8 @@ const sample=async page=>page.evaluate(()=>{
         check((await sample(page)).overflow<=2,width+"/tech: horizontal overflow");
         continue;
       }
-      if(slug==="it-support"||slug==="events"||slug==="branding"){
-        const bespoke={"it-support":"it support",events:"events",branding:"branding"}[slug];
+      if(slug==="it-support"||slug==="events"||slug==="branding"||slug==="digital-advertising"){
+        const bespoke={"it-support":"it support",events:"events",branding:"branding","digital-advertising":"digital advertising"}[slug];
         assert.equal(await page.locator("#"+slug).count(),1,width+"/"+slug+": experience present");
         const schemas=(await page.locator('script[type="application/ld+json"]').allTextContents()).map(text=>JSON.parse(text));
         const schema=schemas.find(item=>item["@type"]==="Service");
