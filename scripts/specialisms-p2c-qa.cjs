@@ -55,15 +55,15 @@ const sample=async page=>page.evaluate(()=>{
     assert.equal(dir?.status(),200,width+": directory failed to load");
     await pause(page);
     assert.equal(await page.locator("[data-specialisms-directory]").count(),1);
-    assert.equal(await page.locator("[data-specialism-card]").count(),9,width+": cards");
-    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising","Audio","Film & Motion"]);
+    assert.equal(await page.locator("[data-specialism-card]").count(),12,width+": cards");
+    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","Web Development","App Development","Management Systems","IT Support & Cloud Operations","Branding","Events","Digital Advertising","Audio","Film & Motion"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising", "/services/audio", "/services/film-motion"],width+": wrong project href order");
+      ["/services/creative-production", "/services/marketing", "/services/development", "/services/web-development", "/services/app-development", "/services/management-systems", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising", "/services/audio", "/services/film-motion"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
     const cards=await page.locator(".spec-directory__card").count();
-    assert.equal(cards,9);
+    assert.equal(cards,12);
     const typography=await page.evaluate(()=>{const style=s=>getComputedStyle(document.querySelector(s));return {display:[".spec-directory__hero h1",".spec-directory__gallery-heading h2",".spec-directory__card-content h3",".spec-directory__promise h2",".spec-directory__contact h2"].map(s=>style(s).fontFamily),body:[".spec-directory__hero-bottom>p",".spec-directory__card-content>p",".spec-directory__contact>a"].map(s=>style(s).fontFamily),italic:style(".spec-directory__hero h1 em").fontFamily,mono:style(".spec-directory__card-line").fontFamily};});
     check(typography.display.every(f=>/anton/i.test(f)),JSON.stringify(typography));
     check(typography.body.every(f=>/space[_ ]?grotesk/i.test(f)),JSON.stringify(typography));
@@ -81,7 +81,7 @@ const sample=async page=>page.evaluate(()=>{
       assert.equal((await page.locator("#specialism-heading").textContent()).trim().toUpperCase(),name);
       if(slug==="tech"){
         const menuLinks=await page.locator("#aiwa-mega-panel-development a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
-        assert.deepEqual(menuLinks,["/services/development","/services/it-support","/products/saas"],"Desktop Development menu");
+        assert.deepEqual(menuLinks,["/services/development","/services/web-development","/services/app-development","/services/management-systems","/services/it-support","/products/saas"],"Desktop Development menu");
         assert.deepEqual(await page.locator("#aiwa-mobile-group-development a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),menuLinks,"Mobile Development menu");
         assert.deepEqual(await developmentSurfaces(page),[],width+": canonical dark section surfaces");
         assert.equal(await page.locator("#dev-services .tech-scene").count(),6);
@@ -289,7 +289,7 @@ const sample=async page=>page.evaluate(()=>{
   const noJs=await browser.newContext({viewport:{width:360,height:800},javascriptEnabled:false});
   const noJsPage=await noJs.newPage();
   await noJsPage.goto(origin+"/services",{waitUntil:"domcontentloaded"});
-  assert.equal(await noJsPage.locator(".spec-directory__card").count(),9);
+  assert.equal(await noJsPage.locator(".spec-directory__card").count(),12);
   await noJsPage.goto(origin+"/services/development",{waitUntil:"domcontentloaded"});
   assert.equal(await noJsPage.locator("#dev-services .tech-scene").count(),6);
   assert.equal(await noJsPage.locator(".tech-wall__tile").count(),18);

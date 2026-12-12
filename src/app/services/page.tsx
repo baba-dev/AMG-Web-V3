@@ -11,12 +11,12 @@ import "@/components/aiwa-polish.css";
 import "./specialisms-directory.css";
 
 export const metadata: Metadata = pageMetadata("/services", {
-  title:"Specialisms | Creatives, Marketing, Development, IT Support, Branding, Events, Digital Advertising, Audio & Film | Aiwa Media Group",
-  description:"Explore nine connected disciplines at Aiwa Media Group: creatives, marketing, development, IT support, branding, events, digital advertising, audio and film production.",
+  title:"Services | Creatives, Marketing, Web & App Development, Management Systems, IT Support & Cloud, Branding, Events, Advertising, Audio & Film | Aiwa Media Group",
+  description:"Explore twelve connected services at Aiwa Media Group: creatives, marketing, development, web development, app development, management systems, IT support and cloud operations, branding, events, digital advertising, audio and film production.",
 
   openGraph:{
     title:"What we do — Aiwa Media Group",
-    description:"Nine ways to make a real difference. Creative, social, production and technology from Muscat.",
+    description:"Twelve ways to make a real difference. Creative, social, production and technology from Muscat.",
     type:"website",
   },
 });
@@ -31,11 +31,11 @@ export default function SpecialismsDirectory(){
      <p>CREATIVE MINDS. MANY DISCIPLINES.</p>
      <h1 id="spec-directory-title">EVERYTHING<br/><em>CONNECTS.</em></h1>
      <div className="spec-directory__hero-bottom">
-      <p>A brand doesn’t live in one channel. Neither do we. Explore the thinking, craft and technical work behind our nine specialisms.</p>
-      <a href="#all-services" aria-label="Explore nine specialisms">EXPLORE <ArrowDown size={22} aria-hidden="true"/></a>
+      <p>A brand doesn’t live in one channel. Neither do we. Explore the thinking, craft and technical work behind our twelve specialisms.</p>
+      <a href="#all-services" aria-label="Explore twelve specialisms">EXPLORE <ArrowDown size={22} aria-hidden="true"/></a>
      </div>
     </div>
-    <div className="spec-directory__hero-footer"><span>01 — 08 / AN EDITORIAL DIRECTORY</span><span>SCROLL TO EXPLORE</span></div>
+    <div className="spec-directory__hero-footer"><span>01 — 12 / AN EDITORIAL DIRECTORY</span><span>SCROLL TO EXPLORE</span></div>
    </section>
 
    <section id="all-services" className="spec-directory__gallery spec-pad" aria-labelledby="all-services-heading">
@@ -54,7 +54,7 @@ export default function SpecialismsDirectory(){
          <span className="spec-directory__arrow" aria-hidden="true"><ArrowUpRight size={29}/></span>
         </div>
         <div className="spec-directory__card-content">
-         <div className="spec-directory__card-line"><span>{String(index+1).padStart(2,"0")} / 08</span><span>{service.position}</span></div>
+         <div className="spec-directory__card-line"><span>{String(index+1).padStart(2,"0")} / {String(directorySpecialisms.length).padStart(2,"0")}</span><span>{service.position}</span></div>
          <h3>{service.name}</h3>
          <p>{service.title}</p>
          <span className="spec-directory__proof">EXPLORE THE DISCIPLINE</span>
@@ -63,7 +63,7 @@ export default function SpecialismsDirectory(){
       </li>;
      })}
     </ol>
-    <div className="spec-directory__gallery-foot"><span>ALL EIGHT / ONE CONNECTED CREATIVE GROUP</span><Link href="/work">EXPLORE SELECTED WORK <ArrowUpRight size={19}/></Link></div>
+    <div className="spec-directory__gallery-foot"><span>ALL TWELVE / ONE CONNECTED CREATIVE GROUP</span><Link href="/work">EXPLORE SELECTED WORK <ArrowUpRight size={19}/></Link></div>
    </section>
 
    <section className="spec-directory__promise spec-pad" aria-labelledby="spec-directory-promise">
