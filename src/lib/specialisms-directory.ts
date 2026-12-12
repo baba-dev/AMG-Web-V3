@@ -7,4 +7,5 @@ export const directorySpecialisms = [
  {slug:"it-support",name:"IT Support",href:servicePath("it-support"),art:"/media/specialisms/global.svg",accent:"#71b9d3",position:"KEEP BUSINESS MOVING.",title:"Practical technical support for connected business operations."},
  {slug:"branding",name:"Branding",href:servicePath("branding"),art:"/media/specialisms/consumer.svg",accent:"#cb9e6c",position:"IDENTITY WITH INTENT.",title:"Distinctive visual identities and consistent brand expression."},
  {slug:"events",name:"Events",href:servicePath("events"),art:"/media/specialisms/sports.svg",accent:"#c3eb6a",position:"BRING PEOPLE TOGETHER.",title:"Event planning, creative production and orchestration."},
+ {slug:"digital-advertising",name:"Digital Advertising",href:servicePath("digital-advertising"),art:"/media/specialisms/digital-advertising.svg",accent:"#8fd3ff",position:"REACH, AIMED.",title:"Paid and organic advertising, aimed at the people who matter."},
 ] as const;
