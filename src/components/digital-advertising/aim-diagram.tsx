@@ -15,6 +15,7 @@ export function AimDiagram({ nodes }: { nodes: readonly { id: AimNodeId; label: 
       {nodes.map((node, i) => (
         <li key={node.id} className="da-aim__node" data-node={node.id} data-reveal="" data-reveal-delay={i * 0.1} style={{ "--node-i": i } as React.CSSProperties}>
           <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className="ip">{glyphs[node.id]}</svg>
+          <span className="da-aim__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <strong>{node.label}</strong>
           <span>{node.line}</span>
         </li>

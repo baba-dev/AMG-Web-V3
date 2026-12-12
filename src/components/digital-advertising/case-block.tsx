@@ -23,8 +23,8 @@ export function CaseBlock({ block, side }: { block: Block; side: "left" | "right
         <figcaption>{block.image.caption}</figcaption>
       </figure>
       <div className="da-case__text" data-reveal="" data-reveal-delay="0.1">
-        <span className="spec-kicker">{block.kicker}</span>
-        <h2 id={headingId}>{block.title}</h2>
+        <span className="da-kicker">{block.kicker}</span>
+        <h2 id={headingId} className="da-case__title">{block.title}</h2>
         <p>{block.body}</p>
         <ul className="da-case__list">
           {block.deliverables.map((d, i) => (

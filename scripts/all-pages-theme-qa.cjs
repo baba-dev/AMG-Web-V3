@@ -13,7 +13,7 @@ const pages = [
   ...["portfolio","products","resources","legal"].map(id=>({id,path:"/"+id,surfaces:[".ia-directory",".aiwa-footer"],shots:[".ia-directory__hero",".ia-directory__nav"]})),
   {id:"creatives-portfolio",path:"/portfolio/creatives",surfaces:[".cp-hero",".cp-finale",".aiwa-footer"],shots:[".cp-hero",".cp-finale"]},
   {id:"campaigns-portfolio",path:"/portfolio/campaigns",surfaces:[".cr-cinema",".cr-finale",".aiwa-footer"],shots:[".cr-hero",".cr-finale"]},
-  {id:"digital-advertising",path:"/services/digital-advertising",surfaces:[".da-root",".aiwa-footer"],shots:[".da-hero",".da-process"]},
+  {id:"digital-advertising",path:"/services/digital-advertising",surfaces:[".da-sections",".aiwa-footer"],shots:[".ps-root",".da-process"]},
   {id:"office",path:"/contact/office",surfaces:[".contact-office",".aiwa-footer"],shots:[".contact-office"]},
   {id:"about",path:"/about.html",surfaces:[".about-page",".ab-manifesto",".ab-close",".aiwa-footer"],shots:[".ab-hero",".ab-achievements",".ab-values-grid",".ab-close"]},
   {

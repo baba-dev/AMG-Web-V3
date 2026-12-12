@@ -1,63 +1,69 @@
 /** Digital Advertising hero shaders (GLSL ES 1.0, premultiplied output). Every rate comes from a uniform fed by `digitalAdvertisingRates` in `@/lib/digital-advertising`. */
 
-/**
- * Audience points that scatter, gather into the aim (`position`: reticle ring, beam and a loose halo), then flow into the
- * advertising frames (`aFrame`) as `uMorph` rises. aSeed = (random, accent flag). `uPointer` (scene units) gently draws nearby points toward it.
- */
-export const audienceVertex = /* glsl */ `
+/** Points morph between five shapes (uMorph 0..5; 5 returns to the audience field). Each point lags by its seed, so the change flows. */
+export const fieldVertex = /* glsl */ `
 attribute vec3 position;
+attribute vec3 aP1;
+attribute vec3 aP2;
+attribute vec3 aP3;
+attribute vec3 aP4;
 attribute vec3 aScatter;
-attribute vec3 aFrame;
-attribute vec2 aSeed;
+attribute float aSeed;
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
 uniform float uTime;
-uniform float uIntro;
 uniform float uMorph;
+uniform float uAssemble;
 uniform float uScale;
-uniform vec3 uPointer;
 uniform float uDriftHz;
 uniform float uShimmerHz;
 varying float vAlpha;
-varying float vAccent;
+varying float vHi;
+vec3 spinY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 void main() {
-  float e = smoothstep(0., 1., clamp(uIntro * 1.3 - aSeed.x * .3, 0., 1.));
-  float m = smoothstep(0., 1., clamp(uMorph * 1.25 - aSeed.x * .25, 0., 1.));
-  vec3 p = mix(aScatter, mix(position, aFrame, m), e);
+  float i = min(floor(uMorph), 4.);
+  float f = uMorph - i;
+  vec3 a; vec3 b;
+  if (i < .5) { a = position; b = aP1; }
+  else if (i < 1.5) { a = aP1; b = aP2; }
+  else if (i < 2.5) { a = aP2; b = aP3; }
+  else if (i < 3.5) { a = aP3; b = aP4; }
+  else { a = aP4; b = position; }
+  float e = smoothstep(0., 1., clamp(f * 1.6 - aSeed * .6, 0., 1.));
+  vec3 p = mix(a, b, e);
+  p = spinY(p, sin(e * 3.14159) * (aSeed - .5) * 2.4);
+  float ea = smoothstep(0., 1., clamp(uAssemble * 1.3 - aSeed * .3, 0., 1.));
+  p = mix(aScatter, p, ea);
   float drift = uTime * uDriftHz;
-  p.xy += .07 * vec2(sin(6.28318 * (drift + aSeed.x * 3.)), cos(6.28318 * (drift + aSeed.x * 5.))) * e;
-  vec2 toPointer = uPointer.xy - p.xy;
-  float pull = uPointer.z * smoothstep(2.4, 0., length(toPointer)) * e;
-  p.xy += toPointer * .28 * pull;
-  float shimmer = uTime * uShimmerHz;
-  float sh = .78 + .22 * sin(6.28318 * (shimmer + aSeed.x * 7.));
+  p += vec3(sin(6.28318 * (drift + aSeed * 40.)), cos(6.28318 * (drift * .8 + aSeed * 31.)), sin(6.28318 * (drift * .6 + aSeed * 23.))) * (.07 + (1. - ea) * .6);
+  // The galaxy of the opening turns slowly; the other shapes face the camera.
+  p = spinY(p, (1. - smoothstep(0., .8, uMorph)) * uTime * uDriftHz * .6);
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = max(1.5, uScale * (.5 + aSeed.x * .9) * (1. + aSeed.y * .7 + pull * .6) * sh / -mv.z);
-  vAlpha = (.35 + .65 * aSeed.x) * (.25 + .75 * e) * sh;
-  vAccent = clamp(aSeed.y + pull * .5, 0., 1.);
+  float shimmer = .85 + .15 * sin(6.28318 * (uTime * uShimmerHz + aSeed * 11.));
+  gl_PointSize = max(1.6, uScale * (.55 + aSeed * .95) * shimmer / -mv.z);
+  vAlpha = (.4 + .6 * aSeed) * (.35 + .65 * ea);
+  vHi = step(.84, aSeed);
 }`;
 
-/** Soft round point tinted between ink and the page accent per point. */
-export const audienceFragment = /* glsl */ `
+export const fieldFragment = /* glsl */ `
 precision mediump float;
 uniform vec3 uColor;
 uniform vec3 uAccent;
 uniform float uAlpha;
 varying float vAlpha;
-varying float vAccent;
+varying float vHi;
 void main() {
-  float d = length(gl_PointCoord - .5);
-  float a = smoothstep(.5, 0., d);
+  float a = smoothstep(.5, 0., length(gl_PointCoord - .5));
   a *= a * vAlpha * uAlpha;
-  gl_FragColor = vec4(mix(uColor, uAccent, vAccent) * a, a);
+  gl_FragColor = vec4(mix(uColor, uAccent, vHi) * a, a);
 }`;
 
 /**
- * Hairline strokes (LINES with an `aT` 0..1 attribute; vertex shader is the shared `lineVertex`) that draw on with `uAssemble`.
- * With `uFlow` above zero a soft band of light travels along `aT` at `uFlowHz` (the beam).
+ * Hairline guides (LINES with an `aT` 0..1 attribute; vertex shader is the shared `lineVertex`): the target rings and the beam.
+ * They draw on with `uAssemble` and fade with `uFade`; with `uFlow` above zero a soft band of light travels along `aT` at `uFlowHz`.
  */
-export const aimFragment = /* glsl */ `
+export const guideFragment = /* glsl */ `
 precision mediump float;
 uniform vec3 uColor;
 uniform vec3 uAccent;
@@ -72,6 +78,6 @@ void main() {
   float reveal = smoothstep(vT - .06, vT, uAssemble * 1.15) * smoothstep(0., .02, uAssemble);
   float band = fract(vT - uTime * uFlowHz);
   float pulse = uFlow * smoothstep(.0, .12, band) * smoothstep(.32, .12, band);
-  float a = (.62 + .38 * pulse) * reveal * uFade * uAlpha;
+  float a = (.5 + .5 * pulse) * reveal * uFade * uAlpha;
   gl_FragColor = vec4(mix(uColor, uAccent, .55 + .45 * pulse) * a, a);
 }`;

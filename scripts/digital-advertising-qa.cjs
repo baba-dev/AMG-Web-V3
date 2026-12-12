@@ -1,4 +1,4 @@
-/* Digital Advertising "Reach, aimed." QA. Run one section with DIGITAL_ADVERTISING_QA_ONLY=<n>. Sections: 1 static tree, 2 hero shell, 3 hero engine, 4 editorial motion, 5 fallbacks, 6 theme and lifecycle. */
+/* Digital Advertising "Reach, aimed." pinned-stage QA. Run one section with DIGITAL_ADVERTISING_QA_ONLY=<n>. Sections: 1 static tree, 2 hero shell, 3 hero engine, 4 editorial motion, 5 fallbacks, 6 theme and lifecycle. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
@@ -15,14 +15,11 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
  const helpers=createStageQaHelpers({origin,rootId:"digital-advertising",defaultPath:path});
- const {open,overflow,waitMode,settle,canvasShot,diffPixels,frames}=helpers;
+ const {open,overflow,waitMode,settle,canvasShot,diffPixels,frames,goProgress,backdropContrast,meanLum}=helpers;
  const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
- const flyReady=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1,null,{timeout:15000});await page.waitForTimeout(1500);};
- const toProgress=async(page,p)=>{
-  const h=await page.evaluate(()=>document.querySelector(".da-hero").offsetHeight);
-  const travel=h-(await page.evaluate(()=>innerHeight))+84;
-  await page.evaluate(y=>window.scrollTo(0,y),Math.max(0,travel*p));await page.waitForTimeout(1600);
- };
+ const flyReady=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__stageDebug&&window.__stageDebug.canvases()===1&&window.__widgetDebug?.stage,null,{timeout:15000});await page.waitForTimeout(1500);};
+ const toProgress=async(page,p)=>{await goProgress(page,p);await page.waitForTimeout(1400);};
+ const centre=i=>0.12+(i+0.5)*0.78/4;
  try{
   // --- Section 1: static tree
   s1:{
@@ -37,7 +34,9 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     assert.equal(await root.count(),1,tag+": section present");
     assert.equal(await root.getAttribute("data-widget-mode"),"static",tag+": static mode");
     assert.equal(await page.locator("h1").count(),1,tag+": one h1");
-    assert.match(await page.locator(".da-hero__headline").innerText(),/REACH,\s*AIMED\./i,tag+": hero copy");
+    assert.match(await page.locator(".ps-hero__headline").first().innerText(),/REACH,\s*AIMED\./i,tag+": hero copy");
+    assert.deepEqual(await root.locator(".ps-pillar-row [data-pillar-label]").allTextContents(),["AIM FIRST","MADE TO FIT","RIGHT PLACE","KEEP LEARNING"],tag+": four stages in order");
+    assert.equal(await root.locator(".ps-pillar-row svg").count(),4,tag+": one motif per stage");
     for(const id of ["idea","scope","process","mymo","casabella"])assert.equal(await page.locator("#"+id).count(),1,tag+": #"+id);
     assert.equal(await page.locator(".da-aim__node").count(),4,tag+": aim nodes");
     assert.equal(await page.locator("details.da-scope__item").count(),3,tag+": scope items");
@@ -45,11 +44,11 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     const names=await page.locator("li[data-deliverable] strong").allInnerTexts();
     assert.deepEqual(names,deliverables,tag+": documented deliverables only");
     assert.equal(await page.locator("#digital-advertising canvas").count(),0,tag+": no canvas");
-    assert.equal(await page.locator(".da-poster").count(),1,tag+": poster");
+    assert.equal(await page.locator(".ps-poster").count(),1,tag+": poster");
     assert.ok(await overflow(page)<=0,tag+": horizontal overflow");
     const text=await root.innerText();
     assert.ok(!bannedText.test(text),tag+": banned wording: "+(text.match(bannedText)||[])[0]);
-    assert.match(await page.locator(".da-finale a").getAttribute("href"),/^\/contact#enquiries$/,tag+": single CTA");
+    assert.match(await page.locator(".ps-finale a").getAttribute("href"),/^\/contact#enquiries$/,tag+": single CTA");
     for(const href of ["/work/mymo-express","/work/casabella-oman"])assert.equal(await page.locator('#digital-advertising a[href="'+href+'"]').count(),1,tag+": "+href);
     assert.equal(await page.locator('.spec-detail__pager a[href="/services/events"]').count(),1,tag+": pager back to Events");
     assert.equal(await page.locator('.spec-detail__pager a[href="/services/creative-production"]').count(),1,tag+": pager on to Creatives");
@@ -74,41 +73,44 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
    }
   }
 
-  // --- Section 2: hero shell
+  // --- Section 2: pinned stage shell
   s2:{
    if(skip(2))break s2;
+   const url=path+"?widgetdebug&stagedebug";
+   const hooks=["Start with who it's for.","One message, many formats.","Where they pay attention.","Every response sharpens the next."];
    for(const scheme of ["dark","light"]){
     const tag="1440 "+scheme;
-    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:path+"?stagedebug"});
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:url});
     await flyReady(page);
-    assert.equal(await page.locator(".da-hero--fly .da-hero__sticky").count(),1,tag+": sticky hero");
-    const hero=await page.evaluate(()=>{const h=document.querySelector(".da-hero");return {h:h.offsetHeight,vh:innerHeight,pos:getComputedStyle(document.querySelector(".da-hero__sticky")).position};});
-    assert.equal(hero.pos,"sticky",tag+": native sticky, not a pin");
-    assert.ok(Math.abs(hero.h-(hero.vh*1.5-84))<=4,tag+": hero is 150svh minus the header ("+hero.h+")");
+    const root=page.locator("#digital-advertising"),stage=root.locator("[data-widget-stage]");
+    assert.equal(await stage.count(),1,tag+": one pinned stage");
+    assert.equal(await root.locator(".ps-pillar-row").count(),0,tag+": no static rows in fly mode");
     assert.equal(await page.locator("h1").count(),1,tag+": one h1");
-    // Legibility: the headline against the pixels behind it (its own text hidden while sampling).
-    const lum=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
-    const L=(r,g,b)=>.2126*lum(r)+.7152*lum(g)+.0722*lum(b);
-    for(const sel of [".da-hero__headline span",".da-hero__lead"]){
-     const box=await page.locator(sel).boundingBox();
-     const rgb=await page.locator(sel).evaluate(el=>getComputedStyle(el).color.match(/[\d.]+/g).slice(0,3).map(Number));
-     await page.addStyleTag({content:".da-hero__text{visibility:hidden!important}"});
-     const png=PNG.sync.read(await page.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}}));
-     const pix=[];for(let k=0;k<png.data.length;k+=4)pix.push(L(png.data[k],png.data[k+1],png.data[k+2]));
-     pix.sort((a,b)=>a-b);
-     const textL=L(...rgb),worst=textL>.5?pix[Math.floor(pix.length*.03)]:pix[Math.floor(pix.length*.97)];
-     const ratio=(Math.max(textL,worst)+.05)/(Math.min(textL,worst)+.05);
-     assert.ok(ratio>=(sel.includes("lead")?4.5:3),tag+": "+sel+" contrast "+ratio.toFixed(2));
-     await page.evaluate(()=>{for(const s of document.querySelectorAll("style"))if(s.textContent.startsWith(".da-hero__text{visibility"))s.remove();});
+    await goProgress(page,0);
+    assert.equal(await stage.getAttribute("data-phase"),"whole",tag+": starts whole");
+    for(let i=0;i<4;i++){
+     await goProgress(page,centre(i));
+     assert.equal(await stage.getAttribute("data-active-layer"),String(i),tag+": layer at stage "+i);
+     await page.waitForFunction(n=>{const v=[...document.querySelectorAll(".ps-overlay")].filter(el=>Number(getComputedStyle(el).opacity)>0.9);return v.length===1&&v[0].dataset.layerIndex===String(n);},i,{timeout:6000});
+     assert.equal((await root.locator(".ps-overlay[data-active] .ps-overlay__hook").textContent()).trim(),hooks[i],tag+": hook "+i);
+     const ratio=await backdropContrast(page,".ps-overlay[data-active] .ps-overlay__hook");
+     assert.ok(ratio>=3,tag+": hook "+i+" contrast "+ratio.toFixed(2));
     }
+    await page.screenshot({path:output+"/fly-1440-"+scheme+"-stage4.png"});
+    await goProgress(page,0.97);
+    assert.equal(await stage.getAttribute("data-phase"),"reassemble",tag+": reassembles into the finale");
+    const chips=root.locator("button[data-layer-jump]");
+    assert.equal(await chips.count(),4,tag+": four rail buttons");
+    await chips.nth(2).focus();await page.keyboard.press("Enter");
+    await page.waitForFunction(()=>document.querySelector("[data-widget-stage]").dataset.activeLayer==="2",null,{timeout:8000});
     assert.ok(await overflow(page)<=0,tag+": overflow");
     assert.deepEqual(errors,[],tag+": page errors");
     await context.close();
    }
    for(const [w,h] of [[1366,768],[1024,768],[900,700]]){
-    const {context,page}=await open(browser,{width:w,height:h,path:path+"?stagedebug"});
+    const {context,page}=await open(browser,{width:w,height:h,path:url});
     await flyReady(page);
-    const r=await page.locator(".da-hero__headline").boundingBox();
+    const r=await page.locator(".ps-hero--stage .ps-hero__headline").boundingBox();
     assert.ok(r.x>=0&&r.x+r.width<=w,w+": headline inside the viewport");
     assert.ok(await overflow(page)<=0,w+": overflow");
     await context.close();
@@ -120,11 +122,11 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
    if(skip(3))break s3;
    for(const scheme of ["dark","light"]){
     const tag=scheme;
-    const {context,page}=await open(browser,{width:1440,height:900,scheme,path:path+"?stagedebug"});
+    const {context,page}=await open(browser,{width:1440,height:900,scheme,path:path+"?widgetdebug&stagedebug"});
     await flyReady(page);
-    await page.addStyleTag({content:".da-hero__text,.da-hero__scrim{visibility:hidden!important}"});
+    await page.addStyleTag({content:".ps-overlay,.ps-hero--stage,.ps-rail,.ps-closing{visibility:hidden!important}"});
     const dbg=await page.evaluate(()=>({draw:window.__stageDebug.drawCalls(),canvases:window.__stageDebug.canvases(),errs:window.__stageDebug.glErrors(),declared:window.__stageDebug.declaredCountsMatch()}));
-    assert.ok(dbg.draw>0&&dbg.draw<=8,tag+": draw calls within budget ("+dbg.draw+")");
+    assert.ok(dbg.draw>0&&dbg.draw<=4,tag+": draw calls within budget ("+dbg.draw+")");
     assert.equal(dbg.canvases,1,tag+": one canvas");
     assert.equal(dbg.errs,0,tag+": no GL errors");
     const start=await canvasShot(page);
@@ -153,7 +155,7 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
   // --- Section 4: editorial motion
   s4:{
    if(skip(4))break s4;
-   const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+   const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?widgetdebug&stagedebug"});
    await flyReady(page);
    // Reveals reach their resting state.
    await page.evaluate(()=>document.querySelector("#process").scrollIntoView());await settle(page);await page.waitForTimeout(1600);
@@ -197,9 +199,9 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
    if(skip(5))break s5;
    const fallbackChecks=async(page,errors,tag)=>{
     await page.waitForFunction(()=>document.querySelector("#digital-advertising")?.dataset.renderFallback==="webgl",null,{timeout:20000});
-    assert.equal(await page.locator("#digital-advertising .da-poster").count(),1,tag+": poster shown");
+    assert.equal(await page.locator("#digital-advertising .ps-poster").count(),1,tag+": poster shown");
     assert.equal(await page.locator("#digital-advertising canvas").count(),0,tag+": no canvas");
-    assert.match(await page.locator("#digital-advertising .da-hero__headline").innerText(),/REACH,\s*AIMED\./i,tag+": hero copy intact");
+    assert.match(await page.locator("#digital-advertising .ps-hero__headline").innerText(),/REACH,\s*AIMED\./i,tag+": hero copy intact");
     for(const id of ["idea","scope","process","mymo","casabella"])assert.equal(await page.locator("#"+id).count(),1,tag+": #"+id);
     assert.equal(await page.locator("#digital-advertising li[data-deliverable]").count(),6,tag+": all deliverables");
     assert.ok(await overflow(page)<=0,tag+": overflow");
@@ -215,7 +217,7 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     await context.close();
    }
    {
-    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?stagedebug"});
+    const {context,page,errors}=await open(browser,{width:1440,height:900,path:path+"?widgetdebug&stagedebug"});
     await flyReady(page);
     await page.evaluate(()=>document.querySelector("#casabella").scrollIntoView());await settle(page);
     const before=(await page.locator("#casabella").boundingBox()).y;
@@ -243,10 +245,9 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     const {context,page,errors}=await open(browser,{width:1440,height:900,reduced:true});
     assert.equal(await page.locator("#digital-advertising").getAttribute("data-widget-mode"),"static","reduced motion: static mode");
     assert.equal(await page.locator("#digital-advertising canvas").count(),0,"reduced motion: no canvas");
-    assert.equal(await page.locator(".da-rise").first().evaluate(el=>getComputedStyle(el).animationName),"none","reduced motion: no entrance animation");
     assert.equal(await page.locator(".da-loop--3 .da-loop__bar--1").evaluate(el=>getComputedStyle(el).animationName),"none","reduced motion: loops off");
     assert.equal(await page.locator(".da-motion").evaluate(el=>getComputedStyle(el).display),"none","reduced motion: pause control not needed");
-    assert.equal(await page.locator(".da-hero__headline").evaluate(el=>Number(getComputedStyle(el).opacity)),1);
+    assert.equal(await page.locator(".ps-hero__headline").first().evaluate(el=>Number(getComputedStyle(el).opacity)),1);
     assert.deepEqual(errors,[]);
     await context.close();
    }
@@ -255,8 +256,8 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     const context=await browser.newContext({viewport:{width:1440,height:900},javaScriptEnabled:false});
     const page=await context.newPage();
     await page.goto(origin+path,{waitUntil:"domcontentloaded"});
-    assert.match(await page.locator(".da-hero__headline").innerText(),/REACH,\s*AIMED\./i,"no JS: hero copy");
-    assert.equal(await page.locator(".da-poster").count(),1,"no JS: poster");
+    assert.match(await page.locator(".ps-hero__headline").first().innerText(),/REACH,\s*AIMED\./i,"no JS: hero copy");
+    assert.equal(await page.locator(".ps-poster").count(),1,"no JS: poster");
     assert.equal(await page.locator("details.da-scope__item").count(),3,"no JS: scope items");
     assert.equal(await page.locator("li[data-deliverable]").count(),6,"no JS: deliverables");
     assert.equal(await page.locator(".da-aim__node").first().evaluate(el=>Number(getComputedStyle(el).opacity)),1,"no JS: content visible");
@@ -267,9 +268,9 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
   // --- Section 6: theme and lifecycle
   s6:{
    if(skip(6))break s6;
-   const {context,page,errors}=await open(browser,{width:1440,height:900,scheme:"dark",path:path+"?stagedebug"});
+   const {context,page,errors}=await open(browser,{width:1440,height:900,scheme:"dark",path:path+"?widgetdebug&stagedebug"});
    await flyReady(page);
-   await page.addStyleTag({content:".da-hero__text,.da-hero__scrim{visibility:hidden!important}"});
+   await page.addStyleTag({content:".ps-overlay,.ps-hero--stage,.ps-rail,.ps-closing{visibility:hidden!important}"});
    const dark=await canvasShot(page);
    await page.locator(".aiwa-theme-toggle").click();
    await page.waitForFunction(()=>document.documentElement.classList.contains("light"));await page.waitForTimeout(900);
