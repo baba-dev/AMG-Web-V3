@@ -15,6 +15,7 @@ import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { specialismPolish } from "@/lib/specialism-polish";
 import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { MarketingHero } from "@/components/marketing/hero/marketing-hero";
+import { FilmHero } from "@/components/film-hero/film-hero";
 import { CreativesHero } from "@/components/creatives-hero/creatives-hero";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
@@ -76,7 +77,7 @@ export default async function SpecialismDetail({params}:Props){
  const isMarketing=slug==="marketing";
  const isFilm=slug==="film-motion";
  const isBespoke=isFilm||isDevelopment||isItSupport||isEvents||isBranding||isAdvertising||isAudio;
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio||slug==="creatives")?StageRuntime:Fragment;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio||isFilm||slug==="creatives")?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
@@ -112,7 +113,7 @@ export default async function SpecialismDetail({params}:Props){
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
-    {isFilm?<FilmMotion service={service}/>:isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
+    {isFilm?<><FilmHero/><FilmMotion service={service} hero/></>:isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
     {isMarketing?<MarketingHero/>:isCreatives?<CreativesHero/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
