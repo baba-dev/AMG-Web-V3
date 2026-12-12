@@ -9,9 +9,9 @@ const {megaMenuGroups,currentNavigationGroup,isCurrentNavigationItem,navigationP
 const {footerGroups,footerStart,footerLegal}=await import("../src/lib/footer-navigation.ts");
 const routes=new Set(publishedRoutes.map(r=>r.path));
 assert.equal(routes.size,publishedRoutes.length,"unique canonical routes");
-assert.equal(serviceSlugs.length,6);
-assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,7,"six core services plus the Photography page");
-assert.ok(routes.has("/services/photography")&&!serviceSlugs.includes("photography"),"photography is a dedicated route, not a seventh core service");
+assert.equal(serviceSlugs.length,7);
+assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,8,"seven core services plus the Photography page");
+assert.ok(routes.has("/services/photography")&&!serviceSlugs.includes("photography"),"photography is a dedicated route, not a core service slug");
 assert.ok(routes.has("/services/development"));
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/creatives")?.index,true,"creatives portfolio is published and indexed");
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/campaigns")?.index,true,"campaigns portfolio is published and indexed");
@@ -65,6 +65,8 @@ for(const [path,group] of [["/services","work"],["/services/branding","campaigns
  assert.equal(currentNavigationGroup(path),group,path+" active navigation");
 }
 assert.equal(currentNavigationGroup("/"),undefined);
+assert.equal(currentNavigationGroup("/services/digital-advertising"),"campaigns","Digital Advertising belongs to Campaigns");
+assert.ok(serviceSlugs.includes("digital-advertising")&&serviceSlugs.at(-1)==="digital-advertising","Digital Advertising is the seventh service");
 assert.equal(navigationPath("/products/saas?offering=menu-minute#saas-products"),"/products/saas");
 const creative=navGroup("creatives");
 assert.equal(creative.items.filter((_,i)=>isCurrentNavigationItem(creative,i,"/services/creative-production")).length,1,"duplicate links must not claim multiple current items");

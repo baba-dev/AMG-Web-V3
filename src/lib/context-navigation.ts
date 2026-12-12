@@ -12,6 +12,7 @@ export const divisionLinks: Record<Division, ContextLink> = {
 export const serviceDivisions: Record<ServiceSlug, Division> = {
   "creative-production": "creatives", marketing: "campaigns", development: "development",
   "it-support": "development", branding: "campaigns", events: "campaigns",
+  "digital-advertising": "campaigns",
 };
 
 // Only documented product captures already present in the technology registry.
@@ -35,7 +36,7 @@ export function serviceContext(slug: ServiceSlug): ContextLink[] {
 export function divisionContext(division: Division): ContextLink[] {
   const services = (Object.keys(serviceDivisions) as ServiceSlug[]).filter(slug => serviceDivisions[slug] === division);
   const labels: Record<ServiceSlug, string> = { "creative-production": "Creative production", marketing: "Marketing",
-    development: "Development services", "it-support": "IT support", branding: "Branding", events: "Events" };
+    development: "Development services", "it-support": "IT support", branding: "Branding", events: "Events", "digital-advertising": "Digital advertising" };
   return [...services.map(slug => ({ href: servicePath(slug), label: labels[slug] })),
     ...Object.entries(divisionLinks).filter(([key]) => key !== division).map(([, link]) => link)];
 }

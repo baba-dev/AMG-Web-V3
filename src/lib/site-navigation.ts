@@ -55,7 +55,7 @@ export const megaMenuGroups = [
     caption: "Strategy, identity and content designed to move through culture.",
     items: [
       { label: "Marketing", href: servicePath("marketing"), description: "Campaign strategy and channel thinking." },
-      { label: "Digital Advertising", href: servicePath("marketing"), description: "Integrated campaigns across paid and organic channels." },
+      { label: "Digital Advertising", href: servicePath("digital-advertising"), description: "Integrated campaigns across paid and organic channels." },
       { label: "Brand & Identity", href: servicePath("branding"), description: "Positioning and visual systems with staying power." },
       { label: "Events & Experiences", href: servicePath("events"), description: "Bring people together through branded experiences." },
     ],
