@@ -7,9 +7,9 @@ const TAU = Math.PI * 2;
 type V = [number, number, number];
 type Gen = (i: number, r: () => number) => V;
 
-/** Nine nodes spread over a sphere (Fibonacci), one per specialism. */
-const NODES: V[] = Array.from({ length: 9 }, (_, i) => {
-  const y = 1 - (2 * (i + 0.5)) / 9, rad = Math.sqrt(1 - y * y), a = i * 2.399963;
+/** Twelve nodes spread over a sphere (Fibonacci), one per specialism. */
+const NODES: V[] = Array.from({ length: 12 }, (_, i) => {
+  const y = 1 - (2 * (i + 0.5)) / 12, rad = Math.sqrt(1 - y * y), a = i * 2.399963;
   return [Math.cos(a) * rad * 7, y * 6, Math.sin(a) * rad * 7];
 });
 /** Each node links to its two nearest neighbours. */
@@ -24,10 +24,10 @@ const EDGES: [number, number][] = (() => {
   return out;
 })();
 
-/** Opening: nine glowing nodes joined by arcing links. */
+/** Opening: twelve glowing nodes joined by arcing links. */
 const constellation: Gen = (_, r) => {
   if (r() < 0.4) {
-    const n = NODES[Math.floor(r() * 9)], u = r() * TAU, v = Math.acos(2 * r() - 1), s = 0.95;
+    const n = NODES[Math.floor(r() * 12)], u = r() * TAU, v = Math.acos(2 * r() - 1), s = 0.95;
     return [n[0] + Math.sin(v) * Math.cos(u) * s, n[1] + Math.cos(v) * s, n[2] + Math.sin(v) * Math.sin(u) * s];
   }
   const [a, b] = EDGES[Math.floor(r() * EDGES.length)], t = r(), bulge = Math.sin(t * Math.PI) * 1.2;
@@ -55,12 +55,12 @@ const lattice: Gen = (_, r) => {
   const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
   return [x1, p[1] * cx - z1 * sx, p[1] * sx + z1 * cx];
 };
-/** One group: a bright hub with nine spokes to a ring of nodes. */
+/** One group: a bright hub with twelve spokes to a ring of nodes. */
 const hub: Gen = (_, r) => {
   const q = r();
   if (q < 0.22) { const u = r() * TAU, v = Math.acos(2 * r() - 1); return [Math.sin(v) * Math.cos(u) * 1.7, Math.cos(v) * 1.7, Math.sin(v) * Math.sin(u) * 1.7]; }
-  if (q < 0.4) { const k = Math.floor(r() * 9), a = (k * TAU) / 9, u = r() * TAU, v = Math.acos(2 * r() - 1); return [Math.cos(a) * 8 + Math.sin(v) * Math.cos(u) * 0.9, Math.sin(a) * 8 + Math.cos(v) * 0.9, Math.sin(v) * Math.sin(u) * 0.9]; }
-  if (q < 0.8) { const k = Math.floor(r() * 9), a = (k * TAU) / 9, t = 0.2 + r() * 0.8; return [Math.cos(a) * 8 * t, Math.sin(a) * 8 * t, 0]; }
+  if (q < 0.4) { const k = Math.floor(r() * 12), a = (k * TAU) / 12, u = r() * TAU, v = Math.acos(2 * r() - 1); return [Math.cos(a) * 8 + Math.sin(v) * Math.cos(u) * 0.9, Math.sin(a) * 8 + Math.cos(v) * 0.9, Math.sin(v) * Math.sin(u) * 0.9]; }
+  if (q < 0.8) { const k = Math.floor(r() * 12), a = (k * TAU) / 12, t = 0.2 + r() * 0.8; return [Math.cos(a) * 8 * t, Math.sin(a) * 8 * t, 0]; }
   const a = r() * TAU; return [Math.cos(a) * 8, Math.sin(a) * 8, 0];
 };
 

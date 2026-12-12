@@ -13,12 +13,12 @@ import "@/components/aiwa-polish.css";
 import "./specialisms-directory.css";
 
 export const metadata: Metadata = pageMetadata("/services", {
-  title:"Specialisms | Creatives, Marketing, Development, IT Support, Branding, Events, Digital Advertising, Audio & Film | Aiwa Media Group",
-  description:"Explore nine connected disciplines at Aiwa Media Group: creatives, marketing, development, IT support, branding, events, digital advertising, audio and film production.",
+  title:"Services | Creatives, Marketing, Web & App Development, Management Systems, IT Support & Cloud, Branding, Events, Advertising, Audio & Film | Aiwa Media Group",
+  description:"Explore twelve connected services at Aiwa Media Group: creatives, marketing, development, web development, app development, management systems, IT support and cloud operations, branding, events, digital advertising, audio and film production.",
 
   openGraph:{
     title:"What we do — Aiwa Media Group",
-    description:"Nine ways to make a real difference. Creative, social, production and technology from Muscat.",
+    description:"Twelve ways to make a real difference. Creative, social, production and technology from Muscat.",
     type:"website",
   },
 });
@@ -70,7 +70,7 @@ export default function SpecialismsDirectory(){
       </ol>
      </section>;
     })}
-    <div className="spec-directory__gallery-foot"><span>ALL NINE / ONE CONNECTED CREATIVE GROUP</span><Link href="/work">EXPLORE SELECTED WORK <ArrowUpRight size={19}/></Link></div>
+    <div className="spec-directory__gallery-foot"><span>ALL TWELVE / ONE CONNECTED CREATIVE GROUP</span><Link href="/work">EXPLORE SELECTED WORK <ArrowUpRight size={19}/></Link></div>
    </section>
 
    <section className="spec-directory__promise spec-pad" aria-labelledby="spec-directory-promise">

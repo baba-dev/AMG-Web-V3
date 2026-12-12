@@ -23,9 +23,9 @@ const {open,overflow,waitMode}=createStageQaHelpers({origin,rootId,defaultPath:p
    assert.equal(await page.locator("#specialism-heading").count(),1,tag+": one h1");
    assert.equal((await page.locator("#specialism-heading").textContent()).trim(),"Services",tag+": h1");
    assert.equal(await page.locator(".spec-directory__art-note").count(),0,tag+": no per-card declarations");
-   assert.equal(await page.locator("[data-specialism-card]").count(),9,tag+": nine cards");
-   assert.deepEqual(await page.locator("[data-spec-group]").evaluateAll(n=>n.map(x=>x.dataset.specGroup+":"+x.querySelectorAll("[data-specialism-card]").length)),["creatives:3","campaigns:4","development:2"],tag+": division grouping");
-   assert.equal(await page.locator(".spec-directory__card[href^='/services/']").count(),9,tag+": every card links to a service page");
+   assert.equal(await page.locator("[data-specialism-card]").count(),12,tag+": twelve cards");
+   assert.deepEqual(await page.locator("[data-spec-group]").evaluateAll(n=>n.map(x=>x.dataset.specGroup+":"+x.querySelectorAll("[data-specialism-card]").length)),["creatives:3","campaigns:4","development:5"],tag+": division grouping");
+   assert.equal(await page.locator(".spec-directory__card[href^='/services/']").count(),12,tag+": every card links to a service page");
    assert.equal(await page.locator("#"+rootId+" .spec-kicker").first().textContent(),"AIWA / WHAT WE DO",tag+": slate kicker");
    const stage=page.locator("#"+rootId+"-stage");
    const go=async p=>{await page.evaluate(q=>{const r=window.__widgetDebug.stage();scrollTo(0,r.start+(r.end-r.start)*q);},p);await page.waitForTimeout(500);};

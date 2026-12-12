@@ -19,8 +19,8 @@ const motifs: Record<string, ReactNode> = {
     <circle className="ip-fill" cx="100" cy="72" r="5" />
   </>),
   group: (<>
-    {ring(100, 70, 52, 9).map(([x, y], i) => <path key={i} className="ip-ink" d={"M100 70L" + x.toFixed(1) + " " + y.toFixed(1)} />)}
-    {ring(100, 70, 52, 9).map(([x, y], i) => <circle key={i} className="ip-ink" cx={x} cy={y} r="5" />)}
+    {ring(100, 70, 52, 12).map(([x, y], i) => <path key={i} className="ip-ink" d={"M100 70L" + x.toFixed(1) + " " + y.toFixed(1)} />)}
+    {ring(100, 70, 52, 12).map(([x, y], i) => <circle key={i} className="ip-ink" cx={x} cy={y} r="5" />)}
     <circle className="ip-fill" cx="100" cy="70" r="8" />
   </>),
 };
@@ -29,13 +29,13 @@ export function ServicesArt({ id }: { id: string }) {
   return <svg className="ip" viewBox="0 0 200 140" aria-hidden="true" focusable="false">{motifs[id]}</svg>;
 }
 
-/** Static poster: nine linked nodes with the four stage motifs beneath. */
+/** Static poster: twelve linked nodes with the four stage motifs beneath. */
 export function ServicesPoster() {
-  const pts = ring(600, 215, 120, 9, -Math.PI / 2);
+  const pts = ring(600, 215, 120, 12, -Math.PI / 2);
   return (
-    <svg className="ps-poster" viewBox="0 0 1200 520" role="img" aria-label="Illustration of nine linked nodes, one for each specialism, with four stage motifs: interlocking rings, a spiral, a lattice and a hub" preserveAspectRatio="xMidYMid meet">
+    <svg className="ps-poster" viewBox="0 0 1200 520" role="img" aria-label="Illustration of twelve linked nodes, one for each specialism, with four stage motifs: interlocking rings, a spiral, a lattice and a hub" preserveAspectRatio="xMidYMid meet">
       <g>
-        {pts.map(([x, y], i) => { const [x2, y2] = pts[(i + 2) % 9]; return <path key={i} className="ip-ink" d={"M" + x.toFixed(1) + " " + y.toFixed(1) + "L" + x2.toFixed(1) + " " + y2.toFixed(1)} opacity="0.55" />; })}
+        {pts.map(([x, y], i) => { const [x2, y2] = pts[(i + 2) % 12]; return <path key={i} className="ip-ink" d={"M" + x.toFixed(1) + " " + y.toFixed(1) + "L" + x2.toFixed(1) + " " + y2.toFixed(1)} opacity="0.55" />; })}
         {pts.map(([x, y], i) => <circle key={i} className={i % 3 === 0 ? "ip-fill" : "ip-ink"} cx={x} cy={y} r="9" />)}
       </g>
       {servicesStages.map((stage, i) => (

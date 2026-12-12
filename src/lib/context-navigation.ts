@@ -11,6 +11,7 @@ export const divisionLinks: Record<Division, ContextLink> = {
 
 export const serviceDivisions: Record<ServiceSlug, Division> = {
   "creative-production": "creatives", marketing: "campaigns", development: "development",
+  "web-development": "development", "app-development": "development", "management-systems": "development",
   "it-support": "development", branding: "campaigns", events: "campaigns",
   "digital-advertising": "campaigns", audio: "creatives", "film-motion": "creatives",
 };
@@ -36,7 +37,7 @@ export function serviceContext(slug: ServiceSlug): ContextLink[] {
 export function divisionContext(division: Division): ContextLink[] {
   const services = (Object.keys(serviceDivisions) as ServiceSlug[]).filter(slug => serviceDivisions[slug] === division);
   const labels: Record<ServiceSlug, string> = { "creative-production": "Creative production", marketing: "Marketing",
-    development: "Development services", "it-support": "IT support", branding: "Branding", events: "Events", "digital-advertising": "Digital advertising", audio: "Audio", "film-motion": "Film & Motion" };
+    development: "Development services", "web-development": "Web development", "app-development": "App development", "management-systems": "Management systems", "it-support": "IT support & cloud operations", branding: "Branding", events: "Events", "digital-advertising": "Digital advertising", audio: "Audio", "film-motion": "Film & Motion" };
   return [...services.map(slug => ({ href: servicePath(slug), label: labels[slug] })),
     ...Object.entries(divisionLinks).filter(([key]) => key !== division).map(([, link]) => link)];
 }

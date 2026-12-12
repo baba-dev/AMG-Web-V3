@@ -2,18 +2,18 @@ import { progressForIndex, type StageWindow } from "@/lib/widget-kit";
 import { makeCameraPath, makeMorphPath, pillarIndexAt, type CameraKeyframe, type StageContent, type Vec3 } from "@/lib/pillar-stage";
 
 /**
- * Services hero, "Constellation": nine specialisms in three divisions. Copy only restates the approved specialism summaries
+ * Services hero, "Constellation": twelve specialisms in three divisions. Copy only restates the approved specialism summaries
  * (`specialisms-directory.ts`). Never to appear here: client names, awards, figures, guarantees.
  */
 export const servicesStages = [
   { id: "creatives", label: "CREATIVES", kicker: "01 / 04", hook: "Make it worth watching.", line: "Creative production, film and motion, and audio: ideas made visible and finished for every format." },
   { id: "campaigns", label: "CAMPAIGNS", kicker: "02 / 04", hook: "Put it in front of people.", line: "Marketing, digital advertising, branding and events, planned as one conversation with your audience." },
-  { id: "development", label: "DEVELOPMENT", kicker: "03 / 04", hook: "Build what it runs on.", line: "Websites, software, cloud and practical IT support for connected business operations." },
+  { id: "development", label: "DEVELOPMENT", kicker: "03 / 04", hook: "Build what it runs on.", line: "Websites, apps, management systems, cloud and practical IT support for connected business operations." },
   { id: "group", label: "ONE GROUP", kicker: "04 / 04", hook: "One team. One idea.", line: "Start with the problem you want solved. We bring the right disciplines to it." },
 ] as const;
 
 export const servicesHeadline = ["EVERYTHING", "CONNECTS."] as const;
-export const servicesClosingLine = "Nine specialisms. One brief.";
+export const servicesClosingLine = "Twelve specialisms. One brief.";
 
 /** Hero, four stages (layer index = stage) and the pull-back. */
 export const servicesWindow: StageWindow = { wholeEnd: 0.1, dissectEnd: 0.12, expandEnd: 0.9 };

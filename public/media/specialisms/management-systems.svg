@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">Management systems</title><desc id="desc">Original illustration of a dashboard, linked ledgers and stock boxes.</desc>
+<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#12362d" stroke-opacity=".12"/></pattern><linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dcfff2"/><stop offset="1" stop-color="#9be6cc"/></linearGradient></defs>
+<style>.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}.r2{animation-delay:.15s}.r3{animation-delay:.3s}@keyframes rise{from{opacity:.3;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.rise{animation:none}}</style>
+<rect width="1200" height="900" fill="#6fd0b3"/><rect width="1200" height="900" fill="url(#grid)"/>
+<g stroke="#12362d" fill="none" opacity=".32"><circle cx="600" cy="445" r="380"/><circle cx="600" cy="445" r="320" stroke-dasharray="3 12"/><path d="M48 445H1152M600 45V855"/></g>
+<g stroke="#12362d" stroke-width="3" stroke-linejoin="round">
+<g class="rise"><rect x="150" y="170" width="560" height="380" rx="18" fill="url(#plate)"/><path d="M150 230H710"/><path d="M200 500V400M270 500V340M340 500V430M410 500V300M480 500V380M550 500V330M620 500V270" stroke-width="22" stroke-linecap="round" stroke-opacity=".55"/><path d="M190 500H670" stroke-linecap="round"/></g>
+<g class="rise r2" fill="none"><rect x="760" y="210" width="290" height="150" rx="14" fill="#f2fffa"/><path d="M790 255H1010M790 295H940M790 335H980" stroke-linecap="round"/><rect x="760" y="400" width="290" height="150" rx="14" fill="#f2fffa"/><path d="M790 445H1010M790 485H900M790 525H960" stroke-linecap="round"/></g>
+<g class="rise r3"><path d="M430 560V610H760V560M890 360V400" fill="none" stroke-dasharray="4 10" stroke-linecap="round"/><rect x="190" y="610" width="200" height="140" rx="10" fill="#f2fffa"/><path d="M190 660H390M290 610V660" fill="none"/><rect x="430" y="610" width="200" height="140" rx="10" fill="#6fd0b3" fill-opacity=".6"/><path d="M430 660H630M530 610V660" fill="none"/><rect x="670" y="610" width="200" height="140" rx="10" fill="#f2fffa"/><path d="M670 660H870M770 610V660" fill="none"/></g>
+</g></svg>
