@@ -19,7 +19,9 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
   const found=[...html.matchAll(/data-program="([a-z-]+)"/g)].map(m=>m[1]);
   assert.deepEqual(found,ids,"four programs in order");
   assert.equal((html.match(/data-lead="true"/g)||[]).length,1,"only Marketing leads");
-  for(const id of ids)assert.ok(html.includes(`/media/campaigns-portfolio/placeholder-${id}.svg`),id+" placeholder image");
+  assert.ok(html.includes("after-hours.svg"));
+  assert.doesNotMatch(html,/placeholder images|placeholder-/i);
+  for(const name of ["spread","billboard","packaging","popup"])assert.ok(html.includes(name+"-720.webp"));
   const main=html.slice(html.indexOf("<main"),html.indexOf("</main>"));
   assert.equal((main.match(/href="\/contact\/book"/g)||[]).length,3,"booking CTA in hero, Marketing panel and finale only");
   const marketing=main.slice(main.indexOf('data-program="marketing"'),main.indexOf('data-program="digital-advertising"'));
@@ -32,6 +34,7 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
   assert.ok(marketingPage.includes('href="/portfolio/campaigns"'),"Marketing page links to the campaigns portfolio");
   for(const href of new Set([...main.matchAll(/href="(\/[^"#?]*)"/g)].map(m=>m[1]))){
    const base=path.join(__dirname,"..","out",href.replace(/^\/|\/$/g,""));
+   if(href.startsWith("/media/campaigns-portfolio/")){assert.ok(fs.statSync(base).isFile(),href);continue;}
    assert.ok(href==="/"||fs.existsSync(base+".html")||fs.existsSync(path.join(base,"index.html")),"link target missing in the static export: "+href);
   }
   console.log("campaigns-portfolio-qa: section 1 ok");
@@ -202,7 +205,7 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
     await page.evaluate(()=>Promise.all([...document.querySelectorAll(".cr-panel img")].map(i=>{i.loading="eager";return i.decode().catch(()=>{});})));
     for(const id of ids){
      assert.equal(await page.locator(`[data-program="${id}"] svg[data-art="${id}"]`).count(),1,id+" has one motif");
-     assert.equal(await page.locator(`[data-program="${id}"] img`).evaluate(img=>img.complete&&img.naturalWidth>0),true,id+" placeholder image loads");
+     assert.equal(await page.locator(`[data-program="${id}"] img`).evaluate(img=>img.complete&&img.naturalWidth>0),true,id+" cover image loads");
     }
     const state=id=>page.locator(`[data-program="${id}"] .cr-loop`).first().evaluate(el=>getComputedStyle(el).animationPlayState);
     await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(500);
@@ -219,6 +222,37 @@ const ids=["marketing","digital-advertising","brand-identity","events"];
     const {context,page}=await open({reducedMotion:"reduce"});await page.waitForTimeout(500);
     const names=await page.locator(".cr-loop").evaluateAll(els=>els.map(el=>getComputedStyle(el).animationName));
     assert.ok(names.length>0&&names.every(n=>n==="none"),"reduced motion: every loop shows its resting frame");
+    await context.close();
+   }
+   {
+    const {context,page,errors}=await open({reducedMotion:"reduce",viewport:{width:390,height:844}});
+    for(const id of ids){
+     const gallery=page.locator(`[data-program="${id}"] .cr-gallery`);
+     const cover=gallery.locator(".cr-panel__media img");
+     const first=await cover.getAttribute("alt");
+     await gallery.getByRole("button",{name:"Next image"}).click();
+     const second=await cover.getAttribute("alt");
+     assert.notEqual(first,second);
+     const expand=gallery.locator(".cr-expand");
+     await expand.click();
+     const viewer=gallery.getByRole("dialog");
+     const image=viewer.locator("img");
+     assert.equal(await image.getAttribute("alt"),second);
+     const frames=new Set();
+     for(let i=0;i<3;i++){
+      await image.evaluate(img=>img.decode());
+      frames.add(await image.getAttribute("src"));
+      await page.keyboard.press("ArrowRight");
+     }
+     assert.equal(frames.size,3);
+     await page.keyboard.press("ArrowLeft");
+     assert.equal(await image.getAttribute("alt"),first);
+     await page.keyboard.press("Escape");
+     await viewer.waitFor({state:"hidden"});
+     assert.ok(await expand.evaluate(el=>document.activeElement===el));
+     assert.equal(await cover.getAttribute("alt"),first);
+    }
+    assert.deepEqual(errors,[]);
     await context.close();
    }
    console.log("campaigns-portfolio-qa: section 4 ok");
