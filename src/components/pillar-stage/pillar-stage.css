@@ -52,9 +52,6 @@
 .ps-hero__cue::after { content: ""; width: 1px; height: 36px; background: linear-gradient(var(--aiwa-paper-ink), transparent); animation: ps-cue 1.8s ease-in-out infinite; transform-origin: top; }
 @keyframes ps-cue { 0%, 100% { transform: scaleY(.35); opacity: .5; } 50% { transform: scaleY(1); opacity: 1; } }
 
-.ps-concept { margin: 0; color: var(--aiwa-paper-muted); font: 500 var(--type-meta-size)/1.4 var(--type-mono); letter-spacing: var(--tracking-label); }
-.ps-stage__scene ~ .ps-concept { position: absolute; right: var(--aiwa-gutter); bottom: 14px; z-index: 2; pointer-events: none; }
-.ps-concept--static { padding-bottom: clamp(24px, 4vw, 48px); }
 
 /* Variant "slate" (Creative Production): the header block is a title card. A slate-style kicker bar over a ruled headline, pinned top-left in the stage. */
 .ps-root[data-ps-variant="slate"] .ps-hero .spec-kicker { display: inline-flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--aiwa-paper-rule); border-radius: 2px; font: 500 var(--type-meta-size)/1 var(--type-mono); letter-spacing: var(--tracking-label); }

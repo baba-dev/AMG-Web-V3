@@ -28,6 +28,7 @@ import { BrandingExperience } from "@/components/branding/branding-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ContextNavigation } from "@/components/context-navigation";
 import { serviceContext } from "@/lib/context-navigation";
+import { serviceSales } from "@/lib/service-sales";
 import { ServiceShopStrip } from "@/components/shop/service-shop-strip";
 import {
  specialisms, getSpecialismForRoute, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -208,8 +209,8 @@ export default async function SpecialismDetail({params}:Props){
 
     </>}
 
-    {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
-      <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa’s published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
+    {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-labelledby="service-sales-heading">
+      <div><span className="spec-kicker">{serviceSales[routeSlug as ServiceSlug]?.kicker??"WHY AIWA"}</span><h2 id="service-sales-heading">{serviceSales[routeSlug as ServiceSlug]?.headline??service.title}</h2><p>{serviceSales[routeSlug as ServiceSlug]?.copy??service.lead}</p></div>
       <div>{service.sources.map(source=><a key={source.href} href={legacyEvidenceHref(source.href)} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
 

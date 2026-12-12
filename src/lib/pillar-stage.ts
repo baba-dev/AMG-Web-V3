@@ -11,7 +11,7 @@ export type PillarCopy = Readonly<{ id: string; label: string; kicker: string; h
 /** Everything the shared stage page needs to render a pillar page's copy and timing. */
 export type StageContent = Readonly<{
   rootId: string; headingText: string; kicker: string; heroHeadline: readonly [string, string];
-  closingLine: string; conceptNote: string; pillars: readonly PillarCopy[]; window: StageWindow; scrollLength: string;
+  closingLine: string; conceptNote?: string; pillars: readonly PillarCopy[]; window: StageWindow; scrollLength: string;
 }>;
 export type SceneBudget = Readonly<{ instancesPerCluster: number; totalInstances: number; drawCalls: number; maxDpr: number }>;
 

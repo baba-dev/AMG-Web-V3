@@ -50,7 +50,7 @@ const {open,overflow,waitMode}=createStageQaHelpers({origin,rootId,defaultPath:p
     assert.equal(await root.getAttribute("data-widget-mode"),"static",tag+": static");
     assert.equal(await root.locator(".ps-poster").count(),1,tag+": poster");
     assert.deepEqual(await root.locator(".ps-pillar-row__hook").allTextContents(),hooks,tag+": all stages in the static tree");
-    assert.match(await root.locator(".ps-concept").textContent(),/not client production media/,tag+": concept note");
+    assert.equal(await root.locator(".ps-concept").count(),0,tag+": no concept declaration in the hero");
     assert.equal(await root.locator("canvas").count(),0,tag+": no canvas below the fly gate");
     assert.ok(await overflow(page)<=0,tag+": horizontal overflow");
     assert.deepEqual(errors,[],tag+": page errors");

@@ -14,14 +14,13 @@ export const creativesStages = [
 
 export const creativesHeadline = ["MAKE IT.", "UNMISSABLE."] as const;
 export const creativesClosingLine = "Scope agreed for each project.";
-export const creativesConceptNote = "Conceptual illustration, not client production media.";
 
 /** Hero, four stages (layer index = stage) and the pull-back. */
 export const creativesWindow: StageWindow = { wholeEnd: 0.1, dissectEnd: 0.12, expandEnd: 0.9 };
 
 export const creativesContent: StageContent = {
   rootId: "creatives-hero", headingText: "Creatives", kicker: "CREATIVE PRODUCTION / MUSCAT", heroHeadline: creativesHeadline,
-  closingLine: creativesClosingLine, conceptNote: creativesConceptNote,
+  closingLine: creativesClosingLine,
   pillars: creativesStages, window: creativesWindow, scrollLength: "700%",
 };
 
