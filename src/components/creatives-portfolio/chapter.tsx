@@ -15,9 +15,12 @@ export function Chapter({ chapter, index }: { chapter: CreativesChapter; index: 
       </div>
       <figure className="cp-chapter__media" data-reveal="">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={media.src} alt={media.alt} width={media.width} height={media.height} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+        <img
+          src={media.src}
+          srcSet={`${media.smallSrc} 720w, ${media.src} ${media.width}w`}
+          sizes="(min-width: 900px) 51vw, 94vw"
+          alt={media.alt} width={media.width} height={media.height} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
         <figcaption className="cp-meta">{media.caption}</figcaption>
-        <p className="cp-slot cp-meta">{chapter.slot}</p>
       </figure>
     </section>
   );
