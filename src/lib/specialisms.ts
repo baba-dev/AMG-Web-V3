@@ -12,7 +12,7 @@ import { serviceSlugs, serviceContentSlugs, type ServiceSlug } from "@/lib/route
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding" | "digital-advertising";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -328,6 +328,31 @@ const serviceRecords = [
     workSlugs:["casabella-oman","mymo-express"],
     evidenceNote:"Scope follows Aiwa's published branding work; scope is agreed for each identity.",
     sources:[{label:"Client and branding records",href:"https://aiwamediagroup.com/branding/"},{label:"Published case-study index",href:"https://aiwamediagroup.com/case-study/"}],
+  },
+  {
+    slug:"digital-advertising",name:"Digital Advertising",index:12,kicker:"DIGITAL ADVERTISING / MUSCAT",
+    headline:["REACH,","AIMED."],
+    title:"Paid and organic advertising, aimed at the people who matter.",
+    lead:"Advertising creative and campaign management that put one clear message in front of the right audience, on the channels that suit it.",
+    position:"REACH, AIMED.",
+    question:"How does a message find the right audience?",
+    answer:"By choosing who it is for before choosing where it runs. Aiwa describes paid and organic advertising creative and management, and advertising campaign management, among its services.",
+    art:"/media/specialisms/digital-advertising.svg",
+    alt:"Original illustration of scattered points narrowing into a beam that resolves into a column of advertising frames",
+    accent:"#8fd3ff",ink:"#0f2733",
+    approach:[
+      {name:"AIM",copy:"Decide who the message is for and what it should ask of them before any creative is made."},
+      {name:"PLACE",copy:"Shape the creative for each placement and run the campaign where that audience pays attention."},
+      {name:"LEARN",copy:"Read the response, adjust the creative and placement, and carry what worked into the next round."},
+    ],
+    capabilities:[
+      {name:"Paid and organic creative",copy:"Paid and organic advertising creative and management."},
+      {name:"Campaign management",copy:"Advertising campaign management from set-up to adjustment."},
+      {name:"Cross-channel messaging",copy:"One message adapted to the formats each channel needs."},
+    ],
+    workSlugs:["mymo-express","casabella-oman"],
+    evidenceNote:"Scope follows Aiwa's published advertising work; MYMO's documented scope includes advertising management. Scope is agreed for each campaign.",
+    sources:[{label:"Digital marketing and client scope",href:"https://aiwamediagroup.com/case-study/"},{label:"Agency marketing services",href:"https://aiwamediagroup.com/about-us/"}],
   },
 ] as const satisfies readonly Specialism[];
 

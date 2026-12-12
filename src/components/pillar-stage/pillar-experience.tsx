@@ -66,15 +66,18 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
   const [failed, setFailed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const beforeFail = useRef<{ y: number; box: Box } | null>(null);
+  const endRef = useRef<HTMLSpanElement>(null); // marks where the stage (or its static tree) ends and any `After` content begins
   const measure = (): Box | null => {
     const el = sectionRef.current;
     if (!el) return null;
     const rect = el.getBoundingClientRect();
-    return { top: rect.top + window.scrollY, height: rect.height };
+    const end = endRef.current?.getBoundingClientRect().top;
+    return { top: rect.top + window.scrollY, height: end === undefined ? rect.height : end - rect.top };
   };
   const onFail = useCallback(() => {
     const el = sectionRef.current;
-    if (el) { const rect = el.getBoundingClientRect(); beforeFail.current = { y: window.scrollY, box: { top: rect.top + window.scrollY, height: rect.height } }; }
+    const box = measure();
+    if (el && box) beforeFail.current = { y: window.scrollY, box };
     release();
     setFailed(true);
   }, [release]);
@@ -104,6 +107,7 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
           </PinnedStage>
         </div>
       ) : <StaticTree content={content} Poster={Poster} Art={Art} />}
+      <span ref={endRef} aria-hidden="true" style={{ display: "block", height: 0 }} />
       {After && <After />}
       {finale && <Finale content={content} showLine={!fly} />}
     </section>
