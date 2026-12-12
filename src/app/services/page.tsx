@@ -4,9 +4,11 @@ import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
-import { directorySpecialisms } from "@/lib/specialisms-directory";
+import { StageRuntime } from "@/components/pillar-stage/stage-runtime";
+import { ServicesHero } from "@/components/services-hero/services-hero";
+import { directoryGroups, directorySpecialisms } from "@/lib/specialisms-directory";
 import "@/components/aiwa-polish.css";
 import "./specialisms-directory.css";
 
@@ -21,49 +23,54 @@ export const metadata: Metadata = pageMetadata("/services", {
   },
 });
 
+const total=directorySpecialisms.length;
+const groups=directoryGroups.map((group,g)=>({
+ ...group,
+ members:group.slugs.map((slug,i)=>({service:directorySpecialisms.find(item=>item.slug===slug)!,number:directoryGroups.slice(0,g).reduce((sum,x)=>sum+x.slugs.length,0)+i+1})),
+}));
+
 export default function SpecialismsDirectory(){
  return <div className="aiwa-site spec-site spec-directory" data-specialisms-directory>
   <AiwaInnerHeader/>
-  <main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Services","/services"]])}/>
-   <section className="spec-directory__hero spec-pad" aria-labelledby="spec-directory-title">
-    <div className="spec-directory__top"><span>AIWA / WHAT WE DO</span><span>EIGHT WAYS TO MAKE NOISE / MUSCAT</span></div>
-    <div className="spec-directory__hero-center">
-     <p>CREATIVE MINDS. MANY DISCIPLINES.</p>
-     <h1 id="spec-directory-title">EVERYTHING<br/><em>CONNECTS.</em></h1>
-     <div className="spec-directory__hero-bottom">
-      <p>A brand doesn’t live in one channel. Neither do we. Explore the thinking, craft and technical work behind our nine specialisms.</p>
-      <a href="#all-services" aria-label="Explore nine specialisms">EXPLORE <ArrowDown size={22} aria-hidden="true"/></a>
-     </div>
-    </div>
-    <div className="spec-directory__hero-footer"><span>01 — 08 / AN EDITORIAL DIRECTORY</span><span>SCROLL TO EXPLORE</span></div>
-   </section>
+  <StageRuntime><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Services","/services"]])}/>
+   <div className="spec-directory__hero" style={{"--spec-accent":"#ef6559"} as React.CSSProperties}><ServicesHero/></div>
 
    <section id="all-services" className="spec-directory__gallery spec-pad" aria-labelledby="all-services-heading">
     <header className="spec-directory__gallery-heading">
      <div><span className="spec-kicker">01 / THE DISCIPLINES</span><h2 id="all-services-heading">WHAT WE <em>DO.</em></h2></div>
      <p>Different disciplines. Shared curiosity. Choose a direction and see what Aiwa brings to it.</p>
     </header>
-    <ol className="spec-directory__items">
-     {directorySpecialisms.map((service,index)=>{
-      return <li key={service.slug} className="spec-directory__item" data-specialism-card={service.slug} style={{"--spec-accent":service.accent} as React.CSSProperties}>
-       <Link href={service.href} className="spec-directory__card" aria-label={"Explore "+service.name+" specialism"}>
-        <div className="spec-directory__card-media">
-         <Image src={service.art} alt={""} width={1200} height={900} unoptimized
-          loading="lazy" sizes="(max-width:767px) 100vw, 60vw"/>
-         <span className="spec-directory__art-note">ORIGINAL CONCEPTUAL ILLUSTRATION</span>
-         <span className="spec-directory__arrow" aria-hidden="true"><ArrowUpRight size={29}/></span>
-        </div>
-        <div className="spec-directory__card-content">
-         <div className="spec-directory__card-line"><span>{String(index+1).padStart(2,"0")} / 08</span><span>{service.position}</span></div>
-         <h3>{service.name}</h3>
-         <p>{service.title}</p>
-         <span className="spec-directory__proof">EXPLORE THE DISCIPLINE</span>
-        </div>
-       </Link>
-      </li>;
-     })}
-    </ol>
-    <div className="spec-directory__gallery-foot"><span>ALL EIGHT / ONE CONNECTED CREATIVE GROUP</span><Link href="/work">EXPLORE SELECTED WORK <ArrowUpRight size={19}/></Link></div>
+    {groups.map(group=>{
+     const members=group.members;
+     return <section key={group.id} className="spec-group" data-spec-group={group.id} aria-label={group.label.charAt(0)+group.label.slice(1).toLowerCase()} style={{"--spec-accent":members[0].service.accent} as React.CSSProperties}>
+      <header className="spec-group__head">
+       <span className="spec-group__index">{group.index}</span>
+       <p className="spec-group__label">{group.label}</p>
+       <p className="spec-group__title"><span>{group.title[0]}</span><em>{group.title[1]}</em></p>
+       <p className="spec-group__intro">{group.intro}</p>
+      </header>
+      <ol className="spec-directory__items">
+       {members.map(({service,number})=>{
+        return <li key={service.slug} className="spec-directory__item" data-specialism-card={service.slug} style={{"--spec-accent":service.accent} as React.CSSProperties}>
+         <Link href={service.href} className="spec-directory__card" aria-label={"Explore "+service.name+" specialism"}>
+          <div className="spec-directory__card-media">
+           <Image src={service.art} alt={""} width={1200} height={900} unoptimized
+            loading="lazy" sizes="(max-width:767px) 100vw, 40vw"/>
+           <span className="spec-directory__arrow" aria-hidden="true"><ArrowUpRight size={29}/></span>
+          </div>
+          <div className="spec-directory__card-content">
+           <div className="spec-directory__card-line"><span>{String(number).padStart(2,"0")} / {String(total).padStart(2,"0")}</span><span>{service.position}</span></div>
+           <h3>{service.name}</h3>
+           <p>{service.title}</p>
+           <span className="spec-directory__proof">EXPLORE THE DISCIPLINE</span>
+          </div>
+         </Link>
+        </li>;
+       })}
+      </ol>
+     </section>;
+    })}
+    <div className="spec-directory__gallery-foot"><span>ALL NINE / ONE CONNECTED CREATIVE GROUP</span><Link href="/work">EXPLORE SELECTED WORK <ArrowUpRight size={19}/></Link></div>
    </section>
 
    <section className="spec-directory__promise spec-pad" aria-labelledby="spec-directory-promise">
@@ -76,6 +83,6 @@ export default function SpecialismsDirectory(){
     <h2 id="spec-directory-contact">LET’S MAKE<br/><em>IT HAPPEN.</em></h2>
     <Link href="/contact">START A CONVERSATION <ArrowUpRight size={25}/></Link>
    </section>
-  </main>
+  </main></StageRuntime>
  </div>;
 }
