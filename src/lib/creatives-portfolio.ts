@@ -18,7 +18,7 @@ export const creativesPortfolio = {
   rootId: "creatives-portfolio",
   kicker: "PORTFOLIO / CREATIVES",
   heroHeadline: ["MADE WITH", "HEART."],
-  intro: "What could a sardine become? In High Tide, our concept for an Omani coastal arts festival, we follow it from a sketchbook to a courtyard wall.",
+  intro: "High Tide began with a sardine in the margin of a sketchbook. Follow it from the coast of Oman to a courtyard wall at dusk.",
   chapters: [
     { id: "design", number: "01", verb: "Brief", discipline: "Design", headline: "We start with a pile of ideas.",
       body: ["We sketch before we polish, in Arabic and English, on paper and on screen.", "Then we sort the pile until one idea is loud enough to carry the whole campaign."],
@@ -46,5 +46,4 @@ export const creativesPortfolio = {
       { label: "Read the case studies", href: "/work/case-studies" },
     ],
   },
-  conceptNote: "High Tide is a fictional arts festival inspired by the coast of Oman.",
-} as const satisfies { rootId: string; kicker: string; heroHeadline: readonly [string, string]; intro: string; chapters: readonly CreativesChapter[]; finale: { line: string; links: readonly { label: string; href: string }[] }; conceptNote: string };
+} as const satisfies { rootId: string; kicker: string; heroHeadline: readonly [string, string]; intro: string; chapters: readonly CreativesChapter[]; finale: { line: string; links: readonly { label: string; href: string }[] } };

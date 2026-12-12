@@ -36,7 +36,6 @@
 .cp-finale__links{display:flex;flex-wrap:wrap;gap:6px 28px}
 .cp-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;width:fit-content;max-width:100%;padding:0 22px;border:1px solid var(--cp-ink);color:var(--cp-ink);font:500 var(--type-ui-size)/1.2 var(--type-mono);letter-spacing:var(--tracking-label);text-decoration:none}
 .cp-cta:hover{background:var(--cp-ink);color:var(--cp-paper)}
-.cp-finale__note{margin:0;color:var(--cp-muted)}
 
 /* Chapter art and pause control */
 .cp-chapter__art{width:min(100%,320px);color:var(--cp-ink)}

@@ -35,7 +35,6 @@ export function CreativesStory() {
           {content.finale.links.map(link => <Link key={link.href} href={link.href} className="cp-link">{link.label} <ArrowUpRight size={20} aria-hidden="true" /></Link>)}
         </div>
         <a className="cp-cta" href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
-        <p className="cp-meta cp-finale__note">{content.conceptNote}</p>
       </section>
     </div>
   );

@@ -16,11 +16,11 @@ assert.deepEqual(c.chapters.map(x => x.headline), [
 ]);
 assert.equal(c.finale.line, "Roll credits.");
 assert.deepEqual(c.finale.links.map(l => l.href), ["/work", "/work/case-studies"]);
-assert.match(c.conceptNote, /fictional arts festival/);
+assert.match(c.intro, /^High Tide\b/);
 
 // Voice and claim rules: studio "we", no digits or claims.
 const banned = /[0-9%]|award|guarantee|results?\b|revenue|increase|growth|roi\b|leading|sales|\bbest\b/i;
-const texts = [c.kicker, c.intro, c.finale.line, c.conceptNote, ...c.finale.links.map(l => l.label)];
+const texts = [c.kicker, c.intro, c.finale.line, ...c.finale.links.map(l => l.label)];
 for (const ch of c.chapters) {
   assert.equal(ch.body.length, 2);
   for (const sentence of ch.body) assert.ok(sentence.trim().length > 0, ch.id + " empty body");
