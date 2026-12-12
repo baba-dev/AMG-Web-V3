@@ -12,7 +12,7 @@ import { serviceSlugs, serviceContentSlugs, type ServiceSlug } from "@/lib/route
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding" | "digital-advertising";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding" | "digital-advertising" | "audio";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -353,6 +353,31 @@ const serviceRecords = [
     workSlugs:["mymo-express","casabella-oman"],
     evidenceNote:"Scope follows Aiwa's published advertising work; MYMO's documented scope includes advertising management. Scope is agreed for each campaign.",
     sources:[{label:"Digital marketing and client scope",href:"https://aiwamediagroup.com/case-study/"},{label:"Agency marketing services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
+    slug:"audio",name:"Audio",index:13,kicker:"AUDIO / MUSCAT",
+    headline:["HEAR IT.","FEEL IT."],
+    title:"Voiceover, podcasts, sound design and sonic identity.",
+    lead:"Voice, podcasts, sound design and sonic identity, recorded and finished for the places a brand needs to be heard.",
+    position:"HEAR IT. FEEL IT.",
+    question:"What does a brand sound like?",
+    answer:"Like a clear voice, the right music and a clean mix. Aiwa's service catalogue lists Arabic, English and multilingual voiceover, podcast production, sound design, sonic branding, jingles and original music.",
+    art:"/media/specialisms/audio.svg",
+    alt:"Original illustration of a waveform of vertical bars with sound rippling outward from a single point",
+    accent:"#f2ad67",ink:"#2a1a08",
+    approach:[
+      {name:"BRIEF",copy:"Agree who the audio is for, where it will play, the language and the tone before anything is recorded."},
+      {name:"RECORD",copy:"Record or compose the voice, music and effects, and edit them into a draft you can react to."},
+      {name:"MASTER",copy:"Mix, balance and deliver the agreed masters, ready for the places the audio will play."},
+    ],
+    capabilities:[
+      {name:"Voiceover",copy:"Recorded Arabic, English and localized voiceover, plus synthetic narration with an approved voice."},
+      {name:"Podcasts and restoration",copy:"Podcast production and editing, and noise reduction for recordings that need repairing."},
+      {name:"Sound and music",copy:"Sound design, radio spots, sonic branding, jingles and original music."},
+    ],
+    workSlugs:[],
+    evidenceNote:"Scope follows Aiwa's service catalogue; there is no published audio case study yet. Scope is agreed for each project.",
+    sources:[],
   },
 ] as const satisfies readonly Specialism[];
 
