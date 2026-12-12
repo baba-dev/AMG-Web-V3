@@ -13,6 +13,7 @@ export type ServiceSlug = (typeof serviceSlugs)[number];
 export const iaRoutes = {
   home: "/",
   services: "/services",
+  photography: "/services/photography",
   work: "/work",
   caseStudies: "/work/case-studies",
   portfolio: "/portfolio",

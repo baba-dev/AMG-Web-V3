@@ -10,7 +10,8 @@ const {footerGroups,footerStart,footerLegal}=await import("../src/lib/footer-nav
 const routes=new Set(publishedRoutes.map(r=>r.path));
 assert.equal(routes.size,publishedRoutes.length,"unique canonical routes");
 assert.equal(serviceSlugs.length,6);
-assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,6);
+assert.equal(publishedRoutes.filter(r=>r.path.startsWith("/services/")).length,7,"six core services plus the Photography page");
+assert.ok(routes.has("/services/photography")&&!serviceSlugs.includes("photography"),"photography is a dedicated route, not a seventh core service");
 assert.ok(routes.has("/services/development"));
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/creatives")?.index,true,"creatives portfolio is published and indexed");
 assert.equal(publishedRoutes.find(r=>r.path==="/portfolio/campaigns")?.index,true,"campaigns portfolio is published and indexed");
