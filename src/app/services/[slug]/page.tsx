@@ -24,6 +24,7 @@ import { EventsExperience } from "@/components/events/events-experience";
 import { PullQuote } from "@/components/testimonials/pull-quote";
 import { forSpecialism } from "@/lib/testimonials";
 import { BrandingExperience } from "@/components/branding/branding-experience";
+import { AudioExperience } from "@/components/audio/audio-experience";
 import { DigitalAdvertisingExperience } from "@/components/digital-advertising/digital-advertising-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ContextNavigation } from "@/components/context-navigation";
@@ -48,6 +49,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url=siteUrl("/services/development");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website",images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url=siteUrl("/services/branding");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="digital-advertising"){const title="Digital Advertising in Oman | Paid & Organic Campaigns | Aiwa",url=siteUrl("/services/digital-advertising");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="audio"){const title="Audio in Oman | Voiceover, Podcasts, Sound Design & Sonic Branding | Aiwa",url=siteUrl("/services/audio");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/services/events");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
  return pageMetadata(servicePathForContent(slug), {
@@ -67,9 +69,10 @@ export default async function SpecialismDetail({params}:Props){
  const isEvents=slug==="events";
  const isBranding=slug==="branding";
  const isAdvertising=slug==="digital-advertising";
+ const isAudio=slug==="audio";
  const isMarketing=slug==="marketing";
- const isBespoke=isDevelopment||isItSupport||isEvents||isBranding||isAdvertising;
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising)?StageRuntime:Fragment;
+ const isBespoke=isDevelopment||isItSupport||isEvents||isBranding||isAdvertising||isAudio;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio)?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
@@ -87,6 +90,7 @@ export default async function SpecialismDetail({params}:Props){
   areaServed:{"@type":"Place",name:"Oman"},
   ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
   ...(isAdvertising?{serviceType:["Digital advertising","Paid and organic advertising creative","Advertising campaign management"]}:{}),
+  ...(isAudio?{serviceType:["Voiceover","Podcast production and editing","Sound design","Sonic branding","Jingles and original music"]}:{}),
   ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),
   ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"]}:{}),
   ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"]}:{}),
@@ -102,7 +106,7 @@ export default async function SpecialismDetail({params}:Props){
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
-    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:<>
+    {isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
     {isMarketing?<MarketingHero/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
