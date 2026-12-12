@@ -1,7 +1,7 @@
 import { Geometry, Mesh, Program, type OGLRenderingContext, type Transform } from "ogl";
 import { photographyBudget, photographyCameraAt, photographyMorphAt, photographyStageAt, photographyView } from "@/lib/photography";
 import type { StageConfig, StageScene } from "@/components/pillar-stage/webgl-stage";
-import { fieldFragment, fieldVertex, ringFragment, ringVertex } from "@/components/marketing/hero/shaders";
+import { fieldFragment, fieldVertex, ringFragment, ringVertex } from "@/components/pillar-stage/morph-shaders";
 import { buildShapes } from "./shapes";
 
 const RINGS = 14, SEGMENTS = 96;
