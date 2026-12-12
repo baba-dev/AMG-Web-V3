@@ -11,6 +11,7 @@ export const serviceShopFeatures = {
     // Narrower than the whole department so Branding is not repeated: its four non-branding categories.
     query: "category=graphic-and-creative-design,photography,video-and-film-production,audio-animation-and-motion",
   },
+  photography: { label: "photography", ids: ["AMG-PH-001", "AMG-PH-004", "AMG-PH-013"], query: "category=photography" },
   marketing: { label: "marketing", ids: ["AMG-MK-002", "AMG-SM-001", "AMG-SE-001"], query: "department=marketing-and-growth" },
   tech: { label: "development", ids: ["AMG-WB-003", "AMG-EC-001", "AMG-SW-003"], query: "department=development" },
   "it-support": { label: "IT support", ids: ["AMG-IT-002", "AMG-EM-001", "AMG-CL-003"], query: "department=business-technology" },
