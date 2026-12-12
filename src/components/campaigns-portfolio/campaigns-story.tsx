@@ -31,6 +31,8 @@ export function CampaignsStory() {
         <p className="cr-meta cr-hero__top"><span><Link href="/portfolio">PORTFOLIO</Link> / CAMPAIGNS</span><span>MUSCAT / OMAN</span></p>
         <h1 id="cr-title" className="cr-display"><span>{first}</span> <em>{second}</em></h1>
         <div className="cr-hero__aside">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/media/campaigns-portfolio/after-hours.svg" width="168" height="58" alt="After Hours — بعد الغروب" />
           <p>{content.heroLine}</p>
           <a className="cr-cta" href={content.bookHref}>{content.bookLabel} <ArrowUpRight size={24} aria-hidden="true" /></a>
         </div>
@@ -47,7 +49,6 @@ export function CampaignsStory() {
         <div className="cr-finale__links">
           {content.finale.links.map(l => <Link key={l.href} href={l.href} className="cr-link">{l.label} <ArrowUpRight size={20} aria-hidden="true" /></Link>)}
         </div>
-        <p className="cr-meta cr-finale__note">{content.placeholderNote}</p>
       </section>
     </div>
   );

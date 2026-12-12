@@ -63,7 +63,7 @@ assert.ok(!("offers" in quoted) && !("aggregateRating" in pricedSchema), "no off
 // Service page shop strips: three real, distinct services each, and a link the shop understands.
 const { serviceShopFeatures, featuredFor } = await import("../src/lib/shop/featured.ts");
 const { serviceContentSlugs } = await import("../src/lib/routes.ts");
-assert.deepEqual(Object.keys(serviceShopFeatures).sort(), Object.values(serviceContentSlugs).sort(), "a strip for every service page");
+assert.deepEqual(Object.keys(serviceShopFeatures).sort(), [...Object.values(serviceContentSlugs), "photography"].sort(), "a strip for every service page, plus the dedicated Photography page");
 for (const [key, f] of Object.entries(serviceShopFeatures)) {
   assert.equal(new Set(f.ids).size, 3, key + " features three distinct services");
   for (const id of f.ids) assert.ok(getItem(id), key + " feature exists: " + id);

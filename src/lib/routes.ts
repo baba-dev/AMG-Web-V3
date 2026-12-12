@@ -6,13 +6,14 @@ import { oldSiteRedirects } from "./legacy-site-migration";
  * from navigation so dormant routes never accidentally become public.
  */
 export const serviceSlugs = [
-  "creative-production", "marketing", "development", "it-support", "branding", "events", "digital-advertising", "film-motion",
+  "creative-production", "marketing", "development", "it-support", "branding", "events", "digital-advertising", "audio", "film-motion",
 ] as const;
 export type ServiceSlug = (typeof serviceSlugs)[number];
 
 export const iaRoutes = {
   home: "/",
   services: "/services",
+  photography: "/services/photography",
   work: "/work",
   caseStudies: "/work/case-studies",
   portfolio: "/portfolio",
@@ -76,7 +77,7 @@ export const reservedRoutes = [iaRoutes.websiteProducts] as const;
 /** Internal design/content identifiers remain stable while public URL slugs change. */
 export const serviceContentSlugs = {
   "creative-production": "creatives", marketing: "marketing", development: "tech",
-  "it-support": "it-support", branding: "branding", events: "events", "digital-advertising": "digital-advertising", "film-motion": "film-motion",
+  "it-support": "it-support", branding: "branding", events: "events", "digital-advertising": "digital-advertising", audio: "audio", "film-motion": "film-motion",
 } as const satisfies Record<ServiceSlug, string>;
 export function publicServiceSlug(contentSlug: string): ServiceSlug {
   const slug = serviceSlugs.find(item => serviceContentSlugs[item] === contentSlug);

@@ -29,12 +29,9 @@ export function PinnedStage({ id, label, scrollLength, window: stageWindow, laye
     const trigger = triggerRef.current;
     if (!trigger) return;
     const y = trigger.start + progressForIndex(index, layerCount, stageWindow.dissectEnd, stageWindow.expandEnd) * (trigger.end - trigger.start);
-    if (lenis) {
-      // A jump can precede the debounced resize after pin spacers extend the page.
-      // Refresh a stale limit before Lenis clamps the requested position.
-      if (y > lenis.limit) lenis.resize();
-      lenis.scrollTo(y, { duration: 0.9 });
-    } else window.scrollTo({ top: y });
+    // Lenis clamps to the page height it last measured; with several pins that can predate the final pin spacer.
+    if (lenis) { lenis.resize(); lenis.scrollTo(y, { duration: 0.9 }); }
+    else window.scrollTo({ top: y });
   }, [lenis, layerCount, stageWindow]);
   const value = useMemo(() => ({ jumpToLayer }), [jumpToLayer]);
 

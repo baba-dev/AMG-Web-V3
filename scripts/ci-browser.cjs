@@ -37,7 +37,8 @@ const suites=[
  ["work-case-study-qa.cjs",false,[...work,...shared]],
  ["case-study-showcase-qa.cjs",false,[/^src\/app\/work\/case-studies\//,/^src\/components\/case-studies\//,/^src\/lib\/work\/case-study-showcase\.ts$/,/^public\/media\/case-studies\//,/^public\/media\/archive\//,...shared]],
  ["specialisms-p2c-qa.cjs",false,[...specialisms,...shared]],
- ["marketing-widget-qa.cjs",false,[/^src\/components\/(widget-kit|marketing)\//,/^src\/lib\/(widget-kit|marketing-anatomy)\.ts$/,/^src\/app\/services\//,/^scripts\/marketing-widget/]],
+ ["marketing-widget-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|marketing)\//,/^src\/lib\/(widget-kit|pillar-stage|marketing-hero|marketing-anatomy)\.ts$/,/^src\/app\/services\//,/^scripts\/marketing-widget/]],
+ ["creatives-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|creatives-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|creatives-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(creatives-hero|lib)/]],
  ["it-support-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|it-support)\//,/^src\/lib\/(widget-kit|pillar-stage|it-support)\.ts$/,/^src\/app\/services\//,/^scripts\/(it-support|lib)/]],
  ["events-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|events)\//,/^src\/lib\/(widget-kit|pillar-stage|events)\.ts$/,/^src\/app\/services\//,/^scripts\/(events|lib)/]],
  ["events-sections-qa.cjs",false,[/^src\/components\/(events|pillar-stage)\//,/^src\/lib\/events(-sections)?\.ts$/,/^src\/app\/services\//,/^scripts\/events/]],
@@ -45,6 +46,7 @@ const suites=[
  ["campaigns-portfolio-qa.cjs",false,[/^src\/app\/portfolio\/campaigns\//,/^src\/components\/campaigns-portfolio\//,/^src\/lib\/campaigns-portfolio\.ts$/,/^public\/media\/campaigns-portfolio\//,/^scripts\/campaigns-portfolio/,...shared]],
  ["branding-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|branding)\//,/^src\/lib\/(widget-kit|pillar-stage|branding)\.ts$/,/^src\/app\/services\//,/^public\/media\/archive\//,/^scripts\/(branding|lib)/]],
  ["digital-advertising-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|digital-advertising|branding)\//,/^src\/lib\/(widget-kit|pillar-stage|digital-advertising|specialisms|routes|site-navigation|context-navigation)\.ts$/,/^src\/app\/services\//,/^public\/media\/(archive|specialisms)\//,/^scripts\/(digital-advertising|lib)/]],
+ ["audio-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|audio|branding)\//,/^src\/lib\/(widget-kit|pillar-stage|audio|specialisms|routes|site-navigation|context-navigation)\.ts$/,/^src\/app\/services\//,/^public\/media\/(archive|specialisms)\//,/^scripts\/(audio|lib)/]],
  ["testimonials-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|testimonials)\//,/^src\/lib\/(widget-kit|pillar-stage|testimonials)\.ts$/,/^src\/app\/about\/testimonials\//,/^scripts\/(testimonials|lib)/,/^src\/components\/(aiwa-testimonials|aiwa-home-typography|client-directory\/client-dossier)/,/^src\/app\/(work|services)\//,/^src\/lib\/(site-navigation|footer-navigation)\.ts$/]],
  ["tech-flight-qa.cjs",false,[/^src\/components\/development\//,/^src\/lib\/development/,/^src\/lib\/calligraphy-data\.ts$/,/^public\/media\/calligraphy\//,/^src\/app\/services\//,/^scripts\/tech-flight/]],
  ["about-page-qa.cjs",false,[/^src\/app\/about\//,/^src\/components\/about\//,...shared]],
@@ -54,7 +56,7 @@ const suites=[
  ["aiwa-route-transition-qa.cjs",false,[...shared,...work,...contact,...specialisms]]
 ];
 // Rough relative cost of a suite (default 3). Used only to balance shards; tune from the per-suite timings in the job summary.
-const weights={"all-pages-theme-qa.cjs":7,"work-release-qa.cjs":6,"homepage-design-audit.cjs":5,"homepage-fidelity-player.cjs":5,"it-support-qa.cjs":5,"events-qa.cjs":5,"tech-flight-qa.cjs":5,"branding-qa.cjs":5,"digital-advertising-qa.cjs":5,"creatives-portfolio-qa.cjs":4,"technology-portfolio-qa.cjs":5,"specialisms-p2c-qa.cjs":4,"aiwa-route-transition-qa.cjs":4,"ia-route-qa.cjs":2,"seo-qa.cjs":2,"hero-visual-smoke.cjs":2};
+const weights={"all-pages-theme-qa.cjs":7,"work-release-qa.cjs":6,"homepage-design-audit.cjs":5,"homepage-fidelity-player.cjs":5,"it-support-qa.cjs":5,"events-qa.cjs":5,"tech-flight-qa.cjs":5,"branding-qa.cjs":5,"digital-advertising-qa.cjs":5,"audio-qa.cjs":5,"creatives-portfolio-qa.cjs":4,"technology-portfolio-qa.cjs":5,"specialisms-p2c-qa.cjs":4,"aiwa-route-transition-qa.cjs":4,"ia-route-qa.cjs":2,"seo-qa.cjs":2,"hero-visual-smoke.cjs":2};
 const selected=suites.filter(([file,always,patterns])=>full||always||matches(patterns)||changed.includes("scripts/"+file)).map(([file])=>file);
 const selectedSet=new Set(selected);
 for(const [file] of suites)if(!selectedSet.has(file))console.error("SKIP (unchanged): "+file);

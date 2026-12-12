@@ -1,11 +1,12 @@
-/* P2-C — eight public service stories plus directory, source evidence and routing. */
+/* P2-C — nine public service stories plus directory, source evidence and routing. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
 const output="test-artifacts/specialisms-p2c";
 const viewports=[[1440,900],[1280,800],[950,800],[768,850],[430,932],[390,844],[360,800],[320,700]];
-const records=[["creatives","CREATIVES",1],["marketing","MARKETING",2],["tech","DEVELOPMENT",2],["it-support","IT SUPPORT",0],["branding","BRANDING",0],["events","EVENTS",0],["digital-advertising","DIGITAL ADVERTISING",2],["film-motion","FILM & MOTION",0]];
+const records=[["creatives","CREATIVES",1],["marketing","MARKETING",2],["tech","DEVELOPMENT",2],["it-support","IT SUPPORT",0],["branding","BRANDING",0],["events","EVENTS",0],["digital-advertising","DIGITAL ADVERTISING",2],["audio","AUDIO",0],["film-motion","FILM & MOTION",0]];
+const stageHero=slug=>slug==="marketing"||slug==="creatives"; // these open on their own pinned stage (covered by marketing-widget-qa / creatives-hero-qa)
 const publicSlug=slug=>({creatives:"creative-production",tech:"development"})[slug]||slug;
 const canonicalOrigin=(process.env.AIWA_SITE_ORIGIN||"https://next.aiwamediagroup.com").replace(/\/+$/,"");
 const apexOrigin="https://aiwamediagroup.com";
@@ -36,8 +37,8 @@ const sample=async page=>page.evaluate(()=>{
   overflow:document.documentElement.scrollWidth-innerWidth,
   bg:getComputedStyle(document.querySelector(".spec-site")).backgroundColor,
   font:getComputedStyle(document.querySelector(".spec-site")).fontFamily,
-  hero:rect(".spec-directory__hero,.spec-detail__hero,#marketing-hero"),
-  headline:rect(".spec-directory__hero h1,.spec-detail__hero-headline,#marketing-hero .ps-hero__headline"),
+  hero:rect(".spec-directory__hero,.spec-detail__hero,#marketing-hero,#creatives-hero"),
+  headline:rect(".spec-directory__hero h1,.spec-detail__hero-headline,#marketing-hero .ps-hero__headline,#creatives-hero .ps-hero__headline"),
   header:rect(".aiwa-inner-header"),
  };
 });
@@ -54,15 +55,15 @@ const sample=async page=>page.evaluate(()=>{
     assert.equal(dir?.status(),200,width+": directory failed to load");
     await pause(page);
     assert.equal(await page.locator("[data-specialisms-directory]").count(),1);
-    assert.equal(await page.locator("[data-specialism-card]").count(),8,width+": cards");
-    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising","Film & Motion"]);
+    assert.equal(await page.locator("[data-specialism-card]").count(),9,width+": cards");
+    assert.deepEqual(await page.locator(".spec-directory__card-content h3").allTextContents(),["Creatives","Marketing","Development","IT Support","Branding","Events","Digital Advertising","Audio","Film & Motion"]);
     assert.deepEqual(await page.locator(".spec-directory__card").evaluateAll(x=>x.map(v=>v.getAttribute("href"))),
-      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising", "/services/film-motion"],width+": wrong project href order");
+      ["/services/creative-production", "/services/marketing", "/services/development", "/services/it-support", "/services/branding", "/services/events", "/services/digital-advertising", "/services/audio", "/services/film-motion"],width+": wrong project href order");
     const state=await sample(page);
     check(state.overflow<=2,width+": directory overflow "+state.overflow);
     check(/space[_ ]?grotesk|aiwa roc grotesk/i.test(state.font),width+": directory body font "+state.font);
     const cards=await page.locator(".spec-directory__card").count();
-    assert.equal(cards,8);
+    assert.equal(cards,9);
     const typography=await page.evaluate(()=>{const style=s=>getComputedStyle(document.querySelector(s));return {display:[".spec-directory__hero h1",".spec-directory__gallery-heading h2",".spec-directory__card-content h3",".spec-directory__promise h2",".spec-directory__contact h2"].map(s=>style(s).fontFamily),body:[".spec-directory__hero-bottom>p",".spec-directory__card-content>p",".spec-directory__contact>a"].map(s=>style(s).fontFamily),italic:style(".spec-directory__hero h1 em").fontFamily,mono:style(".spec-directory__card-line").fontFamily};});
     check(typography.display.every(f=>/anton/i.test(f)),JSON.stringify(typography));
     check(typography.body.every(f=>/space[_ ]?grotesk/i.test(f)),JSON.stringify(typography));
@@ -110,14 +111,14 @@ const sample=async page=>page.evaluate(()=>{
         check((await sample(page)).overflow<=2,width+"/tech: horizontal overflow");
         continue;
       }
-      if(slug==="it-support"||slug==="events"||slug==="branding"||slug==="digital-advertising"||slug==="film-motion"){
+      if(slug==="it-support"||slug==="events"||slug==="branding"||slug==="digital-advertising"||slug==="audio"||slug==="film-motion"){
         if(slug==="film-motion"){
           for(const shot of ["Medium","Close","Wide"]){
             await page.getByRole("radio",{name:shot,exact:true}).check();
             assert.equal(await page.locator(".fm-notes p:visible").count(),1);
           }
         }
-        const bespoke={"it-support":"it support",events:"events",branding:"branding","digital-advertising":"digital advertising","film-motion":"film & motion"}[slug];
+        const bespoke={"it-support":"it support",events:"events",branding:"branding","digital-advertising":"digital advertising",audio:"audio","film-motion":"film & motion"}[slug];
         assert.equal(await page.locator("#"+slug).count(),1,width+"/"+slug+": experience present");
         const schemas=(await page.locator('script[type="application/ld+json"]').allTextContents()).map(text=>JSON.parse(text));
         const schema=schemas.find(item=>item["@type"]==="Service");
@@ -133,7 +134,7 @@ const sample=async page=>page.evaluate(()=>{
       assert.equal(await page.locator("[data-related-work]").count(),relatedCount,width+"/"+slug+": wrongly associated work");
       assert.equal(await page.locator("[data-no-verified-case-study]").count(),0);
       if(slug==="creatives") {
-        const type=await page.evaluate(()=>{const s=q=>getComputedStyle(document.querySelector(q));return {display:[".spec-detail__hero-headline",".spec-detail__thinking h2",".spec-detail__capabilities li h3",".creative-lab h2",".creative-lab__scene strong"].map(q=>s(q).fontFamily),body:[".spec-detail__thinking-text",".spec-detail__hero-bottom>a",".creative-lab__controls button",".creative-lab__caption p"].map(q=>s(q).fontFamily),emphasis:[".spec-detail__hero-headline em",".creative-lab h2 em"].map(q=>({family:s(q).fontFamily,weight:s(q).fontWeight,style:s(q).fontStyle})),mono:s(".creative-lab__controls small").fontFamily};});
+        const type=await page.evaluate(()=>{const s=q=>getComputedStyle(document.querySelector(q));return {display:[".ps-hero__headline",".spec-detail__thinking h2",".spec-detail__capabilities li h3",".creative-lab h2",".creative-lab__scene strong"].map(q=>s(q).fontFamily),body:[".spec-detail__thinking-text",".creative-lab__controls button",".creative-lab__caption p"].map(q=>s(q).fontFamily),emphasis:[".ps-hero__headline em",".creative-lab h2 em"].map(q=>({family:s(q).fontFamily,weight:s(q).fontWeight,style:s(q).fontStyle})),mono:s(".creative-lab__controls small").fontFamily};});
         check(type.display.every(f=>/anton/i.test(f)),JSON.stringify(type));
         check(type.body.every(f=>/space[_ ]?grotesk/i.test(f)),JSON.stringify(type));
         check(type.emphasis.every(f=>/barlow/i.test(f.family)&&f.weight==="900"&&f.style==="italic"),JSON.stringify(type));
@@ -161,9 +162,9 @@ const sample=async page=>page.evaluate(()=>{
       check(references.length>=1 && references.every(x=>x.protocol==="https:"&&x.domain===legacySourceHost&&x.target==="_blank"&&x.rel.includes("noopener")),
         slug+": unsupported source URL");
       if(slug==="marketing"){
-        assert.equal(await page.locator("#marketing-hero .ps-concept, .work-manifesto .work-ink").count(),0);
+        assert.equal(await page.locator(".ps-concept, .work-manifesto .work-ink").count(),0);
         assert.equal(await page.locator(".marketing-signal").count(),1);
-      } else check(/conceptual/i.test(await page.locator("#specialism-art-caption").innerText()),
+      } else if(!stageHero(slug))check(/conceptual/i.test(await page.locator("#specialism-art-caption").innerText()),
         slug+": original conceptual media not disclosed");
       assert.equal(await page.locator(".spec-detail__pager a").count(),2);
       // RootLayout publishes an Organization identity as well; select this
@@ -179,11 +180,11 @@ const sample=async page=>page.evaluate(()=>{
       const state=await sample(page);
       check(state.overflow<=2,width+"/"+slug+": horizontal overflow "+state.overflow);
       check(state.hero.height>=200,width+"/"+slug+": hero collapsed");
-      if(width>=1280&&slug!=="marketing"){ // marketing opens on its own stage + static tree (covered by marketing-widget-qa)
+      if(width>=1280&&!stageHero(slug)){ // marketing opens on its own stage + static tree (covered by marketing-widget-qa)
         check(state.hero.height<=height-83+20,
           width+"/"+slug+": first hero extends below the viewport "+state.hero.height);
       }
-      if(slug!=="marketing"){
+      if(!stageHero(slug)){
        const heroImage=page.locator(".spec-detail__art img");
        const imageDecoded=await heroImage.evaluate(async img=>{
         try{await img.decode();return img.naturalWidth>0 && img.naturalHeight>0;}
@@ -197,7 +198,7 @@ const sample=async page=>page.evaluate(()=>{
         ".spec-detail__hero-nav a,.spec-detail__hero-bottom a,.spec-detail__sources a,.spec-detail__pager a,.spec-detail__contact a"
        )].map(x=>({label:(x.textContent||"").trim().slice(0,25),height:x.getBoundingClientRect().height})));
       check(minHeights.every(x=>x.height>=43.5),width+"/"+slug+": undersized CTA "+JSON.stringify(minHeights));
-      if(slug!=="marketing"){
+      if(!stageHero(slug)){
        const motion=await page.locator(".spec-detail__hero-headline>span").first().evaluate(x=>getComputedStyle(x).animationName);
        assert.equal(motion,"none",slug+": reduced-motion should disable animations");
       }
@@ -213,7 +214,7 @@ const sample=async page=>page.evaluate(()=>{
       if(width===390 || width===1440){
         await page.evaluate(()=>scrollTo(0,0));
         await page.screenshot({path:output+"/"+width+"x"+height+"-"+slug+"-hero.png"});
-        if(slug!=="marketing"){
+        if(!stageHero(slug)){
          await page.evaluate(()=>document.querySelector(".spec-detail__art").scrollIntoView({behavior:"instant",block:"start"}));
          await page.screenshot({path:output+"/"+width+"x"+height+"-"+slug+"-art.png"});
         }
@@ -288,7 +289,7 @@ const sample=async page=>page.evaluate(()=>{
   const noJs=await browser.newContext({viewport:{width:360,height:800},javascriptEnabled:false});
   const noJsPage=await noJs.newPage();
   await noJsPage.goto(origin+"/services",{waitUntil:"domcontentloaded"});
-  assert.equal(await noJsPage.locator(".spec-directory__card").count(),8);
+  assert.equal(await noJsPage.locator(".spec-directory__card").count(),9);
   await noJsPage.goto(origin+"/services/development",{waitUntil:"domcontentloaded"});
   assert.equal(await noJsPage.locator("#dev-services .tech-scene").count(),6);
   assert.equal(await noJsPage.locator(".tech-wall__tile").count(),18);

@@ -1,5 +1,5 @@
 import { progressForIndex, type StageWindow } from "@/lib/widget-kit";
-import { makeCameraPath, pillarIndexAt, type CameraKeyframe, type StageContent, type Vec3 } from "@/lib/pillar-stage";
+import { makeCameraPath, makeMorphPath, pillarIndexAt, type CameraKeyframe, type StageContent, type Vec3 } from "@/lib/pillar-stage";
 
 /**
  * Marketing hero, "Signal Echo". Copy is drawn only from the approved Marketing specialism (approach and capabilities in
@@ -49,20 +49,5 @@ const keyframes: readonly CameraKeyframe[] = [
 ];
 export const marketingCameraAt = makeCameraPath(keyframes);
 
-/**
- * Scroll progress -> shape index, 0..5 (0 rings, 1 audience, 2 form, 3 screens, 4 echo, 5 rings again).
- * Plateaus on each stage so the shape settles while its copy is read.
- */
-export function marketingMorphAt(p: number): number {
-  const stops: [number, number][] = [[0, 0], [marketingWindow.wholeEnd, 0]];
-  marketingStages.forEach((_, i) => { stops.push([centre(i) - HOLD, i + 1], [centre(i) + HOLD, i + 1]); });
-  stops.push([1, 5]);
-  const v = Number.isNaN(p) ? 0 : Math.min(1, Math.max(0, p));
-  for (let i = 1; i < stops.length; i++) {
-    if (v <= stops[i][0]) {
-      const [a, am] = stops[i - 1], [b, bm] = stops[i];
-      return b > a ? am + ((v - a) / (b - a)) * (bm - am) : bm;
-    }
-  }
-  return 5;
-}
+/** Scroll progress -> shape index, 0..5 (0 rings, 1 audience, 2 form, 3 screens, 4 echo, 5 rings again). */
+export const marketingMorphAt = makeMorphPath(marketingWindow, marketingStages.length, HOLD);

@@ -51,7 +51,7 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     assert.match(await page.locator(".ps-finale a").getAttribute("href"),/^\/contact#enquiries$/,tag+": single CTA");
     for(const href of ["/work/mymo-express","/work/casabella-oman"])assert.equal(await page.locator('#digital-advertising a[href="'+href+'"]').count(),1,tag+": "+href);
     assert.equal(await page.locator('.spec-detail__pager a[href="/services/events"]').count(),1,tag+": pager back to Events");
-    assert.equal(await page.locator('.spec-detail__pager a[href="/services/film-motion"]').count(),1,tag+": pager on to Film & Motion");
+    assert.equal(await page.locator('.spec-detail__pager a[href="/services/audio"]').count(),1,tag+": pager on to Audio");
     assert.deepEqual(errors,[],tag+": page errors");
     await page.screenshot({path:output+"/static-"+width+"-"+scheme+".png"});
     await context.close();
@@ -68,7 +68,7 @@ const deliverables=["Digital marketing","Advertising management","Brand guidelin
     assert.ok(await reel.page.locator('main a[href="/services/digital-advertising"]').count()>=1,"campaigns reel links to Digital Advertising");
     await reel.context.close();
     const dir=await open(browser,{width:1440,height:900,path:"/services"});
-    assert.equal(await dir.page.locator("[data-specialism-card]").count(),8,"directory lists eight");
+    assert.equal(await dir.page.locator("[data-specialism-card]").count(),9,"directory lists nine");
     await dir.context.close();
    }
   }

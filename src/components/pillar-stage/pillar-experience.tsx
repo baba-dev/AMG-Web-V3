@@ -10,7 +10,7 @@ import { PillarRail } from "./pillar-rail";
 import type { SceneProps } from "./scene-loader";
 import "./pillar-stage.css";
 
-function StaticTree({ content, Poster, Art, note }: { content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; note: boolean }) {
+function StaticTree({ content, Poster, Art }: { content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }> }) {
   return (
     <>
       <header className="ps-hero spec-pad">
@@ -30,7 +30,6 @@ function StaticTree({ content, Poster, Art, note }: { content: StageContent; Pos
           </li>
         ))}
       </ol>
-      {note && content.conceptNote && <p className="ps-concept ps-concept--static spec-pad">{content.conceptNote}</p>}
     </>
   );
 }
@@ -48,16 +47,18 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
 }
 
 /** A pillar page: pinned WebGL stage in fly mode, a calm static layout everywhere else (and whenever the scene fails). */
-export function PillarExperience({ content, Poster, Art, Scene, After, finale = true, debugPrimary = true, scrollAnchor = true }: {
+export function PillarExperience({ content, Poster, Art, Scene, After, finale = true, debugPrimary = true, scrollAnchor = true, variant }: {
   content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; Scene: ComponentType<SceneProps>;
   /** Optional reader-first sections rendered after the stage (or static layout) and before the finale. */
   After?: ComponentType;
-  /** False when the page supplies its own ending: the concept note then sits with the stage instead. */
+  /** False when the page supplies its own ending. */
   finale?: boolean;
   /** False when another pinned stage on the page is the one the QA hooks should drive. */
   debugPrimary?: boolean;
   /** False when a later widget on the page owns scroll re-anchoring (the runtime tracks the first anchor). */
   scrollAnchor?: boolean;
+  /** Selects a page's own header-block treatment in pillar-stage.css (`data-ps-variant`). */
+  variant?: string;
 }) {
   const { mode, release, webglMissing } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
@@ -88,7 +89,7 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
   }, [failed]);
   const fly = mode === "fly" && !failed;
   return (
-    <section ref={sectionRef} id={content.rootId} className="ps-root" {...(scrollAnchor ? { "data-scroll-anchor": "" } : {})} data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
+    <section ref={sectionRef} id={content.rootId} className="ps-root" data-ps-variant={variant} {...(scrollAnchor ? { "data-scroll-anchor": "" } : {})} data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">{content.headingText}</h1>
       {fly ? (
         <div className="kit-stage-wrap">
@@ -103,10 +104,9 @@ export function PillarExperience({ content, Poster, Art, Scene, After, finale = 
             <PillarOverlays pillars={content.pillars} />
             <PillarRail pillars={content.pillars} />
             <div className="ps-closing"><p className="ps-closing__line">{content.closingLine}</p></div>
-            {!finale && content.conceptNote && <p className="ps-concept">{content.conceptNote}</p>}
           </PinnedStage>
         </div>
-      ) : <StaticTree content={content} Poster={Poster} Art={Art} note={!finale} />}
+      ) : <StaticTree content={content} Poster={Poster} Art={Art} />}
       <span ref={endRef} aria-hidden="true" style={{ display: "block", height: 0 }} />
       {After && <After />}
       {finale && <Finale content={content} showLine={!fly} />}

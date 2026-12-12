@@ -15,6 +15,7 @@ import { InkCalligraphy } from "@/components/development/ink-calligraphy";
 import { specialismPolish } from "@/lib/specialism-polish";
 import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { MarketingHero } from "@/components/marketing/hero/marketing-hero";
+import { CreativesHero } from "@/components/creatives-hero/creatives-hero";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
 import { ScrollRuntime } from "@/components/widget-kit/scroll-runtime";
@@ -25,10 +26,12 @@ import { PullQuote } from "@/components/testimonials/pull-quote";
 import { forSpecialism } from "@/lib/testimonials";
 import { BrandingExperience } from "@/components/branding/branding-experience";
 import { FilmMotion } from "@/components/film-motion";
+import { AudioExperience } from "@/components/audio/audio-experience";
 import { DigitalAdvertisingExperience } from "@/components/digital-advertising/digital-advertising-experience";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { ContextNavigation } from "@/components/context-navigation";
 import { serviceContext } from "@/lib/context-navigation";
+import { serviceSales } from "@/lib/service-sales";
 import { ServiceShopStrip } from "@/components/shop/service-shop-strip";
 import {
  specialisms, getSpecialismForRoute, getRelatedProjects, nextSpecialism, previousSpecialism,
@@ -49,6 +52,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(slug==="tech"){const title="Technology Development in Oman | Web, SaaS, Cloud & IoT | Aiwa",url=siteUrl("/services/development");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website",images:[siteUrl("/media/technology/aiwa-creators/desktop-1600.webp")]},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="branding"){const title="Branding in Oman | Brand Identity, Logo Design & Brand Guidelines | Aiwa",url=siteUrl("/services/branding");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="digital-advertising"){const title="Digital Advertising in Oman | Paid & Organic Campaigns | Aiwa",url=siteUrl("/services/digital-advertising");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
+ if(slug==="audio"){const title="Audio in Oman | Voiceover, Podcasts, Sound Design & Sonic Branding | Aiwa",url=siteUrl("/services/audio");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,type:"website",url},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="events"){const title="Events in Oman | Event Planning, Branded Experiences & Esports | Aiwa",url=siteUrl("/services/events");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
  if(slug==="it-support"){const title="IT Support in Oman | Cloud, Email, App Care & Monitoring | Aiwa",url=siteUrl("/services/it-support");return pageMetadata(servicePathForContent(slug), {title,description,openGraph:{title,description,url,type:"website"},twitter:{card:"summary_large_image",title,description}});}
  return pageMetadata(servicePathForContent(slug), {
@@ -68,15 +72,17 @@ export default async function SpecialismDetail({params}:Props){
  const isEvents=slug==="events";
  const isBranding=slug==="branding";
  const isAdvertising=slug==="digital-advertising";
+ const isAudio=slug==="audio";
  const isMarketing=slug==="marketing";
  const isFilm=slug==="film-motion";
- const isBespoke=isFilm||isDevelopment||isItSupport||isEvents||isBranding||isAdvertising;
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising)?StageRuntime:Fragment;
+ const isBespoke=isFilm||isDevelopment||isItSupport||isEvents||isBranding||isAdvertising||isAudio;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio||slug==="creatives")?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
  const isEnhanced=Boolean(polish);
  const isCreatives=slug==="creatives";
+ const hasStageHero=isMarketing||isCreatives; // these two open on their own pinned WebGL stage instead of the generic hero and art
  const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
  const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
@@ -90,6 +96,7 @@ export default async function SpecialismDetail({params}:Props){
   ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
   ...(isFilm?{serviceType:["Video production","Motion graphics","Film editing"]}:{}),
   ...(isAdvertising?{serviceType:["Digital advertising","Paid and organic advertising creative","Advertising campaign management"]}:{}),
+  ...(isAudio?{serviceType:["Voiceover","Podcast production and editing","Sound design","Sonic branding","Jingles and original music"]}:{}),
   ...(isEvents?{serviceType:["Event planning","Branded experiences","Esports event orchestration","Event production and coordination","Event coverage and content"]}:{}),
   ...(isItSupport?{serviceType:["Cloud and hosting support","Business email hosting","Application maintenance","Systems review","Connected monitoring"]}:{}),
   ...(isDevelopment?{serviceType:["Web and app development","SaaS and business software","Cloud and DevOps","Professional and dedicated email hosting","AI and business automation","Industrial IoT and connected hardware"]}:{}),
@@ -105,8 +112,8 @@ export default async function SpecialismDetail({params}:Props){
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
-    {isFilm?<FilmMotion service={service}/>:isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:<>
-    {isMarketing?<MarketingHero/>:<>
+    {isFilm?<FilmMotion service={service}/>:isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
+    {isMarketing?<MarketingHero/>:isCreatives?<CreativesHero/>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">
@@ -129,7 +136,7 @@ export default async function SpecialismDetail({params}:Props){
 
     {isEnhanced&&<WorkTicker words={tickerWords.map(word=>word.toUpperCase())}/>}
 
-    {!isMarketing&&<figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
+    {!hasStageHero&&<figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
      <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
      <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
     </figure>}
@@ -224,8 +231,8 @@ export default async function SpecialismDetail({params}:Props){
 
     </>}
 
-    {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-label="Service source references">
-      <div><span className="spec-kicker">SOURCE NOTES / SERVICE SCOPE</span><p>Capabilities reflect Aiwa’s published service information; adjacent case studies are selectively associated with the relevant documented work. Original illustrations are conceptual, not photographs of completed campaigns.</p></div>
+    {!isBespoke&&<aside className="spec-detail__sources spec-pad" aria-labelledby="service-sales-heading">
+      <div><span className="spec-kicker">{serviceSales[routeSlug as ServiceSlug]?.kicker??"WHY AIWA"}</span><h2 id="service-sales-heading">{serviceSales[routeSlug as ServiceSlug]?.headline??service.title}</h2><p>{serviceSales[routeSlug as ServiceSlug]?.copy??service.lead}</p></div>
       <div>{service.sources.map(source=><a key={source.href} href={legacyEvidenceHref(source.href)} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={18} aria-hidden="true"/></a>)}</div>
     </aside>}
 
