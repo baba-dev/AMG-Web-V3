@@ -17,6 +17,7 @@ import { CampaignAnatomy } from "@/components/marketing/campaign-anatomy";
 import { MarketingHero } from "@/components/marketing/hero/marketing-hero";
 import { FilmHero } from "@/components/film-hero/film-hero";
 import { WebHero } from "@/components/web-hero/web-hero";
+import { AppHero } from "@/components/app-hero/app-hero";
 import { CreativesHero } from "@/components/creatives-hero/creatives-hero";
 import { DevelopmentExperience } from "@/components/development/development-experience";
 import { FlightRuntime } from "@/components/development/flight-runtime";
@@ -80,15 +81,16 @@ export default async function SpecialismDetail({params}:Props){
  const isAudio=slug==="audio";
  const isMarketing=slug==="marketing";
  const isWeb=slug==="web-development";
+ const isApp=slug==="app-development";
  const isFilm=slug==="film-motion";
  const isBespoke=isFilm||isDevelopment||isItSupport||isEvents||isBranding||isAdvertising||isAudio;
- const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio||isFilm||isWeb||slug==="creatives")?StageRuntime:Fragment;
+ const Runtime=isDevelopment?FlightRuntime:slug==="marketing"?ScrollRuntime:(isItSupport||isEvents||isBranding||isAdvertising||isAudio||isFilm||isWeb||isApp||slug==="creatives")?StageRuntime:Fragment;
  const related=getRelatedProjects(service);
  const before=previousSpecialism(service),after=nextSpecialism(service);
  const polish=isBespoke?undefined:specialismPolish[slug];
  const isEnhanced=Boolean(polish);
  const isCreatives=slug==="creatives";
- const hasStageHero=isMarketing||isCreatives||isWeb; // these open on their own pinned WebGL stage instead of the generic hero and art
+ const hasStageHero=isMarketing||isCreatives||isWeb||isApp; // these open on their own pinned WebGL stage instead of the generic hero and art
  const tickerWords=polish?.tickerWords??service.capabilities.map(item=>item.name);
  const reveal=(i=0)=>isEnhanced?{"data-work-reveal":"","style":{"--reveal-i":i} as CSSProperties}:{};
  const vars={"--spec-accent":service.accent,"--spec-ink":service.ink} as CSSProperties;
@@ -122,7 +124,7 @@ export default async function SpecialismDetail({params}:Props){
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">
     {isFilm?<><FilmHero/><FilmMotion service={service} hero/></>:isDevelopment?<DevelopmentExperience/>:isItSupport?<ItSupportExperience/>:isEvents?<EventsExperience/>:isBranding?<BrandingExperience/>:isAdvertising?<DigitalAdvertisingExperience/>:isAudio?<AudioExperience/>:<>
-    {isMarketing?<MarketingHero/>:isCreatives?<CreativesHero/>:isWeb?<WebHero/>:<>
+    {isMarketing?<MarketingHero/>:isCreatives?<CreativesHero/>:isWeb?<WebHero/>:isApp?<div style={{"--spec-accent":"#27c98b"} as CSSProperties}><AppHero/></div>:<>
     <section className="spec-detail__hero spec-pad" aria-labelledby="specialism-heading" {...(isEnhanced?{"data-work-hero":""}:{})}>
      {polish&&<div className="creatives-hero-ink" aria-hidden="true"><InkCalligraphy word={polish.heroInk} variant="background"/></div>}
      <div className="spec-detail__hero-nav">

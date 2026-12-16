@@ -39,6 +39,7 @@ const suites=[
  ["specialisms-p2c-qa.cjs",false,[...specialisms,...shared]],
  ["marketing-widget-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|marketing)\//,/^src\/lib\/(widget-kit|pillar-stage|marketing-hero|marketing-anatomy)\.ts$/,/^src\/app\/services\//,/^scripts\/marketing-widget/]],
  ["creatives-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|creatives-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|creatives-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(creatives-hero|lib)/]],
+ ["app-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|app-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|app-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(app-hero|lib)/]],
  ["film-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|film-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|film-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(film-hero|lib)/]],
  ["web-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|web-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|web-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(web-hero|lib)/]],
  ["office-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|office-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|office-hero)\.ts$/,/^src\/components\/contact\/office-location\.tsx$/,/^src\/app\/contact\/(office\/|contact-page\.css)/,/^scripts\/(office-hero|lib)/]],
