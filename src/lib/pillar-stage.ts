@@ -7,7 +7,8 @@ export type CameraKeyframe = Readonly<{ at: number } & CameraPose>;
 /** Field of view, the rightward shift of the frame (so the active cluster sits right of centre) and clip planes. */
 export type SceneView = Readonly<{ fovDeg: number; shiftX: number; near: number; far: number }>;
 /** One pillar's copy. */
-export type PillarCopy = Readonly<{ id: string; label: string; kicker: string; hook: string; line: string }>;
+/** `shopId` optionally ties a stage to a catalogue item, shown as a "from the shop" link under the copy. */
+export type PillarCopy = Readonly<{ id: string; label: string; kicker: string; hook: string; line: string; shopId?: string }>;
 /** Everything the shared stage page needs to render a pillar page's copy and timing. */
 export type StageContent = Readonly<{
   rootId: string; headingText: string; kicker: string; heroHeadline: readonly [string, string];
