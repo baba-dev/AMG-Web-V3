@@ -7,6 +7,7 @@ import { remapScroll, type Box } from "@/lib/widget-kit";
 import type { StageContent } from "@/lib/pillar-stage";
 import { PillarOverlays } from "./pillar-overlays";
 import { PillarRail } from "./pillar-rail";
+import { ShopOffer } from "./shop-offer";
 import type { SceneProps } from "./scene-loader";
 import "./pillar-stage.css";
 
@@ -26,6 +27,7 @@ function StaticTree({ content, Poster, Art }: { content: StageContent; Poster: C
               <span className="ps-pillar-row__kicker">{pillar.kicker} / <span data-pillar-label>{pillar.label}</span></span>
               <h2 className="ps-pillar-row__hook">{pillar.hook}</h2>
               <p className="ps-pillar-row__line">{pillar.line}</p>
+              <ShopOffer shopId={pillar.shopId} />
             </div>
           </li>
         ))}

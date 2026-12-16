@@ -6,10 +6,10 @@ import { makeCameraPath, makeMorphPath, pillarIndexAt, type CameraKeyframe, type
  * `specialisms.ts`). Never to appear here: client names, awards, traffic or speed figures, uptime or security guarantees.
  */
 export const webStages = [
-  { id: "shape", label: "SHAPE THE SITE", kicker: "01 / 04", hook: "Start with the visitor.", line: "Agree the audience, the pages and the one action each page should lead to." },
-  { id: "build", label: "DESIGN AND BUILD", kicker: "02 / 04", hook: "Fits every screen.", line: "Responsive layouts, accessible interfaces and content that reads well on every screen." },
-  { id: "sell", label: "STORES AND LANGUAGES", kicker: "03 / 04", hook: "Ready to sell, in any language.", line: "Storefront, payment and checkout workflows where needed, with right-to-left layouts and multilingual content." },
-  { id: "care", label: "LAUNCH AND CARE", kicker: "04 / 04", hook: "Launch, then look after it.", line: "Look after updates, speed and security, with scope agreed up front." },
+  { id: "shape", label: "SHAPE THE SITE", kicker: "01 / 04", hook: "Start with the visitor.", line: "Agree the audience, the pages and the one action each page should lead to.", shopId: "AMG-WB-003" },
+  { id: "build", label: "DESIGN AND BUILD", kicker: "02 / 04", hook: "Fits every screen.", line: "Responsive layouts, accessible interfaces and content that reads well on every screen.", shopId: "AMG-WB-004" },
+  { id: "sell", label: "STORES AND LANGUAGES", kicker: "03 / 04", hook: "Ready to sell, in any language.", line: "Storefront, payment and checkout workflows where needed, with right-to-left layouts and multilingual content.", shopId: "AMG-EC-001" },
+  { id: "care", label: "LAUNCH AND CARE", kicker: "04 / 04", hook: "Launch, then look after it.", line: "Look after updates, speed and security, with scope agreed up front.", shopId: "AMG-WB-026" },
 ] as const;
 
 export const webHeadline = ["WEBSITES THAT", "WORK HARD."] as const;
