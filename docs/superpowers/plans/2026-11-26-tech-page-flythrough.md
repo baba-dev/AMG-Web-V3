@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 static export, React 19, TypeScript, GSAP + ScrollTrigger, Lenis, OGL, Playwright QA scripts (no unit-test runner exists; pure logic is checked with `node` assertions).
 
-**Spec:** `docs/superpowers/specs/2026-11-26-tech-page-design.md`. Calligraphy contract: `public/media/calligraphy/README.md`.
+**Spec:** `docs/superpowers/specs/2026-11-26-tech-page-design.md`. Calligraphy contract: `docs/calligraphy/README.md`.
 
 ## Global Constraints
 

@@ -12,7 +12,7 @@ The signature idea, chosen by the owner: **a wall of tiles showing real client s
 
 - A pinned, scroll-driven 3D fly-through of a wall of the 18 owner-supplied project screens, with the six Development services surfacing as stations along the flight.
 - Motion that feels authored: moving illustration, parallax, magnetic/tilt hover, popups (project modal with shared-element expand), counters, drawn signal lines, marquee.
-- Arabic calligraphy in **Thuluth** (owner decision, 26 Nov 2026; Diwani and Kufi dropped) as low-opacity background texture and header accents, animated as a pen write-on (right to left, dots last). Upload folder and animation contract: `public/media/calligraphy/README.md`.
+- Arabic calligraphy in **Thuluth** (owner decision, 26 Nov 2026; Diwani and Kufi dropped) as low-opacity background texture and header accents, animated as a pen write-on (right to left, dots last). Upload folder and animation contract: `docs/calligraphy/README.md`.
 - Keep all existing owner-approved content (six services, IoT solutions, ecosystem, certifications, FAQ, SEO, JSON-LD) and the links into `/work/technology/*` and `/contact#enquiries`.
 - Fully usable without motion: reduced-motion, touch, 320px, keyboard and screen readers get a calm, complete layout.
 - Both light and dark themes.

@@ -6,7 +6,7 @@ const dir = "public/media/calligraphy";
 const expected = ["design", "engineering", "innovation", "oman", "programming", "tech"];
 assert.deepEqual(Object.keys(calligraphy).sort(), expected, "all six Thuluth words are generated");
 
-const sources = readFileSync(`${dir}/SOURCES.md`, "utf8");
+const sources = readFileSync("docs/calligraphy/SOURCES.md", "utf8");
 const svgs = readdirSync(`${dir}/svg`).filter(f => f.endsWith(".svg")).sort();
 assert.deepEqual(svgs, expected.map(w => w + ".svg"), "one SVG per word");
 
