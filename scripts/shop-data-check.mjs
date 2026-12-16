@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import { register } from "node:module";
 register("./ts-extless-loader.mjs", import.meta.url);
+const { readBoundedBody } = await import("../functions/_lib/bounded-body.ts");
+const { onRequest: apiMiddleware } = await import("../functions/api/_middleware.ts");
+const bodyRequest = body => new Request("https://example.test/api/checkout", { method: "POST", body });
+assert.equal(await readBoundedBody(bodyRequest("abc"), 3), "abc");
+assert.equal(await readBoundedBody(bodyRequest("éé"), 3), null, "UTF-8 bytes, not code units");
+assert.equal(await readBoundedBody(bodyRequest("abcd"), 3), null);
+assert.equal(await readBoundedBody(new Request("https://example.test/api/checkout", { method: "POST", headers: {"content-length":"100"}, body:"x" }), 3), null);
+const protectedResponse = await apiMiddleware({next: async () => new Response("ok", {headers:{"Cache-Control":"public"}})});
+assert.equal(protectedResponse.headers.get("cache-control"),"no-store");
+assert.equal(protectedResponse.headers.get("referrer-policy"),"no-referrer");
+assert.equal(await protectedResponse.text(),"ok");
+const hiddenError = await apiMiddleware({next: async () => { throw new Error("SECRET_TEST_VALUE"); }});
+assert.equal(hiddenError.status,503);
+assert.ok(!(await hiddenError.text()).includes("SECRET_TEST_VALUE"));
 const { shopItems, getItem } = await import("../src/lib/shop/catalog.ts");
 const { priceBasket, formatOmr } = await import("../src/lib/shop/pricing.ts");
 
@@ -49,7 +63,7 @@ assert.ok(!("offers" in quoted) && !("aggregateRating" in pricedSchema), "no off
 // Service page shop strips: three real, distinct services each, and a link the shop understands.
 const { serviceShopFeatures, featuredFor } = await import("../src/lib/shop/featured.ts");
 const { serviceContentSlugs } = await import("../src/lib/routes.ts");
-assert.deepEqual(Object.keys(serviceShopFeatures).sort(), Object.values(serviceContentSlugs).sort(), "a strip for every service page");
+assert.deepEqual(Object.keys(serviceShopFeatures).sort(), [...Object.values(serviceContentSlugs), "photography"].sort(), "a strip for every service page, plus the dedicated Photography page");
 for (const [key, f] of Object.entries(serviceShopFeatures)) {
   assert.equal(new Set(f.ids).size, 3, key + " features three distinct services");
   for (const id of f.ids) assert.ok(getItem(id), key + " feature exists: " + id);

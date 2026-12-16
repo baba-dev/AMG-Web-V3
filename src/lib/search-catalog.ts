@@ -5,7 +5,7 @@ import { serviceSlugs, servicePath } from "./routes";
 import { productPath, shopCategories } from "./shop/catalog";
 
 const labels: Record<string,string> = {
-  "/":"Home", "/services":"All services", "/work":"Selected work", "/work/case-studies":"Case studies",
+  "/":"Home", "/services":"All services", "/services/photography":"Photography", "/work":"Selected work", "/work/case-studies":"Case studies",
   "/portfolio":"Portfolio", "/portfolio/development":"Development portfolio", "/portfolio/creatives":"Creatives portfolio", "/portfolio/campaigns":"Campaigns portfolio", "/products":"Products",
   "/products/saas":"Software and SaaS", "/about":"About Aiwa", "/about/clients":"Our clients",
   "/about/testimonials":"Customer testimonials", "/contact":"Contact us", "/contact/book":"Book a meeting",

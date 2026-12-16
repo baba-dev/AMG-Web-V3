@@ -41,16 +41,24 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
     <section className="spec-detail__contact spec-pad ps-finale" {...(showLine ? { "aria-labelledby": headingId } : { "aria-label": "Contact" })}>
       {showLine && <h2 id={headingId} className="ps-finale__line">{content.closingLine}</h2>}
       <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
-      <p className="ps-finale__note">{content.conceptNote}</p>
+      {content.conceptNote && <p className="ps-finale__note">{content.conceptNote}</p>}
     </section>
   );
 }
 
 /** A pillar page: pinned WebGL stage in fly mode, a calm static layout everywhere else (and whenever the scene fails). */
-export function PillarExperience({ content, Poster, Art, Scene, After }: {
+export function PillarExperience({ content, Poster, Art, Scene, After, finale = true, debugPrimary = true, scrollAnchor = true, variant }: {
   content: StageContent; Poster: ComponentType; Art: ComponentType<{ id: string }>; Scene: ComponentType<SceneProps>;
   /** Optional reader-first sections rendered after the stage (or static layout) and before the finale. */
   After?: ComponentType;
+  /** False when the page supplies its own ending. */
+  finale?: boolean;
+  /** False when another pinned stage on the page is the one the QA hooks should drive. */
+  debugPrimary?: boolean;
+  /** False when a later widget on the page owns scroll re-anchoring (the runtime tracks the first anchor). */
+  scrollAnchor?: boolean;
+  /** Selects a page's own header-block treatment in pillar-stage.css (`data-ps-variant`). */
+  variant?: string;
 }) {
   const { mode, release, webglMissing } = useScrollRuntime();
   const progressRef = useRef(0); // read by the render loop each frame; written by the stage
@@ -58,15 +66,18 @@ export function PillarExperience({ content, Poster, Art, Scene, After }: {
   const [failed, setFailed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const beforeFail = useRef<{ y: number; box: Box } | null>(null);
+  const endRef = useRef<HTMLSpanElement>(null); // marks where the stage (or its static tree) ends and any `After` content begins
   const measure = (): Box | null => {
     const el = sectionRef.current;
     if (!el) return null;
     const rect = el.getBoundingClientRect();
-    return { top: rect.top + window.scrollY, height: rect.height };
+    const end = endRef.current?.getBoundingClientRect().top;
+    return { top: rect.top + window.scrollY, height: end === undefined ? rect.height : end - rect.top };
   };
   const onFail = useCallback(() => {
     const el = sectionRef.current;
-    if (el) { const rect = el.getBoundingClientRect(); beforeFail.current = { y: window.scrollY, box: { top: rect.top + window.scrollY, height: rect.height } }; }
+    const box = measure();
+    if (el && box) beforeFail.current = { y: window.scrollY, box };
     release();
     setFailed(true);
   }, [release]);
@@ -78,11 +89,11 @@ export function PillarExperience({ content, Poster, Art, Scene, After }: {
   }, [failed]);
   const fly = mode === "fly" && !failed;
   return (
-    <section ref={sectionRef} id={content.rootId} className="ps-root" data-scroll-anchor="" data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
+    <section ref={sectionRef} id={content.rootId} className="ps-root" data-ps-variant={variant} {...(scrollAnchor ? { "data-scroll-anchor": "" } : {})} data-widget-mode={fly ? "fly" : "static"} data-render-fallback={failed || webglMissing ? "webgl" : undefined} aria-labelledby="specialism-heading">
       <h1 id="specialism-heading" className="spec-detail__sr-only">{content.headingText}</h1>
       {fly ? (
         <div className="kit-stage-wrap">
-          <PinnedStage id={content.rootId + "-stage"} label={content.headingText + ": five service pillars"} scrollLength={content.scrollLength} window={content.window} layerCount={content.pillars.length} onProgress={p => { progressRef.current = p; }}>
+          <PinnedStage id={content.rootId + "-stage"} label={content.headingText + ": five service pillars"} scrollLength={content.scrollLength} window={content.window} layerCount={content.pillars.length} debugPrimary={debugPrimary} onProgress={p => { progressRef.current = p; }}>
             <div className="ps-stage__scene" data-control-room=""><Scene progress={progressRef} onFail={onFail} /></div>
             <div className="ps-stage__scrim" aria-hidden="true" />
             <div className="ps-hero ps-hero--stage">
@@ -96,8 +107,9 @@ export function PillarExperience({ content, Poster, Art, Scene, After }: {
           </PinnedStage>
         </div>
       ) : <StaticTree content={content} Poster={Poster} Art={Art} />}
+      <span ref={endRef} aria-hidden="true" style={{ display: "block", height: 0 }} />
       {After && <After />}
-      <Finale content={content} showLine={!fly} />
+      {finale && <Finale content={content} showLine={!fly} />}
     </section>
   );
 }

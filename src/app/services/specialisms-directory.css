@@ -183,3 +183,32 @@
 .spec-directory__card[href="#"] .spec-directory__arrow{opacity:.55}
 @media(max-width:767px){.spec-directory__hero-center{padding-block:55px}.spec-directory__gallery,.spec-directory__promise,.spec-directory__contact{padding-block:62px 78px}.spec-directory__item:nth-child(6) .spec-directory__card-media{aspect-ratio:1.16}.spec-directory__card-line span:last-child{max-width:70%}.spec-directory__gallery-foot{flex-wrap:wrap}.spec-directory__gallery-foot span:first-child{max-width:none}.spec-directory__gallery-foot>a{gap:9px}.spec-directory__promise-bottom a{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.spec-directory__card:focus-visible .spec-directory__arrow{transform:none!important}}
+
+/* Rebuilt directory: stage hero, then the nine disciplines grouped by division. */
+.spec-directory__hero{display:block;min-height:0;padding:0;overflow:visible;background:var(--spec-page);color:var(--spec-ink)}
+.spec-directory__hero::before{display:none}
+.spec-group{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:clamp(24px,4vw,80px);padding-block:clamp(48px,6vw,110px);border-top:1px solid var(--spec-rule)}
+.spec-group__head{align-self:start;position:sticky;top:clamp(88px,12vh,130px);display:grid;gap:14px;min-width:0}
+.spec-group__index{font:400 var(--type-directory-card)/1 var(--type-display);color:var(--spec-accent);letter-spacing:var(--tracking-display)}
+.spec-group__label{margin:0;font:500 var(--type-meta-size)/1.4 var(--type-mono);letter-spacing:var(--tracking-label);color:var(--spec-muted)}
+.spec-group__title{margin:0;font:400 var(--type-directory-card)/1.02 var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;overflow-wrap:break-word}
+.spec-group__title span{display:block}
+.spec-group__title em{display:block;font:italic 900 .96em/.94 var(--type-emphasis);letter-spacing:-.045em;color:var(--spec-accent)}
+.spec-group__intro{margin:0;max-width:34ch;font:400 var(--type-body-size)/var(--leading-body) var(--type-body);color:var(--spec-muted)}
+.spec-group .spec-directory__items{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4vw,64px) clamp(16px,2vw,32px)}
+.spec-group .spec-directory__item{grid-column:auto!important;margin:0!important}
+.spec-group .spec-directory__item .spec-directory__card-media,.spec-group .spec-directory__item:first-child .spec-directory__card-media{aspect-ratio:4/3}
+.spec-directory__card-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--spec-accent) 38%,transparent));opacity:0;transition:opacity .5s}
+.spec-directory__card:hover .spec-directory__card-media::after,.spec-directory__card:focus-visible .spec-directory__card-media::after{opacity:1}
+.spec-directory__proof{display:inline-block;border-bottom:1px solid transparent;transition:border-color .3s,color .3s}
+.spec-directory__card:hover .spec-directory__proof,.spec-directory__card:focus-visible .spec-directory__proof{color:var(--spec-ink);border-color:var(--spec-accent)}
+@media(max-width:899px){.spec-group{display:block}.spec-group__head{position:static;margin-bottom:34px}.spec-group .spec-directory__items{display:grid;grid-template-columns:1fr}}
+/* Scroll-linked entrances: content is fully visible without them and they only run where supported and motion is allowed. */
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  .spec-group__head>*{animation:spec-rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  .spec-group .spec-directory__item{animation:spec-rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+  @keyframes spec-rise{from{opacity:0;translate:0 36px}to{opacity:1;translate:0 0}}
+ }
+}
+.spec-directory .spec-detail__sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}

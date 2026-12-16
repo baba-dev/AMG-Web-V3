@@ -73,7 +73,7 @@ export function IntakeForm() {
 
   return (
     <form className="shop-form" onSubmit={onSubmit} noValidate aria-describedby={error ? "intake-error" : undefined}>
-      <p className="shop-lead">Order <strong>{info.ref}</strong>. {info.submitted ? "We already have a brief; submitting again replaces it." : "Tell us what we need to begin."} Never type passwords or access keys here; we will ask for those securely.</p>
+      <p className="shop-lead">Order <strong>{info.ref}</strong>. {info.submitted ? "We already have a brief; submitting again replaces it." : "Tell us what we need to begin."} Never type passwords, access keys, payment-card information or sensitive personal information here. Read our <Link href="/legal/privacy">Privacy Notes</Link>.</p>
       <div className="shop-field">
         <label htmlFor="intake-business">Business or brand name</label>
         <input id="intake-business" name="business" type="text" autoComplete="organization" required value={business} onChange={e => setBusiness(e.target.value)} />

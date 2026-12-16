@@ -13,6 +13,8 @@ const pages = [
   ...["portfolio","products","resources","legal"].map(id=>({id,path:"/"+id,surfaces:[".ia-directory",".aiwa-footer"],shots:[".ia-directory__hero",".ia-directory__nav"]})),
   {id:"creatives-portfolio",path:"/portfolio/creatives",surfaces:[".cp-hero",".cp-finale",".aiwa-footer"],shots:[".cp-hero",".cp-finale"]},
   {id:"campaigns-portfolio",path:"/portfolio/campaigns",surfaces:[".cr-cinema",".cr-finale",".aiwa-footer"],shots:[".cr-hero",".cr-finale"]},
+  {id:"audio",path:"/services/audio",surfaces:[".au-sections",".aiwa-footer"],shots:[".ps-root",".au-process"]},
+  {id:"digital-advertising",path:"/services/digital-advertising",surfaces:[".da-sections",".aiwa-footer"],shots:[".ps-root",".da-process"]},
   {id:"office",path:"/contact/office",surfaces:[".contact-office",".aiwa-footer"],shots:[".contact-office"]},
   {id:"about",path:"/about.html",surfaces:[".about-page",".ab-manifesto",".ab-close",".aiwa-footer"],shots:[".ab-hero",".ab-achievements",".ab-values-grid",".ab-close"]},
   {
@@ -149,7 +151,7 @@ async function inspect(browser, config, theme, viewport, capture) {
     const foreground = rgb(values[selector].color);
     const background = rgb(values[selector].background);
     assert(foreground && background, `${config.id} ${selector}: unresolved colours`);
-    assert(contrast(foreground, background) >= 4.2,
+    assert(contrast(foreground, background) >= 4.5,
       `${config.id} ${theme} ${selector}: contrast ${contrast(foreground, background).toFixed(2)}`);
   }
   // Check descendants too: a themed section can still contain fixed-color links.

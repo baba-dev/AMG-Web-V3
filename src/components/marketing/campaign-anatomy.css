@@ -25,3 +25,48 @@
 
 /* The page's light paper cannot carry the pale accent as text; darken it the way the specialism template does. */
 .light .campaign-anatomy__head h2 em { color: color-mix(in srgb, var(--spec-accent) 52%, #000); }
+
+/* Echo the hero signal in the editorial rail without covering the copy. */
+.marketing-signal {
+  display: block;
+  width: min(100%, 300px);
+  margin-block: 1rem;
+  color: var(--spec-accent);
+}
+@keyframes marketing-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes marketing-lift {
+  from { translate: 0 18px; opacity: .65; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes marketing-pan {
+  from { scale: 1.07; }
+  to { scale: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .marketing-signal path[pathLength] {
+      stroke-dasharray: 1;
+      animation: marketing-trace auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .marketing-signal path:nth-child(even) { animation-range-end: cover 50%; }
+    .campaign-anatomy__figure dd,
+    .spec-detail--marketing .spec-detail__thinking-lead,
+    .spec-detail--marketing .spec-detail__approach li h3,
+    .spec-detail--marketing .spec-detail__capabilities li h3 {
+      animation: marketing-lift auto ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .campaign-anatomy__figure:nth-child(even) dd { animation-range-end: cover 32%; }
+    .spec-detail--marketing .spec-detail__work-art img {
+      animation: marketing-pan auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 70%;
+    }
+  }
+}

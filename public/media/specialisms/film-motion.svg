@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+ <style>
+  @media (prefers-reduced-motion:no-preference) {
+   .birds { animation:crossing 4.8s ease-out both }
+   .water { animation:tide 4.8s ease-out both }
+  }
+  @keyframes crossing { from { transform:translate(-150px,35px) } }
+  @keyframes tide { from { transform:translateX(-100px) } }
+ </style>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#643854"/><stop offset=".4" stop-color="#f57551"/><stop offset=".65" stop-color="#ffce83"/></linearGradient>
+  <linearGradient id="sea" x2=".2" y2="1"><stop stop-color="#ec7351"/><stop offset=".5" stop-color="#723e55"/><stop offset="1" stop-color="#182238"/></linearGradient>
+  <pattern id="ripples" width="227" height="35" patternUnits="userSpaceOnUse"><path stroke="#ffdb9f" opacity=".4" d="M0 7h45m24 3h88m10 14h49M40 29h54"/></pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1200v900H0z"/>
+ <circle fill="#ffebaf" cx="708" cy="384" r="178"/>
+ <path fill="#ffce97" opacity=".55" d="M0 245l410 9L0 261zm370 60 528 6-245 4zm830-155-434 15 434-4z"/>
+ <path fill="#e7825d" d="M0 405l230-35 84 31 70-9 121 64 64 7 162 72H0zm1200-73-205 55-62 58-70 9-130 84h467z"/>
+ <path fill="#a54c50" d="M0 331l133 73 115 14 36 50 83 4 131 69H0zm1200 34-144 67-31 44-107 11-90 55h372z"/>
+ <path fill="#54324a" d="M0 247l113 61 28 110 54 17 32 63 111 44H0zm1200 113-68 49-27 84-138 48h233z"/>
+ <path fill="url(#sea)" d="M0 535h1200v365H0z"/>
+ <path fill="#ffd58a" d="M539 536h341l-93 6 56 4-177 4 155 5-212 6 160 7-96 8 106 8-138 9 173 9-166 6 122 11-185 3 171-19-126-6 59-16-88-6 77-5-68-4 29-6-41-10 83-8z"/>
+ <path class="water" fill="url(#ripples)" d="M0 535h1300v365H0z"/>
+ <g fill="#23192c">
+  <path d="M433 597q128 23 317-6l-46 35H496zM544 604v-31h73v31h-8v-25h-58v25zM631 610l-15-258 6-2 16 260z"/>
+  <path d="M482 450l228-149 3 4-229 150zM470 606l42-173 2-1-39 175zm282-12-47-289 2 1 50 287z"/>
+  <path class="birds" d="M388 330q29-3 40 12 14-21 44-21-27 5-44 29-14-16-40-20zm-58 30q18-3 29 8 11-14 28-14-14 4-28 20-8-11-29-14z"/>
+ </g>
+ <path fill="#fff1c6" d="M501 445l195-126q-47 122 16 257-144-32-211-131z"/>
+ <path fill="#f0aa66" d="M506 443q124 78 206 133-144-32-206-133z"/>
+ <path fill="#b04b36" d="M508 455q23 87 86 110l-105 10z"/>
+ <path stroke="#ffcc85" stroke-width="3" fill="none" d="M451 605q138 18 281-6"/>
+ <path fill="#251e34" opacity=".7" d="M478 630h249l-162 10 116 4-130 7 74 5-141 4 91-13-113-5 75-6z"/>
+ <path fill="#15192d" d="M0 615l149 57 62 71 120 43 114 114H0zm1200-101-87 83-26 105-145 86-27 51-143 61h428z"/>
+</svg>

@@ -45,9 +45,9 @@ export const megaMenuGroups = [
     caption: "Original production for every place a brand needs to be felt.",
     items: [
       { label: "Creative Production", href: servicePath("creative-production"), description: "Design, photography, film and motion." },
-      { label: "Photography", href: servicePath("creative-production"), description: "Campaign, product, people and editorial imagery." },
-      { label: "Film & Motion", href: servicePath("creative-production"), description: "Vibrant films, animation and social-first motion." },
-      { label: "Audio & Sonic", href: servicePath("creative-production"), description: "Immersive audio, voice and sonic storytelling." },
+      { label: "Photography", href: r.photography, description: "Campaign, product, people and editorial imagery." },
+      { label: "Film & Motion", href: servicePath("film-motion"), description: "Vibrant films, animation and social-first motion." },
+      { label: "Audio & Sonic", href: servicePath("audio"), description: "Immersive audio, voice and sonic storytelling." },
     ],
   },
   {
@@ -55,7 +55,7 @@ export const megaMenuGroups = [
     caption: "Strategy, identity and content designed to move through culture.",
     items: [
       { label: "Marketing", href: servicePath("marketing"), description: "Campaign strategy and channel thinking." },
-      { label: "Digital Advertising", href: servicePath("marketing"), description: "Integrated campaigns across paid and organic channels." },
+      { label: "Digital Advertising", href: servicePath("digital-advertising"), description: "Integrated campaigns across paid and organic channels." },
       { label: "Brand & Identity", href: servicePath("branding"), description: "Positioning and visual systems with staying power." },
       { label: "Events & Experiences", href: servicePath("events"), description: "Bring people together through branded experiences." },
     ],
@@ -65,7 +65,10 @@ export const megaMenuGroups = [
     caption: "Useful digital products and resilient infrastructure, built as one.",
     items: [
       { label: "Development", href: servicePath("development"), description: "Explore our complete technology offering." },
-      { label: "IT Support", href: servicePath("it-support"), description: "Keep your connected business moving." },
+      { label: "Web Development", href: servicePath("web-development"), description: "Websites, stores and web platforms." },
+      { label: "App Development", href: servicePath("app-development"), description: "Mobile, web and cross-platform apps." },
+      { label: "Management Systems", href: servicePath("management-systems"), description: "ERP, CRM, POS and inventory in one flow." },
+      { label: "IT Support & Cloud", href: servicePath("it-support"), description: "Cloud operations and support to keep you moving." },
       { label: "SaaS Products", href: r.saas, description: "Explore our packaged software products." },
     ],
   },

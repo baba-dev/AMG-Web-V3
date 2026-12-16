@@ -12,7 +12,7 @@ import { serviceSlugs, serviceContentSlugs, type ServiceSlug } from "@/lib/route
 import { workProjects, type FeaturedWorkProject } from "@/lib/work/projects";
 
 export type SpecialismSlug =
-  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "marketing" | "it-support" | "events" | "branding";
+  "global" | "creatives" | "corporate" | "sports" | "social" | "studio" | "tech" | "web-development" | "app-development" | "management-systems" | "marketing" | "it-support" | "events" | "branding" | "digital-advertising" | "audio" | "film-motion";
 
 export type Specialism = Readonly<{
   slug:SpecialismSlug;
@@ -225,6 +225,87 @@ const serviceRecords = [
     sources:[{label:"Software and case-study work",href:"https://aiwamediagroup.com/case-study/"},{label:"Web and app services",href:"https://aiwamediagroup.com/about-us/"}],
   },
   {
+    slug:"web-development",name:"Web Development",index:7,kicker:"WEB DEVELOPMENT / MUSCAT",
+    headline:["WEBSITES THAT","WORK HARD."],
+    title:"Websites, online stores and web platforms.",
+    lead:"We design and build responsive websites, online stores and web platforms that present a business clearly and keep running smoothly.",
+    position:"BUILT FOR THE BROWSER.",
+    question:"What should your website do?",
+    answer:"Start with the visitor and the job the site has to do: introduce a company, sell a product, take a booking or publish regularly. We shape the design, content and build around that, in English and Arabic where needed.",
+    art:"/media/specialisms/web-development.svg",
+    alt:"Original illustration of stacked browser windows, a layout grid and a shopping cart in blue tones",
+    accent:"#8ea5ff",ink:"#25264a",
+    approach:[
+      {name:"SHAPE THE SITE",copy:"Agree the audience, the pages and the one action each page should lead to."},
+      {name:"DESIGN AND BUILD",copy:"Responsive layouts, accessible interfaces and content that reads well on every screen."},
+      {name:"LAUNCH AND CARE",copy:"Launch, then look after updates, speed and security, with scope agreed up front."},
+    ],
+    capabilities:[
+      {name:"Business websites",copy:"Responsive company, portfolio and landing-page sites."},
+      {name:"Online stores",copy:"Storefront, payment and checkout workflows, where needed."},
+      {name:"Arabic and multilingual sites",copy:"Right-to-left layouts and multilingual content."},
+      {name:"Redesign and migration",copy:"Refresh or move an existing site without losing what works."},
+      {name:"Speed and accessibility",copy:"Performance and accessibility improvements to an existing site."},
+    ],
+    workSlugs:["aqua-petro"],
+    evidenceNote:"A documented industrial website project shows how Aiwa presents a business online.",
+    sources:[{label:"Web and app services",href:"https://aiwamediagroup.com/about-us/"},{label:"Software and case-study work",href:"https://aiwamediagroup.com/case-study/"}],
+  },
+  {
+    slug:"app-development",name:"App Development",index:8,kicker:"APP DEVELOPMENT / MUSCAT",
+    headline:["APPS BUILT","AROUND YOU."],
+    title:"Mobile, web and cross-platform applications.",
+    lead:"We build custom applications shaped around the way a business actually works, on phones, tablets and the web.",
+    position:"IN EVERY POCKET.",
+    question:"What should the app make easier?",
+    answer:"Begin with the people who will use it and the task that costs them time today. We design the flow, build the app and connect it to the systems behind it, from a first working version to a full product.",
+    art:"/media/specialisms/app-development.svg",
+    alt:"Original illustration of overlapping phone and tablet screens with interface cards in violet tones",
+    accent:"#a68bff",ink:"#2b2150",
+    approach:[
+      {name:"MAP THE TASK",copy:"Learn who the app is for and which workflow it should simplify."},
+      {name:"PROTOTYPE EARLY",copy:"Test a working first version with real users before the full build."},
+      {name:"BUILD AND CONNECT",copy:"Develop the app and join it to your data, payments and existing tools."},
+    ],
+    capabilities:[
+      {name:"Mobile apps",copy:"Android, iOS and cross-platform applications."},
+      {name:"Web applications",copy:"Custom browser-based tools and customer portals."},
+      {name:"Progressive web apps",copy:"Installable web apps that work well on phones."},
+      {name:"SaaS and MVPs",copy:"A first working version of a software product, ready to test."},
+      {name:"Integrations",copy:"Connect an app to payments, data and business systems."},
+    ],
+    workSlugs:["vitamin-phones"],
+    evidenceNote:"Documented software work shows how Aiwa builds applications around real operations.",
+    sources:[{label:"Software and case-study work",href:"https://aiwamediagroup.com/case-study/"},{label:"Web and app services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
+    slug:"management-systems",name:"Management Systems",index:9,kicker:"MANAGEMENT SYSTEMS / MUSCAT",
+    headline:["RUN THE WHOLE","BUSINESS."],
+    title:"ERP, CRM, point-of-sale and inventory systems.",
+    lead:"We build management systems that bring stock, sales, customers and staff into one connected flow.",
+    position:"ONE SYSTEM. EVERY DESK.",
+    question:"Where does your information live today?",
+    answer:"If it is spread across spreadsheets, chat threads and separate tools, a management system can bring it together. We map how the business runs, then build the system around that, not the other way round.",
+    art:"/media/specialisms/management-systems.svg",
+    alt:"Original illustration of a dashboard, linked ledgers and stock boxes in green tones",
+    accent:"#6fd0b3",ink:"#12362d",
+    approach:[
+      {name:"MAP THE OPERATION",copy:"Follow an order, a stock movement and a payment through the business as it works today."},
+      {name:"DESIGN THE SYSTEM",copy:"Decide what each role sees, approves and reports on."},
+      {name:"CONNECT AND TRAIN",copy:"Join the modules to each other and to existing tools, then help the team adopt them."},
+    ],
+    capabilities:[
+      {name:"ERP and operations",copy:"Custom systems that connect departments and processes."},
+      {name:"CRM",copy:"Customer records, follow-ups and sales activity in one place."},
+      {name:"Point of sale",copy:"Transaction workflows for shops, restaurants and counters."},
+      {name:"Inventory management",copy:"Connected stock, staff and business processes."},
+      {name:"Dashboards and reporting",copy:"Internal dashboards that turn records into decisions."},
+    ],
+    workSlugs:["vitamin-phones"],
+    evidenceNote:"A documented retail operations project shows stock, sales and staff connected in one system.",
+    sources:[{label:"Software and case-study work",href:"https://aiwamediagroup.com/case-study/"},{label:"Web and app services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
     slug:"marketing",name:"Marketing",index:8,kicker:"MARKETING / MUSCAT",
     headline:["STORIES THAT","TRAVEL."],
     title:"Campaigns built to connect.",
@@ -251,10 +332,10 @@ const serviceRecords = [
     sources:[{label:"Digital marketing and client scope",href:"https://aiwamediagroup.com/case-study/"},{label:"Agency marketing services",href:"https://aiwamediagroup.com/about-us/"}],
   },
   {
-    slug:"it-support",name:"IT Support",index:9,kicker:"IT SUPPORT / MUSCAT",
+    slug:"it-support",name:"IT Support & Cloud Operations",index:9,kicker:"IT SUPPORT / MUSCAT",
     headline:["KEEP BUSINESS","MOVING."],
-    title:"Practical technical support for connected business operations.",
-    lead:"Hosting, email, applications and connected systems, looked after so the business keeps moving.",
+    title:"Cloud operations and technical support for connected business.",
+    lead:"Cloud operations, hosting, email, applications and connected systems, looked after so the business keeps moving.",
     position:"KEEP BUSINESS MOVING.",
     question:"Who keeps the technology running?",
     answer:"The people who understand how it was built. Aiwa offers cloud and DevOps services, professional and dedicated email hosting, application maintenance and technical support, with responsibilities and service terms agreed for each engagement.",
@@ -267,7 +348,7 @@ const serviceRecords = [
       {name:"KEEP WATCH",copy:"Connected monitoring for sensors, power and multi-site video."},
     ],
     capabilities:[
-      {name:"Cloud and hosting care",copy:"Hosting, deployment and ongoing operations."},
+      {name:"Cloud operations and hosting",copy:"Hosting, deployment, DevOps and ongoing operations."},
       {name:"Business email",copy:"Mailboxes and dedicated environments, set up and migrated."},
       {name:"Application care",copy:"Updates, troubleshooting and improvements."},
       {name:"Systems review",copy:"Assessment before integration, migration or replacement."},
@@ -329,9 +410,81 @@ const serviceRecords = [
     evidenceNote:"Scope follows Aiwa's published branding work; scope is agreed for each identity.",
     sources:[{label:"Client and branding records",href:"https://aiwamediagroup.com/branding/"},{label:"Published case-study index",href:"https://aiwamediagroup.com/case-study/"}],
   },
+  {
+    slug:"digital-advertising",name:"Digital Advertising",index:12,kicker:"DIGITAL ADVERTISING / MUSCAT",
+    headline:["REACH,","AIMED."],
+    title:"Paid and organic advertising, aimed at the people who matter.",
+    lead:"Advertising creative and campaign management that put one clear message in front of the right audience, on the channels that suit it.",
+    position:"REACH, AIMED.",
+    question:"How does a message find the right audience?",
+    answer:"By choosing who it is for before choosing where it runs. Aiwa describes paid and organic advertising creative and management, and advertising campaign management, among its services.",
+    art:"/media/specialisms/digital-advertising.svg",
+    alt:"Original illustration of scattered points narrowing into a beam that resolves into a column of advertising frames",
+    accent:"#8fd3ff",ink:"#0f2733",
+    approach:[
+      {name:"AIM",copy:"Decide who the message is for and what it should ask of them before any creative is made."},
+      {name:"PLACE",copy:"Shape the creative for each placement and run the campaign where that audience pays attention."},
+      {name:"LEARN",copy:"Read the response, adjust the creative and placement, and carry what worked into the next round."},
+    ],
+    capabilities:[
+      {name:"Paid and organic creative",copy:"Paid and organic advertising creative and management."},
+      {name:"Campaign management",copy:"Advertising campaign management from set-up to adjustment."},
+      {name:"Cross-channel messaging",copy:"One message adapted to the formats each channel needs."},
+    ],
+    workSlugs:["mymo-express","casabella-oman"],
+    evidenceNote:"Scope follows Aiwa's published advertising work; MYMO's documented scope includes advertising management. Scope is agreed for each campaign.",
+    sources:[{label:"Digital marketing and client scope",href:"https://aiwamediagroup.com/case-study/"},{label:"Agency marketing services",href:"https://aiwamediagroup.com/about-us/"}],
+  },
+  {
+    slug:"audio",name:"Audio",index:13,kicker:"AUDIO / MUSCAT",
+    headline:["HEAR IT.","FEEL IT."],
+    title:"Voiceover, podcasts, sound design and sonic identity.",
+    lead:"Voice, podcasts, sound design and sonic identity, recorded and finished for the places a brand needs to be heard.",
+    position:"HEAR IT. FEEL IT.",
+    question:"What does a brand sound like?",
+    answer:"Like a clear voice, the right music and a clean mix. Aiwa's service catalogue lists Arabic, English and multilingual voiceover, podcast production, sound design, sonic branding, jingles and original music.",
+    art:"/media/specialisms/audio.svg",
+    alt:"Original illustration of a waveform of vertical bars with sound rippling outward from a single point",
+    accent:"#f2ad67",ink:"#2a1a08",
+    approach:[
+      {name:"BRIEF",copy:"Agree who the audio is for, where it will play, the language and the tone before anything is recorded."},
+      {name:"RECORD",copy:"Record or compose the voice, music and effects, and edit them into a draft you can react to."},
+      {name:"MASTER",copy:"Mix, balance and deliver the agreed masters, ready for the places the audio will play."},
+    ],
+    capabilities:[
+      {name:"Voiceover",copy:"Recorded Arabic, English and localized voiceover, plus synthetic narration with an approved voice."},
+      {name:"Podcasts and restoration",copy:"Podcast production and editing, and noise reduction for recordings that need repairing."},
+      {name:"Sound and music",copy:"Sound design, radio spots, sonic branding, jingles and original music."},
+    ],
+    workSlugs:[],
+    evidenceNote:"Scope follows Aiwa's service catalogue; there is no published audio case study yet. Scope is agreed for each project.",
+    sources:[],
+  },
+  {
+    slug:"film-motion", name:"Film & Motion", index:8, kicker:"FILM & MOTION / MUSCAT",
+    headline:["FILM &","MOTION."], title:"Video production and animation",
+    lead:"We make brand films, product videos and motion graphics in Muscat, Oman. From the first storyboard to the vertical cut, we plan each shot around where people will watch it.",
+    position:"FROM SCRIPT TO SCREEN.",
+    question:"Where will your film play?",
+    answer:"Tell us about the audience, the screens you have in mind and the date you need the final cut. A rough idea is enough to start.",
+    art:"/media/specialisms/film-motion.svg", alt:"A dhow under sail between coastal headlands at sunset",
+    accent:"#f2ad67",ink:"#201717",
+    approach:[
+      {name:"Storyboard",copy:"We map the opening shot, the turning point and the last frame. A shot list gives the crew and your team a shared plan for the day."},
+      {name:"Production",copy:"We direct the action, light the scene and record sound. For animation, we test the timing with a rough sequence before drawing the final frames."},
+      {name:"Final cut",copy:"We edit for pace, balance colour and sound, then adapt titles, captions and crops for each screen."},
+    ],
+    capabilities:[
+      {name:"Brand films",copy:"Give people a way into your business. A conversation with the founder can lead into the workshop, the people and the decisions behind the product."},
+      {name:"Motion graphics",copy:"Show how a service works with animated type, diagrams and product details. We time each movement to the voiceover or the beat."},
+      {name:"Social edits",copy:"Open on the payoff. We recut the sequence for vertical screens and bring the essentials into the captions so the story works with sound off."},
+    ],
+    workSlugs:[], evidenceNote:"Original framing study.",
+    sources:[{label:"Video production",href:"https://aiwamediagroup.com/video-production/"}],
+  },
 ] as const satisfies readonly Specialism[];
 
-/** Only approved six disciplines are public. Legacy content stays private for provenance. */
+/** Only approved disciplines are public. Legacy content stays private for provenance. */
 export const specialisms: readonly Specialism[] = serviceSlugs.map((slug, index) => {
   const item = serviceRecords.find(record => record.slug === serviceContentSlugs[slug]);
   if (!item) throw new Error("Missing service content: " + slug);

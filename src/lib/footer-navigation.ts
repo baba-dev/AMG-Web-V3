@@ -15,7 +15,7 @@ export const footerGroups: readonly Readonly<{ title: string; links: readonly Fo
     { label: "Digital Marketing", href: servicePath("marketing") },
     { label: "I.T Development", href: servicePath("development") },
     { label: "I.T Support", href: servicePath("it-support") },
-    { label: "Video Production", href: servicePath("creative-production") },
+    { label: "Video Production", href: servicePath("film-motion") },
     { label: "Digital Branding", href: servicePath("branding") },
     { label: "Events Orchestration", href: servicePath("events") },
   ] },

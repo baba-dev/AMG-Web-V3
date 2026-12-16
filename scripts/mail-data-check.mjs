@@ -79,6 +79,27 @@ const now=new Date(), day=nextWorkingDays(now)[0].iso,time=slotsFor(day,now)[0].
 assert.ok(validateEnquiry({kind:"booking",agent:"mehmoud",dayIso:day,time,topic:"Project",name:"Visitor",email:"a@example.com"}));
 assert.equal(validateEnquiry({kind:"booking",agent:"external",dayIso:day,time,topic:"Project",name:"Visitor",email:"a@example.com"}),null);
 assert.equal(validateEnquiry({kind:"booking",agent:"mehmoud",dayIso:"2000-01-01",time,topic:"Project",name:"Visitor",email:"a@example.com"}),null);
+
+// Booking: one message, from the website mailbox, to the chosen agent with the visitor on Cc, same text as the review draft.
+{
+ const {bookingDraft}=await import("../src/lib/booking.ts");
+ const bid=crypto.randomUUID();
+ const bp={id:bid,token:"fixture",kind:"booking",agent:"imaad",dayIso:day,time,topic:"Events",name:"Sameer Siddiqui",email:"client@example.org",company:"Acme",phone:"+96800000000",note:"Launch <b>party</b> & more",tz:"Asia/Calcutta"};
+ const mk=()=>new Request(env.SITE_ORIGIN+"/api/enquiry",{method:"POST",headers:{"Content-Type":"application/json",origin:env.SITE_ORIGIN,"CF-Connecting-IP":"192.0.2.77"},body:JSON.stringify(bp)});
+ assert.equal((await handleEnquiry(mk(),env,{fetchImpl:good})).status,202);
+ const out=[];
+ assert.equal(await processEnquiry(env,bid,async(_e,m)=>{out.push(m);}),true);
+ assert.equal(out.length,1,"one email only");
+ const m=out[0], draft=bookingDraft({agent:"imaad",dayIso:day,time,topic:"Events",name:"Sameer Siddiqui",email:"client@example.org",company:"Acme",phone:"+96800000000",note:"Launch <b>party</b> & more"},"Asia/Calcutta");
+ assert.equal(m.to,"imaad@aiwamediagroup.com");assert.deepEqual(m.cc,["client@example.org"]);assert.equal(m.replyTo,"client@example.org");
+ assert.equal(m.subject,draft.subject);assert.equal(m.text,draft.fullBody.replace(/\r\n/g,"\n"));
+ assert.ok(m.html.includes("&lt;b&gt;party&lt;/b&gt;")&&!m.html.includes("<b>party"));
+ assert.ok(mime("website@aiwamediagroup.com",m).includes("Cc: <client@example.org>"));
+ const row=sql.prepare("SELECT team_sent,customer_sent,payload FROM enquiry_mail WHERE id=?").get(bid);
+ assert.deepEqual([row.team_sent,row.customer_sent,row.payload],[1,1,""]);
+ assert.equal((await handleEnquiry(mk(),env,{fetchImpl:good})).status,200,"replay reports sent without resending");
+ assert.equal(validateEnquiry({...bp,tz:"Not/AZone"}).meeting.tz,"UTC");
+}
 assert.equal(mailbox("a@example.com\n"),false);
 sql.close();
 console.log("Mail transport, real SQLite queue, validation, throttling and replay checks passed");

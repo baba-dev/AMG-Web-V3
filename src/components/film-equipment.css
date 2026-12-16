@@ -1,0 +1,72 @@
+.fm-kit {
+  display:grid;
+  grid-template-columns:minmax(0, 4fr) minmax(0, 6fr);
+  align-items:start;
+  gap:5vw;
+  padding-block:clamp(48px,7vw,120px);
+  border-top:1px solid var(--aiwa-paper-rule);
+}
+.fm-kit ol { list-style:none; padding:0; margin:0; display:grid; gap:clamp(40px,6vw,108px); }
+.fm-kit li { background:var(--aiwa-paper-raised); border:1px solid var(--aiwa-paper-rule); }
+.fm-kit .kit-plate {
+  background:var(--aiwa-paper-ink);
+  color:var(--aiwa-paper);
+  padding:clamp(16px,2vw,36px);
+  overflow:hidden;
+}
+.fm-kit .kit-label,.fm-kit h3 span {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font:500 var(--type-meta-size)/1.5 var(--type-mono);
+  text-transform:uppercase;
+  letter-spacing:var(--tracking-label);
+}
+.fm-kit .kit-label span { margin-left:auto; }
+.fm-kit .kit-drawing { display:block; width:100%; max-width:660px; margin:12px auto; }
+.fm-kit .kit-solid { fill:var(--aiwa-paper-ink); }
+.fm-kit .kit-stroke { stroke:#d66129; stroke-width:3; }
+.fm-kit .kit-glow { fill:#d66129; }
+.fm-kit .kit-copy { padding:clamp(20px,3vw,56px); }
+.fm-kit h3 span { margin-bottom:8px; }
+.fm-kit li p { max-width:58ch; }
+@media (min-width:901px) and (min-height:640px) {
+  .fm-kit header { position:sticky; top:18vh; }
+}
+@media (max-width:900px) {
+  .fm-kit { grid-template-columns:100%; gap:32px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .fm-kit li { view-timeline-name:--equipment; }
+    .fm-kit .kit-plate,.fm-kit .kit-object,.fm-kit .kit-copy,.fm-kit .kit-stroke {
+      animation:fm-open auto cubic-bezier(.16,.7,.24,1) both;
+      animation-timeline:--equipment;
+      animation-range:entry 0% cover 38%;
+    }
+    .fm-kit .kit-object {
+      transform-origin:center;
+      animation-name:fm-rack;
+      animation-range:cover 4% cover 44%;
+    }
+    .fm-kit .kit-stroke {
+      stroke-dasharray:400;
+      animation-name:fm-ink;
+      animation-range:cover 16% cover 48%;
+    }
+    .fm-kit .kit-copy {
+      animation-name:fm-settle;
+      animation-range:entry 12% cover 42%;
+    }
+  }
+}
+@keyframes fm-open {
+  from { clip-path:polygon(0 49%,100% 44%,100% 51%,0 56%); }
+  to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+}
+@keyframes fm-rack {
+  from { transform:scale(1.35) rotate(-9deg); opacity:.15; }
+  to { transform:scale(1) rotate(0); opacity:1; }
+}
+@keyframes fm-ink { from { stroke-dashoffset:400; } to { stroke-dashoffset:0; } }
+@keyframes fm-settle { from { translate:0 18px; opacity:.6; } to { translate:0 0; opacity:1; } }

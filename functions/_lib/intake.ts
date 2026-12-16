@@ -1,3 +1,4 @@
+import { readBoundedBody } from "./bounded-body";
 import { getCheckoutItem } from "../../src/lib/shop/catalog";
 import { catalogueRequirements } from "../../src/lib/shop/catalogue-intake.generated";
 import { getOrder, saveIntake, type OrderItem } from "./orders";
@@ -94,8 +95,8 @@ export async function handleIntakePost(req: Request, env: Env, deps: { sendMail?
   if (!(req.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) return json({ error: "Unsupported content type." }, 415);
   const origin = req.headers.get("origin");
   if (origin && origin !== (env.SITE_ORIGIN ?? "").replace(/\/+$/, "")) return json({ error: "Forbidden." }, 403);
-  const text = await req.text();
-  if (text.length > MAX_BODY) return json({ error: "Request too large." }, 413);
+  const text = await readBoundedBody(req, MAX_BODY).catch(() => null);
+  if (text === null) return json({ error: "Request too large." }, 413);
   let body: { ref?: unknown; t?: unknown; answers?: unknown } | null;
   try { body = JSON.parse(text); } catch { body = null; }
   if (!body || typeof body !== "object") return json({ error: "Invalid request." }, 400);
@@ -109,8 +110,8 @@ export async function handleIntakePost(req: Request, env: Env, deps: { sendMail?
   try {
     if (!team) throw new Error("no team address");
     await (deps.sendMail ?? defaultSendMail)(env, buildIntakeEmail(team.to, team.cc, order, answers, new Map(ordered.map(i => [i.id, i.title]))));
-  } catch (err) {
-    console.error("intake: email failed", order.ref, err instanceof Error ? err.message : "unknown");
+  } catch {
+    console.error("intake: email failed", order.ref);
     return json({ error: "Saved, but we could not notify the team. Please try again in a moment." }, 500);
   }
   return json({ ok: true });

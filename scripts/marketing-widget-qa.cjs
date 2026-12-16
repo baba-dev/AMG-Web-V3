@@ -92,7 +92,7 @@ async function goProgress(page,p){
     const section=page.locator("#campaign-anatomy");
     assert.equal(await section.locator("[data-widget-stage]").count(),1,tag+": one stage");
     assert.equal(await section.locator("details").count(),0,tag+": no static accordion in fly mode");
-    await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);
+    await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===2);
     const stage=section.locator("[data-widget-stage]");
     const expectAt=async(p,phase,layer)=>{
      await goProgress(page,p);
@@ -115,7 +115,7 @@ async function goProgress(page,p){
    {
     const {context,page}=await open(browser,{width:1440,height:900,path:"/services/marketing?widgetdebug"});
     await waitMode(page,"fly");
-    await page.waitForFunction(()=>window.__widgetDebug?.triggers()===1);
+    await page.waitForFunction(()=>window.__widgetDebug?.triggers()===2);
     await page.setViewportSize({width:600,height:900});
     await waitMode(page,"static");
     await page.waitForFunction(()=>window.__widgetDebug.triggers()===0);
@@ -123,7 +123,7 @@ async function goProgress(page,p){
     assert.equal(await page.locator("#campaign-anatomy details").count(),5,"static tree back after resize");
     await page.setViewportSize({width:1440,height:900});
     await waitMode(page,"fly");
-    await page.waitForFunction(()=>window.__widgetDebug.triggers()===1);
+    await page.waitForFunction(()=>window.__widgetDebug.triggers()===2);
     assert.equal(await page.locator("#campaign-anatomy details").count(),0);
     // exact gate: >=900 wide and >=700 tall
     await page.setViewportSize({width:1440,height:699});
@@ -139,7 +139,7 @@ async function goProgress(page,p){
   s3:{
    if(skip(3))break s3;
    const url="/services/marketing?widgetdebug";
-   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);};
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===2);};
    {
     const {context,page,errors}=await open(browser,{width:1440,height:900,path:url});
     await ready(page);
@@ -150,7 +150,7 @@ async function goProgress(page,p){
     assert.deepEqual(await chips.evaluateAll(l=>l.map(x=>x.tagName)),["BUTTON","BUTTON","BUTTON","BUTTON","BUTTON"]);
     await chips.nth(3).focus();
     await page.keyboard.press("Enter");
-    await page.waitForFunction(()=>document.querySelector("[data-widget-stage]").dataset.activeLayer==="3",null,{timeout:8000});
+    await page.waitForFunction(()=>document.querySelector("#campaign-anatomy [data-widget-stage]").dataset.activeLayer==="3",null,{timeout:8000});
     assert.equal(await stage.getAttribute("data-phase"),"expand");
     await settle(page);
     assert.equal(await chips.nth(3).getAttribute("aria-current"),"true","current chip is announced");
@@ -180,7 +180,7 @@ async function goProgress(page,p){
     await goProgress(page,0.6);
     await setTheme(page,to);
     const read=()=>page.evaluate(()=>{
-     const stage=document.querySelector("[data-widget-stage]"),bg=getComputedStyle(stage).backgroundColor;
+     const stage=document.querySelector("#campaign-anatomy [data-widget-stage]"),bg=getComputedStyle(stage).backgroundColor;
      return {bg,planes:[...stage.querySelectorAll(".kit-layer[data-layer-index]")].map(p=>({opacity:Number(getComputedStyle(p.querySelector(".kit-layer__inner")).opacity),stroke:getComputedStyle(p.querySelector(".la-ink")).stroke}))};
     });
     const after=await read();
@@ -211,7 +211,7 @@ async function goProgress(page,p){
     await ready(page);
     await page.waitForTimeout(500);
     const state=await page.evaluate(()=>{
-     const stage=document.querySelector("[data-widget-stage]"),{start,end}=window.__widgetDebug.stage();
+     const stage=document.querySelector("#campaign-anatomy [data-widget-stage]"),{start,end}=window.__widgetDebug.stage();
      return {p:(scrollY-start)/(end-start),phase:stage.dataset.phase,layer:stage.dataset.activeLayer,panels:stage.querySelectorAll(".kit-panels li").length,planes:stage.querySelectorAll(".kit-layer").length};
     });
     const expected=state.p<0.04?"whole":state.p<0.3?"dissect":state.p<0.9?"expand":"reassemble";
@@ -224,9 +224,9 @@ async function goProgress(page,p){
     const {context,page}=await open(browser,{width:1440,height:900,path:"/services/marketing?widgetdebug#campaign-anatomy"});
     await ready(page);
     await page.waitForTimeout(500);
-    const top=await page.locator("[data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
+    const top=await page.locator("#campaign-anatomy [data-widget-stage]").evaluate(el=>el.getBoundingClientRect().top);
     assert.ok(top>=0&&top<200,"deep link lands on the stage, top="+top);
-    assert.equal(await page.locator("[data-widget-stage]").getAttribute("data-phase"),"whole");
+    assert.equal(await page.locator("#campaign-anatomy [data-widget-stage]").getAttribute("data-phase"),"whole");
     await context.close();
    }
   }
@@ -234,7 +234,7 @@ async function goProgress(page,p){
   s4:{
    if(skip(4))break s4;
    const url="/services/marketing?widgetdebug";
-   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===1);};
+   const ready=async page=>{await waitMode(page,"fly");await page.waitForFunction(()=>window.__widgetDebug?.stage&&window.__widgetDebug.triggers()===2);};
    // 4a: the projected planes never reach the heading on laptop-sized screens
    for(const [width,height] of [[1366,768],[1280,720],[1024,768],[900,700],[1440,900]]){
     const {context,page}=await open(browser,{width,height,scheme:"dark",path:url});
@@ -245,7 +245,7 @@ async function goProgress(page,p){
       const h=document.querySelector(".campaign-anatomy__stage-head h2").getBoundingClientRect();
       const wrap=document.querySelector(".campaign-anatomy__stage-scene"),w=wrap.getBoundingClientRect();
       const clipped=/clip|hidden/.test(getComputedStyle(wrap).overflowY);
-      return [...document.querySelectorAll(".kit-layer .kit-layer__inner")].map(el=>{
+      return [...document.querySelectorAll("#campaign-anatomy .kit-layer .kit-layer__inner")].map(el=>{
        const r=el.getBoundingClientRect();
        const left=Math.max(r.left,clipped?w.left:-1e9),right=Math.min(r.right,clipped?w.right:1e9),top=Math.max(r.top,clipped?w.top:-1e9),bottom=Math.min(r.bottom,clipped?w.bottom:1e9);
        const ox=Math.min(right,h.right)-Math.max(left,h.left),oy=Math.min(bottom,h.bottom)-Math.max(top,h.top);
@@ -265,15 +265,15 @@ async function goProgress(page,p){
      const parse=c=>{const m=c.match(/[\d.]+/g).map(Number);return c.startsWith("color(")?m.slice(0,3).map(v=>v*255):m.slice(0,3);};
      const alpha=c=>{const m=c.match(/[\d.]+/g).map(Number);return c.startsWith("color(")?(m[3]??1):(m[3]??1);};
      const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(r)+.7152*f(g)+.0722*f(b);};
-     const bg=parse(getComputedStyle(document.querySelector(".kit-stage")).backgroundColor);
+     const bg=parse(getComputedStyle(document.querySelector("#campaign-anatomy .kit-stage")).backgroundColor);
      const effective=el=>{
       let o=alpha(getComputedStyle(el).color);for(let n=el;n&&n.nodeType===1;n=n.parentElement)o*=Number(getComputedStyle(n).opacity);
       const fg=parse(getComputedStyle(el).color).map((v,i)=>v*o+bg[i]*(1-o));
       const [a,b]=[lum(fg),lum(bg)].sort((x,y)=>y-x);return (a+.05)/(b+.05);
      };
      return {em:effective(document.querySelector(".campaign-anatomy__stage-head h2 em")),
-      kickers:[...document.querySelectorAll(".kit-panels__kicker")].map(effective),
-      labels:[...document.querySelectorAll(".kit-panels__label")].map(effective)};
+      kickers:[...document.querySelectorAll("#campaign-anatomy .kit-panels__kicker")].map(effective),
+      labels:[...document.querySelectorAll("#campaign-anatomy .kit-panels__label")].map(effective)};
     });
     assert.ok(result.em>=3,scheme+": heading emphasis contrast "+result.em.toFixed(2));
     result.kickers.forEach((c,i)=>assert.ok(c>=4.5,scheme+": kicker "+i+" contrast "+c.toFixed(2)));
@@ -326,6 +326,51 @@ async function goProgress(page,p){
     await ready(page);
     await page.waitForTimeout(800);
     assert.ok(await inView(),"static -> pinned keeps the widget in view");
+    await context.close();
+   }
+  }
+  // --- Hero: Signal Echo stage
+  hero:{
+   if(skip("hero"))break hero;
+   const hooks=["Start with the audience.","Made for people, not templates.","The right format in the right place.","Every response shapes the next move."];
+   for(const scheme of ["light","dark"]){
+    const tag="hero 1440 "+scheme;
+    const {context,page,errors}=await open(browser,{width:1440,height:900,scheme,path:"/services/marketing?widgetdebug&stagedebug"});
+    await page.waitForFunction(()=>document.querySelector("#marketing-hero")?.dataset.widgetMode==="fly",null,{timeout:15000});
+    await page.waitForFunction(()=>window.__widgetDebug?.stages?.["marketing-hero-stage"]&&window.__stageDebug?.canvases()===1,null,{timeout:20000});
+    assert.equal((await page.locator("#specialism-heading").textContent()).trim(),"Marketing",tag+": single h1");
+    assert.equal(await page.locator("#specialism-heading").count(),1,tag+": one h1 id");
+    assert.equal(await page.locator(".spec-detail__art").count(),0,tag+": old hero art removed");
+    const goHero=async p=>{await page.evaluate(q=>{const r=window.__widgetDebug.stages["marketing-hero-stage"]();scrollTo(0,r.start+(r.end-r.start)*q);},p);await page.waitForTimeout(500);};
+    await goHero(0.2175);
+    assert.equal(await page.locator("#marketing-hero-stage").getAttribute("data-active-layer"),"0",tag+": first stage active");
+    for(const [i,hook] of hooks.entries()){
+     await goHero(0.12+(i+0.5)*0.195);
+     assert.equal(await page.locator("#marketing-hero-stage").getAttribute("data-active-layer"),String(i),tag+": stage "+i);
+     assert.equal((await page.locator('.ps-overlay[data-active] .ps-overlay__hook').textContent()).trim(),hook,tag+": overlay copy "+i);
+    }
+    assert.equal(await page.locator("#marketing-hero-stage canvas").count(),1,tag+": one canvas");
+    assert.equal(await page.evaluate(()=>window.__stageDebug.glErrors()),0,tag+": no GL errors");
+    assert.ok(await page.evaluate(()=>window.__stageDebug.frames())>10,tag+": renders frames");
+    assert.ok(await overflow(page)<=0,tag+": horizontal overflow");
+    assert.deepEqual(errors,[],tag+": page errors");
+    await page.screenshot({path:output+"/hero-"+scheme+".png"});
+    await context.close();
+   }
+   for(const [width,height] of [[390,844],[320,700]]){
+    const {context,page,errors}=await open(browser,{width,height,path:"/services/marketing"});
+    const root=page.locator("#marketing-hero");
+    assert.equal(await root.getAttribute("data-widget-mode"),"static","hero "+width+": static");
+    assert.equal(await root.locator(".ps-poster").count(),1,"hero "+width+": poster");
+    assert.deepEqual(await root.locator(".ps-pillar-row__hook").allTextContents(),hooks,"hero "+width+": all stages in the static tree");
+    assert.equal(await root.locator("canvas").count(),0,"hero "+width+": no canvas below the fly gate");
+    assert.ok(await overflow(page)<=0,"hero "+width+": horizontal overflow");
+    assert.deepEqual(errors,[],"hero "+width+": page errors");
+    await context.close();
+   }
+   {
+    const {context,page}=await open(browser,{width:1440,height:900,reduced:true,path:"/services/marketing"});
+    assert.equal(await page.locator("#marketing-hero").getAttribute("data-widget-mode"),"static","hero: reduced motion settles to the static layout");
     await context.close();
    }
   }

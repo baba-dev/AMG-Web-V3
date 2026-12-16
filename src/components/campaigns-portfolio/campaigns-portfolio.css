@@ -50,7 +50,6 @@
 .cr-finale__line{font:400 var(--type-portfolio-heading)/var(--leading-display) var(--type-display);letter-spacing:var(--tracking-display);text-transform:uppercase;margin:0;overflow-wrap:anywhere}
 .cr-finale__body{margin:0;max-width:54ch;font-size:var(--type-body-large);line-height:var(--leading-body);color:var(--cr-muted)}
 .cr-finale__links{display:flex;flex-wrap:wrap;gap:6px 28px}
-.cr-finale__note{color:var(--cr-muted)}
 
 /* Jump buttons */
 .cr-reelnav{display:flex;flex-wrap:wrap;gap:8px;padding:clamp(14px,2vw,24px) var(--aiwa-gutter,clamp(17px,3vw,48px)) 0}
@@ -65,11 +64,11 @@
 .cr-root[data-reel-mode="pinned"] .cr-panel{flex:0 0 min(30vw,420px);opacity:.72;transition:opacity .3s}
 .cr-root[data-reel-mode="pinned"] .cr-panel[data-lead="true"]{flex-basis:min(56vw,840px)}
 .cr-root[data-reel-mode="pinned"] .cr-panel[data-active]{opacity:1}
-.cr-root[data-reel-mode="pinned"] .cr-panel__media img{max-height:30svh;object-fit:cover}
+.cr-root[data-reel-mode="pinned"] .cr-panel__media img{max-height:clamp(135px,calc(100svh - 570px),38svh);object-fit:cover}
 @media (prefers-reduced-motion:reduce){.cr-root[data-reel-mode="pinned"] .cr-panel{transition:none}}
 
 /* Panel motifs: 4s loops, paused unless the panel is on screen, still under reduced motion. */
-.cr-art{position:absolute;right:14px;bottom:14px;width:64px;height:64px;color:#fff;opacity:.9}
+.cr-art{position:absolute;right:10px;top:10px;width:36px;height:36px;color:#fff;background:#000a;border-radius:50%;pointer-events:none}
 .cr-loop{transform-box:fill-box;transform-origin:center;animation:var(--cr-anim) 4s ease-in-out infinite;animation-play-state:paused}
 .cr-panel[data-inview="true"] .cr-loop{animation-play-state:running}
 .cr-ring{--cr-anim:cr-ring;opacity:.9}
@@ -82,3 +81,22 @@
 @keyframes cr-spin{0%{transform:rotate(0)}100%{transform:rotate(90deg)}}
 @keyframes cr-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.5}}
 @media (prefers-reduced-motion:reduce){.cr-loop{animation:none}}
+
+/* After Hours contact sheet and native, keyboard-accessible viewer. */
+.cr-gallery{margin:0;min-width:0}
+.cr-gallery button{display:grid;place-items:center;flex:none;width:44px;height:44px;background:var(--cr-paper);color:var(--cr-ink);border:1px solid var(--cr-rule);cursor:pointer}
+.cr-gallery button:hover{background:var(--cr-ink);color:var(--cr-paper)}
+.cr-gallery .cr-expand{position:absolute;bottom:8px;right:8px}
+.cr-gallery .cr-expand:focus-visible{outline-offset:-5px}
+.cr-controls,.cr-viewer__head{display:flex;align-items:center;gap:6px;padding-block:6px}
+.cr-controls span,.cr-viewer__head span{margin-right:auto}
+.cr-gallery noscript a{margin-right:1rem}
+.cr-viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0 var(--aiwa-gutter);background:var(--cr-paper);color:var(--cr-ink);box-sizing:border-box}
+.cr-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cr-viewer img{display:block;width:100%;height:100%;object-fit:contain}
+html:has(.cr-viewer[open]){overflow:hidden}
+.cr-root[data-reel-mode="pinned"] .cr-panel{gap:8px}
+@media (prefers-reduced-motion:no-preference){
+ .cr-gallery img{animation:cr-picture .24s ease-out}
+ @keyframes cr-picture{from{opacity:.55}to{opacity:1}}
+}
