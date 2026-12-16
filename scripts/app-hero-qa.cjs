@@ -24,6 +24,13 @@ const {open,overflow,waitMode}=createStageQaHelpers({origin,rootId,defaultPath:p
    assert.equal((await page.locator("#specialism-heading").textContent()).trim(),"App Development",tag+": h1");
    assert.equal(await page.locator(".creatives-hero-ink").count(),0,tag+": Arabic calligraphy backdrop removed");
    assert.equal(await page.locator(".spec-detail__art").count(),0,tag+": old hero art removed");
+   const offerIds=['AMG-SW-026', 'AMG-SW-007', 'AMG-SW-023', 'AMG-SW-003'], offerSlugs=['software-architecture-consulting', 'mvp-development', 'third-party-api-integration', 'cross-platform-app-development'];
+   const offers=page.locator("#"+rootId+" .ps-offer");
+   assert.equal(await offers.count(),4,tag+": one shop link per stage");
+   for(const [i,id] of offerIds.entries()){
+    assert.equal(await offers.nth(i).getAttribute("data-shop-id"),id,tag+": shop item "+id);
+    assert.equal(await offers.nth(i).getAttribute("href"),"/shop/"+offerSlugs[i],tag+": shop href "+id);
+   }
    assert.equal(await page.locator("#app-hero").evaluate(n=>getComputedStyle(n).getPropertyValue("--spec-accent").trim().toLowerCase()),"#27c98b",tag+": hero uses its own accent");
    assert.equal(await page.locator("#"+rootId+" .spec-kicker").first().textContent(),"APP DEVELOPMENT / MUSCAT",tag+": slate kicker");
    const stage=page.locator("#"+rootId+"-stage");
@@ -32,6 +39,8 @@ const {open,overflow,waitMode}=createStageQaHelpers({origin,rootId,defaultPath:p
     await go(0.12+(i+0.5)*0.195);
     assert.equal(await stage.getAttribute("data-active-layer"),String(i),tag+": stage "+i);
     assert.equal((await page.locator(".ps-overlay[data-active] .ps-overlay__hook").textContent()).trim(),hook,tag+": overlay copy "+i);
+    assert.equal(await offers.nth(i).isVisible(),true,tag+": active stage shows its shop link "+i);
+    assert.equal(await offers.nth((i+1)%4).isVisible(),false,tag+": inactive stage hides its shop link");
    }
    assert.deepEqual(await page.locator(".ps-rail [data-pillar-label]").allTextContents(),labels,tag+": rail labels in order");
    assert.equal(await page.evaluate(()=>window.__stageDebug.glErrors()),0,tag+": no GL errors");
@@ -51,6 +60,8 @@ const {open,overflow,waitMode}=createStageQaHelpers({origin,rootId,defaultPath:p
     assert.equal(await root.getAttribute("data-widget-mode"),"static",tag+": static");
     assert.equal(await root.locator(".ps-poster").count(),1,tag+": poster");
     assert.deepEqual(await root.locator(".ps-pillar-row__hook").allTextContents(),hooks,tag+": all stages in the static tree");
+    assert.equal(await root.locator(".ps-pillar-row .ps-offer").count(),4,tag+": shop link in every static row");
+    assert.equal(await root.locator(".ps-pillar-row .ps-offer").first().isVisible(),true,tag+": static shop link visible");
     assert.equal(await root.locator(".ps-concept").count(),0,tag+": no concept declaration in the hero");
     assert.equal(await root.locator("canvas").count(),0,tag+": no canvas below the fly gate");
     assert.ok(await overflow(page)<=0,tag+": horizontal overflow");
