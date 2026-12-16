@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Braces, MessagesSquare, Aperture, PenTool } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Braces, MessagesSquare, Aperture, PenTool, Megaphone } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { SearchJsonLd } from "@/components/search-jsonld";
 import { breadcrumbSchema } from "@/lib/organization-schema";
@@ -11,7 +11,7 @@ import "./team.css";
 
 export const metadata = pageMetadata(r.team, {
   title: "Our Team | Aiwa Media Group",
-  description: "Meet Imaad Khan, Abeer Sayed and the people behind sales, film, design and software at Aiwa Media Group in Muscat, Oman.",
+  description: "Meet Imaad Khan, Abeer Sayed and the people behind sales, social media, film, design and software at Aiwa Media Group in Muscat, Oman.",
 });
 
 const staff = [
@@ -19,6 +19,7 @@ const staff = [
   { name: "Mehmoud", role: "Sales", email: "mehmoud@aiwamediagroup.com", Icon: MessagesSquare },
   { name: "Awais", role: "Creatives (Video)", email: "awais@aiwamediagroup.com", Icon: Aperture },
   { name: "Talha", role: "Creatives (Design)", email: "talha@aiwamediagroup.com", Icon: PenTool },
+  { name: "Neha", role: "Campaigns (Social Media)", email: "neha@aiwamediagroup.com", Icon: Megaphone },
 ];
 
 const leaders = [
