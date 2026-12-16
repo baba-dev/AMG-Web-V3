@@ -23,6 +23,9 @@ export function siteUrl(path: string): string {
   return new URL(canonicalPath(path), siteOrigin).href;
 }
 
+/** Default 1200x630 social card (original artwork); pages with their own media override it. */
+export const socialCard = { path: "/branding/aiwa-social-card.webp", width: 1200, height: 630, alt: "Aiwa Media Group: Beyond the Noise. Creative, digital and technology agency in Muscat, Oman." } as const;
+
 /** Use per page; never set a homepage canonical in the shared layout. */
 export function pageMetadata(path: string, metadata: Metadata): Metadata {
   const url = siteUrl(path);
@@ -33,7 +36,7 @@ export function pageMetadata(path: string, metadata: Metadata): Metadata {
       card: "summary_large_image", site: "@aiwamediagroup",
       ...(typeof metadata.title === "string" ? { title: metadata.title } : {}),
       ...(metadata.description ? { description: metadata.description } : {}),
-      images: [siteUrl("/branding/aiwa-logo.webp")],
+      images: [siteUrl(socialCard.path)],
       ...metadata.twitter,
     },
     openGraph: {
@@ -41,7 +44,7 @@ export function pageMetadata(path: string, metadata: Metadata): Metadata {
       ...(typeof metadata.title === "string" ? { title: metadata.title } : {}),
       ...(metadata.description ? { description: metadata.description } : {}),
       siteName: "Aiwa Media Group",
-      images: [{ url: siteUrl("/branding/aiwa-logo.webp"), width: 480, height: 172, alt: "Aiwa Media Group" }],
+      images: [{ url: siteUrl(socialCard.path), width: socialCard.width, height: socialCard.height, alt: socialCard.alt }],
       ...metadata.openGraph,
       url,
     },

@@ -101,6 +101,10 @@ export default async function SpecialismDetail({params}:Props){
   url:siteUrl(servicePathForContent(slug)),
   provider:{"@type":"Organization",name:"Aiwa Media Group",url:siteUrl("/"),"@id":siteUrl("/")+"#organization"},
   areaServed:{"@type":"Place",name:"Oman"},
+  image:siteUrl(service.art),
+  mainEntityOfPage:siteUrl(servicePathForContent(slug)),
+  // Offer catalogue mirrors the visible capabilities list on this page; no prices or invented scope.
+  hasOfferCatalog:{"@type":"OfferCatalog",name:service.name+" capabilities",itemListElement:service.capabilities.map(item=>({"@type":"Offer",itemOffered:{"@type":"Service",name:item.name,description:item.copy}}))},
   ...(isBranding?{serviceType:["Brand identity","Logo design","Brand guidelines","Print and signage identity"]}:{}),
   ...(isFilm?{serviceType:["Video production","Motion graphics","Film editing"]}:{}),
   ...(isAdvertising?{serviceType:["Digital advertising","Paid and organic advertising creative","Advertising campaign management"]}:{}),
@@ -120,6 +124,10 @@ export default async function SpecialismDetail({params}:Props){
    <script type="application/ld+json" dangerouslySetInnerHTML={{
     __html:JSON.stringify({"@context":"https://schema.org",...{"@type":"BreadcrumbList",itemListElement:[["Home","/"],["Services","/services"],[service.name,servicePathForContent(slug)]].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:siteUrl(path)}))}}).replace(/</g,"\\u003c"),
    }}/>
+   {/* Visible question and answer from the "point of view" section, as a direct-answer source. */}
+   {!isBespoke&&<script type="application/ld+json" dangerouslySetInnerHTML={{
+    __html:JSON.stringify({"@context":"https://schema.org","@type":"FAQPage",url:siteUrl(servicePathForContent(slug)),mainEntity:[{"@type":"Question",name:service.question,acceptedAnswer:{"@type":"Answer",text:service.answer}}]}).replace(/</g,"\\u003c"),
+   }}/>}
    <AiwaInnerHeader/>
    {isEnhanced&&<><WorkMotion/><div className="work-progress" aria-hidden="true" data-work-progress/></>}
    <Runtime><main id="main-content">

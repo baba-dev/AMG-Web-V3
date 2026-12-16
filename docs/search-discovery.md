@@ -34,6 +34,17 @@ Central canonical URLs and social metadata fallbacks; explicit title and descrip
 
 The HTML directory at /resources/sitemap is reachable from /resources. It includes each indexable route (except itself) exactly once; no unapproved service child pages. Related services on documented editorial work come from approved service work associations. Technology projects link to development services and portfolio. No synthetic claims or fabricated associations.
 
+## SEO-12 answer-engine (AEO) and geographic (GEO) enhancements
+
+- **Social card.** All pages without their own artwork now share an original 1200 × 630 card, `public/branding/aiwa-social-card.webp` (`socialCard` in `src/lib/seo.ts`), with `summary_large_image` Twitter cards. Pages with documented project media keep their own previews. The 480 px logo is no longer a fallback preview.
+- **Entity graph.** The sitewide Organization now carries `alternateName`, `slogan`, `foundingLocation`, `areaServed` (Oman), `knowsAbout` and an `OfferCatalog` linking the thirteen published service pages (`organizationServices` in `src/lib/organization-schema.ts`; no prices, ratings or invented scope). Home, About, Team, Contact and Services also emit a `WebPage`-family node (`webPageSchema`) linked to the WebSite and Organization by `@id`.
+- **Direct answers.** Each service page emits an `OfferCatalog` mirroring its visible capabilities and a `FAQPage` with the visible "point of view" question and answer on the standard service pages (not the bespoke experience pages, which do not show it). This is machine-readable structure for answer engines, not a claim of rich-result eligibility.
+- **Geographic signals.** `geo.region` (OM-MA), `geo.placename` and `geo.country` meta, `en` language, Oman `areaServed` on services and the Muscat LocalBusiness office entity. These are hints, not ranking guarantees.
+- **Snippets and theme.** `max-image-preview:large`, `max-snippet:-1` robots hints only when indexing is enabled; light/dark `theme-color` viewport hints.
+- **llms.txt.** Adds an about paragraph, key facts (name, address, phone, email, services) and a crawler policy note to the generated directory. Still experimental and not a training opt-out.
+- **Crawler policy.** The declared AI-training blocklist adds `anthropic-ai`, `Applebot-Extended`, `Meta-ExternalAgent` and `cohere-ai`. Search and answer crawlers (Googlebot, Bingbot, OAI-SearchBot, Claude-SearchBot, PerplexityBot and others) remain allowed. `AIWA_AI_TRAINING=allow` still reverts the block.
+- **Validation.** `scripts/seo-export-check.mjs` asserts the organization entity, service FAQ and offer catalogue, linked WebPage nodes, default social card and llms.txt facts.
+
 ## SEO-9 validation and performance
 
 CI keeps the existing required workflow/job names and one build/preview. Pure policy tests verify safe defaults, preview override, AI crawler rules, route membership, XML encoding and dry-run submission. Export checks validate sitemap membership, local social/media files, schema/breadcrumbs, title/description duplication, internal-link reachability and HTML directory coverage. Browser checks parse XML as XML, confirm HTTP endpoints, simulated indexing headers, and no-JS responsive directory screenshots in both themes. Review the search-discovery-review artifact. Existing full browser, media, route and theme tests remain active.

@@ -1,5 +1,5 @@
 import { SearchJsonLd } from "@/components/search-jsonld";
-import { breadcrumbSchema } from "@/lib/organization-schema";
+import { breadcrumbSchema, webPageSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,8 +13,8 @@ import "@/components/aiwa-polish.css";
 import "./specialisms-directory.css";
 
 export const metadata: Metadata = pageMetadata("/services", {
-  title:"Services | Creatives, Marketing, Web & App Development, Management Systems, IT Support & Cloud, Branding, Events, Advertising, Audio & Film | Aiwa Media Group",
-  description:"Explore twelve connected services at Aiwa Media Group: creatives, marketing, development, web development, app development, management systems, IT support and cloud operations, branding, events, digital advertising, audio and film production.",
+  title:"Services in Oman | Creative, Marketing, Development & IT Support | Aiwa",
+  description:"Twelve connected services from Muscat: creative production, branding, marketing, events, web and app development, management systems and IT support.",
 
   openGraph:{
     title:"What we do — Aiwa Media Group",
@@ -32,7 +32,7 @@ const groups=directoryGroups.map((group,g)=>({
 export default function SpecialismsDirectory(){
  return <div className="aiwa-site spec-site spec-directory" data-specialisms-directory>
   <AiwaInnerHeader/>
-  <StageRuntime><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Services","/services"]])}/>
+  <StageRuntime><main id="main-content"><SearchJsonLd data={breadcrumbSchema([["Home","/"],["Services","/services"]])}/><SearchJsonLd data={webPageSchema("/services","CollectionPage",String(metadata.title),String(metadata.description))}/>
    <div className="spec-directory__hero" style={{"--spec-accent":"#ef6559"} as React.CSSProperties}><ServicesHero/></div>
 
    <section id="all-services" className="spec-directory__gallery spec-pad" aria-labelledby="all-services-heading">

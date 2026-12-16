@@ -1,6 +1,6 @@
 import { SearchJsonLd } from "@/components/search-jsonld";
-import { organizationId } from "@/lib/organization-schema";
-import { siteUrl, pageMetadata } from "@/lib/seo";
+import { organizationId, webPageSchema } from "@/lib/organization-schema";
+import { siteUrl, pageMetadata, socialCard } from "@/lib/seo";
 import { AiwaHero } from "@/components/aiwa-hero";
 
 export const metadata = pageMetadata("/", {
@@ -10,10 +10,10 @@ export const metadata = pageMetadata("/", {
     title: "Aiwa Media Group",
     description: "Ideas that move people. Creative, digital and technology, from Muscat to everywhere.",
     type: "website",
-    images: [{ url: "/branding/aiwa-logo.webp", width: 480, height: 172, alt: "Aiwa Media Group official logo" }],
+    images: [{ url: socialCard.path, width: socialCard.width, height: socialCard.height, alt: socialCard.alt }],
   },
 });
 
 export default function Home() {
-  return <><SearchJsonLd data={{"@context":"https://schema.org","@type":"WebSite","@id":siteUrl("/")+"#website",name:"Aiwa Media Group",url:siteUrl("/"),publisher:{"@id":organizationId},inLanguage:"en"}}/><AiwaHero /></>;
+  return <><SearchJsonLd data={{"@context":"https://schema.org","@type":"WebSite","@id":siteUrl("/")+"#website",name:"Aiwa Media Group",url:siteUrl("/"),publisher:{"@id":organizationId},inLanguage:"en"}}/><SearchJsonLd data={webPageSchema("/","WebPage",String(metadata.title),String(metadata.description))}/><AiwaHero /></>;
 }

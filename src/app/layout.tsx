@@ -1,7 +1,7 @@
 import { legacyArchiveOrigin } from "@/lib/legacy-evidence";
 import { searchPolicy } from "@/lib/search-policy";
-import { siteOrigin, siteUrl } from "@/lib/seo";
-import type { Metadata } from "next";
+import { siteOrigin, socialCard } from "@/lib/seo";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Barlow_Condensed, Anton, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import "@/styles/typography.css";
@@ -61,13 +61,34 @@ export const metadata: Metadata = {
   title: "Aiwa Media Group | Creative, Digital & Technology Agency",
   description:
     "Aiwa Media Group is a Muscat-based creative, digital and technology agency. Branding, digital marketing, film production, events and software.",
+  authors: [{ name: "Aiwa Media Group", url: siteOrigin }],
+  creator: "Aiwa Media Group",
+  publisher: "Aiwa Media Group",
+  category: "Creative, digital and technology agency",
+  formatDetection: { telephone: true, email: true, address: true },
+  // Rich previews and snippet length are only widened on an approved indexable build.
+  robots: searchPolicy().enabled ? {
+    index: true, follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  } : undefined,
+  // Regional hints for geographic search and local answer engines (Muscat Governorate, Oman).
+  other: { "geo.region": "OM-MA", "geo.placename": "Muscat", "geo.country": "OM", "content-language": "en" },
   openGraph: {
     title: "Aiwa Media Group",
     description: "Ideas that move people. Creative, digital and technology, from Muscat to everywhere.",
     type: "website",
-    images: [{ url: "/branding/aiwa-logo.webp", width: 480, height: 172, alt: "Aiwa Media Group official logo" }],
+    siteName: "Aiwa Media Group",
+    locale: "en_GB",
+    images: [{ url: socialCard.path, width: socialCard.width, height: socialCard.height, alt: socialCard.alt }],
   },
-  twitter: { card: "summary", site: "@aiwamediagroup", images: ["/branding/aiwa-logo.webp"] },
+  twitter: { card: "summary_large_image", site: "@aiwamediagroup", images: [socialCard.path] },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f0f" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f3" },
+  ],
 };
 
 export default function RootLayout({

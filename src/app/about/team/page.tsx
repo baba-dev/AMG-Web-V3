@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Braces, MessagesSquare, Aperture, PenTool, Megaphone } from "lucide-react";
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
 import { SearchJsonLd } from "@/components/search-jsonld";
-import { breadcrumbSchema } from "@/lib/organization-schema";
+import { breadcrumbSchema, webPageSchema } from "@/lib/organization-schema";
 import { pageMetadata } from "@/lib/seo";
 import { iaRoutes as r } from "@/lib/routes";
 import { TeamMotion } from "./motion";
@@ -50,6 +50,7 @@ export default function TeamPage() {
     <AiwaInnerHeader/>
     <main id="main-content">
       <SearchJsonLd data={breadcrumbSchema([["Home",r.home],["About",r.about],["Our team",r.team]])}/>
+      <SearchJsonLd data={webPageSchema(r.team,"AboutPage",String(metadata.title),String(metadata.description))}/>
       <TeamMotion/>
       <section className="crew-hero">
         <div>
