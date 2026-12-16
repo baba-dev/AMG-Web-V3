@@ -232,8 +232,10 @@ async function testViewport(browser, width, height) {
     links => links.map(link => link.getAttribute("href"))),
     ["/work", "/portfolio", "/services", "/work/case-studies"],
     "Desktop Work navigation matches the new owner-approved order");
-  const teamPlaceholder = page.locator("#aiwa-mega-panel-about a[href='#']");
-  assert.equal(await teamPlaceholder.getAttribute("aria-disabled"), "true");
+  const teamLink = page.locator("#aiwa-mega-panel-about a[href='/about/team']");
+  assert.equal(await teamLink.count(), 1, "About links to the published team page");
+  assert.notEqual(await teamLink.getAttribute("aria-disabled"), "true");
+  assert.match(await teamLink.textContent(), /our team/i);
 
   const initial = await page.evaluate(() => {
     const r = el => {

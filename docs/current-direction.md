@@ -7,7 +7,7 @@
 The six primary groups remain Work, About, Creatives, Campaigns, Development and Start Here. The canonical data is `src/lib/site-navigation.ts` and powers the desktop mega-menu and mobile accordion.
 
 - **Work:** Our Work (`/work`), Division Portfolios (`/portfolio`), Service Offerings (`/services`), Case Studies (`/work/case-studies`), in that order.
-- **About:** About Aiwa, Our Clients, Customer Testimonials, Our Team. Our Team is deliberately `#` and must remain inert/clearly unavailable until a real page is approved.
+- **About:** About Aiwa, Our Clients, Customer Testimonials, Our Team. Our Team links to `/about/team` with leadership monograms, the staff directory and Working at Aiwa. The six-ring hero has an SVG fallback for reduced motion and devices without WebGL.
 - **Creatives and Campaigns:** no changes.
 - **Development:** Development, IT Support, SaaS Products (`/products/saas`). Development Portfolio is no longer in this menu.
 - **Start Here:** Contact Us, Book a Meeting, Visit Our Office. Do not include Shop or Resources & Downloads here.
