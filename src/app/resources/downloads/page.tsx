@@ -9,7 +9,7 @@ import "@/components/downloads/downloads.css";
 
 export const metadata: Metadata = pageMetadata("/resources/downloads", {
   title: "Downloadables | Aiwa Media Group Brochures and Guides",
-  description: "Download Aiwa Media Group's product brochures and user guides as PDFs: Aiwa Creators, MenuMinute and BabaBuilds ERP.",
+  description: "Download the Aiwa Media Group brochure, service directory and product guides as PDFs.",
 
   openGraph: { title: "Downloadables | Aiwa Media Group", description: "Product brochures and user guides as PDFs." },
 });

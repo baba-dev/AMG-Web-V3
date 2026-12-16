@@ -1,12 +1,14 @@
 import { saasProducts, type SaasProduct } from "@/lib/saas-products";
 
-export type DownloadKind = "Brochure" | "User guide";
+export type DownloadKind = "Brochure" | "User guide" | "Directory";
 
 export type DownloadItem = Readonly<{
   id: string;
   kind: DownloadKind;
-  /** Product the document belongs to (name, link and file label come from `saasProducts`). */
-  productId: SaasProduct["id"];
+  /** Product the document belongs to (name, link and file label come from `saasProducts`). Omitted for company documents. */
+  productId?: SaasProduct["id"];
+  /** Company documents carry their own size label; product documents take it from `saasProducts`. */
+  companySize?: string;
   title: string;
   /** One line taken from the document's own cover/intro copy. */
   summary: string;
@@ -17,12 +19,29 @@ export type DownloadItem = Readonly<{
   languages: readonly string[];
   /** Page 1 of the PDF, rendered to WebP at 720px wide. */
   cover: Readonly<{ src: string; width: number; height: number; alt: string }>;
-  product: SaasProduct;
+  /** Label and accent shown on the card. */
+  tag: Readonly<{ name: string; accent: string }>;
+  /** Optional outbound link shown beside the download buttons. */
+  link?: Readonly<{ href: string; label: string }>;
 }>;
 
-type Spec = Omit<DownloadItem, "title" | "size" | "product">;
+type Spec = Omit<DownloadItem, "size" | "tag" | "link" | "title"> & { title?: string };
+
+const company = { name: "Aiwa Media Group", accent: "#6f2be0" } as const;
 
 const specs: readonly Spec[] = [
+  {
+    id: "aiwa-media-group-brochure", kind: "Brochure", title: "Aiwa Media Group brochure", companySize: "5.4 MB",
+    summary: "Branding, campaigns and software for your business, from Muscat, Oman.",
+    href: "/downloads/brochures/aiwa-media-group-brochure.pdf", pages: 18, languages: ["English"],
+    cover: { src: "/media/downloads/covers/aiwa-media-group-brochure.webp", width: 720, height: 899, alt: "Cover of the Aiwa Media Group brochure: Beyond the Noise. Branding, campaigns and software for your business." },
+  },
+  {
+    id: "aiwa-service-directory", kind: "Directory", title: "Aiwa service directory", companySize: "4.3 MB",
+    summary: "Every service in the Aiwa shop, arranged by chapter, each linked to its page online.",
+    href: "/downloads/brochures/aiwa-service-directory.pdf", pages: 12, languages: ["English"],
+    cover: { src: "/media/downloads/covers/aiwa-service-directory.webp", width: 720, height: 960, alt: "Cover of the Aiwa service directory, with a contents list of twelve chapters." },
+  },
   {
     id: "aiwa-creators-brochure", kind: "Brochure", productId: "aiwa-creators",
     summary: "One AI workspace for images, video, voice and AI presenters, built for Oman's creators, influencers and media agencies.",
@@ -50,15 +69,17 @@ const specs: readonly Spec[] = [
 ];
 
 export const downloads: readonly DownloadItem[] = specs.map((spec) => {
+  if (!spec.productId) return { ...spec, title: spec.title!, size: spec.companySize!, tag: company };
   const product = saasProducts.find((p) => p.id === spec.productId)!;
   const doc = product.docs.find((d) => d.href === spec.href)!;
-  return { ...spec, title: doc.label, size: doc.size, product };
+  const link = product.link.kind === "external" ? { href: product.link.href, label: product.link.label } : undefined;
+  return { ...spec, title: doc.label, size: doc.size, tag: { name: product.name, accent: product.accent }, link };
 });
 
 export const downloadsContent = {
   kicker: "DOWNLOADABLES",
   heroHeadline: ["TAKE IT", "WITH YOU."],
-  lead: "Brochures and guides for Aiwa's software products, as PDFs you can keep, print or forward.",
+  lead: "Aiwa's company brochure, service directory and product guides, as PDFs you can keep, print or forward.",
   note: "Every document opens in your browser; use the download button to save a copy.",
   closing: "Need a brochure that isn't here?",
 } as const;

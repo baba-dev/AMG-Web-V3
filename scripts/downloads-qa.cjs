@@ -1,4 +1,4 @@
-/* Downloadables page QA: four documents, working PDF links, no overflow, both themes from 320px, keyboard focus. */
+/* Downloadables page QA: six documents, working PDF links, no overflow, both themes from 320px, keyboard focus. */
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/,"");
@@ -14,7 +14,7 @@ const origin=(process.env.AIWA_TEST_URL||"http://127.0.0.1:4173").replace(/\/+$/
    if(scheme==="light")await page.evaluate(()=>{try{localStorage.setItem("aiwa-theme","light")}catch{}});
    assert.equal(await page.locator("h1").count(),1,tag+": one h1");
    assert.equal((await page.locator("h1").innerText()).replace(/\s+/g," ").trim(),"TAKE IT WITH YOU.",tag+": h1");
-   assert.equal(await page.locator(".dl-item").count(),4,tag+": four documents");
+   assert.equal(await page.locator(".dl-item").count(),6,tag+": six documents");
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,tag+": no horizontal overflow");
    for(const item of await page.locator(".dl-item").all()){
     const dl=item.locator("a[download]");
