@@ -5,12 +5,13 @@ register("./ts-extless-loader.mjs", import.meta.url);
 const { downloads, downloadsContent: c } = await import("../src/lib/downloads.ts");
 const { saasProducts } = await import("../src/lib/saas-products.ts");
 
-assert.equal(downloads.length, 4);
-assert.equal(new Set(downloads.map(d => d.id)).size, 4, "unique ids");
-// Every PDF the SaaS page offers is on the Downloadables page, and nothing else.
+assert.equal(downloads.length, 6);
+assert.equal(new Set(downloads.map(d => d.id)).size, 6, "unique ids");
+// Every PDF the SaaS page offers is on the Downloadables page; company documents (no product) are the only extras.
 const saasDocs = saasProducts.flatMap(p => p.docs.map(d => d.href)).sort();
-assert.deepEqual(downloads.map(d => d.href).sort(), saasDocs, "downloads match the SaaS documents");
+assert.deepEqual(downloads.filter(d => d.productId).map(d => d.href).sort(), saasDocs, "downloads match the SaaS documents");
 
+assert.deepEqual(downloads.slice(0, 2).map(d => d.id), ["aiwa-media-group-brochure", "aiwa-service-directory"], "company documents lead the list");
 for (const d of downloads) {
   const pub = p => new URL("../public" + p, import.meta.url);
   assert.ok(d.href.startsWith("/downloads/brochures/") && d.href.endsWith(".pdf"), "pdf path: " + d.href);
