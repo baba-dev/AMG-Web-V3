@@ -85,6 +85,22 @@ for(const item of shopItems){
 }
 check(!/<g:id>/.test(feed.replace(/<g:id>AMG-[A-Z]{2}-\d{3}<\/g:id>/g,"")),"Merchant feed has an unexpected id");
 check([...feed.matchAll(/<g:price>(\d+\.\d{3}) OMR<\/g:price>/g)].length===shopItems.filter(i=>i.unitBaisa!==null).length,"Merchant feed price format");
+// AEO/GEO: entity graph, direct-answer and offer-catalogue markup must match visible content and stay valid.
+{
+ const org=byPath.get("/").schemas.find(s=>s["@type"]==="Organization");
+ check(org?.knowsAbout?.length>0&&org.hasOfferCatalog?.itemListElement?.length>0&&org.areaServed?.name==="Oman","organization entity missing knowsAbout/offer catalog/areaServed");
+ for(const offer of org?.hasOfferCatalog?.itemListElement??[]){const u=new URL(offer.itemOffered.url).pathname;check(byPath.has(u)&&indexable.some(r=>r.path===u),"organization service not an indexable page: "+u);}
+ for(const {path} of indexable.filter(r=>r.path.startsWith("/services/")&&r.path!=="/services"&&r.path!=="/services/photography")){
+  const page=byPath.get(path),faq=page.schemas.find(s=>s["@type"]==="FAQPage"),service=page.schemas.find(s=>s["@type"]==="Service");
+  // FAQ markup is only valid where the question and answer are visible on the page.
+  if(faq){const body=readFileSync(root+"/"+path.slice(1)+".html","utf8").replace(/<script[\s\S]*?<\/script>/g,"").replace(/<[^>]+>/g,"").replace(/&#x27;/g,"'").replace(/&amp;/g,"&").replace(/&quot;/g,'"'),q=faq.mainEntity[0];
+   check(body.includes(q.name.slice(0,30))&&body.includes(q.acceptedAnswer.text.slice(0,40)),path+" FAQPage not visible on page");}
+  check(service?.hasOfferCatalog?.itemListElement?.length>0,path+" service missing offer catalogue");
+ }
+ for(const path of ["/","/about","/contact","/services"])check(byPath.get(path).schemas.some(s=>["WebPage","AboutPage","ContactPage","CollectionPage"].includes(s["@type"])&&s["@id"]===siteUrl(path)+"#webpage"&&s.isPartOf?.["@id"]===siteUrl("/")+"#website"),path+" missing linked WebPage node");
+ check(byPath.get("/").ogImages.some(i=>i.endsWith("/branding/aiwa-social-card.webp"))&&localAsset(root,"/branding/aiwa-social-card.webp"),"default social card");
+ check(/## Key facts/.test(read("llms.txt"))&&/## Policy/.test(read("llms.txt")),"llms.txt facts/policy");
+}
 const report={pages:all.length,indexable:indexable.length,reachable:visited.size,sitemapPages:submitted.length,imagePages:expectedImages.length,images:images.length,metadataLengthWarnings:warnings,errors};
 writeFileSync("test-artifacts/seo/export-audit.json",JSON.stringify(report,null,2)+"\n");
 assert.equal(errors.length,0,errors.join("\n"));

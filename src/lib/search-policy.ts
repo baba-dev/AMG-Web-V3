@@ -2,7 +2,7 @@
 import { siteOrigin } from "./seo";
 import { shopLaunched } from "./shop/launch";
 
-export const trainingBots = ["GPTBot", "Google-Extended", "ClaudeBot", "CCBot", "Bytespider"] as const;
+export const trainingBots = ["GPTBot", "Google-Extended", "ClaudeBot", "anthropic-ai", "CCBot", "Bytespider", "Applebot-Extended", "Meta-ExternalAgent", "cohere-ai"] as const;
 export const discoveryBots = ["Googlebot", "Bingbot", "Applebot", "DuckDuckBot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"] as const;
 export function searchPolicy(env: NodeJS.ProcessEnv = process.env) {
   const mode = env.AIWA_INDEXING ?? "disabled";

@@ -33,7 +33,11 @@ write("_headers",renderSearchHeaders(policy));
 // Shop products are listed in sitemap-shop.xml; llms.txt carries the shop entry page only, to stay a short directory.
 const publicGroups=["pages","services","portfolio","products","shop","resources"];
 const oneLine=s=>s.replace(/\s+/g," ").trim().replace(/[\[\]]/g,"");
-write("llms.txt","# Aiwa Media Group\n\n> Creative, digital and technology agency in Muscat, Oman.\n\n"+publicGroups.map(group=>"## "+group[0].toUpperCase()+group.slice(1)+"\n\n"+entries.filter(e=>e.group===group&&(group!=="shop"||e.path==="/shop")).map(e=>"- ["+oneLine(e.page.title)+"]("+e.url+"): "+oneLine(e.page.description)).join("\n")).join("\n\n")+"\n");
+const { officeIdentity,organizationServices }=await import("../src/lib/organization-schema.ts");
+const { salesEmail }=await import("../src/lib/aiwa-presence.ts");
+const about="Aiwa Media Group is a creative, digital and technology agency based in Muscat, Oman. Its public services are creative production, photography, film and motion, audio, branding, marketing, digital advertising, events, web and app development, management systems, and IT support and cloud operations. The site shows documented client work and does not publish prices or guaranteed results.";
+const facts="## Key facts\n\n- Name: Aiwa Media Group\n- Location: "+officeIdentity.streetAddress+", "+officeIdentity.addressLocality+", Oman\n- Phone: "+officeIdentity.displayPhone+"\n- Email: "+salesEmail+"\n- Services: "+organizationServices.map(([n])=>n).join("; ")+"\n- Language: English\n- Canonical site: "+siteUrl("/");
+write("llms.txt","# Aiwa Media Group\n\n> Creative, digital and technology agency in Muscat, Oman.\n\n"+about+"\n\n"+facts+"\n\n"+publicGroups.map(group=>"## "+group[0].toUpperCase()+group.slice(1)+"\n\n"+entries.filter(e=>e.group===group&&(group!=="shop"||e.path==="/shop")).map(e=>"- ["+oneLine(e.page.title)+"]("+e.url+"): "+oneLine(e.page.description)).join("\n")).join("\n\n")+"\n\n## Policy\n\n- Search and answer-engine crawlers may read this site; declared AI-training crawlers are disallowed in robots.txt unless the owner changes that build setting.\n- Cite pages by their canonical URL. Facts on this site are limited to documented Aiwa services and published client work.\n");
 // Public IndexNow ownership file, opt-in, never a secret or automatic submission.
 const key=process.env.AIWA_INDEXNOW_KEY;
 if(key){
