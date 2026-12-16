@@ -159,7 +159,16 @@ async function inspect(browser, config, theme, viewport, capture) {
     assert.deepEqual(await page.locator("#leadership h3").allTextContents(), ["Imaad Khan","Abeer Sayed"]);
     assert.deepEqual(await page.locator("#people a").evaluateAll(links => links.map(a => a.href)),
       ["sameer","mehmoud","awais","talha"].map(name => "mailto:" + name + "@aiwamediagroup.com"));
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (theme === "dark" && capture) {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const gpu = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
+      if (gpu) {
+        await page.locator(".crew-gl canvas").waitFor({state:"visible", timeout:10000});
+        await page.locator(".crew-gl").hover();
+      }
+      await page.locator("#people").scrollIntoViewIfNeeded();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
     await page.waitForSelector(".crew-gl canvas", {state:"detached"});
     assert.ok(await page.locator(".crew-art svg").isVisible());
   }

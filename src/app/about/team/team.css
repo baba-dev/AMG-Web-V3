@@ -2,7 +2,7 @@
 .crew main { max-width:1800px; margin:auto; padding-inline:var(--aiwa-gutter) }
 .crew main section { padding-block:var(--aiwa-section-standard); scroll-margin-top:88px }
 .crew main h1,.crew main h2 { font:400 var(--type-display-m)/1.04 var(--type-display); letter-spacing:-.025em; text-transform:uppercase }
-.crew main h1 { font-size:min(13vw,232px); margin: .19em 0 .15em }
+.crew main h1 { font-size:var(--type-display-xl); margin: .19em 0 .15em }
 .crew main h2 { margin-bottom:var(--aiwa-chapter-gap) }
 .crew main em { font:italic 900 1.18em/.78 var(--type-emphasis); color:var(--aiwa-accent-warm); letter-spacing:-.045em }
 .crew main h3 { font:650 var(--type-display-s)/1.15 var(--type-body); letter-spacing:-.055em }
@@ -33,10 +33,10 @@
 .crew-person svg:first-child { width:clamp(28px,3vw,52px); height:auto; stroke-width:1.4; color:var(--aiwa-accent-warm) }
 .crew-person u { text-underline-offset:.3em }
 .crew #studio { display:grid; grid-template-columns:1fr 1fr; align-items:start }
-.crew #studio h2 { position:sticky; top:130px; font-size:min(10vw,182px) }
+.crew #studio h2 { position:sticky; top:130px; font-size:var(--type-display-l) }
 .crew #studio article { max-width:54ch; margin-bottom:var(--aiwa-chapter-gap) }
 .crew #studio p { margin-top:1rem }
-.crew #studio a { display:inline-flex; gap:2em; align-items:center; background:var(--aiwa-accent-warm); color:var(--aiwa-accent-on-warm); font-weight:700; border-radius:99px; padding:1em 1.6em }
+.crew #studio a { display:inline-flex; gap:2em; align-items:center; background:var(--aiwa-paper-ink); color:var(--aiwa-paper); font-weight:700; border-radius:99px; padding:1em 1.6em }
 @media (prefers-reduced-motion:no-preference) {
   .crew-print:hover svg { transform:scale(1.12) rotate(16deg) }
   .crew main a svg:last-child { transition:transform .35s }
@@ -49,9 +49,9 @@
 }
 @media(max-width:700px) {
   .crew main .crew-hero,.crew-pair,.crew #studio { grid-template-columns:1fr; gap:28px }
-  .crew main h1 { font-size:24vw }
-  .crew main h2,.crew #studio h2 { position:static; font-size:14vw }
-  .crew main h3 { font-size:clamp(25px,7vw,38px) }
+  .crew main h1 { font-size:calc(1.9 * var(--type-display-xl)) }
+  .crew main h2,.crew #studio h2 { position:static; font-size:var(--type-display-xl) }
+  .crew main h3 { font-size:var(--type-display-s) }
   .crew-art { width:min(88vw,410px) }
   .crew-print strong { font-size:36vw }
   .crew main nav { font-size:11px; gap:8px }
