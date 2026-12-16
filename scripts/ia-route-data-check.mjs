@@ -40,7 +40,7 @@ assert.deepEqual(navGroup("work").items.map(item => [item.label, item.href]), [
  ["Service Offerings","/services"],["Case Studies","/work/case-studies"],
 ],"owner-approved Work menu and order");
 assert.equal(navGroup("about").items.at(-1).label,"Our Team");
-assert.equal(navGroup("about").items.at(-1).href,"#");
+assert.equal(navGroup("about").items.at(-1).href,"/about/team");
 assert.deepEqual(navGroup("development").items.map(item => item.label),[
  "Development","Web Development","App Development","Management Systems","IT Support & Cloud","SaaS Products",
 ]);
@@ -52,7 +52,7 @@ const footerPlaceholders = footerGroups.flatMap(g => g.links).filter(item => ite
 assert.deepEqual(footerPlaceholders,[{label:"Legal",href:"#"}],"only owner-approved footer placeholder");
 assert.deepEqual(footerGroups.find(g=>g.title==="Learn about Aiwa").links.slice(0,2).map(item=>item.label),["Portfolio","Our Office"],"owner-approved footer priority");
 const placeholders = megaMenuGroups.flatMap(g => g.items).filter(item => item.href === "#");
-assert.deepEqual(placeholders.map(item => item.label),["Our Team"],"only owner-approved team placeholder");
+assert.deepEqual(placeholders,[],"all menu items have destinations");
 for(const link of [...megaMenuGroups.flatMap(g=>g.items),...footerGroups.flatMap(g=>g.links),footerStart,...footerLegal]){
  if(link.href === "#") continue;
  assert.ok(routes.has(link.href.split("#")[0]),link.label+": "+link.href);
@@ -61,7 +61,7 @@ const {divisionLinks,serviceContext,divisionContext,offeringEvidence,projectOffe
 const {saasProducts}=await import("../src/lib/saas-products.ts");
 const {featuredFor}=await import("../src/lib/shop/featured.ts");
 const {serviceContentSlugs}=await import("../src/lib/routes.ts");
-for(const [path,group] of [["/services","work"],["/services/branding","campaigns"],["/services/creative-production","creatives"],["/services/development.html","development"],["/work/mymo-express","work"],["/about/clients/","about"],["/products","development"],["/contact/book","start"]]){
+for(const [path,group] of [["/services","work"],["/services/branding","campaigns"],["/services/creative-production","creatives"],["/services/development.html","development"],["/work/mymo-express","work"],["/about/clients/","about"],["/about/team","about"],["/products","development"],["/contact/book","start"]]){
  assert.equal(currentNavigationGroup(path),group,path+" active navigation");
 }
 assert.equal(currentNavigationGroup("/"),undefined);

@@ -19,7 +19,7 @@ export type MegaMenuGroup = Readonly<{
 
 
 /** Canonical IA shared by both headers and mobile navigation. */
-export const megaMenuGroups = [
+export const megaMenuGroups: readonly MegaMenuGroup[] = [
   {
     id: "work", label: "WORK", eyebrow: "SELECTED / ARCHIVE", title: "Proof, not promises.", accent: "#ef6559",
     caption: "Campaigns, platforms and identities made with ambitious teams.",
@@ -37,7 +37,7 @@ export const megaMenuGroups = [
       { label: "About Aiwa", href: r.about, description: "Our story, values and way of working." },
       { label: "Our Clients", href: r.clients, description: "Brands and organisations we have worked beside." },
       { label: "Customer Testimonials", href: r.testimonials, description: "What clients say about working with Aiwa." },
-      { label: "Our Team", href: "#", description: "Meet the people behind Aiwa. Coming soon." },
+      { label: "Our Team", href: r.team, description: "Meet the people behind Aiwa." },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const megaMenuGroups = [
       { label: "Visit Our Office", href: r.office, description: "Find our Muscat office and directions." },
     ],
   },
-] as const satisfies readonly MegaMenuGroup[];
+];
 
 export const siteNavigation = megaMenuGroups.map(group => ({ label: group.label, href: group.items[0].href }));
 export function resolveSiteHref(href: string, path: string): string {
