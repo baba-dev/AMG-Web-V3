@@ -272,3 +272,12 @@ Eighth service page, built on the Digital Advertising pattern (shared pillar sta
 - **Sections:** the idea with a brief/voice/sound/master path, eight scope disclosures, a Brief. Record. Master. strip with looping SVGs and a pause control, and an Arabic/English/multilingual language block. Accent `#f2ad67` (the Creatives menu accent).
 - **Wiring and tests:** public route registry, directory (now eight), search catalogue, shop strip (`AMG-AU-013`, `-017`, `-020`), `scripts/audio-qa.cjs` (registered in `ci-browser.cjs`; `AUDIO_QA_ONLY=<n>`), `all-pages-theme-qa.cjs`; Digital Advertising and Specialisms QA updated for the new pager and counts.
 - **Open items:** owner approval of copy; real recordings or an owner-approved sample reel; no real-device GPU check (headless Chromium with SwiftShader only).
+
+## Office hero (`/contact/office`)
+
+The office page opens with "Arrival", a pinned scroll-driven `ogl` hero on the shared pillar-stage and morph-stage modules (`src/components/office-hero/`, content and camera in `src/lib/office-hero.ts`). One 3,600-point field goes from a map pin to the Muscat coast, a street grid, a time ruler and spreading ripples, then pulls back. Four draw calls, DPR capped at 1.5, paused offscreen and in hidden tabs, accent teal `#4fc3b5`. The page's single h1 is the hero ("Visit our office"); the existing `OfficeLocation` details (map, address, phone, email, WhatsApp, directions, Book a Meeting) follow as the `After` section with h2/h3 headings (`underHero`).
+
+- **Fallback:** under 900x700, with reduced motion, no JavaScript, no WebGL or a lost context, the page shows an original SVG poster and the same four stages as static rows.
+- **Copy rules:** only facts already published on the site (address and plus code, phone and email lines, the booking flow, Muscat on the Gulf of Oman). Not offered, and must not appear: opening hours, parking, landmarks, photography, visitor numbers, or any promise that someone is on site. `scripts/office-hero-qa.cjs` asserts the banned terms are absent.
+- **Tests:** `scripts/office-hero-qa.cjs` (registered in `scripts/ci-browser.cjs`): both themes at 1440, stage copy and rail order, one canvas, no GL errors, 390/320 static, reduced motion.
+- **Open items:** owner approval of the four stage lines; opening hours, parking and landmark details (and any office photography) need owner confirmation before being added; no real-device GPU check (headless Chromium with SwiftShader only).

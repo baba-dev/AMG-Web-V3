@@ -1,10 +1,13 @@
 import { AiwaInnerHeader } from "@/components/aiwa-inner-header";
-import { OfficeLocation } from "@/components/contact/office-location";
+import { OfficeHero } from "@/components/office-hero/office-hero";
+import { StageRuntime } from "@/components/pillar-stage/stage-runtime";
 import { SearchJsonLd } from "@/components/search-jsonld";
 import { officeId, officeSchema, breadcrumbSchema } from "@/lib/organization-schema";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import "@/components/aiwa-polish.css";
 import "../contact-page.css";
+import "@/app/services/specialisms-directory.css";
+import "@/app/services/[slug]/specialism-detail.css";
 
 export const metadata = pageMetadata("/contact/office", {
   title: "Visit Aiwa Media Group | Muscat, Oman",
@@ -19,10 +22,10 @@ export default function OfficePage() {
     url: siteUrl("/contact/office"),
     mainEntity: {"@id": officeId},
   };
-  return <div className="aiwa-site contact-page"><AiwaInnerHeader/><main id="main-content">
+  return <div className="aiwa-site spec-site contact-page" style={{"--spec-accent":"#4fc3b5"} as React.CSSProperties}><AiwaInnerHeader/><StageRuntime><main id="main-content">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
     <SearchJsonLd data={officeSchema}/>
     <SearchJsonLd data={breadcrumbSchema([["Home","/"],["Contact","/contact"],["Office","/contact/office"]])}/>
-    <OfficeLocation standalone/>
-  </main></div>;
+    <OfficeHero/>
+  </main></StageRuntime></div>;
 }
