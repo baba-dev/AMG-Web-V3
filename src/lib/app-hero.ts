@@ -6,10 +6,10 @@ import { makeCameraPath, makeMorphPath, pillarIndexAt, type CameraKeyframe, type
  * `specialisms.ts`). Never to appear here: client names, awards, download or user figures, store rankings, guarantees.
  */
 export const appStages = [
-  { id: "task", label: "MAP THE TASK", kicker: "01 / 04", hook: "Start with the task.", line: "Learn who the app is for and which workflow it should simplify." },
-  { id: "prototype", label: "PROTOTYPE EARLY", kicker: "02 / 04", hook: "See it working early.", line: "Test a working first version with real users before the full build." },
-  { id: "connect", label: "BUILD AND CONNECT", kicker: "03 / 04", hook: "Joined to your business.", line: "Develop the app and join it to your data, payments and existing tools." },
-  { id: "device", label: "EVERY DEVICE", kicker: "04 / 04", hook: "On every device.", line: "Android, iOS and cross-platform apps, custom web applications and installable web apps." },
+  { id: "task", label: "MAP THE TASK", kicker: "01 / 04", hook: "Start with the task.", line: "Learn who the app is for and which workflow it should simplify.", shopId: "AMG-SW-026" },
+  { id: "prototype", label: "PROTOTYPE EARLY", kicker: "02 / 04", hook: "See it working early.", line: "Test a working first version with real users before the full build.", shopId: "AMG-SW-007" },
+  { id: "connect", label: "BUILD AND CONNECT", kicker: "03 / 04", hook: "Joined to your business.", line: "Develop the app and join it to your data, payments and existing tools.", shopId: "AMG-SW-023" },
+  { id: "device", label: "EVERY DEVICE", kicker: "04 / 04", hook: "On every device.", line: "Android, iOS and cross-platform apps, custom web applications and installable web apps.", shopId: "AMG-SW-003" },
 ] as const;
 
 export const appHeadline = ["APPS BUILT", "AROUND YOU."] as const;
