@@ -41,6 +41,7 @@ const suites=[
  ["creatives-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|creatives-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|creatives-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(creatives-hero|lib)/]],
  ["app-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|app-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|app-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(app-hero|lib)/]],
  ["film-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|film-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|film-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(film-hero|lib)/]],
+ ["web-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|web-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|web-hero)\.ts$/,/^src\/app\/services\//,/^scripts\/(web-hero|lib)/]],
  ["office-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|office-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|office-hero)\.ts$/,/^src\/components\/contact\/office-location\.tsx$/,/^src\/app\/contact\/(office\/|contact-page\.css)/,/^scripts\/(office-hero|lib)/]],
  ["services-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|services-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|services-hero|specialisms-directory)\.ts$/,/^src\/app\/services\/(page\.tsx|specialisms-directory\.css)$/,/^scripts\/(services-hero|lib)/]],
  ["it-support-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|it-support)\//,/^src\/lib\/(widget-kit|pillar-stage|it-support)\.ts$/,/^src\/app\/services\//,/^scripts\/(it-support|lib)/]],
