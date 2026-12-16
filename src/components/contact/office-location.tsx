@@ -7,9 +7,10 @@ const officeMapQuery = encodeURIComponent(officeIdentity.streetAddress+", Muscat
 const officeMapEmbed = "https://www.google.com/maps?q=" + officeMapQuery + "&z=17&output=embed";
 const officeMapDirections = "https://www.google.com/maps/dir/?api=1&destination=" + officeMapQuery;
 
-export function OfficeLocation({ standalone = false }: { standalone?: boolean }) {
-  const Heading = standalone ? "h1" : "h2";
-  const Subheading = standalone ? "h2" : "h3";
+/** `standalone` is the office page; `underHero` keeps its heading levels below the page's own h1 (the hero). */
+export function OfficeLocation({ standalone = false, underHero = false }: { standalone?: boolean; underHero?: boolean }) {
+  const Heading = standalone && !underHero ? "h1" : "h2";
+  const Subheading = standalone && !underHero ? "h2" : "h3";
   return (
     <section className="contact-office contact-pad" id="contact-office" data-contact-reveal aria-labelledby="contact-office-title">
           <div className="contact-office__eyebrows">

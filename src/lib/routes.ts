@@ -25,6 +25,7 @@ export const iaRoutes = {
   thanks: "/shop/thanks",
   intake: "/shop/intake",
   about: "/about",
+  team: "/about/team",
   clients: "/about/clients",
   testimonials: "/about/testimonials",
   contact: "/contact",

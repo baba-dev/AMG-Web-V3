@@ -8,6 +8,7 @@ const origin = process.env.AIWA_ORIGIN || "http://127.0.0.1:4173";
 const output = process.env.AIWA_THEME_QA_OUTPUT || "test-artifacts/all-pages-theme";
 
 const pages = [
+  {id:"team",path:"/about/team.html",surfaces:[".crew",".aiwa-footer"],shots:[".crew-hero","#leadership","#people","#studio"]},
   {id:"site-directory",path:"/resources/sitemap",surfaces:[".search-directory",".aiwa-footer"],shots:[".ia-directory__hero",".search-directory__groups"]},
   {id:"booking",path:"/contact/book",surfaces:[".bk-intro",".bk-panel",".aiwa-footer"],shots:[".bk-intro",".bk-panel"]},
   ...["portfolio","products","resources","legal"].map(id=>({id,path:"/"+id,surfaces:[".ia-directory",".aiwa-footer"],shots:[".ia-directory__hero",".ia-directory__nav"]})),
@@ -153,6 +154,23 @@ async function inspect(browser, config, theme, viewport, capture) {
     assert(foreground && background, `${config.id} ${selector}: unresolved colours`);
     assert(contrast(foreground, background) >= 4.5,
       `${config.id} ${theme} ${selector}: contrast ${contrast(foreground, background).toFixed(2)}`);
+  }
+  if (config.id === "team") {
+    assert.deepEqual(await page.locator("#leadership h3").allTextContents(), ["Imaad Khan","Abeer Sayed"]);
+    assert.deepEqual(await page.locator("#people a").evaluateAll(links => links.map(a => a.href)),
+      ["sameer","mehmoud","awais","talha"].map(name => "mailto:" + name + "@aiwamediagroup.com"));
+    if (theme === "dark" && capture) {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const gpu = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
+      if (gpu) {
+        await page.locator(".crew-gl canvas").waitFor({state:"visible", timeout:10000});
+        await page.locator(".crew-gl").hover();
+      }
+      await page.locator("#people").scrollIntoViewIfNeeded();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+    await page.waitForSelector(".crew-gl canvas", {state:"detached"});
+    assert.ok(await page.locator(".crew-art svg").isVisible());
   }
   // Check descendants too: a themed section can still contain fixed-color links.
   if (config.id === "home") {
