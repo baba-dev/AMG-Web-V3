@@ -35,7 +35,7 @@ function VisualTile({ category, index }: {category: Specialism; index: number}) 
       aria-hidden="true"
     >
       {category.image ? (
-        <img src={category.image} alt="" loading="lazy" decoding="async" />
+        <img src={category.image} alt="" width={1200} height={900} loading="lazy" decoding="async" />
       ) : (
         <>
           <span className="aiwa-specialisms__visual-shape" />
