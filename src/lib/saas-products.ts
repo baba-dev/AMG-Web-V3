@@ -43,7 +43,7 @@ export const saasProducts: readonly SaasProduct[] = [
     deliverables: ["Images", "Video", "Voice", "AI presenters", "Scripts", "Storyboards"], accent: service("ai").accent,
     badge: "Private early access",
     link: { kind: "external", href: "https://creator.aiwamediagroup.com/", label: "VISIT AIWA CREATORS" },
-    docs: [{ label: "Aiwa Creators brochure (English / العربية)", href: "/downloads/brochures/aiwa-creators-brochure-en-ar.pdf", size: "6.3 MB" }],
+    docs: [{ label: "Aiwa Creators brochure (English / العربية)", href: "/downloads/brochures/aiwa-creators-brochure-en-ar.pdf", size: "6.1 MB" }],
   },
   {
     id: "menu-minute", name: menu.name, category: "Restaurant software", lead: "Great food. Smoother service. Happier you.",
@@ -51,8 +51,8 @@ export const saasProducts: readonly SaasProduct[] = [
     deliverables: ["QR menus", "Guest ordering", "Counter POS", "Kitchen Pro", "Tables & guests", "Owner dashboard"], accent: service("software").accent,
     link: { kind: "external", href: menu.website!, label: "VISIT MENUMINUTE" },
     docs: [
-      { label: "MenuMinute restaurant brochure", href: "/downloads/brochures/menuminute-restaurant-brochure.pdf", size: "2.6 MB" },
-      { label: "MenuMinute user guide (English / हिन्दी)", href: "/downloads/brochures/menuminute-user-guide.pdf", size: "10.7 MB" },
+      { label: "MenuMinute restaurant brochure", href: "/downloads/brochures/menuminute-restaurant-brochure.pdf", size: "2.5 MB" },
+      { label: "MenuMinute user guide (English / हिन्दी)", href: "/downloads/brochures/menuminute-user-guide.pdf", size: "10.6 MB" },
     ],
   },
   {
@@ -74,7 +74,7 @@ export const saasProducts: readonly SaasProduct[] = [
     copy: "One workspace for the questions that follow every job. Who approved it? Have we billed it? What did it cost us?",
     deliverables: ["Sales", "Operations", "Billing", "Tax", "Finance"], accent: "#c3eb6a",
     link: { kind: "external", href: "https://erp.bababuilds.com/", label: "VISIT BABABUILDS ERP" },
-    docs: [{ label: "BabaBuilds ERP sales brochure", href: "/downloads/brochures/bababuilds-erp-sales-brochure.pdf", size: "2.5 MB" }],
+    docs: [{ label: "BabaBuilds ERP sales brochure", href: "/downloads/brochures/bababuilds-erp-sales-brochure.pdf", size: "2.4 MB" }],
   },
 ];
 

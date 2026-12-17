@@ -37,7 +37,7 @@ const specs: readonly Spec[] = [
     cover: { src: "/media/downloads/covers/aiwa-media-group-brochure.webp", width: 720, height: 899, alt: "Cover of the Aiwa Media Group brochure: Beyond the Noise. Branding, campaigns and software for your business." },
   },
   {
-    id: "aiwa-service-directory", kind: "Directory", title: "Aiwa service directory", companySize: "4.3 MB",
+    id: "aiwa-service-directory", kind: "Directory", title: "Aiwa service directory", companySize: "4.2 MB",
     summary: "Every service in the Aiwa shop, arranged by chapter, each linked to its page online.",
     href: "/downloads/brochures/aiwa-service-directory.pdf", pages: 12, languages: ["English"],
     cover: { src: "/media/downloads/covers/aiwa-service-directory.webp", width: 720, height: 960, alt: "Cover of the Aiwa service directory, with a contents list of twelve chapters." },
