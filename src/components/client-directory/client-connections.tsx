@@ -33,7 +33,6 @@ export function ClientConnections(){
         </Link>
       </li>)}
     </ol>
-    <p className="cd-stories-disclosure">Conceptual editorial artwork from our selected work collection.</p>
   </section>;
 }
 

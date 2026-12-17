@@ -35,7 +35,6 @@ async function runPillarStageSuite(config){
     assert.equal(await root.locator(".ps-pillar-row svg").count(),5,tag+": one motif per pillar");
     const finale=root.locator(".ps-finale");
     assert.match(await finale.textContent(),new RegExp(escapeRe(config.closingLine)));
-    assert.match(await finale.textContent(),new RegExp(escapeRe(config.conceptNote)));
     assert.equal(await finale.locator('a[href="'+config.ctaHref+'"]').count(),1,tag+": contact link");
     assert.ok(await overflow(page)<=0,tag+": horizontal overflow");
     assert.deepEqual(errors,[],tag+": page errors");

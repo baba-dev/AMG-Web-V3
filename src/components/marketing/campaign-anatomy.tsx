@@ -77,7 +77,6 @@ export function CampaignAnatomy() {
           <div className="campaign-anatomy__body">
             <figure className="campaign-anatomy__art">
               <Image src={data.art.src} alt={data.art.alt} width={900} height={900} unoptimized sizes="(max-width:899px) 100vw, 40vw" />
-              <figcaption>{data.name.toUpperCase()} / PUBLISHED ARCHIVE ARTWORK</figcaption>
             </figure>
             <ExpandingPanels items={panels} variant="accordion" name="campaign-layer" />
           </div>

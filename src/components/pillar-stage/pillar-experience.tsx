@@ -43,7 +43,6 @@ function Finale({ content, showLine }: { content: StageContent; showLine: boolea
     <section className="spec-detail__contact spec-pad ps-finale" {...(showLine ? { "aria-labelledby": headingId } : { "aria-label": "Contact" })}>
       {showLine && <h2 id={headingId} className="ps-finale__line">{content.closingLine}</h2>}
       <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
-      {content.conceptNote && <p className="ps-finale__note">{content.conceptNote}</p>}
     </section>
   );
 }

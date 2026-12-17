@@ -51,7 +51,6 @@ export function TestimonialsExperience() {
       <section className="spec-detail__contact spec-pad tm-finale" aria-labelledby="tm-finale-heading">
         <h2 id="tm-finale-heading" className="tm-finale__line">{content.closingLine}</h2>
         <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
-        <p className="tm-finale__note">{content.conceptNote}</p>
       </section>
     </section>
   );

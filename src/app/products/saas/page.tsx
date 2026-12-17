@@ -71,7 +71,7 @@ export default function SaasPage() {
             <p>Software and services we run and build ourselves. Pick one to explore it.</p>
           </div>
           <SaasExplorer products={saasProducts}/>
-          <p className="saas-note">Illustrations are conceptual, not product screenshots. AiwaMail: Professional Email Services by Aiwa Media Group.</p>
+          <p className="saas-note">AiwaMail: Professional Email Services by Aiwa Media Group.</p>
         </section>
 
         <section className="saas-custom saas-gutter" aria-labelledby="saas-custom-title">
