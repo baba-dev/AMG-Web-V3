@@ -95,7 +95,7 @@ export function AiwaSpecialisms() {
           "perspective(1250px) rotateX(" + (-64 * closed).toFixed(2) +
           "deg) translate3d(0," + (68 * closed).toFixed(2) +
           "px,0) skewX(" + (5 * closed).toFixed(2) + "deg)";
-        row.style.opacity = Math.max(.04, p).toFixed(3);
+        row.style.opacity = Math.max(.4, p).toFixed(3);
         // Do not animate CSS blur: it forces a heavy paint on every tick.
         row.style.filter = "none";
         row.dataset.visible = String(p > .87);

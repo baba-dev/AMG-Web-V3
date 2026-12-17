@@ -198,7 +198,7 @@ export function AiwaWorkShowcase() {
             {workProjects.map((project, index) =>
               <WorkCard key={project.slug} project={project} index={index} />)}
           </div>
-          <Link className="aiwa-work__cta" href="/work" aria-label="Explore all selected Aiwa Media Group work">
+          <Link className="aiwa-work__cta" href="/work">
             <span>VIEW ALL WORK</span><MoveRight size={23} strokeWidth={2} aria-hidden="true"/>
           </Link>
         </div>
