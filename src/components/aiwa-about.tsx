@@ -285,9 +285,8 @@ export function AiwaAbout() {
             ref={ctaRef}
             className="aiwa-about__cta"
             href="/about"
-            aria-label="Learn more about Aiwa Media Group"
           >
-            <span>LEARN MORE</span>
+            <span>ABOUT AIWA</span>
             <span className="aiwa-about__cta-icon" aria-hidden="true">
               <ArrowUpRight size={21} strokeWidth={1.8} />
             </span>

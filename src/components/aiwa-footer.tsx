@@ -80,7 +80,7 @@ export function AiwaGlobalFooter() {
           <section className="aiwa-footer__contact" data-footer-beat aria-label="Contact Us">
             <h2 className="aiwa-footer__eyebrow">Contact Us</h2>
             <a href={footerPhone.href}>Tele: {footerPhone.label}</a>
-            <a href={salesEmailHref} aria-label={`Email Aiwa sales at ${salesEmail}`}>Email: {salesEmail}</a>
+            <a href={salesEmailHref}>Email: {salesEmail}</a>
             <address><span>Our Address:</span><br />HGRW+VMV, 3711 Way,<br />Muscat, Oman</address>
             <span className="aiwa-footer__social-label" id="footer-social-label">Follow Aiwa</span>
             <div className="aiwa-footer__social-icons" role="group" aria-labelledby="footer-social-label">
