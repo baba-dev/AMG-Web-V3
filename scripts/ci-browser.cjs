@@ -46,6 +46,7 @@ const suites=[
  ["services-hero-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|services-hero)\//,/^src\/lib\/(widget-kit|pillar-stage|services-hero|specialisms-directory)\.ts$/,/^src\/app\/services\/(page\.tsx|specialisms-directory\.css)$/,/^scripts\/(services-hero|lib)/]],
  ["it-support-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|it-support)\//,/^src\/lib\/(widget-kit|pillar-stage|it-support)\.ts$/,/^src\/app\/services\//,/^scripts\/(it-support|lib)/]],
  ["events-qa.cjs",false,[/^src\/components\/(widget-kit|pillar-stage|events)\//,/^src\/lib\/(widget-kit|pillar-stage|events)\.ts$/,/^src\/app\/services\//,/^scripts\/(events|lib)/]],
+ ["it-support-sections-qa.cjs",false,[/^src\/components\/(it-support|pillar-stage)\//,/^src\/lib\/it-support(-sections)?\.ts$/,/^src\/app\/services\//,/^scripts\/it-support/]],
  ["events-sections-qa.cjs",false,[/^src\/components\/(events|pillar-stage)\//,/^src\/lib\/events(-sections)?\.ts$/,/^src\/app\/services\//,/^scripts\/events/]],
  ["creatives-portfolio-qa.cjs",false,[/^src\/app\/portfolio\/creatives\//,/^src\/components\/creatives-portfolio\//,/^src\/lib\/creatives-portfolio\.ts$/,/^public\/media\/creatives-portfolio\//,/^scripts\/creatives-portfolio/,...shared]],
  ["campaigns-portfolio-qa.cjs",false,[/^src\/app\/portfolio\/campaigns\//,/^src\/components\/campaigns-portfolio\//,/^src\/lib\/campaigns-portfolio\.ts$/,/^public\/media\/campaigns-portfolio\//,/^scripts\/campaigns-portfolio/,...shared]],

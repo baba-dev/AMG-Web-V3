@@ -70,4 +70,19 @@ assert.equal(sceneView.fovDeg, 42);
 assert.equal(clusterInstanceCounts.length, 5);
 for (const n of clusterInstanceCounts) assert.ok(Number.isInteger(n) && n > 0 && n <= sceneBudget.instancesPerCluster, "cluster within per-cluster budget: " + n);
 assert.ok(clusterInstanceCounts.reduce((a, b) => a + b, 0) <= sceneBudget.totalInstances, "clusters within the total budget");
+// The sales sections below the stage follow the same owner rules: no digits, banned offerings, claims or named clients.
+const { itSupportSections } = await import("../src/lib/it-support-sections.ts");
+const sectionText = [];
+const collect = (value, key = "") => {
+  if (typeof value === "string") { if (key !== "href") sectionText.push(value); }
+  else if (Array.isArray(value)) value.forEach(item => collect(item));
+  else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => collect(v, k));
+};
+collect(itSupportSections);
+assert.ok(sectionText.length > 30, "section copy collected: " + sectionText.length);
+for (const text of sectionText) assert.ok(!banned.test(text), "banned claim in section copy: " + text);
+assert.deepEqual(itSupportSections.offers.items.map(o => o.id), pillars.map(p => p.id), "offers follow the five confirmed pillars");
+assert.equal(itSupportSections.process.steps.length, 3);
+assert.deepEqual([itSupportSections.brief.primary.href, itSupportSections.brief.secondary.href, itSupportSections.proof.link.href], ["/contact#enquiries", "/contact/book", "/portfolio/development"]);
+
 console.log("IT_SUPPORT_DATA_PASS");
