@@ -16,7 +16,7 @@ export function ShowcaseChapter({chapter,index}: {chapter:Chapter;index:number})
     <div className="cs-chapter-top cs-gutter"><span className="cs-label">0{index+1} / {isBrand?"FEATURED BRAND":"CASE STUDY"}</span><span className="cs-label">{chapter.category}</span></div>
     <div className="cs-chapter-cover cs-gutter">
       <div className="cs-chapter-copy"><p className="cs-client">{chapter.name}</p><h2 id={chapter.slug+"-heading"}><span>{chapter.headline[0]}</span><em>{chapter.headline[1]}</em></h2><p>{chapter.intro}</p></div>
-      <figure className="cs-chapter-art"><WorkMedia asset={cover} sizes="(max-width: 767px) 100vw, 55vw"/><figcaption className="cs-label">CONCEPTUAL EDITORIAL ART / NOT CLIENT OUTPUT</figcaption></figure>
+      <figure className="cs-chapter-art"><WorkMedia asset={cover} sizes="(max-width: 767px) 100vw, 55vw"/></figure>
     </div>
     <div className="cs-chapter-body cs-gutter">
       <div className="cs-response"><span className="cs-label">{isBrand?"THE BRAND":"THE RESPONSE"}</span><h3>{isBrand?"Everyday technology.":"Ideas across touchpoints."}</h3><p>{chapter.response}</p>

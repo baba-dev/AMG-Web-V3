@@ -172,9 +172,6 @@ export function AiwaOffice() {
         </div>
       </div>
 
-      <p className="aiwa-office__media-disclaimer">
-        Original Aiwa editorial artwork — conceptual scenes, not photographs of Aiwa&apos;s office or team.
-      </p>
     </section>
   );
 }

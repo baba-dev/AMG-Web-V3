@@ -46,13 +46,11 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
      await page.waitForFunction(i=>i.complete&&i.naturalWidth>0,await img.elementHandle());
      assert.ok((await img.getAttribute("alt")||"").length>10,tag+": "+id+" alt");
      assert.equal(await img.getAttribute("width"),"1080");assert.equal(await img.getAttribute("height"),"1080");
-     assert.match(await section.locator("figcaption").innerText(),/former website/i,tag+": "+id+" provenance caption");
     }
     assert.equal(await root.locator("#process li").count(),3,tag+": three steps");
     assert.equal(await root.locator("[data-system] li").count(),5,tag+": five identity parts");
     const finale=root.locator(".br-finale");
     assert.match(await finale.textContent(),/Scope agreed for each identity\./);
-    assert.match(await finale.textContent(),/Conceptual illustration and archive artwork, not new client deliverables\./);
     assert.equal(await finale.locator('a[href="/contact#enquiries"]').count(),1,tag+": contact link");
     assert.ok(!bannedText.test(await page.locator("main").innerText()),tag+": banned term");
     assert.ok(await overflow(page)<=0,tag+": horizontal overflow");

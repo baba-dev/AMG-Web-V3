@@ -20,7 +20,6 @@ export function CaseBlock({ block, side }: { block: Block; side: "left" | "right
         <div className="da-case__meter" aria-hidden="true">
           {block.deliverables.map((d, i) => <span key={d.id} data-active={active === i ? "" : undefined} />)}
         </div>
-        <figcaption>{block.image.caption}</figcaption>
       </figure>
       <div className="da-case__text" data-reveal="" data-reveal-delay="0.1">
         <span className="da-kicker">{block.kicker}</span>

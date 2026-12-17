@@ -76,7 +76,6 @@ export function PhotographyFormats() {
         <p data-ph-reveal style={idx(1)}>A website hero, a vertical story and a printed brochure ask different things of the same picture. We frame for all of them on the day, so nothing important is lost later. Pick a format.</p>
       </header>
       <div data-ph-reveal style={idx(2)}><CropExplorer /></div>
-      <p className="ph-note" data-ph-reveal>Illustration: original studio scene created for this page, not client work.</p>
     </section>
   );
 }
@@ -118,7 +117,6 @@ export function PhotographyProof() {
           <Link key={project.slug} href={"/work/" + project.slug} className="ph-proof__card" data-ph-reveal>
             <div className="ph-proof__art" data-ph-drift>
               <Image src={project.artwork} alt={project.alt} width={960} height={740} unoptimized loading="lazy" sizes="(max-width:767px) 100vw, 50vw" />
-              <span>ORIGINAL CONCEPTUAL ART</span>
             </div>
             <div className="ph-proof__info"><strong>{project.client}</strong><p>{project.title}</p><span>{project.discipline}<ArrowUpRight size={20} aria-hidden="true" /></span></div>
           </Link>

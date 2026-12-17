@@ -54,6 +54,5 @@ export function AiwaCreativesMotion(){
   <div className="creative-lab__controls" role="group" aria-label="Creative disciplines">
    {modes.map((item,i)=><button type="button" key={item.name} aria-pressed={active===i} aria-controls="creative-lab-stage" onClick={()=>{setTouched(true);setActive(i);}}><item.icon size={20} aria-hidden="true"/><span>{item.name}</span><small>0{i+1}</small></button>)}
   </div>
-  <p className="creative-lab__note">Original motion study / conceptual creative artwork.</p>
  </section>;
 }

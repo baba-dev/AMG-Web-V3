@@ -56,7 +56,6 @@ export function BrandingExperience() {
       <section className="spec-detail__contact spec-pad br-finale" aria-labelledby="branding-finale-heading">
         <h2 id="branding-finale-heading" className="br-finale__line">{content.closingLine}</h2>
         <a href="/contact#enquiries">START A CONVERSATION <ArrowUpRight size={24} aria-hidden="true" /></a>
-        <p className="br-finale__note">{content.conceptNote}</p>
       </section>
     </section>
   );

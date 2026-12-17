@@ -49,7 +49,6 @@ export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
       <span className="case-media__frame-index" aria-hidden="true">0{index+1} / 0{workProjects.length}</span>
     </div>
     <figcaption id="case-media-description" className="case-media__caption work-page__gutter">
-      <span>CONCEPTUAL ART / 01</span>
       <span>{opening.caption}</span>
     </figcaption>
   </figure>
@@ -124,13 +123,12 @@ export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
       <figure className="case-visual-study__image">
         <WorkMedia asset={detailA} alt={"Portrait detail from the conceptual "+project.client+" editorial study"}
           sizes="(max-width:767px) 100vw, 60vw"/>
-        <figcaption>DETAIL STUDY A / CONCEPTUAL EDITORIAL ART</figcaption>
+        <figcaption>DETAIL STUDY A</figcaption>
       </figure>
       <div className="case-visual-study__type" aria-label="Typographic editorial board">
         <span>AIWA / STUDIO / {String(index+1).padStart(2,"0")}</span>
         <strong>{story.visual.panelTitle}</strong>
         <p>{story.visual.caption}</p>
-        <span>CREATIVE EXPLORATION / NOT CLIENT OUTPUT</span>
       </div>
     </div>
     <figure className="case-visual-study__wide">
@@ -147,7 +145,7 @@ export function WorkCaseStudyArticle({project,story,index,testimonial}:Props){
   <aside className="case-sources work-page__gutter" aria-label="Project sources and editorial disclosure">
     <div>
       <span className="work-page__eyebrow">DOCUMENTATION / SOURCES</span>
-      <p>Project descriptions are based on Aiwa’s publicly documented work. Editorial illustrations are original conceptual designs and are not photographs, approved campaign deliverables or performance evidence. Any historical results shown are attributed to Aiwa’s legacy case study, not independent audit evidence.</p>
+      <p>Project descriptions are based on Aiwa’s publicly documented work. Any historical results shown are attributed to Aiwa’s legacy case study, not independent audit evidence.</p>
     </div>
     <div className="case-sources__links">
       {story.sources.map((source,number)=><a key={source.href} href={legacyEvidenceHref(source.href)}

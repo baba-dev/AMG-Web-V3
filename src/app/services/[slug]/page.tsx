@@ -157,7 +157,7 @@ export default async function SpecialismDetail({params}:Props){
 
     {!hasStageHero&&<figure className="spec-detail__art" aria-labelledby="specialism-art-caption">
      <Image src={service.art} width={1200} height={900} unoptimized priority sizes="100vw" alt={service.alt}/>
-     <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span><span>CONCEPTUAL SERVICE ILLUSTRATION / NOT CLIENT CAMPAIGN MEDIA</span></figcaption>
+     <figcaption id="specialism-art-caption"><span>AIWA / {service.name.toUpperCase()} / ORIGINAL ART</span></figcaption>
     </figure>}
 
     {polish&&<ScrubStatement id="specialism-statement-title" ink={isMarketing ? undefined : polish.ink} gutterClass="spec-pad" eyebrowClass="spec-kicker"
@@ -235,7 +235,6 @@ export default async function SpecialismDetail({params}:Props){
          <div className="spec-detail__work-art">
           <Image src={project.artwork} alt={project.alt} width={960} height={740}
            unoptimized loading="lazy" sizes="(max-width:767px) 100vw, 50vw"/>
-          <span>ORIGINAL CONCEPTUAL ART</span>
           <span className="spec-detail__work-arrow" aria-hidden="true"><ArrowUpRight size={24}/></span>
          </div>
          <div className="spec-detail__work-info"><span>0{i+1} / 0{related.length}</span><strong>{project.client}</strong><p>{project.title}</p><span>{project.discipline}</span></div>

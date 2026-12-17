@@ -34,7 +34,6 @@ export function CaseBlock({ block, side }: { block: Block; side: "left" | "right
           <Image src={block.image.src} width={block.image.width} height={block.image.height} unoptimized loading="lazy" sizes="(max-width:900px) 100vw, 50vw" alt={block.image.alt} />
           </div>
         {block.id === "mymo" && <ChannelDiagram active={active} />}
-        <figcaption>{block.image.caption}</figcaption>
       </figure>
       <div className="br-case__text" data-reveal="" data-reveal-delay="0.1">
         <span className="spec-kicker">{block.kicker}</span>

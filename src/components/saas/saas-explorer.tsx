@@ -72,7 +72,6 @@ export function SaasExplorer({ products }: { products: readonly SaasProduct[] })
           <label htmlFor="saas-domain-input">Try your domain</label>
           <input id="saas-domain-input" type="text" inputMode="url" autoComplete="off" spellCheck={false} maxLength={60} placeholder="yourcompany.com" value={domain} onChange={(event) => setDomain(event.target.value)}/>
           <ul aria-label="Example addresses on your domain">{roles.map((role, i) => <li key={role + shown} style={delay(i * 80)}>{role}@<strong>{shown}</strong></li>)}</ul>
-          <small>Illustration of domain-based addresses, not an account setup.</small>
         </div>}
         {product.link.kind === "internal"
           ? <Link className="saas-visit" href={product.link.href}>{product.link.label} <ArrowUpRight size={20} aria-hidden="true"/></Link>
