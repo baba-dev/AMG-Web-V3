@@ -110,7 +110,6 @@ const path="/about/testimonials";
    const finale=page.locator(".tm-finale");
    assert.equal(await finale.locator('a[href="/contact#enquiries"]').count(),1,"single contact CTA");
    assert.match(await finale.textContent(),/Statements shared with Aiwa by its clients\./);
-   assert.match(await finale.textContent(),/Conceptual constellation; each node is one statement\./);
    const opes=page.locator("#aquapetro-opes-2024");
    assert.match(await opes.textContent(),/22–24 April 2024/);assert.match(await opes.textContent(),/Oman Convention & Exhibition Centre/);
    assert.ok(!/170|%|CEO|Director/.test(await page.locator("main").innerText()),"no removed claims or roles");

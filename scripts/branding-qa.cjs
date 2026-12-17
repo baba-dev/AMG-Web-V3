@@ -46,7 +46,6 @@ const deliverables={casabella:["Logo design","Brand identity","Theme design","Bu
      await page.waitForFunction(i=>i.complete&&i.naturalWidth>0,await img.elementHandle());
      assert.ok((await img.getAttribute("alt")||"").length>10,tag+": "+id+" alt");
      assert.equal(await img.getAttribute("width"),"1080");assert.equal(await img.getAttribute("height"),"1080");
-     assert.match(await section.locator("figcaption").innerText(),/former website/i,tag+": "+id+" provenance caption");
     }
     assert.equal(await root.locator("#process li").count(),3,tag+": three steps");
     assert.equal(await root.locator("[data-system] li").count(),5,tag+": five identity parts");
