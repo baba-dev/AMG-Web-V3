@@ -156,9 +156,10 @@ async function inspect(browser, config, theme, viewport, capture) {
       `${config.id} ${theme} ${selector}: contrast ${contrast(foreground, background).toFixed(2)}`);
   }
   if (config.id === "team") {
-    assert.deepEqual(await page.locator("#leadership h3").allTextContents(), ["Imaad Khan","Abeer Sayed"]);
+    assert.deepEqual(await page.locator("#leadership h3").allTextContents(), ["Imaaduddin Khan","Abeer Sayed"]);
+    assert.deepEqual(await page.locator("#leadership article p").allTextContents(), ["Chief Executive Officer","Managing Partner"]);
     assert.deepEqual(await page.locator("#people a").evaluateAll(links => links.map(a => a.href)),
-      ["sameer","mehmoud","awais","talha","neha"].map(name => "mailto:" + name + "@aiwamediagroup.com"));
+      ["sameer","mehmoud","awais","neha"].map(name => "mailto:" + name + "@aiwamediagroup.com"));
     if (theme === "dark" && capture) {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       const gpu = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
