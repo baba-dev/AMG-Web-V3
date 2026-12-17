@@ -796,11 +796,11 @@
 .aiwa-hero__inline-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .aiwa-hero__film-icon{position:relative;z-index:1}
 @media(prefers-reduced-motion:no-preference){
- .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word{animation:aiwa-opening-word .9s cubic-bezier(.16,1,.3,1) backwards}
+ .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word{animation:aiwa-opening-word .6s cubic-bezier(.16,1,.3,1) backwards}
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--one{animation-delay:0ms}
- .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--two{animation-delay:130ms}
- .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--three{animation-delay:260ms}
- .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--four{animation-delay:400ms}
+ .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--two{animation-delay:50ms}
+ .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--three{animation-delay:100ms}
+ .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__word--four{animation-delay:150ms}
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__film-tile{
   width:var(--hero-intro-slot);
   animation:aiwa-opening-aperture 1.65s .28s cubic-bezier(.65,0,.19,1) backwards;
@@ -813,7 +813,7 @@
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__location{animation:aiwa-opening-footer .55s 2.55s cubic-bezier(.22,1,.36,1) backwards}
  .aiwa-sequence[data-hero-intro="playing"] .aiwa-hero__scroll{animation:aiwa-opening-footer .5s 2.7s cubic-bezier(.22,1,.36,1) backwards}
 }
-@keyframes aiwa-opening-word{from{opacity:0;transform:translateY(105%)}to{opacity:1;transform:translateY(0)}}
+@keyframes aiwa-opening-word{from{opacity:.01;transform:translateY(105%)}to{opacity:1;transform:translateY(0)}}
 @keyframes aiwa-opening-aperture{
  0%{width:0;opacity:0;clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%)}
  12%{opacity:1}
